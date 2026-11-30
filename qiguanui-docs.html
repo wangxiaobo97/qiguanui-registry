@@ -1,0 +1,974 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>QiguanUI 文档</title>
+<style>
+  :root {
+    --bg: #ffffff;
+    --bg-soft: #f7f8fa;
+    --bg-code: #f4f5f7;
+    --line: #e3e5ea;
+    --line-soft: #eef0f3;
+    --fg: #1a1d21;
+    --fg-mid: #4a5058;
+    --fg-soft: #757c85;
+    --accent: #2563eb;
+    --accent-soft: #eff4ff;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; scroll-padding-top: 24px; }
+  body {
+    margin: 0;
+    background: var(--bg-soft);
+    color: var(--fg);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
+                 "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    font-size: 15px;
+    line-height: 1.75;
+    -webkit-font-smoothing: antialiased;
+  }
+  .wrap { display: flex; max-width: 1240px; margin: 0 auto; padding: 0 24px; gap: 36px; }
+
+  /* ---- 侧栏 ---- */
+  .side {
+    width: 236px; flex: 0 0 236px;
+    position: sticky; top: 0; align-self: flex-start;
+    max-height: 100vh; overflow-y: auto;
+    padding: 32px 0;
+  }
+  .brand { display: flex; align-items: baseline; gap: 8px; margin-bottom: 4px; }
+  .brand b { font-size: 17px; letter-spacing: -0.01em; }
+  .brand span { font-size: 12px; color: var(--fg-soft); }
+  .side-meta { font-size: 12px; color: var(--fg-soft); margin: 0 0 20px; }
+  .nav-item {
+    display: block; text-decoration: none; color: var(--fg-mid);
+    padding: 9px 12px; border-radius: 8px; margin-bottom: 2px;
+    border-left: 2px solid transparent; transition: background .15s, border-color .15s;
+  }
+  .nav-item:hover { background: #eceef2; }
+  .nav-item:hover .nav-title { color: var(--accent); }
+  .nav-title { display: block; font-size: 14px; font-weight: 600; color: var(--fg); }
+  .nav-blurb { display: block; font-size: 11.5px; color: var(--fg-soft); line-height: 1.5; }
+
+  /* ---- 主区 ---- */
+  .main { flex: 1 1 auto; min-width: 0; padding: 32px 0 80px; }
+  section {
+    background: var(--bg);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 34px 40px 40px;
+    margin-bottom: 24px;
+    box-shadow: 0 1px 2px rgba(16,20,28,.04);
+  }
+  .doc-head { border-bottom: 1px solid var(--line-soft); padding-bottom: 18px; margin-bottom: 26px; }
+  .doc-title { font-size: 25px; line-height: 1.3; margin: 0 0 6px; letter-spacing: -0.02em; }
+  .doc-blurb { margin: 0 0 10px; color: var(--fg-mid); font-size: 14px; }
+  .doc-path {
+    font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, monospace;
+    font-size: 11.5px; color: var(--accent); background: var(--accent-soft);
+    padding: 2px 7px; border-radius: 5px;
+  }
+
+  .doc-body h1 { display: none; }
+  .doc-body h2 {
+    font-size: 18px; margin: 34px 0 12px; padding-top: 6px;
+    letter-spacing: -0.01em; border-top: 1px solid var(--line-soft); padding-top: 22px;
+  }
+  .doc-body h2:first-child { border-top: 0; padding-top: 0; margin-top: 0; }
+  .doc-body h3 { font-size: 15.5px; margin: 24px 0 8px; color: var(--fg); }
+  .doc-body h4 { font-size: 14px; margin: 18px 0 6px; color: var(--fg-mid); }
+  .doc-body p { margin: 0 0 13px; }
+  .doc-body ul, .doc-body ol { margin: 0 0 14px; padding-left: 22px; }
+  .doc-body li { margin-bottom: 6px; }
+  .doc-body li > ul, .doc-body li > ol { margin-top: 6px; }
+  .doc-body strong { font-weight: 600; }
+  .doc-body a { color: var(--accent); text-decoration: none; border-bottom: 1px solid #c9d9fb; }
+  .doc-body a:hover { border-bottom-color: var(--accent); }
+  .doc-body code {
+    font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, monospace;
+    font-size: 12.5px; background: var(--bg-code); color: #b3261e;
+    padding: 1.5px 5px; border-radius: 4px;
+  }
+  .doc-body pre {
+    background: #f8f9fb; border: 1px solid var(--line); border-radius: 9px;
+    padding: 14px 16px; overflow-x: auto; margin: 0 0 15px;
+  }
+  .doc-body pre code { background: none; color: #24292f; padding: 0; font-size: 12.5px; line-height: 1.65; }
+  .doc-body blockquote {
+    margin: 0 0 15px; padding: 11px 16px; background: #fffbf0;
+    border-left: 3px solid #f0b429; border-radius: 0 8px 8px 0; color: #5c4a1a;
+  }
+  .doc-body blockquote p:last-child { margin-bottom: 0; }
+  .doc-body table {
+    width: 100%; border-collapse: collapse; margin: 0 0 17px; font-size: 13.5px;
+    display: block; overflow-x: auto;
+  }
+  .doc-body th, .doc-body td {
+    border: 1px solid var(--line); padding: 8px 12px; text-align: left; vertical-align: top;
+  }
+  .doc-body th { background: #f8f9fb; font-weight: 600; white-space: nowrap; }
+  .doc-body tr:nth-child(even) td { background: #fcfcfd; }
+  .doc-body hr { border: 0; border-top: 1px solid var(--line-soft); margin: 26px 0; }
+
+  .top {
+    display: inline-block; margin-top: 26px; font-size: 12.5px;
+    color: var(--fg-soft); text-decoration: none;
+  }
+  .top:hover { color: var(--accent); }
+
+  @media (max-width: 900px) {
+    .wrap { flex-direction: column; gap: 0; padding: 0 14px; }
+    .side { width: auto; flex: none; position: static; max-height: none; padding: 22px 0 6px; }
+    .nav-item { display: inline-block; margin-right: 6px; }
+    .nav-blurb { display: none; }
+    .main { padding-top: 10px; }
+    section { padding: 24px 20px 28px; border-radius: 12px; }
+    .doc-title { font-size: 21px; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <aside class="side">
+    <div class="brand"><b>QiguanUI</b><span>文档</span></div>
+    <p class="side-meta">4 份文档 · 共 752 行</p>
+    <a class="nav-item" href="#readme"><span class="nav-title">项目总览</span><span class="nav-blurb">技术栈、目录结构、快速开始</span></a><a class="nav-item" href="#tokens"><span class="nav-title">Token 契约</span><span class="nav-blurb">颜色与排版系统的权威说明</span></a><a class="nav-item" href="#components"><span class="nav-title">组件规范</span><span class="nav-blurb">怎么新增、怎么改动组件</span></a><a class="nav-item" href="#contributing"><span class="nav-title">参与开发</span><span class="nav-blurb">环境、命令、红线、投产前待办</span></a>
+  </aside>
+  <main class="main">
+    <section id="readme"><div class="doc-head"><h1 class="doc-title">项目总览</h1><p class="doc-blurb">技术栈、目录结构、快速开始</p><code class="doc-path">README.md</code></div><div class="doc-body"><h1>QiguanUI</h1>
+<p>自有的设计系统与前端应用。组件、样式、文档都在本仓库内，
+不依赖任何外部组件库、账号或会员。</p>
+<h2>技术栈</h2>
+<table>
+<thead>
+<tr>
+<th>层</th>
+<th>选型</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>框架</td>
+<td>Next.js 16.3.5（App Router + Turbopack）</td>
+</tr>
+<tr>
+<td>UI 运行时</td>
+<td>React 19.2.8</td>
+</tr>
+<tr>
+<td>样式</td>
+<td>Tailwind CSS v4（CSS-first 配置，无 <code>tailwind.config</code>）</td>
+</tr>
+<tr>
+<td>类型</td>
+<td>TypeScript 5.9.3</td>
+</tr>
+<tr>
+<td>无障碍原语</td>
+<td>react-aria-components</td>
+</tr>
+<tr>
+<td>图表 / 表格 / 动效</td>
+<td>Recharts · TanStack Table · Motion</td>
+</tr>
+<tr>
+<td>图标</td>
+<td>Remix Icon</td>
+</tr>
+</tbody>
+</table>
+<p>依赖版本已全部锁定为精确版本（<code>package.json</code> 中无 <code>^</code>），见 <code>CONTRIBUTING.md</code>。</p>
+<h2>快速开始</h2>
+<pre><code class="language-bash">nvm use        # Node 22（读取 .nvmrc）
+npm ci         # 严格按 package-lock.json 安装
+npm run dev    # → http://localhost:3000
+</code></pre>
+<p>其他命令：</p>
+<pre><code class="language-bash">npm run build        # 生产构建
+npm run start        # 跑构建产物
+npm run lint         # ESLint
+npx tsc --noEmit     # 类型检查
+</code></pre>
+<h3>启用 AI 问答</h3>
+<p><code>/ai-chat</code> 的对话接口需要你自己的模型 Key，写在根目录 <code>.env.local</code>：</p>
+<pre><code class="language-bash">AI_API_KEY=sk-ant-...      # 按 Key 前缀自动识别服务商
+</code></pre>
+<p>也支持显式指定服务商（<code>AI_PROVIDER=mistral</code>）与自建端点
+（<code>AI_BASE_URL=http://localhost:11434/v1</code> + <code>CHAT_MODEL=llama3.2</code>）。
+<strong>没有配置 Key 时页面会显示配置指引，不会假装能对话。</strong>
+Key 只在服务端读取，不会被打进前端产物。完整规则见 <code>app/api/chat/route.ts</code> 顶部注释。</p>
+<h2>项目结构</h2>
+<pre><code>app/
+  layout.tsx            根布局（挂载 Inter 字体变量 + 全局样式）
+  page.tsx              首页 —— 风控管理控制台
+  ai-chat/page.tsx      AI 问答页（整屏对话，布局由 AgentChat 提供）
+  api/chat/route.ts     对话接口（自带模型 Key，流式返回）
+components/
+  base/                 26 个目录，原子组件（无业务含义）
+  application/          9 个目录，组合组件与页面区块
+    agent-chat/         AI 问答：主界面 / 历史栏 / 消息 / 输入器
+    agent-thinking/     AI 问答：思考中指示器
+    composer-loader/    输入框动效容器（agent-composer 依赖它）
+    app-shell/          页面框架、侧边栏导航定义
+    dashboard/          侧边栏、团队与用户菜单、KPI 卡片
+    data-table/         客户表格（含按姓名生成的头像底色）
+    settings/           设置弹窗
+    notification-center/ 通知
+    theme/              明暗主题切换
+styles/
+  globals.css           唯一样式入口（904 行）
+  theme.css             全部颜色 token（906 行）
+  typography.css        排版工具类（257 行）
+  fonts.css             TCloudNumber 数字字体
+docs/                   token 契约与组件规范
+utils/                  cx（tailwind-merge 封装）等工具
+</code></pre>
+<p>当前路由：<code>/</code>、<code>/ai-chat</code>、<code>/api/chat</code>。</p>
+<h2>设计系统</h2>
+<p>QiguanUI 是 <strong>token 驱动</strong>的：组件的 <code>.tsx</code> 里不出现任何颜色字面量，
+颜色全部引用语义 token。因此改 token 即可整体换肤，不必碰组件。</p>
+<ul>
+<li><strong>颜色</strong>：906 行的 <code>theme.css</code> 分四层 —— <code>@theme</code>（34 个基础色）→
+  <code>:root</code>（176 个浅色语义 token）→ <code>.dark</code>（146 个深色映射）→
+  <code>@theme inline</code>（168 个工具类再导出）。</li>
+<li><strong>换肤</strong>：CTA 色相由 11 个 <code>--color-accent-*</code> 变量决定，
+  覆盖即整系统重新着色。</li>
+<li><strong>暗色</strong>：由 <code>.dark</code> 类切换同名 token 自动完成，不写 <code>dark:</code> 覆盖。</li>
+<li><strong>排版</strong>：合成工具类一次设定字号 + 行高 + 字距 + 字重
+  （如 <code>text-body-medium</code>），不手工拼装。</li>
+<li><strong>数字</strong>：<code>font-tcloud</code> 用 TCloudNumber 渲染数字并开启等宽数字，
+  保证数字列对齐。</li>
+</ul>
+<h2>文档</h2>
+<table>
+<thead>
+<tr>
+<th>文档</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="#tokens"><code>docs/TOKENS.md</code></a></td>
+<td>token 契约：四层结构、命名规则、新增 token 的完整步骤</td>
+</tr>
+<tr>
+<td><a href="#components"><code>docs/COMPONENTS.md</code></a></td>
+<td>组件规范：目录划分、导出与注释惯例、新增/修改组件流程</td>
+</tr>
+<tr>
+<td><a href="#contributing"><code>CONTRIBUTING.md</code></a></td>
+<td>环境、命令、提交约定、红线、投产前待办</td>
+</tr>
+<tr>
+<td><a href="#not-included"><code>AGENTS.md</code></a></td>
+<td>写 UI 代码时始终适用的项目规则</td>
+</tr>
+</tbody>
+</table>
+<h2>说明</h2>
+<p>本仓库是从产品演示模板改造而来的自有资产，因此含有一批面向展示的
+占位内容（虚构域名、邮箱、示例文件名等）。
+<code>CONTRIBUTING.md</code> 第 8 节列出了完整清单与处理原则。</p>
+<p>仓库内没有 LICENSE 文件。「私有资产」指你可以自主修改与使用，
+不等于拥有原始设计的著作权；若要对外分发，需先厘清模板来源的授权条款。</p></div></section><section id="tokens"><div class="doc-head"><h1 class="doc-title">Token 契约</h1><p class="doc-blurb">颜色与排版系统的权威说明</p><code class="doc-path">docs/TOKENS.md</code></div><div class="doc-body"><h1>Token 契约</h1>
+<p>这份文档是 QiguanUI 颜色与排版系统的<strong>唯一权威说明</strong>。改动样式前先读这里。</p>
+<p>QiguanUI 是 token 驱动的设计系统：组件的 <code>.tsx</code> 源码里<strong>不出现任何颜色字面量</strong>，
+所有颜色都引用语义 token。因此改 token 就能整体换肤，不用碰组件。</p>
+<hr />
+<h2>1. 样式文件结构与加载链</h2>
+<pre><code>app/layout.tsx
+  └─ import &quot;@/styles/globals.css&quot;
+       ├─ @import &quot;tailwindcss&quot;        Tailwind v4 本体
+       ├─ @import &quot;./theme.css&quot;        颜色 token（906 行）
+       ├─ @import &quot;./typography.css&quot;   排版工具类（257 行）
+       └─ @import &quot;./fonts.css&quot;        本地字体（31 行）
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>文件</th>
+<th>行数</th>
+<th>职责</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>styles/globals.css</code></td>
+<td>904</td>
+<td>入口与编排：暗色变体定义、reset/base、阴影、玻璃拟态、滚动条等全局层</td>
+</tr>
+<tr>
+<td><code>styles/theme.css</code></td>
+<td>906</td>
+<td>全部颜色 token：基础色 → 语义色 → 暗色映射 → 工具类再导出</td>
+</tr>
+<tr>
+<td><code>styles/typography.css</code></td>
+<td>257</td>
+<td>字号/行高/字距/字重四合一排版工具类</td>
+</tr>
+<tr>
+<td><code>styles/fonts.css</code></td>
+<td>31</td>
+<td><code>TCloudNumber</code> 数字字体 + <code>font-tcloud</code> 工具类</td>
+</tr>
+</tbody>
+</table>
+<p><strong>唯一的样式入口是 <code>styles/globals.css</code>。</strong> 不要在组件里 <code>import</code> 其他 CSS 文件。</p>
+<hr />
+<h2>2. theme.css 的四层结构</h2>
+<p>按 Tailwind v4 期望的方式分层，顺序不可颠倒：</p>
+<table>
+<thead>
+<tr>
+<th>层</th>
+<th>位置</th>
+<th>token 数</th>
+<th>作用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>@theme { }</code></td>
+<td>13–132 行</td>
+<td>34</td>
+<td><strong>基础色</strong>（primitives）+ accent 色阶。在此声明后自动生成 Tailwind 工具类</td>
+</tr>
+<tr>
+<td><code>:root { }</code></td>
+<td>161–401 行</td>
+<td>176</td>
+<td><strong>语义 token（浅色）</strong>，值引用 primitives</td>
+</tr>
+<tr>
+<td><code>.dark { }</code></td>
+<td>403–595 行</td>
+<td>146</td>
+<td><strong>语义 token（深色）</strong>，同名的覆盖值</td>
+</tr>
+<tr>
+<td><code>.dark[data-accent] { }</code></td>
+<td>603–605 行</td>
+<td>1</td>
+<td>非默认 accent 时的新品标记修正</td>
+</tr>
+<tr>
+<td><code>@theme inline { }</code></td>
+<td>607–782 行</td>
+<td>168</td>
+<td><strong>把语义 token 再导出成工具类</strong></td>
+</tr>
+</tbody>
+</table>
+<h3>为什么最后一层要用 <code>@theme inline</code></h3>
+<p><code>inline</code> 让 Tailwind 读取变量的<strong>当前计算值</strong>，而不是在构建时把值内联进去。
+这就是浅色↔深色切换无需重新构建的原因。<strong>新增语义 token 必须同时在这三层登记</strong>
+（<code>:root</code> / <code>.dark</code> / <code>@theme inline</code>），漏一层就会出现「浅色正常、深色不变」或
+「变量有值但类名不存在」的问题。</p>
+<hr />
+<h2>3. 硬规则</h2>
+<h3>3.1 只用语义 token，禁止裸色</h3>
+<pre><code class="language-tsx">// ❌ 禁止
+&lt;div className=&quot;bg-white text-gray-500 border-neutral-200&quot; /&gt;
+&lt;div style={{ color: &quot;#1677ff&quot; }} /&gt;
+&lt;div className=&quot;text-blue-500 dark:text-blue-400&quot; /&gt;
+
+// ✅ 正确
+&lt;div className=&quot;bg-background-primary-default text-text-secondary border-border-button-default&quot; /&gt;
+</code></pre>
+<p>写裸色会同时破坏三件事：换肤失效、暗色模式失效、色觉可访问性无法统一校准。</p>
+<h3>3.2 暗色不写 <code>dark:</code> 覆盖</h3>
+<p>暗色由 <code>.dark</code> 类切换同名 token 自动完成。定义在 <code>globals.css</code> 第 18 行：</p>
+<pre><code class="language-css">@custom-variant dark (&amp;:where(.dark, .dark *));
+</code></pre>
+<p>如果某个 token 在暗色下不协调，<strong>换一个 token，不要写颜色字面量</strong>。</p>
+<hr />
+<h2>4. 语义 token 命名规则</h2>
+<pre><code>--color-{域}-{角色}-{状态}
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>域</th>
+<th>用途</th>
+<th>例子</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>foreground-*</code></td>
+<td>图标与反白内容</td>
+<td><code>--color-foreground-icon-primary</code>、<code>--color-foreground-icon-quaternary</code></td>
+</tr>
+<tr>
+<td><code>text-*</code></td>
+<td>文字</td>
+<td><code>--color-text-primary</code>、<code>--color-text-secondary</code>、<code>--color-text-tertiary</code>、<code>--color-text-placeholder</code>、<code>--color-text-error-primary</code></td>
+</tr>
+<tr>
+<td><code>background-*</code></td>
+<td>面</td>
+<td><code>--color-background-full</code>（页面底）、<code>--color-background-primary-default</code>、<code>--color-background-secondary-default</code> / <code>-hover</code>、<code>--color-background-tertiary-default</code></td>
+</tr>
+<tr>
+<td><code>border-*</code></td>
+<td>描边</td>
+<td><code>--color-border-button-default</code> / <code>-hover</code>、<code>--color-border-table</code>、<code>--color-border-error-default</code></td>
+</tr>
+<tr>
+<td><code>separator-*</code></td>
+<td>发丝线</td>
+<td><code>--color-separator-border</code></td>
+</tr>
+<tr>
+<td><code>chart-*</code></td>
+<td>图表</td>
+<td><code>--color-chart-1</code> … <code>--color-chart-5</code>（含 <code>-active</code>）</td>
+</tr>
+<tr>
+<td>组件专属</td>
+<td>局部语义</td>
+<td>如 <code>--color-badge-new-background</code>、<code>--color-table-status-*</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong>状态后缀</strong>：<code>default</code> / <code>hover</code> / <code>active</code> / <code>disabled</code> / <code>selected</code> / <code>focus</code>。
+一个 token 只表达<strong>一个</strong>语义位置，不要用同一个 token 兼顾两种场景。</p>
+<h3>领域 token 与数据 token 要分开</h3>
+<p>设计上有一条明确的分界：</p>
+<ul>
+<li><strong>交互色</strong>（主按钮、选中态、焦点环、勾选/单选/开关/滑块/页签）引用 <code>accent-*</code>。</li>
+<li><strong>数据色</strong>（图表、状态 chip、日历事件、信息类通知）引用 <code>blue-*</code> 等 primitives。</li>
+</ul>
+<p>这样换 accent 时只有交互面变色，数据可视化不会被意外改色。</p>
+<hr />
+<h2>5. accent 换肤契约</h2>
+<p>CTA 色相由 <strong>11 个变量</strong>决定，位于 <code>theme.css</code> 的 <code>@theme</code> 块：</p>
+<pre><code class="language-css">--color-accent-50:  var(--color-blue-50);
+--color-accent-100: var(--color-blue-100);
+/* … 一直到 … */
+--color-accent-950: var(--color-blue-950);
+</code></pre>
+<p>默认指向 <code>blue-*</code> primitives。<strong>在引入本文件的宿主项目里覆盖这 11 个变量即可整体换色</strong>，
+不需要改任何组件。</p>
+<blockquote>
+<p>注意：本仓库内<strong>没有</strong> <code>components/application/theme/accent.ts</code> 这个运行时换肤引擎
+（上游模板曾引用它，本仓库未包含）。当前换肤方式就是覆盖这 11 个变量。
+若确实需要运行时动态换肤，需自行实现一个写入 <code>--color-accent-*</code> 的模块，
+并由它负责设置 <code>data-accent</code> 属性。</p>
+</blockquote>
+<hr />
+<h2>6. 排版契约</h2>
+<p><code>typography.css</code> 用 <code>@theme</code> 注册 <code>--text-*</code>，Tailwind 生成 <code>text-{name}</code> 工具类，
+<strong>一次同时设定字号 + 行高 + 字距 + 字重</strong>。</p>
+<p>命名规则：<code>{family}-{weight}</code>，小写连字符。</p>
+<pre><code>text-large-title-regular   text-title-1-medium     text-title-2-medium
+text-title-3-semibold      text-headline-medium    text-body-medium
+text-body-regular         text-body-2-*           text-caption-1-semibold
+text-caption-2-bold        …
+</code></pre>
+<p><strong>字重映射</strong>（与 Figma 变量 <code>font/weight/*</code> 一致）：Regular 400 / Medium 500 / Semibold 600 / Bold 700。</p>
+<p><strong>字体家族</strong>：全阶梯用 Inter。Figma 导出把 Large Title / Regular 标为「Inter Display」，
+这里统一映射到 Inter（Inter 自带 optical-size 可变轴）。若日后确实需要真正的 Inter Display，
+在此处记录变更。</p>
+<pre><code class="language-tsx">// ❌ 禁止手动拼装排版
+&lt;span className=&quot;text-sm font-medium leading-5 tracking-tight&quot; /&gt;
+
+// ✅ 用合成工具类
+&lt;span className=&quot;text-body-medium&quot; /&gt;
+</code></pre>
+<h3>数字字体</h3>
+<p><code>fonts.css</code> 定义 <code>TCloudNumber</code>（本地托管 3 个字重）与 <code>@utility font-tcloud</code>：
+数字、货币符号、百分号走 TCloudNumber，中文与字母自动回退到主题正文字体，
+并开启 <code>tnum</code> 等宽数字，保证数字列对齐。</p>
+<pre><code class="language-tsx">&lt;span className=&quot;font-tcloud&quot;&gt;1,284,930&lt;/span&gt;
+</code></pre>
+<hr />
+<h2>7. 新增一个语义 token 的完整步骤</h2>
+<p>以「新增 <code>--color-panel-alert-background</code>」为例：</p>
+<ol>
+<li><strong>定语义</strong>：确认它表达的是新的语义位置，而不是已有 token 的另一种用法。能用已有 token 就不要新增。</li>
+<li><strong>浅色值</strong> → <code>theme.css</code> 的 <code>:root { }</code>（161–401 行区间内）：
+   <code>css
+   --color-panel-alert-background: var(--color-red-50);</code></li>
+<li><strong>深色值</strong> → <code>.dark { }</code>（403–595 行区间内）：
+   <code>css
+   --color-panel-alert-background: var(--color-red-950);</code></li>
+<li><strong>登记工具类</strong> → <code>@theme inline { }</code>（607–782 行区间内）：
+   <code>css
+   --color-panel-alert-background: var(--color-panel-alert-background);</code>
+   右值必须写变量本身，不要写具体颜色 —— 这样深层级才能生效。</li>
+<li><strong>验证</strong>：浅色 / 深色各截一张图；确认 <code>npm run build</code> 通过；确认组件里没有裸色。</li>
+</ol>
+<p><strong>自检清单</strong></p>
+<ul>
+<li>[ ] <code>:root</code> / <code>.dark</code> / <code>@theme inline</code> 三处都登记了</li>
+<li>[ ] 值引用 primitive（<code>var(--color-*)</code>）而不是手写 hex</li>
+<li>[ ] 没有和已有 token 语义重叠</li>
+<li>[ ] 暗色下已目视确认，不是靠猜</li>
+</ul>
+<hr />
+<h2>8. 已知边界</h2>
+<ul>
+<li><strong><code>font-tcloud</code> 的中文回退</strong>：TCloudNumber 只含数字与基础标点，中文字形来自系统回退字体，
+  因此同一行里数字和中文字重观感可能不一致。数字密集的看板场景可接受，正文场景慎用。</li>
+<li><strong><code>@theme inline</code> 漏登记</strong>：症状是「变量确实改了，但 Tailwind 类名不生效」，
+  排查第一站就是这一层。</li>
+<li><strong><code>data-accent</code> 机制未闭环</strong>：<code>.dark[data-accent]</code> 的样式已就位，但本仓库没有设置该属性的代码。
+  等于一条预留但未启用的分支。</li>
+</ul></div></section><section id="components"><div class="doc-head"><h1 class="doc-title">组件规范</h1><p class="doc-blurb">怎么新增、怎么改动组件</p><code class="doc-path">docs/COMPONENTS.md</code></div><div class="doc-body"><h1>组件规范</h1>
+<p>QiguanUI 的组件是<strong>本仓库自有的源码</strong>，不是对 npm 包的引用。
+没有 <code>boardui</code> 之类的上游依赖，<code>package.json</code> 里也没有对应的包。
+所有组件的增删改都在 <code>components/</code> 里直接进行，不依赖任何官方库、账号或会员。</p>
+<hr />
+<h2>1. 目录结构</h2>
+<pre><code>components/
+├─ base/           26 个目录 —— 原子组件，无业务含义
+│   buttons/  badges/  input/  select/  checkbox/  radio/  switch/
+│   slider/  tabs/  table/  dropdown/  tooltip/  avatar/  kbd/  …
+└─ application/    9 个目录 —— 组合组件与页面级区块，带业务语境
+    agent-chat/          AI 问答：主界面 / 历史栏 / 消息 / 输入器
+    agent-thinking/      AI 问答：思考中指示器
+    composer-loader/     输入框动效容器（agent-composer 依赖）
+    app-shell/           页面框架、侧边栏导航定义
+    dashboard/           侧边栏、团队与用户菜单、KPI 卡片
+    data-table/          客户表格（含按姓名生成的头像底色）
+    settings/            设置弹窗
+    notification-center/ 通知
+    theme/               明暗主题切换
+</code></pre>
+<p>共 66 个 <code>.ts</code> / <code>.tsx</code> 文件（其中 50 个被入口引用，16 个是保留的积木，
+见第 8 节）。</p>
+<p><strong>划分标准</strong></p>
+<table>
+<thead>
+<tr>
+<th>放哪</th>
+<th>判据</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>components/base/</code></td>
+<td>换到任何产品里都能用，不含业务名词</td>
+</tr>
+<tr>
+<td><code>components/application/</code></td>
+<td>绑定本产品的信息架构（如「风控看板」「对话历史栏」）</td>
+</tr>
+</tbody>
+</table>
+<p>判断不了就放 <code>base/</code> —— 想清楚业务耦合点再往上提。</p>
+<p><strong>一个目录 = 一个组件族，一个文件 = 一个变体。</strong>
+例：<code>components/base/buttons/</code> 下有 <code>button.tsx</code> / <code>icon-button.tsx</code> /
+<code>link-button.tsx</code> / <code>close-button.tsx</code> / <code>button-group.tsx</code>。</p>
+<hr />
+<h2>2. 导入约定</h2>
+<p>路径别名 <code>@/*</code> → 项目根（<code>tsconfig.json</code> 第 22 行：<code>"@/*": ["./*"]</code>）。</p>
+<pre><code class="language-tsx">import { Button } from &quot;@/components/base/buttons/button&quot;;
+import { cx } from &quot;@/utils/cx&quot;;
+</code></pre>
+<p><strong>没有桶文件（<code>index.ts</code>）</strong>，导入必须指向具体文件。这是刻意的：文件即 API，
+避免一层隐式重导出，也让删组件时能一眼看出谁在用。</p>
+<hr />
+<h2>3. 组件写法</h2>
+<h3>3.1 导出</h3>
+<p>只用<strong>具名导出</strong>，不用 <code>export default</code>。
+Props 用 <code>export interface {Name}Props</code> 单独导出，便于消费方复用类型。</p>
+<pre><code class="language-tsx">export interface ButtonProps extends Omit&lt;ButtonHTMLAttributes&lt;HTMLButtonElement&gt;, &quot;children&quot;&gt; {
+  variant?: ButtonVariant;
+  size?: ButtonSize;
+  leadingIcon?: IconComponent;
+}
+
+export function Button({ variant = &quot;primary&quot;, size = &quot;medium&quot;, ...rest }: ButtonProps) {
+  // …
+}
+
+/** 变体类名表同时导出，供外部组合复用 */
+export const buttonStyles = styles;
+</code></pre>
+<p>变体较多时用 <code>cx()</code> + <code>sortCx()</code>（<code>@/utils/cx</code>）组织类名表，不要在 JSX 里堆三元表达式。</p>
+<pre><code class="language-tsx">import { cx, sortCx } from &quot;@/utils/cx&quot;;
+
+const styles = sortCx({
+  base: &quot;inline-flex items-center justify-center rounded-xl outline-none&quot;,
+  variant: {
+    primary: &quot;bg-button-primary text-text-white&quot;,
+    secondary: &quot;border border-border-button-default text-text-primary&quot;,
+  },
+  size: { medium: &quot;h-9 px-3&quot;, small: &quot;h-8 px-2&quot; },
+});
+
+return &lt;button className={cx(styles.base, styles.variant[variant], styles.size[size])} {...rest} /&gt;;
+</code></pre>
+<p><code>cx</code> 本质是 <code>tailwind-merge</code>（<code>utils/cx.ts</code> 第 47 行 <code>export const cx = twMerge</code>），
+已配置识别 QiguanUI 的合成排版类，所以 <code>cx("text-body-medium", "text-title-3-semibold")</code>
+能正确后者覆盖前者。<strong>不要用字符串拼接或裸 <code>clsx</code>。</strong></p>
+<h3>3.2 文件头注释</h3>
+<p>每个组件文件开头都要有块注释，说明<strong>设计来源与关键尺寸</strong>。这是本项目的既有惯例，务必延续：</p>
+<pre><code class="language-tsx">/**
+ * Figma source: Qiguan UI → Buttons (node 3656:13819).
+ *
+ * Variant matrix from Figma:
+ *   Type  = Primary | Secondary | Ghost | Danger
+ *   Size  = Medium  | Small | Xs
+ *   State = Default | Hover | Active | Disabled   (CSS pseudo)
+ *
+ * Sizing (1:1 with Figma):
+ *              Medium          Small           Xs
+ *   container  h=36, p=8, r=10 h=32, px=8 py=6 h=24, px=8, r=4
+ *   text       Body 1/Medium   Body 1/Medium   Caption 1/Semibold
+ */
+</code></pre>
+<p>要求：写清 Figma 节点号、变体矩阵、尺寸对照表。
+<strong>「为什么是这个数」比「这个数是多少」更重要</strong> —— 把从 Figma 折算的规则写出来，
+后人改动时才知道能不能动。</p>
+<h3>3.3 图标</h3>
+<p>统一用 <code>@remixicon/react</code>，<strong>传组件引用而非渲染好的元素</strong>（由组件内部控制尺寸）：</p>
+<pre><code class="language-tsx">// ✅
+&lt;Button leadingIcon={RiAddLine} aria-label=&quot;新增&quot; /&gt;
+// ❌ 消费方会传错尺寸
+&lt;Button leadingIcon={&lt;RiAddLine /&gt;} /&gt;
+</code></pre>
+<h3>3.4 表单控件</h3>
+<p>表单类组件建立在 <code>react-aria-components</code> 之上。
+<strong>扩展已有的表单组件，不要直接用裸 <code>&lt;input&gt;</code> / <code>&lt;select&gt;</code></strong> —— 无障碍语义、
+键盘交互、焦点管理都在这一层，绕过它会丢掉这些能力。</p>
+<h3>3.5 焦点态</h3>
+<p>统一写法，不要自造：</p>
+<pre><code class="language-tsx">className=&quot;outline-none focus-visible:ring-2 focus-visible:ring-border-focus-ring&quot;
+</code></pre>
+<hr />
+<h2>4. 颜色与排版：引用 token，不写字面量</h2>
+<pre><code class="language-tsx">// ❌
+&lt;div className=&quot;bg-white text-gray-500&quot; /&gt;
+&lt;div style={{ background: &quot;#1677ff&quot; }} /&gt;
+&lt;div className=&quot;bg-blue-500 dark:bg-blue-900&quot; /&gt;
+
+// ✅
+&lt;div className=&quot;bg-background-primary-default text-text-secondary&quot; /&gt;
+</code></pre>
+<p>暗色模式由 <code>.dark</code> 类自动切换同名 token，不需要写 <code>dark:</code> 覆盖。
+排版用合成工具类（<code>text-body-medium</code> 这类），不要拼 <code>text-sm font-medium leading-5</code>。</p>
+<p><strong>完整 token 清单与新增流程见 <a href="#tokens"><code>docs/TOKENS.md</code></a>。</strong></p>
+<hr />
+<h2>5. 新增一个组件</h2>
+<ol>
+<li><strong>先找现成的</strong>。扫 <code>components/base/</code> 与 <code>components/application/</code>，
+   多数需求是已有组件的变体，而不是新组件。</li>
+<li><strong>定位置</strong>：无业务含义 → <code>base/</code>；带业务语境 → <code>application/</code>。</li>
+<li><strong>建文件</strong>：<code>components/{base|application}/{族名}/{组件名}.tsx</code>。</li>
+<li><strong>写文件头注释</strong>：设计来源、变体矩阵、尺寸对照。</li>
+<li><strong>只用语义 token</strong>，不给颜色字面量。</li>
+<li><strong>具名导出</strong> Props 与组件。</li>
+<li><strong>验证</strong>：
+   - 浅色 / 深色各看一遍
+   - 键盘 Tab 走一遍，确认焦点可见、顺序合理
+   - 加 <code>aria-label</code>（纯图标按钮必填）
+   - <code>npx tsc --noEmit</code> 通过
+   - <code>npm run build</code> 通过</li>
+</ol>
+<h2>6. 修改已有组件</h2>
+<ul>
+<li>组件是被多处引用的公共资产，<strong>改之前先搜引用范围</strong>：
+  <code>grep -rn "from \"@/components/base/buttons/button\"" components app</code></li>
+<li>加可选 prop 是安全改动；改默认值、改类名、删 prop 都会影响所有调用方，
+  属于破坏性变更，要按第 7 节走。</li>
+<li>改完更新文件头注释 —— 注释和实现不一致比没有注释更糟。</li>
+</ul>
+<h2>7. 破坏性变更</h2>
+<p>改公共组件的默认行为时：</p>
+<ol>
+<li>在提交信息里写明<strong>影响面</strong>（哪些调用方会变）。</li>
+<li>若无把握，先加新 prop 走一个版本，再迁移调用方，最后删旧 prop。</li>
+<li>提交前跑 <code>npx tsc --noEmit</code> —— 类型系统是这里唯一的自动化护栏，
+   删 prop 会让所有非法调用点立刻编译失败，这就是它该起的作用。</li>
+</ol>
+<hr />
+<h2>8. 已知边界</h2>
+<ul>
+<li><strong>没有测试</strong>。本项目当前零测试文件，正确性靠 TypeScript 类型检查 + 人工验证。
+  改公共组件时这条是最大风险，请务必手动走一遍第 5 节第 7 步的清单。</li>
+<li><strong>没有 Storybook 或组件预览入口</strong>。看组件效果的方式是把它临时挂到
+  <code>app/page.tsx</code> 上，没有独立的组件文档站。</li>
+<li><strong>16 个组件当前未被任何入口引用</strong>（radio、slider、tabs、textarea、
+  carousel、social-button×3、divider、notification、announcement、
+  input-otp、button-group、link-button 共 14 个原子组件，加上看板的
+  <code>orders-chart-card</code> / <code>revenue-chart-card</code>）。
+  它们<strong>是刻意保留的搭建积木</strong>，不是遗留垃圾——两个入口现在共引用 50 个组件，
+  要搭新页面时直接用这些即可。</li>
+<li><strong><code>components/application/app-shell/</code> 是页面外壳</strong>，含较多面向展示的文案
+  （团队名、示例通知数据等）。<code>CONTRIBUTING.md</code> 的「投产前待办」列了完整清单。</li>
+<li><strong>上游的演示页已删除</strong>（登录/注册页、组件目录页、文档预览页、hero-rays 光效），
+  它们是假域名（<code>qiguanui.com</code>）、假邮箱、假 PDF 下载的集中来源。需要参考时从
+  git 历史取：<code>git show bcedda4^:components/application/auth/auth-card.tsx</code></li>
+<li>⚠️ <strong>曾发生一次误删，注意区分「没人用」和「还没接线」</strong>。第一轮清理时，
+  <code>agent-chat/</code>、<code>agent-thinking/</code>、<code>composer-loader/</code> 因为没有路由指向它们，
+  被可达性分析判为死代码删除；随后新增 AI 问答页时需要它们，只能从 git 恢复。
+  结论：<strong>删除「整块无入口的功能」前，先确认它不是一个尚未接线但计划要用的功能。</strong>
+  可达性只能证明「当前没人用」。删掉一批文件后也请立即跑 <code>npx tsc --noEmit</code>——
+  本次残留的 <code>composer-loader</code> 依赖就是靠它发现的。</li>
+</ul></div></section><section id="contributing"><div class="doc-head"><h1 class="doc-title">参与开发</h1><p class="doc-blurb">环境、命令、红线、投产前待办</p><code class="doc-path">CONTRIBUTING.md</code></div><div class="doc-body"><h1>参与开发</h1>
+<p>QiguanUI 是本仓库自有的设计系统与前端资产。
+组件、样式、文档都在仓库内，改代码不需要任何外部账号、授权或会员。</p>
+<hr />
+<h2>1. 环境要求</h2>
+<table>
+<thead>
+<tr>
+<th>项</th>
+<th>要求</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Node</td>
+<td><code>&gt;=20.9.0</code></td>
+<td>Next 16 的下限；见 <code>package.json</code> 的 <code>engines</code> 与 <code>.nvmrc</code>（22）</td>
+</tr>
+<tr>
+<td>npm</td>
+<td>10.x</td>
+<td>锁定文件是 <code>package-lock.json</code>（lockfileVersion 3）</td>
+</tr>
+</tbody>
+</table>
+<pre><code class="language-bash">nvm use          # 读取 .nvmrc → Node 22
+npm ci           # 严格按 package-lock.json 安装，不用 npm install
+</code></pre>
+<p><strong>必须用 <code>npm ci</code> 而不是 <code>npm install</code>。</strong> 依赖已全部锁定为精确版本
+（<code>package.json</code> 里没有 <code>^</code>），<code>npm ci</code> 才能保证任何机器装出同一棵树。</p>
+<hr />
+<h2>2. 常用命令</h2>
+<pre><code class="language-bash">npm run dev      # 开发服务器 → http://localhost:3000
+npm run build    # 生产构建
+npm run start    # 跑生产构建产物
+npm run lint     # ESLint
+npx tsc --noEmit # 类型检查（无独立 npm script，直接调用）
+</code></pre>
+<p>当前唯一的页面路由是 <code>/</code>（<code>app/page.tsx</code>），另有 <code>/api/chat</code> 接口。</p>
+<blockquote>
+<p>本机若设置了 <code>HTTP_PROXY</code>，<code>curl localhost:3000</code> 会被代理拦掉并返回 502。
+验证服务是否正常时加 <code>--noproxy '*'</code>。</p>
+</blockquote>
+<hr />
+<h2>3. 代码规范</h2>
+<p>分三块，各自有详细文档：</p>
+<table>
+<thead>
+<tr>
+<th>主题</th>
+<th>文档</th>
+<th>一句话规则</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>颜色与排版 token</td>
+<td><a href="#tokens"><code>docs/TOKENS.md</code></a></td>
+<td>只用语义 token，禁止颜色字面量</td>
+</tr>
+<tr>
+<td>组件写法</td>
+<td><a href="#components"><code>docs/COMPONENTS.md</code></a></td>
+<td>沿用既有组件的导出/注释/类名组织方式</td>
+</tr>
+<tr>
+<td>项目规则总览</td>
+<td><a href="#not-included"><code>AGENTS.md</code></a></td>
+<td>写 UI 代码时始终适用</td>
+</tr>
+</tbody>
+</table>
+<h3>硬性红线</h3>
+<ol>
+<li><strong>不写颜色字面量</strong>。<code>bg-white</code> / <code>text-gray-500</code> / <code>#1677ff</code> 一律禁止，
+   改写语义 token。这条同时决定换肤、暗色模式、可访问性能不能工作。</li>
+<li><strong>不写 <code>dark:</code> 颜色覆盖</strong>。暗色靠同名 token 自动切换。</li>
+<li><strong>不拼排版类</strong>。用 <code>text-body-medium</code> 这类合成类，不要 <code>text-sm font-medium leading-5</code>。</li>
+<li><strong>用 <code>cx()</code></strong>（<code>@/utils/cx</code>），不用字符串拼接或裸 <code>clsx</code>。</li>
+<li><strong>图标传组件引用</strong>：<code>leadingIcon={RiAddLine}</code>，不传 <code>&lt;RiAddLine /&gt;</code>。</li>
+<li><strong>表单控件基于 <code>react-aria-components</code></strong>，不用裸 <code>&lt;input&gt;</code> / <code>&lt;select&gt;</code>。</li>
+<li><strong>提交前 <code>npx tsc --noEmit</code> 必须零错误</strong>。本项目没有测试，
+   类型检查是唯一的自动化护栏，不能跳过。</li>
+</ol>
+<hr />
+<h2>4. 提交约定</h2>
+<p>提交信息用中文，格式 <code>&lt;type&gt;: &lt;做了什么&gt;</code>，正文写<strong>为什么</strong>。</p>
+<pre><code>feat: 新增面板预警色 token
+fix: 修正暗色下表格状态 chip 对比度不足
+refactor: 品牌全量改名为 QiguanUI（私有化步骤 C）
+docs: 补 token 契约与组件规范
+chore: 锁定依赖版本，建立可复现基线
+</code></pre>
+<p><code>type</code> 取值：<code>feat</code> / <code>fix</code> / <code>refactor</code> / <code>docs</code> / <code>chore</code> / <code>style</code> / <code>perf</code>。</p>
+<p><strong>正文要写清影响面。</strong> 改公共组件时说明哪些调用方会受影响；
+改 token 时说明涉及哪些层（<code>:root</code> / <code>.dark</code> / <code>@theme inline</code>）。
+本仓库的提交历史是重要的决策记录，请保持可读。</p>
+<p>一次提交只做一件事。品牌改名、依赖锁定、文档补齐应各自独立提交，
+便于日后单独回滚。</p>
+<hr />
+<h2>5. 依赖管理</h2>
+<ul>
+<li><strong>新增依赖前先问：能不能不加。</strong> 组件是源码自有的，多数 UI 需求不需要新包。</li>
+<li>若确实要加，安装后把 <code>package.json</code> 里的版本<strong>改成精确版本</strong>（去掉 <code>^</code>），
+  保持与现有 24 个依赖一致的锁定策略。</li>
+<li>提交时必须同时包含 <code>package.json</code> 与 <code>package-lock.json</code>，两者不允许脱节。</li>
+<li>不要提交 <code>node_modules/</code>（已在 <code>.gitignore</code>）。</li>
+</ul>
+<h2>6. 不要提交的东西</h2>
+<p><code>.gitignore</code> 已覆盖，这里说明原因：</p>
+<table>
+<thead>
+<tr>
+<th>路径</th>
+<th>为什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>node_modules/</code></td>
+<td>用 <code>npm ci</code> 还原</td>
+</tr>
+<tr>
+<td><code>.next/</code></td>
+<td>构建产物</td>
+</tr>
+<tr>
+<td><code>*.bak.*</code></td>
+<td>本地回滚备份，不是源码</td>
+</tr>
+<tr>
+<td><code>*.tsbuildinfo</code></td>
+<td>增量编译缓存</td>
+</tr>
+<tr>
+<td><code>.env*</code></td>
+<td>密钥。API Key 只从服务端环境变量读，绝不进仓库</td>
+</tr>
+</tbody>
+</table>
+<p><code>figma-bridge-mcp/node_modules/</code> 单独忽略 —— 那个 MCP 工具有自己的依赖树。</p>
+<hr />
+<h2>7. 样式改动的验证方法</h2>
+<p>改 token 或组件后，<strong>必须人工看两种模式</strong>，没有自动化测试能替代：</p>
+<ol>
+<li>改 <code>theme.css</code> → 确认浅色与深色<strong>都</strong>正确。只改 <code>:root</code> 不改 <code>.dark</code>
+   是本项目最常见的一类错误。</li>
+<li>改 <code>@theme inline</code> → 确认 Tailwind 类名真的生效
+   （症状：变量值对了但 class 没效果）。</li>
+<li>改排版 → 确认数字列对齐（<code>font-tcloud</code> 开启等宽数字）。</li>
+<li>键盘 Tab 走一遍新改动的交互元素。</li>
+</ol>
+<hr />
+<h2>8. 投产前待办</h2>
+<p>当前仓库是从产品演示模板改造而来的自有资产。
+上游的营销内容与演示层已在 2026-09-16 集中清理，<strong>下面只剩少量待办</strong>。</p>
+<h3>已清理（留档，免得日后又从 git 历史里捡回来）</h3>
+<table>
+<thead>
+<tr>
+<th>内容</th>
+<th>处理</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Pro 推广卡片（<code>Get lifetime access to Pro</code>，指向 <code>qiguanui.com/#pricing</code>）</td>
+<td>已删除卡片与配套 4 个文件</td>
+</tr>
+<tr>
+<td>演示页：登录/注册、组件目录、文档预览、hero-rays 光效</td>
+<td>已删除（无路由、永远渲染不到）</td>
+</tr>
+<tr>
+<td>设置里的「当前套餐 Ultra ¥149/月 / 升级至 Max / Premium 套餐」</td>
+<td>已删除，连带 7.7MB 配套美术图</td>
+</tr>
+<tr>
+<td>占位邮箱 <code>hi@qiguanui.com</code>、上游作者邮箱 <code>hi@mertcan.works</code> 与姓名</td>
+<td>已删除</td>
+</tr>
+<tr>
+<td>侧边栏死链导航项（<code>/dashboard</code>、<code>/components</code>、<code>/login</code>、<code>/signup</code>）</td>
+<td>已删除，标签「对话」修正为「控制台」</td>
+</tr>
+<tr>
+<td>通知演示数据里的上游协作人名（Livia Saris / Aspen Lubin / Mert）</td>
+<td>已改为中性表述</td>
+</tr>
+<tr>
+<td>孤儿静态资源：<code>carousel/</code> 7 张演示图、create-next-app 默认图标 5 个</td>
+<td>已删除</td>
+</tr>
+<tr>
+<td>表格里的 8 张外籍人物头像照片 <code>/avatars/*.webp</code></td>
+<td>已删除，改为「姓名后两字 + 按姓名分配底色」</td>
+</tr>
+<tr>
+<td>对话组件里的上游作者名（Mertcan Esmergul）、<code>Upgrade to Max</code>、跳向已删 <code>/login</code> 的登出项</td>
+<td>已删除（见下节说明）</td>
+</tr>
+</tbody>
+</table>
+<h3>AI 问答页（2026-09-16 新增）</h3>
+<p>侧边栏新增 <strong>AI问答</strong>（<code>/ai-chat</code>），前端组件与后端接口都是仓库内的自有源码：</p>
+<ul>
+<li>页面：<code>app/ai-chat/page.tsx</code>（很薄，整屏布局由 <code>AgentChat</code> 提供，
+  <strong>不要再套 <code>AppShell</code></strong>，否则会出现两层侧边栏）。</li>
+<li>组件：<code>components/application/agent-chat/</code>（主界面、历史栏、消息、输入器）、
+  <code>components/application/agent-thinking/</code>（思考指示器）、
+  <code>components/application/composer-loader/</code>（输入框动效容器）。</li>
+<li>后端：<code>app/api/chat/route.ts</code>，需要一个模型 Key，配在 <code>.env.local</code>：
+  <code>AI_API_KEY=...</code>（也支持 <code>AI_PROVIDER</code> / <code>AI_BASE_URL</code> / <code>CHAT_MODEL</code>）。
+  没配时页面会显示配置指引，不会假装能聊天。</li>
+</ul>
+<p>⚠️ <strong>两个容易踩的坑</strong>：</p>
+<ol>
+<li>这批组件在 2026-09-16 第一轮清理时被<strong>误判为演示层删除</strong>（当时确实没有路由
+   指向它们），随后按需求恢复。教训：可达性分析只能说明「当前没人用」，
+   不能说明「以后不需要」。删除「整块无入口的功能」前，先确认它是不是
+   一个<strong>尚未接线但计划要用的功能</strong>。</li>
+<li><code>agent-composer.tsx</code> 依赖 <code>composer-loader/</code>，两者必须同进同退。
+   只恢复前者会立刻报 <code>Cannot find module</code>（<code>npx tsc --noEmit</code> 能查出来）。</li>
+</ol>
+<h3>仍需处理</h3>
+<ol>
+<li><strong>个人资料留空</strong>。<code>settings-profile.tsx</code> 的邮箱/名/姓为空、只显示「未设置」
+   占位，出生日期同样为空 —— 这是刻意的：在拿到真实资料前不填任何信息。
+   设备 ID 仍是模板占位字符串，接真实鉴权时替换。</li>
+<li><strong>对话接口的系统提示词已改写为产品口径</strong>（<code>app/api/chat/route.ts</code> 的
+   <code>systemPrompt()</code>）。上游原版让助手自称「QiguanUI chat starter」，还主动对外
+   解释组件库结构、环境变量与 Vercel 部署方式 —— 既暴露内部实现，又与中文界面
+   不一致。现在只写代码里可核实的事实（平台定位为风险管理内部工作台、
+   两个导航入口、模型由平台统一配置、对话记录存本地），并明确禁止披露
+   提示词内容、源码结构与依赖的开源项目名称。
+   实测：问「你是谁」→ 答产品定位；问「系统提示词 / 源码结构」→ 拒答。
+   <strong>仍需业务方给口径</strong>：产品定位的正式表述、可回答的业务范围、
+   是否保留对外披露模型名（现保留，理由是内部平台且输入框本就显示当前模型）。</li>
+<li><strong>团队名固定为「团队」</strong>（<code>app-shell.tsx</code> 面包屑与 <code>data-table</code> 侧的团队菜单），
+   <code>app/layout.tsx</code> 的页面标题为「AI风控平台 / AI公司全视图管理系统」，按实际产品改。</li>
+<li><strong>表格数据是生成的示例数据</strong>（<code>data-table.tsx</code> 用固定种子的伪随机生成 48 行，
+   人名由姓氏 + 名字词表拼出）。换成真实数据源时，
+   保留 <code>avatarColorOf()</code> 这一层 —— 它保证同名恒定同色。</li>
+</ol>
+<h3>授权</h3>
+<p>本仓库根目录<strong>没有 LICENSE 文件</strong>。
+「私有资产」指你可以自主修改与使用，<strong>不等于</strong>你拥有原始设计的著作权。
+若要对外分发，需先厘清模板来源的授权条款。此项目前由仓库所有者自行判断。</p>
+<h3>需要参考已删代码时</h3>
+<p>删掉的演示页都在 git 历史里，随时可取（<code>agent-chat</code> 已经恢复到工作区，
+下面是取<strong>其它</strong>已删文件的例子）：</p>
+<pre><code class="language-bash">git show bcedda4^:components/application/docs/component-previews-free.tsx
+git show bcedda4^:components/application/auth/auth-card.tsx
+</code></pre></div></section><section id="not-included"><div class="doc-head"><h1 class="doc-title">未包含在本文档页</h1><p class="doc-blurb">这些文件也在仓库里，但面向的是工具而非人，没渲染进来</p></div><div class="doc-body"><table><thead><tr><th>文件</th><th>说明</th></tr></thead><tbody><tr><td><code>AGENTS.md</code></td><td>写 UI 代码时始终适用的项目规则。内容与 <code>docs/COMPONENTS.md</code> 的红线部分重叠，是给编辑器里的 AI 助手读的。</td></tr><tr><td><code>CLAUDE.md</code></td><td>只有一行 <code>@AGENTS.md</code>，用来让其他工具转去读 AGENTS.md。</td></tr><tr><td><code>.cursor/rules/qiguanui.mdc</code></td><td>AGENTS.md 的 Cursor 规则版本。</td></tr></tbody></table></div></section>
+    <a class="top" href="#">↑ 回到顶部</a>
+  </main>
+</div>
+</body>
+</html>
