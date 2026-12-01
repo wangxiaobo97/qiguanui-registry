@@ -1,0 +1,73 @@
+/*
+ * Table primitive — 与 React 版 `.bui-table` 同一套配方。
+ *
+ * React 版把样式挂在 react-aria 生成的 data-* 属性上（data-hovered /
+ * data-selected / data-focus-visible）。Vue 侧没有那层运行时，所以状态
+ * 由组件自己挂类名：.is-hoverable / .is-selected。
+ *
+ * border-collapse: separate 是「操作列固定右侧」的前提 —— collapse 下
+ * sticky 单元格的背景与边框会画错；border-spacing: 0 让视觉等价，
+ * 代价是 <tr> 上的 border 不再绘制，所以分隔线挂在 <td> 上。
+ */
+.bui-table {
+  @apply w-full text-left;
+  border-collapse: separate;
+  border-spacing: 0;
+}
+
+.bui-table th {
+  @apply px-2.5 py-2.5 text-left align-middle text-body-medium text-text-tertiary whitespace-nowrap outline-none;
+  background-color: var(--color-background-secondary-default);
+  border-top: 1px solid var(--color-separator-border);
+  border-bottom: 1px solid var(--color-separator-border);
+}
+
+.bui-table td {
+  @apply px-2.5 py-2.5 align-middle text-body-medium text-text-primary outline-none;
+  /* 日期、金额这类值不能被挤成两行 —— 窄视口下让表格横向滚动，
+     而不是把 2026-12-31 拆成 2026- / 12-31。 */
+  white-space: nowrap;
+}
+
+.bui-table tbody tr:not(:last-child) > td {
+  border-bottom: 1px solid var(--color-separator-border);
+}
+
+.bui-table tbody tr {
+  @apply transition-colors duration-150;
+  background-color: var(--color-background-primary-default);
+}
+
+.bui-table tbody tr.is-hoverable:hover {
+  background-color: var(--color-background-secondary-hover);
+}
+
+.bui-table tbody tr.is-selected {
+  background-color: var(--color-accent-50);
+}
+
+.bui-table th.is-sortable {
+  cursor: pointer;
+  user-select: none;
+}
+
+.bui-table th.is-sortable:hover {
+  color: var(--color-text-secondary);
+}
+
+.bui-sticky-col {
+  position: sticky;
+  right: 0;
+  z-index: 1;
+  background-color: inherit;
+  border-left: 1px solid var(--color-separator-border);
+}
+
+.bui-sticky-col-head {
+  z-index: 2;
+}
+
+.bui-table.bui-table-sm th,
+.bui-table.bui-table-sm td {
+  @apply px-2.5 py-1.5 text-body-2-medium;
+}

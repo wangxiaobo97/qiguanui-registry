@@ -1,0 +1,20 @@
+@import "tailwindcss";
+@import "./tokens.css";
+@import "./utilities.css";
+@import "./table.css";
+
+@source "../";
+
+@layer base {
+  html {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    margin: 0;
+    background-color: var(--color-background-tertiary-default);
+    color: var(--color-text-primary);
+    font-family: var(--font-sans);
+  }
+}
