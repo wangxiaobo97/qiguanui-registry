@@ -9,6 +9,8 @@ import Chip from "@/components/chip/Chip.vue";
 import Modal from "@/components/modal/Modal.vue";
 import Dropdown from "@/components/dropdown/Dropdown.vue";
 import DropdownItem from "@/components/dropdown/DropdownItem.vue";
+import IconButton from "@/components/button/IconButton.vue";
+import QiIcon from "@/components/icon/QiIcon.vue";
 
 /**
  * 验证页：客户台账。
@@ -52,7 +54,7 @@ const columns: TableColumn[] = [
   { key: "expireAt", label: "到期日", sortable: true, width: "140px" },
   { key: "amount", label: "续约金额", align: "right", sortable: true, width: "140px" },
   { key: "status", label: "状态", width: "120px" },
-  { key: "actions", label: "操作", align: "right", width: "80px", sticky: true },
+  { key: "actions", label: "操作", align: "right", width: "140px", sticky: true },
 ];
 
 const rows = computed(() => {
@@ -147,24 +149,34 @@ function openEdit(row: Customer) {
             </Chip>
           </template>
 
+          <!--
+            操作列照 React 版 RowAction:行列操作：删除、编辑两个图标按钮平铺，
+            其余动作收进「⋮」。全部塞进菜单会让每行都要点两次才能编辑。
+          -->
           <template #cell-actions="{ row }">
-            <div class="flex justify-end">
-              <Dropdown>
+            <div class="flex items-center justify-end gap-2.5">
+              <IconButton icon="QiDeleteTrash" size="small" label="删除" />
+              <IconButton
+                icon="QiPencil"
+                size="small"
+                label="编辑"
+                @click="openEdit(row as Customer)"
+              />
+              <Dropdown width="w-[168px]">
                 <template #trigger>
+                  <!-- 触发器手写样式以对齐 IconButton small：
+                       把 IconButton 塞进 Trigger 会嵌套 <button>。 -->
                   <button
                     type="button"
-                    class="cursor-pointer rounded-sm p-1 text-foreground-icon-secondary outline-none transition-colors hover:bg-background-secondary-hover focus-visible:ring-2 focus-visible:ring-border-focus-ring"
                     aria-label="更多操作"
+                    class="relative inline-flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-2lg border border-border-button-default bg-background-primary-default text-foreground-icon-primary shadow-xs outline-none transition-[background-color,border-color,box-shadow,color] duration-150 ease hover:border-border-button-hover hover:bg-background-primary-hover focus-visible:ring-2 focus-visible:ring-border-focus-ring focus-visible:ring-offset-2 data-[state=open]:border-border-button-active data-[state=open]:bg-background-primary-active"
                   >
-                    <svg viewBox="0 0 16 16" fill="currentColor" class="size-4" aria-hidden="true">
-                      <circle cx="8" cy="3" r="1.4" />
-                      <circle cx="8" cy="8" r="1.4" />
-                      <circle cx="8" cy="13" r="1.4" />
-                    </svg>
+                    <QiIcon name="QiMoreVert" cls="size-4 shrink-0" />
                   </button>
                 </template>
-                <DropdownItem icon="QiPencil" @select="openEdit(row as Customer)">编辑</DropdownItem>
-                <DropdownItem icon="QiDeleteTrash" danger>删除</DropdownItem>
+                <DropdownItem icon="QiCopy">复制行</DropdownItem>
+                <DropdownItem icon="QiCircleDownload">导出</DropdownItem>
+                <DropdownItem icon="QiArchive">归档</DropdownItem>
               </Dropdown>
             </div>
           </template>

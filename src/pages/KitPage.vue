@@ -12,6 +12,7 @@ import Tabs from "@/components/tabs/Tabs.vue";
 import Modal from "@/components/modal/Modal.vue";
 import Dropdown from "@/components/dropdown/Dropdown.vue";
 import DropdownItem from "@/components/dropdown/DropdownItem.vue";
+import IconButton from "@/components/button/IconButton.vue";
 
 /**
  * 组件自检页（?view=kit）。
@@ -66,6 +67,19 @@ const tabs = [
         <Button variant="secondary" leading-icon="QiFilterFunnel">筛选</Button>
         <Button disabled>禁用</Button>
       
+        </div>
+      </section>
+
+      <section class="flex flex-col gap-3 rounded-2xl border border-border-button-default bg-background-primary-default p-5">
+        <h2 class="text-body-medium text-text-secondary">IconButton · medium 36 / small 32</h2>
+        <div class="flex flex-wrap items-center gap-2.5">
+          <IconButton icon="QiDeleteTrash" label="删除" />
+          <IconButton icon="QiPencil" label="编辑" />
+          <IconButton icon="QiMoreVert" label="更多操作" />
+          <IconButton icon="QiDeleteTrash" size="small" label="删除" />
+          <IconButton icon="QiPencil" size="small" label="编辑" />
+          <IconButton icon="QiMoreVert" size="small" label="更多操作" />
+          <IconButton icon="QiPencil" size="small" label="禁用" disabled />
         </div>
       </section>
 
