@@ -3,18 +3,24 @@ import { computed } from "vue";
 import { TooltipProvider } from "reka-ui";
 import CustomersPage from "@/pages/CustomersPage.vue";
 import KitPage from "@/pages/KitPage.vue";
+import DocsView from "@/docs/DocsView.vue";
 
 /**
- * 两个入口：默认是客户台账（验证页），?view=kit 是组件自检页。
- * 没有引入路由库 —— 这一版的目的是验证视觉，不是搭脚手架。
+ * 三个入口，都用查询参数区分（不引路由库）：
+ *   ?view=docs&p=button  组件文档站
+ *   ?view=kit            组件自检页
+ *   默认                 客户台账（验证页）
  */
-const view = computed(() => new URLSearchParams(window.location.search).get("view"));
+const params = new URLSearchParams(window.location.search);
+const view = params.get("view");
+const slug = params.get("p") ?? "index";
 </script>
 
 <template>
   <!-- Tooltip 需要一个 Provider 做延迟与互斥管理，放在最外层只挂一次。 -->
   <TooltipProvider :delay-duration="0" :skip-delay-duration="300">
-    <KitPage v-if="view === 'kit'" />
+    <DocsView v-if="view === 'docs'" :slug="slug" />
+    <KitPage v-else-if="view === 'kit'" />
     <CustomersPage v-else />
   </TooltipProvider>
 </template>

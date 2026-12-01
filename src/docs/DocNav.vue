@@ -1,0 +1,180 @@
+<script setup lang="ts">
+import { computed, onBeforeUnmount, onMounted, ref } from "vue";
+import QiIcon from "@/components/icon/QiIcon.vue";
+import { cx } from "@/lib/cx";
+import { NAV_GROUPS, type NavItem } from "./data";
+
+/**
+ * 侧栏导航 —— 结构照参考站：分组头（右侧 chevron）+ 带 L 形引导线的条目。
+ *
+ * 三条来自实测的细节：
+ *   1. 分组头可折叠，状态存 localStorage，切页面不重置；
+ *   2. 当前页所在分组即使被收起也强制展开，否则用户找不到自己在哪；
+ *   3. 竖线贯穿整组，最后一项只画到中点 —— 收尾才不拖尾。
+ */
+const props = defineProps<{ current: string }>();
+
+const STORAGE_KEY = "qiguanui-vue:docs:collapsed";
+const collapsed = ref<Set<string>>(new Set());
+const query = ref("");
+const inputRef = ref<HTMLInputElement | null>(null);
+
+onMounted(() => {
+  try {
+    const raw = window.localStorage.getItem(STORAGE_KEY);
+    if (raw) collapsed.value = new Set(JSON.parse(raw) as string[]);
+  } catch {
+    /* 隐私模式下 localStorage 会抛异常，保持默认全展开即可 */
+  }
+  window.addEventListener("keydown", onKey);
+});
+
+onBeforeUnmount(() => window.removeEventListener("keydown", onKey));
+
+/** ⌘K / Ctrl+K 聚焦搜索框。 */
+function onKey(event: KeyboardEvent) {
+  if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
+    event.preventDefault();
+    inputRef.value?.focus();
+    inputRef.value?.select();
+  }
+}
+
+function toggle(group: string) {
+  const next = new Set(collapsed.value);
+  if (next.has(group)) next.delete(group);
+  else next.add(group);
+  collapsed.value = next;
+  try {
+    window.localStorage.setItem(STORAGE_KEY, JSON.stringify([...next]));
+  } catch {
+    /* 存不了不影响当前交互 */
+  }
+}
+
+const groups = computed(() => {
+  const keyword = query.value.trim().toLowerCase();
+  return NAV_GROUPS.map((group) => ({
+    ...group,
+    items: keyword
+      ? group.items.filter((item) => item.title.toLowerCase().includes(keyword))
+      : group.items,
+  })).filter((group) => group.items.length > 0);
+});
+
+function isOpen(group: string, items: NavItem[]) {
+  if (query.value.trim()) return true; // 搜索时强制展开，否则命中项藏在收起的组里
+  if (items.some((item) => item.name === props.current)) return true;
+  return !collapsed.value.has(group);
+}
+</script>
+
+<template>
+  <div class="flex min-h-0 flex-1 flex-col gap-3">
+    <!-- 搜索框：圆角胶囊、灰底，右侧 ⌘K 提示 -->
+    <div class="flex w-full shrink-0 items-center gap-2 rounded-full bg-background-tertiary-default px-3 py-1.5">
+      <QiIcon name="QiSearch" cls="size-4 shrink-0 text-text-tertiary" />
+      <input
+        ref="inputRef"
+        v-model="query"
+        placeholder="快速搜索"
+        aria-label="搜索组件"
+        class="min-w-0 flex-1 bg-transparent text-body-medium text-text-primary outline-none placeholder:text-text-tertiary"
+        @keydown.esc="query = ''"
+      />
+      <kbd
+        v-if="!query"
+        class="shrink-0 rounded-md bg-background-secondary-default px-1.5 py-0.5 font-mono text-[11px] leading-4 text-text-tertiary"
+        >⌘K</kbd
+      >
+      <button
+        v-else
+        type="button"
+        class="shrink-0 cursor-pointer rounded-md px-1.5 py-0.5 text-[11px] text-text-tertiary transition-colors hover:bg-background-secondary-default hover:text-text-secondary"
+        @click="query = ''"
+      >
+        清除
+      </button>
+    </div>
+
+    <nav class="-mr-1 flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto pe-1 [scrollbar-width:thin]">
+      <p v-if="!groups.length" class="px-2.5 py-3 text-body-regular text-text-tertiary">没有匹配项</p>
+
+      <div v-for="group in groups" :key="group.group" class="flex flex-col">
+        <button
+          type="button"
+          :aria-expanded="isOpen(group.group, group.items)"
+          class="flex w-full cursor-pointer items-center justify-between rounded-md px-2.5 pt-2 pb-1 text-caption-1-semibold tracking-wide text-text-tertiary uppercase transition-colors duration-150 ease outline-none hover:bg-background-secondary-hover hover:text-text-secondary focus-visible:ring-2 focus-visible:ring-border-focus-ring"
+          @click="toggle(group.group)"
+        >
+          <span class="-translate-y-px">{{ group.group }}</span>
+          <!-- 自绘 chevron：只需要一个展开指示，图标库里的短箭头缩到 12px 会像 ↕ -->
+          <svg
+            viewBox="0 0 12 12"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.5"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+            :class="[
+              '-translate-y-px size-3 shrink-0 transition-transform duration-300 ease-in-out',
+              isOpen(group.group, group.items) ? '' : '-rotate-90',
+            ]"
+          >
+            <path d="M3 4.5 6 7.5 9 4.5" />
+          </svg>
+        </button>
+
+        <div
+          :class="[
+            'grid transition-[grid-template-rows,opacity] duration-300 ease-in-out',
+            isOpen(group.group, group.items) ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0',
+          ]"
+        >
+          <div class="overflow-hidden">
+            <div class="relative flex flex-col">
+              <a
+                v-for="(item, index) in group.items"
+                :key="item.href"
+                :href="item.href"
+                :aria-current="item.name === current ? 'page' : undefined"
+                :class="[
+                  'relative flex items-center gap-2 rounded-md py-1.5 pe-2.5 ps-8 transition-colors duration-150 ease focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus-ring',
+                  item.name === current
+                    ? 'bg-accent-50 font-medium text-accent-700'
+                    : 'text-text-secondary hover:bg-background-secondary-hover hover:text-text-primary',
+                ]"
+              >
+                <!-- L 形引导线：竖线贯穿整组，每项伸一小段横线指向图标 -->
+                <span
+                  aria-hidden="true"
+                  class="pointer-events-none absolute inset-y-0 start-[12.5px] w-4 text-foreground-icon-quaternary"
+                >
+                  <span
+                    :class="[
+                      'absolute start-0 w-px bg-current',
+                      index === group.items.length - 1 ? 'top-0 h-1/2' : 'inset-y-0',
+                    ]"
+                  />
+                  <span class="absolute start-0 top-1/2 h-px w-2 bg-current" />
+                </span>
+
+                <QiIcon
+                  :name="item.icon"
+                  :cls="cx('size-4 shrink-0', item.name === current ? 'text-accent-600' : 'text-foreground-icon-tertiary')"
+                />
+                <span class="truncate">{{ item.title }}</span>
+                <span
+                  v-if="item.demo"
+                  aria-hidden="true"
+                  class="ms-auto size-1.5 shrink-0 rounded-full bg-accent-500"
+                />
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </nav>
+  </div>
+</template>

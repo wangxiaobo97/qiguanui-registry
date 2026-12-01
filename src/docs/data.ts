@@ -1,0 +1,178 @@
+/**
+ * 文档站的目录数据。
+ *
+ * 只列**已经迁移到 Vue 的**组件 —— React 版有 44 个，这一版先到 20 个。
+ * 目录里出现打不开的条目比少几条更糟，所以宁可短。
+ */
+export interface DocEntry {
+  /** 路由 slug，也用作 URL 的 p 参数 */
+  name: string;
+  title: string;
+  description: string;
+  /** 侧栏图标，取自 components/icon/icons.json */
+  icon: string;
+  /** 是否已经有手写文档页（没有的落到「待补」占位页） */
+  written?: boolean;
+}
+
+export const COMPONENTS: DocEntry[] = [
+  {
+    name: "accordion",
+    title: "折叠面板",
+    description: "可展开收起的若干区块，支持单开与多开模式。",
+    icon: "QiChevronDown",
+  },
+  {
+    name: "badge",
+    title: "徽标",
+    description: "状态徽标与标签，用于表达状态、分类与数量。",
+    icon: "QiCircleWarning",
+  },
+  {
+    name: "button",
+    title: "按钮",
+    description:
+      "三种尺寸的主要、次要、幽灵与危险变体，支持前后图标槽、仅图标方形模式，以及原生的悬停、按下与禁用状态。",
+    icon: "QiPlus",
+    written: true,
+  },
+  {
+    name: "checkbox",
+    title: "复选框",
+    description: "支持单选、多选与半选状态，含独立的分组用法。",
+    icon: "QiCharCheck",
+  },
+  {
+    name: "chip",
+    title: "标签",
+    description: "短标签，用于分类、筛选项与选中态标记。",
+    icon: "QiCharMultiply",
+  },
+  {
+    name: "dropdown",
+    title: "下拉菜单",
+    description: "带分组、分隔线与图标槽的动作菜单，支持危险项。",
+    icon: "QiMoreVert",
+  },
+  {
+    name: "input",
+    title: "输入框",
+    description: "带标签与提示文本的单行输入，覆盖默认、聚焦、错误、禁用四态。",
+    icon: "QiPencil",
+  },
+  {
+    name: "modal",
+    title: "模态框",
+    description: "居中弹窗，含标题、描述与操作区，支持尺寸档位与关闭方式控制。",
+    icon: "QiChevronRight",
+  },
+  {
+    name: "popover",
+    title: "气泡层",
+    description: "锚定在触发元素旁的浮层容器，是下拉、菜单与提示的底座。",
+    icon: "QiInformation",
+  },
+  {
+    name: "progress",
+    title: "进度条",
+    description: "线形进度与不确定态，可显示百分比。",
+    icon: "QiArrowRight",
+  },
+  {
+    name: "radio",
+    title: "单选框",
+    description: "一组互斥选项，支持横向与纵向排布以及禁用态。",
+    icon: "QiCircleUser",
+  },
+  {
+    name: "search-field",
+    title: "搜索框",
+    description: "带搜索图标与清除按钮的查询输入，用于列表页顶部筛选。",
+    icon: "QiSearch",
+  },
+  {
+    name: "segmented",
+    title: "分段控件",
+    description: "多个互斥视图的切换开关，带滑动指示块。",
+    icon: "QiFilterFunnel",
+  },
+  {
+    name: "select",
+    title: "下拉选择",
+    description: "单选下拉，支持分组与键盘交互。",
+    icon: "QiArrowUpDown",
+  },
+  {
+    name: "skeleton",
+    title: "骨架屏",
+    description: "内容加载前的占位块，保持布局不跳动。",
+    icon: "QiCopy",
+  },
+  {
+    name: "slider",
+    title: "滑块",
+    description: "在连续或分段区间内取值，可单值也可双端区间。",
+    icon: "QiArrowLeft",
+  },
+  {
+    name: "switch",
+    title: "开关",
+    description: "二元状态的即时切换控件，用于设置项的开启与关闭。",
+    icon: "QiWarningAlert",
+  },
+  {
+    name: "table",
+    title: "表格",
+    description: "基础表格与排序、选择、空状态配合使用。",
+    icon: "QiArchive",
+  },
+  {
+    name: "tabs",
+    title: "标签页",
+    description: "页内视图切换，含下划线式两种形态。",
+    icon: "QiMenu",
+  },
+  {
+    name: "tooltip",
+    title: "文字提示",
+    description: "悬停或聚焦时出现的简短说明，不承载交互元素。",
+    icon: "QiInformation",
+  },
+];
+
+export interface NavItem {
+  href: string;
+  title: string;
+  icon: string;
+  /** 对应的组件 slug；总览这类非组件条目没有 */
+  name?: string;
+  /** 有手写文档页时在条目右侧点一个蓝点 */
+  demo?: boolean;
+}
+
+export interface NavGroup {
+  group: string;
+  items: NavItem[];
+}
+
+export const NAV_GROUPS: NavGroup[] = [
+  {
+    group: "快速入门",
+    items: [{ href: "?view=docs&p=index", title: "组件总览", icon: "QiArchive" }],
+  },
+  {
+    group: "基础组件",
+    items: COMPONENTS.map((item) => ({
+      href: `?view=docs&p=${item.name}`,
+      title: item.title,
+      icon: item.icon,
+      demo: item.written,
+      name: item.name,
+    })),
+  },
+];
+
+
+export function getEntry(slug: string): DocEntry | undefined {
+  return COMPONENTS.find((item) => item.name === slug);
+}
