@@ -1,0 +1,81 @@
+/* ---------------------------------------------------------------------------
+ * Progress（components/base/progress）
+ * 不确定态的光带：占轨道 40%，从完全在起点外扫到终点外。
+ * --------------------------------------------------------------------------- */
+@keyframes bui-progress-sweep {
+  from {
+    translate: -100% 0;
+  }
+
+  to {
+    translate: 250% 0;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+ * Skeleton（components/base/skeleton）
+ * 每块占位上的扫光分三层：最前一道 2px 实线，其后一段紧光，再后一段大范围
+ * 柔光，三层都锚在扫光的前缘，所以柔光不会跑到实线前面。一个周期只走 60%，
+ * 剩下 40% 停在块外休息，看起来才像「一闪而过」而不是一直贴着边。
+ *
+ * 定位由组件上的类给（relative / absolute）—— 这里不写 position，
+ * 否则会盖掉 Tailwind 的分层工具类。
+ * --------------------------------------------------------------------------- */
+.bui-skeleton {
+  --bui-skeleton-line: rgb(255 255 255 / 0.9);
+  --bui-skeleton-glow: rgb(255 255 255 / 0.55);
+  --bui-skeleton-bloom: rgb(255 255 255 / 0.35);
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.dark .bui-skeleton {
+  --bui-skeleton-line: rgb(255 255 255 / 0.2);
+  --bui-skeleton-glow: rgb(255 255 255 / 0.08);
+  --bui-skeleton-bloom: rgb(255 255 255 / 0.04);
+}
+
+.bui-skeleton::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(90deg, transparent, var(--bui-skeleton-line)) right / 2px 100% no-repeat,
+    linear-gradient(90deg, transparent, var(--bui-skeleton-glow)) right / 72px 100% no-repeat,
+    linear-gradient(90deg, transparent, var(--bui-skeleton-bloom)) right / 240px 100% no-repeat;
+  translate: -100% 0;
+  animation: bui-skeleton-sheen 2.2s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+.bui-skeleton:dir(rtl)::after {
+  scale: -1 1;
+  animation-direction: reverse;
+}
+
+@keyframes bui-skeleton-sheen {
+  0% {
+    translate: -100% 0;
+  }
+
+  60%,
+  100% {
+    translate: 100% 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bui-skeleton::after {
+    animation: bui-skeleton-pulse 2s ease-in-out infinite;
+  }
+}
+
+@keyframes bui-skeleton-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+
+  50% {
+    opacity: 0.55;
+  }
+}

@@ -2,6 +2,7 @@
 @import "./tokens.css";
 @import "./utilities.css";
 @import "./table.css";
+@import "./motion.css";
 
 @source "../";
 
