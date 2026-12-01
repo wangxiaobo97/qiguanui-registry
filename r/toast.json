@@ -6,9 +6,9 @@
   "description": "短期出现后自动消失的操作反馈，支持多种状态与操作按钮。",
   "dependencies": [],
   "registryDependencies": [
-    "https://wangxiaobo97.github.io/qiguanui-registry/r/cx.json",
-    "https://wangxiaobo97.github.io/qiguanui-registry/r/tokens.json",
-    "https://wangxiaobo97.github.io/qiguanui-registry/r/notification.json"
+    "https://qiguanui-docs.app.workbuddy.host/r/cx.json",
+    "https://qiguanui-docs.app.workbuddy.host/r/tokens.json",
+    "https://qiguanui-docs.app.workbuddy.host/r/notification.json"
   ],
   "files": [
     {

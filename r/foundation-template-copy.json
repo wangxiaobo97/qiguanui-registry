@@ -6,7 +6,7 @@
   "description": "被多个组件共用的 foundations/template-copy，安装依赖它的组件时自动带入。",
   "dependencies": [],
   "registryDependencies": [
-    "https://wangxiaobo97.github.io/qiguanui-registry/r/cx.json"
+    "https://qiguanui-docs.app.workbuddy.host/r/cx.json"
   ],
   "files": [
     {

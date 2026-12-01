@@ -6,9 +6,9 @@
   "description": "层级路径导航，支持折叠与首页图标。",
   "dependencies": [],
   "registryDependencies": [
-    "https://wangxiaobo97.github.io/qiguanui-registry/r/cx.json",
-    "https://wangxiaobo97.github.io/qiguanui-registry/r/tokens.json",
-    "https://wangxiaobo97.github.io/qiguanui-registry/r/foundation-chevrons.json"
+    "https://qiguanui-docs.app.workbuddy.host/r/cx.json",
+    "https://qiguanui-docs.app.workbuddy.host/r/tokens.json",
+    "https://qiguanui-docs.app.workbuddy.host/r/foundation-chevrons.json"
   ],
   "files": [
     {

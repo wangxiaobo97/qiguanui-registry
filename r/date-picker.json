@@ -10,11 +10,11 @@
     "motion@12.43.0"
   ],
   "registryDependencies": [
-    "https://wangxiaobo97.github.io/qiguanui-registry/r/cx.json",
-    "https://wangxiaobo97.github.io/qiguanui-registry/r/tokens.json",
-    "https://wangxiaobo97.github.io/qiguanui-registry/r/qingicon.json",
-    "https://wangxiaobo97.github.io/qiguanui-registry/r/button.json",
-    "https://wangxiaobo97.github.io/qiguanui-registry/r/lib-use-dismiss-on-outside-press.json"
+    "https://qiguanui-docs.app.workbuddy.host/r/cx.json",
+    "https://qiguanui-docs.app.workbuddy.host/r/tokens.json",
+    "https://qiguanui-docs.app.workbuddy.host/r/qingicon.json",
+    "https://qiguanui-docs.app.workbuddy.host/r/button.json",
+    "https://qiguanui-docs.app.workbuddy.host/r/lib-use-dismiss-on-outside-press.json"
   ],
   "files": [
     {

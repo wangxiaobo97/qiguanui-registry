@@ -6,8 +6,8 @@
   "description": "台账工具栏里筛选控件共用的外观常量。",
   "dependencies": [],
   "registryDependencies": [
-    "https://wangxiaobo97.github.io/qiguanui-registry/r/cx.json",
-    "https://wangxiaobo97.github.io/qiguanui-registry/r/tokens.json"
+    "https://qiguanui-docs.app.workbuddy.host/r/cx.json",
+    "https://qiguanui-docs.app.workbuddy.host/r/tokens.json"
   ],
   "files": [
     {

@@ -6,8 +6,8 @@
   "description": "横向或纵向的分隔线，可带文字标签。",
   "dependencies": [],
   "registryDependencies": [
-    "https://wangxiaobo97.github.io/qiguanui-registry/r/cx.json",
-    "https://wangxiaobo97.github.io/qiguanui-registry/r/tokens.json"
+    "https://qiguanui-docs.app.workbuddy.host/r/cx.json",
+    "https://qiguanui-docs.app.workbuddy.host/r/tokens.json"
   ],
   "files": [
     {

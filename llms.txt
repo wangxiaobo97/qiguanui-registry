@@ -4,42 +4,6 @@
 > 它是本仓库的源码资产，不是 npm 包——`package.json` 里没有任何 UI 依赖。
 > 人读的完整手册在 `docs/USAGE.md`；本文件是给 AI 的紧凑索引，读完即可正确产出代码。
 
-## 0. 装到外部项目（只做这一步就能跑起来）
-
-本仓库内开发跳过本节。外部项目通过 shadcn CLI **拿源码**，不是 npm 包；
-装完的文件归你，可以直接改。
-
-前提：Next.js 16 + React 19 + Tailwind v4，且已执行过 `npx shadcn@latest init`。
-
-```bash
-R=https://wangxiaobo97.github.io/qiguanui-registry
-
-# 1. 基础样式：语义色、字号档位、两个工具类
-npx shadcn@latest add $R/r/tokens.json
-
-# 2. 组件：兄弟组件、工具函数与样式会一并写入
-npx shadcn@latest add $R/r/button.json
-
-# 3. 台账页面级区块：一次写入 20 多个文件
-npx shadcn@latest add $R/r/record-table.json
-```
-
-第 1 步只写文件，**不会替你引用**。在 `globals.css` 已有的 `@import` 之后追加一行，
-不要替换整个文件（`shadcn init` 写入的主题还要用）：
-
-```css
-@import "../styles/qiguan-tokens.css";
-```
-
-漏这行不会报错，但所有颜色与字号失效——现象是「装成功了，但长得不对」。
-**判定装好没有，就看页面底色有没有从纯白变成带轻微灰度的底。**
-
-装完自检：`npx tsc --noEmit && npm run build`。报错基本都在安装环节，不在组件本身。
-
-全部条目索引（57 条：46 组件 + 10 共用工具 + 1 个 token 文件）：
-`https://wangxiaobo97.github.io/qiguanui-registry/r/registry.json`
-单个组件的源码与此处未列出的 props，取 `r/<name>.json`。
-
 ## 1. 怎么 import（读这一节就能开始干活）
 
 三条铁律：
@@ -404,11 +368,9 @@ weight: regular / medium / semibold / bold
 | 复制组件源码进页面 | 失去同步与统一修改能力 | 从组件路径 import |
 | 只改侧边栏就以为新页面会出现在页签 | 三处共用一份配置 | 改 `app-shell/nav-config.ts` |
 | 往导航里加没有 page.tsx 的入口 | 必然 404 | 先建页面再注册 |
+| 照抄组件示例数据里的字段（如列表 demo 的 owner / status / description、工具栏的筛选与批量操作） | 示例只为演示组件能力，不是这个页面的需求 | 表格列、表单字段、卡片字段只取需求或参考图里给出的，一个不多 |
 
 ## 7. 新增一个页面的固定四步
-
-**第 7、8 节只适用本仓库。** 外部项目没有 `app-shell` 与 `nav-config`，
-页面自己写 `<main>` 与栅格，跳过导航注册那一步。
 
 顺序不能反：
 

@@ -8,13 +8,13 @@
     "react-aria-components@1.22.1"
   ],
   "registryDependencies": [
-    "https://wangxiaobo97.github.io/qiguanui-registry/r/cx.json",
-    "https://wangxiaobo97.github.io/qiguanui-registry/r/tokens.json",
-    "https://wangxiaobo97.github.io/qiguanui-registry/r/qingicon.json",
-    "https://wangxiaobo97.github.io/qiguanui-registry/r/dropdown.json",
-    "https://wangxiaobo97.github.io/qiguanui-registry/r/foundation-direction.json",
-    "https://wangxiaobo97.github.io/qiguanui-registry/r/foundation-scroll-fade.json",
-    "https://wangxiaobo97.github.io/qiguanui-registry/r/foundation-template-copy.json"
+    "https://qiguanui-docs.app.workbuddy.host/r/cx.json",
+    "https://qiguanui-docs.app.workbuddy.host/r/tokens.json",
+    "https://qiguanui-docs.app.workbuddy.host/r/qingicon.json",
+    "https://qiguanui-docs.app.workbuddy.host/r/dropdown.json",
+    "https://qiguanui-docs.app.workbuddy.host/r/foundation-direction.json",
+    "https://qiguanui-docs.app.workbuddy.host/r/foundation-scroll-fade.json",
+    "https://qiguanui-docs.app.workbuddy.host/r/foundation-template-copy.json"
   ],
   "files": [
     {

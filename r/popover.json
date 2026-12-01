@@ -8,11 +8,11 @@
     "react-aria-components@1.22.1"
   ],
   "registryDependencies": [
-    "https://wangxiaobo97.github.io/qiguanui-registry/r/cx.json",
-    "https://wangxiaobo97.github.io/qiguanui-registry/r/tokens.json",
-    "https://wangxiaobo97.github.io/qiguanui-registry/r/tooltip.json",
-    "https://wangxiaobo97.github.io/qiguanui-registry/r/lib-use-dismiss-on-outside-press.json",
-    "https://wangxiaobo97.github.io/qiguanui-registry/r/foundation-direction.json"
+    "https://qiguanui-docs.app.workbuddy.host/r/cx.json",
+    "https://qiguanui-docs.app.workbuddy.host/r/tokens.json",
+    "https://qiguanui-docs.app.workbuddy.host/r/tooltip.json",
+    "https://qiguanui-docs.app.workbuddy.host/r/lib-use-dismiss-on-outside-press.json",
+    "https://qiguanui-docs.app.workbuddy.host/r/foundation-direction.json"
   ],
   "files": [
     {

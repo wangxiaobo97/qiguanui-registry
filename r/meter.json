@@ -8,10 +8,10 @@
     "react-aria-components@1.22.1"
   ],
   "registryDependencies": [
-    "https://wangxiaobo97.github.io/qiguanui-registry/r/cx.json",
-    "https://wangxiaobo97.github.io/qiguanui-registry/r/tokens.json",
-    "https://wangxiaobo97.github.io/qiguanui-registry/r/input.json",
-    "https://wangxiaobo97.github.io/qiguanui-registry/r/progress.json"
+    "https://qiguanui-docs.app.workbuddy.host/r/cx.json",
+    "https://qiguanui-docs.app.workbuddy.host/r/tokens.json",
+    "https://qiguanui-docs.app.workbuddy.host/r/input.json",
+    "https://qiguanui-docs.app.workbuddy.host/r/progress.json"
   ],
   "files": [
     {

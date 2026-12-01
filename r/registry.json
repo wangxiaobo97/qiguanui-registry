@@ -1,7 +1,7 @@
 {
   "$schema": "https://ui.shadcn.com/schema/registry.json",
   "name": "qiguanui",
-  "homepage": "https://wangxiaobo97.github.io/qiguanui-registry",
+  "homepage": "https://qiguanui-docs.app.workbuddy.host/docs",
   "items": [
     {
       "name": "cx",

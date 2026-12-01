@@ -9,22 +9,22 @@
     "@tanstack/react-table@8.21.3"
   ],
   "registryDependencies": [
-    "https://wangxiaobo97.github.io/qiguanui-registry/r/cx.json",
-    "https://wangxiaobo97.github.io/qiguanui-registry/r/tokens.json",
-    "https://wangxiaobo97.github.io/qiguanui-registry/r/qingicon.json",
-    "https://wangxiaobo97.github.io/qiguanui-registry/r/checkbox.json",
-    "https://wangxiaobo97.github.io/qiguanui-registry/r/button.json",
-    "https://wangxiaobo97.github.io/qiguanui-registry/r/dropdown.json",
-    "https://wangxiaobo97.github.io/qiguanui-registry/r/input.json",
-    "https://wangxiaobo97.github.io/qiguanui-registry/r/pagination.json",
-    "https://wangxiaobo97.github.io/qiguanui-registry/r/segmented-control.json",
-    "https://wangxiaobo97.github.io/qiguanui-registry/r/select.json",
-    "https://wangxiaobo97.github.io/qiguanui-registry/r/table.json",
-    "https://wangxiaobo97.github.io/qiguanui-registry/r/tooltip.json",
-    "https://wangxiaobo97.github.io/qiguanui-registry/r/lib-format-number.json",
-    "https://wangxiaobo97.github.io/qiguanui-registry/r/foundation-chevrons.json",
-    "https://wangxiaobo97.github.io/qiguanui-registry/r/app-surface.json",
-    "https://wangxiaobo97.github.io/qiguanui-registry/r/app-filter-appearance.json"
+    "https://qiguanui-docs.app.workbuddy.host/r/cx.json",
+    "https://qiguanui-docs.app.workbuddy.host/r/tokens.json",
+    "https://qiguanui-docs.app.workbuddy.host/r/qingicon.json",
+    "https://qiguanui-docs.app.workbuddy.host/r/checkbox.json",
+    "https://qiguanui-docs.app.workbuddy.host/r/button.json",
+    "https://qiguanui-docs.app.workbuddy.host/r/dropdown.json",
+    "https://qiguanui-docs.app.workbuddy.host/r/input.json",
+    "https://qiguanui-docs.app.workbuddy.host/r/pagination.json",
+    "https://qiguanui-docs.app.workbuddy.host/r/segmented-control.json",
+    "https://qiguanui-docs.app.workbuddy.host/r/select.json",
+    "https://qiguanui-docs.app.workbuddy.host/r/table.json",
+    "https://qiguanui-docs.app.workbuddy.host/r/tooltip.json",
+    "https://qiguanui-docs.app.workbuddy.host/r/lib-format-number.json",
+    "https://qiguanui-docs.app.workbuddy.host/r/foundation-chevrons.json",
+    "https://qiguanui-docs.app.workbuddy.host/r/app-surface.json",
+    "https://qiguanui-docs.app.workbuddy.host/r/app-filter-appearance.json"
   ],
   "files": [
     {
