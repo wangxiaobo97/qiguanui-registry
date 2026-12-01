@@ -8,3 +8,5 @@ dist
 # 截图与 TS 增量产物
 .ref-*.png
 *.tsbuildinfo
+.shots/
+.sheet-*.png

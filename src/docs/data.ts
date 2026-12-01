@@ -82,7 +82,7 @@ export const COMPONENTS: DocEntry[] = [
     name: "radio",
     title: "单选框",
     description: "一组互斥选项，支持横向与纵向排布以及禁用态。",
-    icon: "QiCircleUser",
+    icon: "QiCircleCheck",
   },
   {
     name: "search-field",
@@ -166,7 +166,8 @@ export const NAV_GROUPS: NavGroup[] = [
       href: `?view=docs&p=${item.name}`,
       title: item.title,
       icon: item.icon,
-      demo: item.written,
+      // 全部组件都有文档页后，蓝点不再区分任何东西，整体关掉（与参考站同一判断）
+      demo: false,
       name: item.name,
     })),
   },

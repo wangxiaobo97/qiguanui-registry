@@ -1,8 +1,28 @@
 <script setup lang="ts">
+import type { Component } from "vue";
 import DocsShell from "./DocsShell.vue";
 import DocsIndex from "./DocsIndex.vue";
-import ButtonDoc from "./pages/ButtonDoc.vue";
 import PlaceholderDoc from "./PlaceholderDoc.vue";
+import AccordionDoc from "./pages/AccordionDoc.vue";
+import BadgeDoc from "./pages/BadgeDoc.vue";
+import ButtonDoc from "./pages/ButtonDoc.vue";
+import CheckboxDoc from "./pages/CheckboxDoc.vue";
+import ChipDoc from "./pages/ChipDoc.vue";
+import DropdownDoc from "./pages/DropdownDoc.vue";
+import InputDoc from "./pages/InputDoc.vue";
+import ModalDoc from "./pages/ModalDoc.vue";
+import PopoverDoc from "./pages/PopoverDoc.vue";
+import ProgressDoc from "./pages/ProgressDoc.vue";
+import RadioDoc from "./pages/RadioDoc.vue";
+import SearchFieldDoc from "./pages/SearchFieldDoc.vue";
+import SegmentedDoc from "./pages/SegmentedDoc.vue";
+import SelectDoc from "./pages/SelectDoc.vue";
+import SkeletonDoc from "./pages/SkeletonDoc.vue";
+import SliderDoc from "./pages/SliderDoc.vue";
+import SwitchDoc from "./pages/SwitchDoc.vue";
+import TableDoc from "./pages/TableDoc.vue";
+import TabsDoc from "./pages/TabsDoc.vue";
+import TooltipDoc from "./pages/TooltipDoc.vue";
 
 /**
  * 文档站入口。
@@ -11,13 +31,39 @@ import PlaceholderDoc from "./PlaceholderDoc.vue";
  * 验证工程，组件库本身不该把路由选型塞给使用方。等文档站真的要独立部署时，
  * 换路由只影响这一个文件。
  */
-defineProps<{ slug: string }>();
+const props = defineProps<{ slug: string }>();
+
+/** slug → 页面组件。加一页只需在这里补一行。 */
+const PAGES: Record<string, Component> = {
+  accordion: AccordionDoc,
+  badge: BadgeDoc,
+  button: ButtonDoc,
+  checkbox: CheckboxDoc,
+  chip: ChipDoc,
+  dropdown: DropdownDoc,
+  input: InputDoc,
+  modal: ModalDoc,
+  popover: PopoverDoc,
+  progress: ProgressDoc,
+  radio: RadioDoc,
+  "search-field": SearchFieldDoc,
+  segmented: SegmentedDoc,
+  select: SelectDoc,
+  skeleton: SkeletonDoc,
+  slider: SliderDoc,
+  switch: SwitchDoc,
+  table: TableDoc,
+  tabs: TabsDoc,
+  tooltip: TooltipDoc,
+};
+
+const page = PAGES[props.slug];
 </script>
 
 <template>
   <DocsShell :current="slug">
     <DocsIndex v-if="slug === 'index'" />
-    <ButtonDoc v-else-if="slug === 'button'" />
+    <component :is="page" v-else-if="page" />
     <PlaceholderDoc v-else :slug="slug" />
   </DocsShell>
 </template>

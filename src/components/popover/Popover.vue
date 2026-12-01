@@ -28,8 +28,13 @@ const props = withDefaults(
     showArrow?: boolean;
     side?: "top" | "bottom" | "left" | "right";
     align?: "start" | "center" | "end";
+    /**
+     * 点外部是否关闭。默认关 —— 但「点确定才关」这类表单浮层要传 false，
+     * 否则用户点一下输入框外面填的内容就丢了。
+     */
+    closeOnOutside?: boolean;
   }>(),
-  { open: false, width: "w-80", showArrow: false, side: "bottom", align: "center" },
+  { open: false, width: "w-80", showArrow: false, side: "bottom", align: "center", closeOnOutside: true },
 );
 
 const emit = defineEmits<{ "update:open": [boolean] }>();
@@ -52,6 +57,7 @@ const isOpen = computed({
         :side="side"
         :align="align"
         :side-offset="showArrow ? 10 : 8"
+        @interact-outside="(event: Event) => { if (!closeOnOutside) event.preventDefault(); }"
         :class="
           cx(
             'qg-popover z-[110] max-w-[calc(100vw-32px)]',

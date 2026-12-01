@@ -20,16 +20,6 @@ import { getEntry } from "../data";
  */
 const entry = getEntry("button")!;
 
-const FILES = [
-  "src/components/button/Button.vue",
-  "src/components/button/IconButton.vue",
-  "src/components/button/CloseButton.vue",
-  "src/components/icon/QiIcon.vue",
-  "src/lib/cx.ts",
-  "src/styles/tokens.css",
-  "src/styles/utilities.css",
-];
-
 /** 复制按钮落地的不是一条命令（这一版没有 CLI），而是可以照着做的三步。 */
 const INSTALL_COMMAND = [
   "把下列文件按相同路径复制进项目：",
@@ -87,7 +77,7 @@ const CODE_FAMILY = `<!-- 方形图标按钮：两档尺寸都保持 10px 圆角
       <Button variant="danger">危险操作</Button>
     </HeroPreview>
 
-    <InstallBlock :files="FILES" :dependencies="[]" tokens-path="../styles/tokens.css" />
+    <InstallBlock slug="button" :deps="[]" />
 
     <DocSection title="变体" description="四种变体由 variant 控制。主要与危险使用实心填充，次要带 1px 描边，幽灵无底色。">
       <Preview>
