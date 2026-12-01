@@ -4,3 +4,7 @@ dist
 .chrome-tmp
 .shot-*.png
 .crop-*.png
+
+# 截图与 TS 增量产物
+.ref-*.png
+*.tsbuildinfo
