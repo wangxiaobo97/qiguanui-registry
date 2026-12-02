@@ -2,8 +2,11 @@
 import { COMPONENTS } from "./data";
 
 /**
- * 组件总览 —— 只做一件事：把已迁移的 20 个组件按名字列全，让读者知道
- * 这一版有什么、没有什么。已经有文档页的用蓝点标出来。
+ * 组件总览 —— 每张卡带一张缩略图。
+ *
+ * 图是 `scripts/make-thumbs.py` 从各组件页首屏示例里截的（只截组件本身，不截卡片边框），
+ * 45 张统一成 640×400。用静态图而不是把组件真渲染一遍：45 个组件的示例同时挂在一个
+ * 页面里，弹层类组件会互相抢焦点，首屏也会拖到几秒。
  */
 const total = COMPONENTS.length;
 </script>
@@ -17,7 +20,7 @@ const total = COMPONENTS.length;
     <header class="flex flex-col gap-3">
       <h1 class="text-title-1-medium text-text-primary">组件</h1>
       <p class="text-headline-medium text-balance text-text-secondary">
-        Vue 版目前迁移 {{ total }} 个组件，每一个都有手写文档页与可跑的示例。
+        Vue 版目前迁移 {{ total }} 个组件，每一个都有手写文档页、可跑的示例与 props 表。
       </p>
     </header>
 
@@ -26,13 +29,24 @@ const total = COMPONENTS.length;
         v-for="item in COMPONENTS"
         :key="item.name"
         :href="`?view=docs&p=${item.name}`"
-        class="group flex flex-col gap-1.5 rounded-2xl border border-border-button-default bg-background-primary-default p-4 transition-colors duration-150 hover:border-border-button-hover hover:bg-background-primary-hover"
+        class="group flex flex-col overflow-hidden rounded-2xl border border-border-button-default bg-background-primary-default transition-colors duration-150 hover:border-border-button-hover"
       >
-        <div class="flex items-center gap-2">
-          <span class="text-body-medium text-text-primary">{{ item.title }}</span>
-          <code class="ms-auto font-mono text-[11px] text-text-tertiary">{{ item.name }}</code>
+        <div class="overflow-hidden border-b border-border-button-default bg-background-primary-default">
+          <img
+            :src="`/thumbs/${item.name}.webp`"
+            :alt="`${item.title} 示例`"
+            loading="lazy"
+            class="aspect-[16/10] w-full object-cover object-center transition-transform duration-300 group-hover:scale-[1.03]"
+          />
         </div>
-        <p class="line-clamp-2 text-[13px] leading-5 text-text-secondary">{{ item.description }}</p>
+
+        <div class="flex flex-col gap-1 p-4">
+          <div class="flex items-center gap-2">
+            <span class="text-body-medium text-text-primary">{{ item.title }}</span>
+            <code class="ms-auto font-mono text-[11px] text-text-tertiary">{{ item.name }}</code>
+          </div>
+          <p class="line-clamp-2 text-[13px] leading-5 text-text-secondary">{{ item.description }}</p>
+        </div>
       </a>
     </div>
   </article>

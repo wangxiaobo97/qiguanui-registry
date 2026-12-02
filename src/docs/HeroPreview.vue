@@ -63,12 +63,16 @@ async function copyCommand() {
       </div>
     </div>
 
-    <div class="flex min-h-[327px] items-center justify-center rounded-3xl border border-border-component-detail-container p-8">
+    <!-- data-hero-card / data-hero-body 给截图脚本当锚点：缩略图只截组件本身，不连边框一起截。 -->
+    <div
+      data-hero-card
+      class="flex min-h-[327px] items-center justify-center rounded-3xl border border-border-component-detail-container p-8"
+    >
       <!--
         w-full 不能省：外层是 justify-center 的 flex，这一层作为 flex item 只按内容收缩，
         里面写 w-full 的示例（滑块、表格）会跟着塌成内容宽度 —— 之前滑块只有 70px 宽。
       -->
-      <div v-if="tab === 'preview'" class="flex w-full flex-wrap items-center justify-center gap-3">
+      <div v-if="tab === 'preview'" data-hero-body class="flex w-full flex-wrap items-center justify-center gap-3">
         <slot />
       </div>
       <div v-else class="w-full">

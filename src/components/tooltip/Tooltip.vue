@@ -39,7 +39,12 @@ const sizes: Record<Size, string> = {
 <template>
   <TooltipRoot :delay-duration="0" :disable-closing-trigger="false">
     <TooltipTrigger as-child :disabled="disabled">
-      <slot name="trigger" />
+      <!--
+        默认插槽也当触发器：绝大多数用法是「包一个按钮」，要求写 <template #trigger>
+        只会让人漏掉 —— 漏掉时页面上什么都不显示，而且不报错。具名槽留给需要
+        精确控制挂载元素的场景。
+      -->
+      <slot name="trigger"><slot /></slot>
     </TooltipTrigger>
 
     <TooltipPortal>
