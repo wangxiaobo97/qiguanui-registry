@@ -20,14 +20,22 @@ const props = withDefaults(
     placeholder?: string;
     size?: "medium" | "small";
     leadingIcon?: string;
+    /** 原生 input 类型，NumberField 这类要在同一层外壳里换形态时会用到。 */
+    type?: string;
     disabled?: boolean;
     invalid?: boolean;
     required?: boolean;
   }>(),
-  { size: "medium", disabled: false, invalid: false, required: false },
+  { size: "medium", type: "text", disabled: false, invalid: false, required: false },
 );
 
-const emit = defineEmits<{ "update:modelValue": [string] }>();
+const emit = defineEmits<{
+  "update:modelValue": [string];
+  /** 透传原生事件。blur 不冒泡，外层组件靠 fallthrough 监听不到，只能在这里转一次。 */
+  blur: [FocusEvent];
+  focus: [FocusEvent];
+  keydown: [KeyboardEvent];
+}>();
 
 const value = computed({
   get: () => props.modelValue ?? "",
@@ -61,12 +69,19 @@ const shell = computed(() =>
           <QiIcon v-if="leadingIcon" :name="leadingIcon" cls="size-5 shrink-0" />
           <input
             v-model="value"
+            :type="type"
             :placeholder="placeholder"
             :disabled="disabled"
             :aria-invalid="invalid || undefined"
             class="min-w-0 flex-1 bg-transparent border-0 outline-none p-0 m-0 pl-1 font-sans text-body-medium text-text-primary placeholder:text-text-tertiary focus:placeholder:text-text-primary disabled:cursor-not-allowed disabled:text-input-disabled-text disabled:placeholder:text-input-disabled-text"
+            @blur="emit('blur', $event)"
+            @focus="emit('focus', $event)"
+            @keydown="emit('keydown', $event)"
           />
         </div>
+
+        <!-- 尾部附加区（步进按钮之类）。负外边距把 8px 内边距吃掉，让按钮贴到外壳边缘。 -->
+        <slot name="trailing" />
       </div>
     </div>
 

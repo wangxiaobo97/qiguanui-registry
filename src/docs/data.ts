@@ -1,7 +1,7 @@
 /**
  * 文档站的目录数据。
  *
- * 只列**已经迁移到 Vue 的**组件 —— React 版有 44 个，这一版到 30 个。
+ * 只列**已经迁移到 Vue 的**组件 —— React 版有 44 个，这一版到 35 个。
  * 目录里出现打不开的条目比少几条更糟，所以宁可短。
  */
 export interface DocEntry {
@@ -29,6 +29,13 @@ export const COMPONENTS: DocEntry[] = [
     description:
       "带图标与关闭按钮的公告条，用于版本更新与重要提示。",
     icon: "QiMedal",
+  },
+  {
+    name: "avatar",
+    title: "头像",
+    description:
+      "有图显示图片、无图显示首字母，四档尺寸与四种底色。",
+    icon: "QiUser",
   },
   {
     name: "badge",
@@ -74,6 +81,13 @@ export const COMPONENTS: DocEntry[] = [
     icon: "QiCharMinus",
   },
   {
+    name: "drawer",
+    title: "抽屉",
+    description:
+      "从屏幕边缘滑入的面板，与弹窗共用焦点与关闭行为。",
+    icon: "QiArrowRight",
+  },
+  {
     name: "dropdown",
     title: "下拉菜单",
     description:
@@ -86,6 +100,13 @@ export const COMPONENTS: DocEntry[] = [
     description:
       "带标签与提示文本的单行输入，覆盖默认、聚焦、错误、禁用四态。",
     icon: "QiPencil",
+  },
+  {
+    name: "input-otp",
+    title: "验证码输入",
+    description:
+      "一位一格的验证码输入，支持粘贴与系统自动填充。",
+    icon: "QiCharCheck",
   },
   {
     name: "kbd",
@@ -107,6 +128,20 @@ export const COMPONENTS: DocEntry[] = [
     description:
       "居中弹窗，含标题、描述与操作区，支持尺寸档位与关闭方式控制。",
     icon: "QiChevronRight",
+  },
+  {
+    name: "notification",
+    title: "通知",
+    description:
+      "常驻的消息卡片，带状态、时间、动作与关闭。",
+    icon: "QiBell",
+  },
+  {
+    name: "number-field",
+    title: "数字输入",
+    description:
+      "带加减步进的数字输入，到边界自动禁用。",
+    icon: "QiArrowUpDown",
   },
   {
     name: "pagination",

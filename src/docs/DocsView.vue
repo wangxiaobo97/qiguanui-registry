@@ -5,17 +5,22 @@ import DocsIndex from "./DocsIndex.vue";
 import PlaceholderDoc from "./PlaceholderDoc.vue";
 import AccordionDoc from "./pages/AccordionDoc.vue";
 import AnnouncementDoc from "./pages/AnnouncementDoc.vue";
+import AvatarDoc from "./pages/AvatarDoc.vue";
 import BadgeDoc from "./pages/BadgeDoc.vue";
 import BreadcrumbDoc from "./pages/BreadcrumbDoc.vue";
 import ButtonDoc from "./pages/ButtonDoc.vue";
 import CheckboxDoc from "./pages/CheckboxDoc.vue";
 import ChipDoc from "./pages/ChipDoc.vue";
 import DividerDoc from "./pages/DividerDoc.vue";
+import DrawerDoc from "./pages/DrawerDoc.vue";
 import DropdownDoc from "./pages/DropdownDoc.vue";
 import InputDoc from "./pages/InputDoc.vue";
+import InputOtpDoc from "./pages/InputOtpDoc.vue";
 import KbdDoc from "./pages/KbdDoc.vue";
 import MeterDoc from "./pages/MeterDoc.vue";
 import ModalDoc from "./pages/ModalDoc.vue";
+import NotificationDoc from "./pages/NotificationDoc.vue";
+import NumberFieldDoc from "./pages/NumberFieldDoc.vue";
 import PaginationDoc from "./pages/PaginationDoc.vue";
 import PopoverDoc from "./pages/PopoverDoc.vue";
 import ProgressDoc from "./pages/ProgressDoc.vue";
@@ -47,17 +52,22 @@ const props = defineProps<{ slug: string }>();
 const PAGES: Record<string, Component> = {
   "accordion": AccordionDoc,
   "announcement": AnnouncementDoc,
+  "avatar": AvatarDoc,
   "badge": BadgeDoc,
   "breadcrumb": BreadcrumbDoc,
   "button": ButtonDoc,
   "checkbox": CheckboxDoc,
   "chip": ChipDoc,
   "divider": DividerDoc,
+  "drawer": DrawerDoc,
   "dropdown": DropdownDoc,
   "input": InputDoc,
+  "input-otp": InputOtpDoc,
   "kbd": KbdDoc,
   "meter": MeterDoc,
   "modal": ModalDoc,
+  "notification": NotificationDoc,
+  "number-field": NumberFieldDoc,
   "pagination": PaginationDoc,
   "popover": PopoverDoc,
   "progress": ProgressDoc,

@@ -38,6 +38,11 @@ import Breadcrumb from "@/components/breadcrumb/Breadcrumb.vue";
 import BreadcrumbItem from "@/components/breadcrumb/BreadcrumbItem.vue";
 import Pagination from "@/components/pagination/Pagination.vue";
 import Announcement from "@/components/announcement/Announcement.vue";
+import Avatar from "@/components/avatar/Avatar.vue";
+import NumberField from "@/components/number-field/NumberField.vue";
+import InputOtp from "@/components/input-otp/InputOtp.vue";
+import Notification from "@/components/notification/Notification.vue";
+import Drawer from "@/components/drawer/Drawer.vue";
 import { toast } from "@/components/toast/store";
 
 /**
@@ -69,6 +74,9 @@ const topics = ref(["设计系统", "组件迁移"]);
 const picked = ref<string[]>(["design"]);
 const page = ref(3);
 const announcementClosed = ref(false);
+const seats = ref(8);
+const otp = ref("");
+const drawerOpen = ref(false);
 
 function dropTag(id: string) {
   topics.value = topics.value.filter((item) => item !== id);
@@ -522,6 +530,86 @@ const tabs = [
 
         <div class="text-caption-1-medium text-text-tertiary">右下角出现；鼠标移入整摞时倒计时暂停。</div>
       </section>
+      <section class="flex flex-col gap-4 rounded-2xl border border-border-button-default bg-background-primary-default p-5">
+        <h2 class="text-body-medium text-text-secondary">Avatar</h2>
+
+        <div class="flex flex-wrap items-center gap-4">
+          <Avatar size="xs" initials="李" />
+          <Avatar size="sm" initials="王" color="blue" />
+          <Avatar size="md" initials="赵" color="lime" />
+          <Avatar size="lg" initials="陈" color="pink" />
+          <Avatar src="/avatars/missing.png" initials="韩" color="blue" />
+        </div>
+
+        <div class="text-caption-1-medium text-text-tertiary">
+          20 / 24 / 32 / 36；最后一个传了不存在的图片，应回落到首字母而不是破损图标。
+        </div>
+      </section>
+
+      <section class="flex flex-col gap-4 rounded-2xl border border-border-button-default bg-background-primary-default p-5">
+        <h2 class="text-body-medium text-text-secondary">NumberField</h2>
+
+        <!-- 每个字段占满一行：并排时 w-[220px] 会被 flex 压扁，label 和输入框会错位。 -->
+        <div class="flex w-full max-w-[320px] flex-col gap-3">
+          <NumberField v-model="seats" label="席位数" :min="1" :max="50" />
+          <NumberField :model-value="1" label="已到下限" :min="1" :max="50" />
+          <NumberField :model-value="50" label="已到上限" :min="1" :max="50" />
+        </div>
+
+        <div class="text-caption-1-medium text-text-tertiary">到边界那一侧的按钮应禁用；按住按钮会连续步进。</div>
+      </section>
+
+      <section class="flex flex-col gap-4 rounded-2xl border border-border-button-default bg-background-primary-default p-5">
+        <h2 class="text-body-medium text-text-secondary">InputOtp</h2>
+
+        <div class="flex flex-wrap items-center gap-6">
+          <InputOtp v-model="otp" :length="6" />
+          <InputOtp :model-value="'204815'" :length="6" :group-every="3" />
+        </div>
+
+        <div class="text-caption-1-medium text-text-tertiary">
+          输入会自动前进；退格在当前格已空时后退；粘贴从当前格起铺开。
+        </div>
+      </section>
+
+      <section class="flex flex-col gap-4 rounded-2xl border border-border-button-default bg-background-primary-default p-5">
+        <h2 class="text-body-medium text-text-secondary">Notification</h2>
+
+        <div class="flex w-full max-w-[520px] flex-col gap-3">
+          <Notification status="neutral" title="有 3 条新消息" timestamp="刚刚" reopenable />
+          <Notification
+            status="information"
+            title="版本更新"
+            description="今晚 22:00 起灰度。"
+            reopenable
+          />
+          <Notification
+            status="success"
+            title="导出完成"
+            description="已生成 12 条记录。"
+            :actions="[{ label: '下载', variant: 'primary' }]"
+            reopenable
+          />
+          <Notification
+            :avatar="{ initials: '李', color: 'blue' }"
+            title="李雷 指派给你一个商机"
+            timestamp="10 分钟前"
+            reopenable
+          />
+        </div>
+      </section>
+
+      <section class="flex flex-col gap-4 rounded-2xl border border-border-button-default bg-background-primary-default p-5">
+        <h2 class="text-body-medium text-text-secondary">Drawer</h2>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <Button variant="secondary" size="small" @click="drawerOpen = true">打开右侧抽屉</Button>
+        </div>
+
+        <div class="text-caption-1-medium text-text-tertiary">Esc 或点遮罩关闭；关闭后焦点回到触发按钮。</div>
+      </section>
+
+
     </div>
 
     <Modal v-model:open="modalOpen" title="弹窗标题">
@@ -534,5 +622,13 @@ const tabs = [
         <Button @click="modalOpen = false">保存</Button>
       </template>
     </Modal>
+
+    <Drawer v-model:open="drawerOpen" title="筛选" placement="end" size="md">
+      <p class="text-body-regular text-text-secondary">抽屉与弹窗共用 Dialog 内核，焦点与关闭行为一致。</p>
+      <template #footer>
+        <Button variant="secondary" @click="drawerOpen = false">取消</Button>
+        <Button @click="drawerOpen = false">应用</Button>
+      </template>
+    </Drawer>
   </div>
 </template>
