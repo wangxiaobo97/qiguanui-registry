@@ -11,7 +11,13 @@ import BreadcrumbDoc from "./pages/BreadcrumbDoc.vue";
 import ButtonDoc from "./pages/ButtonDoc.vue";
 import CheckboxDoc from "./pages/CheckboxDoc.vue";
 import ChipDoc from "./pages/ChipDoc.vue";
+import CarouselDoc from "./pages/CarouselDoc.vue";
+import DatePickerDoc from "./pages/DatePickerDoc.vue";
 import DividerDoc from "./pages/DividerDoc.vue";
+import ColorPickerDoc from "./pages/ColorPickerDoc.vue";
+import ContextMenuDoc from "./pages/ContextMenuDoc.vue";
+import CommandPaletteDoc from "./pages/CommandPaletteDoc.vue";
+import ComboboxDoc from "./pages/ComboboxDoc.vue";
 import DrawerDoc from "./pages/DrawerDoc.vue";
 import DropdownDoc from "./pages/DropdownDoc.vue";
 import InputDoc from "./pages/InputDoc.vue";
@@ -38,6 +44,10 @@ import TagDoc from "./pages/TagDoc.vue";
 import TextareaDoc from "./pages/TextareaDoc.vue";
 import ToastDoc from "./pages/ToastDoc.vue";
 import TooltipDoc from "./pages/TooltipDoc.vue";
+import TreeViewDoc from "./pages/TreeViewDoc.vue";
+import TimeFieldDoc from "./pages/TimeFieldDoc.vue";
+import SocialButtonDoc from "./pages/SocialButtonDoc.vue";
+import FileUploadDoc from "./pages/FileUploadDoc.vue";
 
 /**
  * 文档站入口。
@@ -56,11 +66,18 @@ const PAGES: Record<string, Component> = {
   "badge": BadgeDoc,
   "breadcrumb": BreadcrumbDoc,
   "button": ButtonDoc,
+  "carousel": CarouselDoc,
   "checkbox": CheckboxDoc,
   "chip": ChipDoc,
+  "combobox": ComboboxDoc,
+  "command-palette": CommandPaletteDoc,
+  "context-menu": ContextMenuDoc,
+  "date-picker": DatePickerDoc,
+  "color-picker": ColorPickerDoc,
   "divider": DividerDoc,
   "drawer": DrawerDoc,
   "dropdown": DropdownDoc,
+  "file-upload": FileUploadDoc,
   "input": InputDoc,
   "input-otp": InputOtpDoc,
   "kbd": KbdDoc,
@@ -77,13 +94,16 @@ const PAGES: Record<string, Component> = {
   "select": SelectDoc,
   "skeleton": SkeletonDoc,
   "slider": SliderDoc,
+  "social-button": SocialButtonDoc,
   "spinner": SpinnerDoc,
   "switch": SwitchDoc,
   "table": TableDoc,
   "tabs": TabsDoc,
   "tag": TagDoc,
   "textarea": TextareaDoc,
+  "time-field": TimeFieldDoc,
   "toast": ToastDoc,
+  "tree-view": TreeViewDoc,
   "tooltip": TooltipDoc
 };
 

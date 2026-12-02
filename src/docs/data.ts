@@ -1,8 +1,9 @@
 /**
  * 文档站的目录数据。
  *
- * 只列**已经迁移到 Vue 的**组件 —— React 版有 44 个，这一版到 35 个。
- * 目录里出现打不开的条目比少几条更糟，所以宁可短。
+ * 只列**已经迁移到 Vue 的**组件 —— React 版有 44 个，这一版 45 条（多一条
+ * 是 Vue 侧拆出来的标签组）。目录里出现打不开的条目比少几条更糟，所以每加
+ * 一条都要先有能跑的文档页。
  */
 export interface DocEntry {
   /** 路由 slug，也用作 URL 的 p 参数 */
@@ -60,6 +61,13 @@ export const COMPONENTS: DocEntry[] = [
     written: true,
   },
   {
+    name: "carousel",
+    title: "轮播",
+    description:
+      "横向滑动的卡片序列，原生滚动吸附，带箭头与位置圆点。",
+    icon: "QiArrowLeftRight",
+  },
+  {
     name: "checkbox",
     title: "复选框",
     description:
@@ -72,6 +80,41 @@ export const COMPONENTS: DocEntry[] = [
     description:
       "短标签，用于分类、筛选项与选中态标记。",
     icon: "QiCharMultiply",
+  },
+  {
+    name: "color-picker",
+    title: "取色器",
+    description:
+      "色板点选加自定义取值，值统一为 6 位 hex。",
+    icon: "QiTagVert",
+  },
+  {
+    name: "combobox",
+    title: "组合框",
+    description:
+      "边打字边筛的下拉选择，列表贴整框宽度展开。",
+    icon: "QiChevronDown",
+  },
+  {
+    name: "command-palette",
+    title: "命令面板",
+    description:
+      "⌘K 唤出的动作清单，分组、搜索与键盘导航齐备。",
+    icon: "QiSearch",
+  },
+  {
+    name: "context-menu",
+    title: "右键菜单",
+    description:
+      "右键、长按与 Shift+F10 打开的上下文动作，支持子菜单。",
+    icon: "QiMoreVert",
+  },
+  {
+    name: "date-picker",
+    title: "日期选择",
+    description:
+      "单月日历选一天，先选后应用，值按 YYYY-MM-DD 存。",
+    icon: "QiCalendar",
   },
   {
     name: "divider",
@@ -93,6 +136,13 @@ export const COMPONENTS: DocEntry[] = [
     description:
       "带分组、分隔线与图标槽的动作菜单，支持危险项。",
     icon: "QiMoreVert",
+  },
+  {
+    name: "file-upload",
+    title: "文件上传",
+    description:
+      "拖拽或点选上传，校验格式与体积，四边描边走进度。",
+    icon: "QiCloudArrowUp",
   },
   {
     name: "input",
@@ -207,6 +257,13 @@ export const COMPONENTS: DocEntry[] = [
     icon: "QiArrowLeft",
   },
   {
+    name: "social-button",
+    title: "第三方登录",
+    description:
+      "24 家品牌的登录按钮，品牌色、正版标与无障碍名一次带齐。",
+    icon: "QiUser",
+  },
+  {
     name: "spinner",
     title: "加载指示",
     description:
@@ -249,6 +306,13 @@ export const COMPONENTS: DocEntry[] = [
     icon: "QiAlignLeft",
   },
   {
+    name: "time-field",
+    title: "时间输入",
+    description:
+      "逐段输入时刻，支持 12 小时制与秒，值按 24 小时制存储。",
+    icon: "QiClock",
+  },
+  {
     name: "toast",
     title: "轻提示",
     description:
@@ -261,6 +325,13 @@ export const COMPONENTS: DocEntry[] = [
     description:
       "悬停或聚焦时出现的简短说明，不承载交互元素。",
     icon: "QiInformation",
+  },
+  {
+    name: "tree-view",
+    title: "树形视图",
+    description:
+      "嵌套目录的展开、选中与键盘导航，可画连接线。",
+    icon: "QiMenu",
   },
 ];
 
