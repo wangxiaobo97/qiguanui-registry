@@ -8,13 +8,13 @@ import Toaster from "@/components/toast/Toaster.vue";
 
 /**
  * 三个入口，都用查询参数区分（不引路由库）：
- *   ?view=docs&p=button  组件文档站
+ *   ?view=docs&p=button  组件文档站（不带 p 时落在「开始使用」）
  *   ?view=kit            组件自检页
  *   默认                 客户台账（验证页）
  */
 const params = new URLSearchParams(window.location.search);
 const view = params.get("view");
-const slug = params.get("p") ?? "index";
+const slug = params.get("p") ?? "getting-started";
 </script>
 
 <template>

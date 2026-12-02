@@ -3,6 +3,12 @@ import type { Component } from "vue";
 import DocsShell from "./DocsShell.vue";
 import DocsIndex from "./DocsIndex.vue";
 import PlaceholderDoc from "./PlaceholderDoc.vue";
+import GettingStartedDoc from "./pages/GettingStartedDoc.vue";
+import InstallDoc from "./pages/InstallDoc.vue";
+import AiDoc from "./pages/AiDoc.vue";
+import ColorsDoc from "./pages/ColorsDoc.vue";
+import TypographyDoc from "./pages/TypographyDoc.vue";
+import TemplatesDoc from "./pages/TemplatesDoc.vue";
 import AccordionDoc from "./pages/AccordionDoc.vue";
 import AnnouncementDoc from "./pages/AnnouncementDoc.vue";
 import AvatarDoc from "./pages/AvatarDoc.vue";
@@ -61,6 +67,12 @@ const props = defineProps<{ slug: string }>();
 /** slug → 页面组件。加一页只需在这里补一行。 */
 const PAGES: Record<string, Component> = {
   "accordion": AccordionDoc,
+  "ai": AiDoc,
+  "colors": ColorsDoc,
+  "getting-started": GettingStartedDoc,
+  "install": InstallDoc,
+  "templates": TemplatesDoc,
+  "typography": TypographyDoc,
   "announcement": AnnouncementDoc,
   "avatar": AvatarDoc,
   "badge": BadgeDoc,

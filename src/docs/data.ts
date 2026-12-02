@@ -353,7 +353,20 @@ export interface NavGroup {
 export const NAV_GROUPS: NavGroup[] = [
   {
     group: "快速入门",
-    items: [{ href: "?view=docs&p=index", title: "组件总览", icon: "QiArchive" }],
+    items: [
+      { href: "?view=docs&p=getting-started", title: "开始使用", icon: "QiInformation", name: "getting-started" },
+      { href: "?view=docs&p=install", title: "安装", icon: "QiCircleDownload", name: "install" },
+      { href: "?view=docs&p=ai", title: "智能体接入", icon: "QiRectangleKeyboard", name: "ai" },
+    ],
+  },
+  {
+    group: "基础规范",
+    items: [
+      { href: "?view=docs&p=colors", title: "颜色", icon: "QiImages", name: "colors" },
+      { href: "?view=docs&p=typography", title: "字体排版", icon: "QiAlignLeft", name: "typography" },
+      { href: "?view=docs&p=index", title: "组件", icon: "QiArchive", name: "index" },
+      { href: "?view=docs&p=templates", title: "模板", icon: "QiFile", name: "templates" },
+    ],
   },
   {
     group: "基础组件",
