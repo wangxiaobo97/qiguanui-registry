@@ -56,8 +56,8 @@ const triggerClass = computed(() =>
     "outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-border-focus-ring",
     "disabled:cursor-not-allowed disabled:bg-background-primary-disabled disabled:text-text-tertiary disabled:shadow-none",
     props.size === "small"
-      ? "gap-1 px-[7px] py-1 text-body-2-medium"
-      : "gap-1.5 px-3 py-2 text-body-medium",
+      ? "h-8 gap-1 px-[7px] text-body-2-medium"
+      : "h-9 gap-1.5 px-3 text-body-medium",
   ),
 );
 </script>

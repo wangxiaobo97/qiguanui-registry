@@ -41,7 +41,7 @@ const INSTALL_COMMAND = [
 
 const CODE_VARIANTS = `<Button>主要操作</Button>                     <!-- 默认 primary -->
 <Button variant="secondary">次要操作</Button>  <!-- 白底描边 -->
-<Button variant="ghost">幽灵按钮</Button>      <!-- 无底色 -->
+<Button variant="ghost">幽灵按钮</Button>      <!-- 浅蓝底 + 主色字 -->
 <Button variant="danger">危险操作</Button>     <!-- 破坏性动作 -->`;
 
 const CODE_SIZES = `<Button size="medium" leading-icon="QiPlus">中</Button>   <!-- 36px，默认 -->
@@ -79,7 +79,7 @@ const CODE_FAMILY = `<!-- 方形图标按钮：两档尺寸都保持 10px 圆角
 
     <InstallBlock slug="button" :deps="[]" />
 
-    <DocSection title="变体" description="四种变体由 variant 控制。主要与危险使用实心填充，次要带 1px 描边，幽灵无底色。">
+    <DocSection title="变体" description="四种变体由 variant 控制。主要与危险使用实心填充，次要带 1px 描边，幽灵用浅蓝底配主色字。">
       <Preview>
         <Button>主要操作</Button>
         <Button variant="secondary">次要操作</Button>

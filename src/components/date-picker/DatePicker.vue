@@ -95,7 +95,7 @@ const triggerClass = computed(() =>
     "hover:bg-background-primary-hover hover:border-border-button-hover",
     "focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-border-focus-ring",
     "disabled:cursor-not-allowed disabled:bg-background-primary-disabled disabled:text-text-tertiary disabled:shadow-none",
-    props.size === "small" ? "p-1.5" : "p-2",
+    props.size === "small" ? "h-8 px-1.5" : "h-9 px-2",
   ),
 );
 

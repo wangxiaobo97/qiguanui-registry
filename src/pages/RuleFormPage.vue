@@ -297,7 +297,7 @@ function submit() {
                 <span class="text-body-2-medium text-text-primary">14 个白名单客户</span>
                 <span class="text-caption-1-regular text-text-tertiary">客户详情页标记为「免风控」，本条规则不会命中</span>
               </div>
-              <Button size="small" variant="ghost">查看</Button>
+              <Button size="small" variant="secondary">查看</Button>
             </div>
           </div>
         </FormSection>
@@ -386,7 +386,7 @@ function submit() {
         {{ ready ? "3 项检查已通过，可以提交" : "还有未填项，可先存草稿" }}
       </p>
       <div class="flex items-center gap-2">
-        <Button variant="ghost" class="hidden sm:inline-flex">取消</Button>
+        <Button variant="secondary" class="hidden sm:inline-flex">取消</Button>
         <Button variant="secondary">存为草稿</Button>
         <Button :disabled="!ready" @click="submit">提交审核</Button>
       </div>

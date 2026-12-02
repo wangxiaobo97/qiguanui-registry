@@ -122,7 +122,7 @@ function save() {
                 </div>
                 <div class="ms-auto flex items-center gap-2">
                   <Button size="small" variant="secondary">更换</Button>
-                  <Button size="small" variant="ghost">移除</Button>
+                  <Button size="small" variant="secondary">移除</Button>
                 </div>
               </div>
 
@@ -220,7 +220,7 @@ function save() {
                   <span class="truncate text-caption-1-regular text-text-tertiary">{{ member.email }}</span>
                 </div>
                 <Chip :color="member.role === '管理员' ? 'purple' : 'neutral'" variant="caption">{{ member.role }}</Chip>
-                <Button size="small" variant="ghost" :disabled="member.me">移除</Button>
+                <Button size="small" variant="secondary" :disabled="member.me">移除</Button>
               </li>
             </ul>
           </Panel>

@@ -5,9 +5,9 @@ import { cx } from "@/lib/cx";
 /**
  * Textarea —— 对应 React 版 components/base/textarea。
  *
- * 与 Input 共用一套外壳配方：rounded-2lg、background/tertiary、ring-2 inset
- * 透明，靠 ring 变色表达 hover / focus / invalid，内边距 8 + 控件 4 = 12px
- * 到文字（small 是 10px），所以上下相邻的输入框和文本域左右边缘对齐。
+ * 与 Input 共用一套外壳配方：rounded-2lg、白底 + 1px 描边 + shadow-xs，
+ * 内边距 8 + 控件 4 = 12px 到文字（small 是 10px），所以上下相邻的输入框
+ * 和文本域左右边缘对齐。
  *
  * 比单行输入多出来的四件事：
  *   rows        静息高度（默认 3 行）
@@ -86,14 +86,15 @@ const count = computed(() => props.modelValue.length);
 
 const shell = computed(() =>
   cx(
-    "relative flex w-full flex-col rounded-2lg bg-background-tertiary-default text-foreground-icon-tertiary",
-    "ring-2 ring-inset ring-transparent transition-[background-color,box-shadow,color] duration-150 ease",
+    "relative flex w-full flex-col rounded-2lg",
+    "border border-border-button-default bg-background-primary-default shadow-xs text-foreground-icon-tertiary",
+    "transition-[background-color,border-color,box-shadow,color] duration-200 ease",
     props.size === "medium" ? "p-2" : "px-1.5 py-2",
-    props.disabled && "bg-input-disabled-background text-input-disabled-foreground",
-    props.invalid && "bg-background-tertiary-error text-foreground-icon-error",
-    !props.disabled &&
-      !props.invalid &&
-      "hover:ring-border-button-hover focus-within:ring-border-button-active",
+    props.disabled
+      ? "cursor-not-allowed bg-background-primary-disabled text-text-tertiary shadow-none"
+      : "hover:border-border-button-hover hover:bg-background-primary-hover",
+    props.invalid && "border-border-error-default bg-background-tertiary-error text-foreground-icon-error",
+    !props.disabled && !props.invalid && "focus-within:ring-2 focus-within:ring-border-focus-ring",
   ),
 );
 

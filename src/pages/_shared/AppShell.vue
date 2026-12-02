@@ -171,7 +171,9 @@ const BOTTOM = [
         </div>
 
         <div class="ms-auto flex items-center gap-2">
-          <label class="hidden h-8 w-56 items-center gap-2 rounded-full bg-background-tertiary-default px-3 md:flex">
+          <label
+            class="hidden h-9 w-56 items-center gap-2 rounded-full border border-border-button-default bg-background-primary-default px-3 shadow-xs transition-colors duration-200 focus-within:border-border-button-active md:flex"
+          >
             <QiIcon name="QiSearch" cls="size-4 shrink-0 text-text-tertiary" />
             <input
               placeholder="搜索客户、商机或事件"

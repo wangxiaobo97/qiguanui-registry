@@ -6,11 +6,11 @@ import QiIcon from "@/components/icon/QiIcon.vue";
 /**
  * Figma: Qiguan UI → Input (node 3665:1849)。
  *
- * 外壳：rounded-2lg、底色 background/tertiary、ring-2 inset 透明，
- * 靠 ring 变色表达 hover / focus / invalid —— 与 React 版
- * inputFieldClassName() 同一份配方，只是 Vue 侧颜色由状态计算得出。
+ * 外壳：rounded-2lg、白底 + 1px 描边 + shadow-xs，与 Select / DatePicker /
+ * InputOtp 同一套配方 —— 这几种控件经常并排出现在查询栏里，外壳不同一眼就
+ * 看得出来。hover 换 border + 浅底，focus 加 2px 主色 ring。
  *
- * 尺寸：medium p-2（8 四周，撑出 36 高）、small h-8 px-1.5 py-2。
+ * 尺寸：medium h-9（36，含描边，与 Button 齐平）、small h-8（32）。
  */
 const props = withDefaults(
   defineProps<{
@@ -42,22 +42,31 @@ const value = computed({
   set: (v: string) => emit("update:modelValue", v),
 });
 
+/**
+ * 外壳与 Select / DatePicker 同一配方：白底 + 1px 描边 + shadow-xs。
+ *
+ * 早先是灰底无描边（background/tertiary + 透明 ring），单看没问题，但和
+ * 下拉框并排时同一行里两种外壳 —— 查询栏一眼就能看出不是一套控件。
+ */
 const shell = computed(() =>
   cx(
-    "relative flex w-full items-center rounded-2lg bg-background-tertiary-default text-foreground-icon-tertiary",
-    "ring-2 ring-inset ring-transparent transition-[background-color,box-shadow,color] duration-150 ease",
-    props.size === "medium" ? "p-2" : "h-8 px-1.5 py-2",
-    props.disabled && "bg-input-disabled-background text-input-disabled-foreground",
-    props.invalid && "bg-background-tertiary-error text-foreground-icon-error",
-    !props.disabled &&
-      !props.invalid &&
-      "hover:ring-border-button-hover focus-within:ring-border-button-active",
+    "relative flex w-full items-center rounded-2lg",
+    "border border-border-button-default bg-background-primary-default shadow-xs text-foreground-icon-tertiary",
+    "transition-[background-color,border-color,box-shadow,color] duration-200 ease",
+    props.size === "medium" ? "h-9 px-2" : "h-8 px-1.5",
+    props.disabled
+      ? "cursor-not-allowed bg-background-primary-disabled text-text-tertiary shadow-none"
+      : "hover:border-border-button-hover hover:bg-background-primary-hover",
+    props.invalid && "border-border-error-default bg-background-tertiary-error text-foreground-icon-error",
+    !props.disabled && !props.invalid && "focus-within:ring-2 focus-within:ring-border-focus-ring",
   ),
 );
 </script>
 
 <template>
-  <div class="group flex flex-col gap-1">
+  <!-- w-full：NumberField 的根容器是 items-start，不撑宽的话外壳会缩成
+       内容宽度，步进按钮就跑到卡片外面去了。 -->
+  <div class="group flex w-full flex-col gap-1">
     <label v-if="label" class="text-body-medium text-text-primary">
       {{ label }}
       <span v-if="required" class="text-body-medium text-text-error-primary">*</span>

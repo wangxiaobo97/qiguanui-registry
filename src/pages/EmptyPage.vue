@@ -97,7 +97,7 @@ const keyword = ref("");
           </p>
           <div class="mt-5 flex items-center gap-2">
             <Button variant="secondary" @click="keyword = ''">清除关键词</Button>
-            <Button variant="ghost">查看全部场景</Button>
+            <Button variant="secondary">查看全部场景</Button>
           </div>
         </div>
 
@@ -112,7 +112,7 @@ const keyword = ref("");
           </p>
           <div class="mt-5 flex items-center gap-2">
             <Button>申请权限</Button>
-            <Button variant="ghost">查看我的规则</Button>
+            <Button variant="secondary">查看我的规则</Button>
           </div>
         </div>
       </div>

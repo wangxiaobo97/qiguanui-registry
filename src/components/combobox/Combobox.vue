@@ -62,12 +62,15 @@ const value = computed({
 
 const shell = computed(() =>
   cx(
-    "relative flex w-full items-center gap-2 rounded-2lg bg-background-tertiary-default text-foreground-icon-tertiary",
-    "ring-2 ring-inset ring-transparent transition-[background-color,box-shadow,color] duration-150 ease",
-    props.size === "medium" ? "p-2" : "h-8 px-1.5 py-2",
-    props.disabled && "bg-input-disabled-background text-input-disabled-foreground",
-    props.invalid && "bg-background-tertiary-error text-foreground-icon-error",
-    !props.disabled && !props.invalid && "hover:ring-border-button-hover focus-within:ring-border-button-active",
+    "relative flex w-full items-center gap-2 rounded-2lg",
+    "border border-border-button-default bg-background-primary-default shadow-xs text-foreground-icon-tertiary",
+    "transition-[background-color,border-color,box-shadow,color] duration-200 ease",
+    props.size === "medium" ? "h-9 px-2" : "h-8 px-1.5",
+    props.disabled
+      ? "cursor-not-allowed bg-background-primary-disabled text-text-tertiary shadow-none"
+      : "hover:border-border-button-hover hover:bg-background-primary-hover",
+    props.invalid && "border-border-error-default bg-background-tertiary-error text-foreground-icon-error",
+    !props.disabled && !props.invalid && "focus-within:ring-2 focus-within:ring-border-focus-ring",
   ),
 );
 

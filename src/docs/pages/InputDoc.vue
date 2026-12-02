@@ -81,7 +81,7 @@ const CODE_STATES = `<!-- 必填：标签后有星号 -->
 
     <DocSection
       title="尺寸"
-      description="两档：中号 36px（默认，表单主体）、小号 32px（工具栏与表格内联）。与 Button、Select 的档位对齐，并排放不会一高一低。"
+      description="两档：中号 36px（默认，表单主体）、小号 32px（工具栏与表格内联）。高度按 border-box 算，与 Button、Select、DatePicker 完全齐平。"
     >
       <Preview>
         <div class="flex w-[520px] flex-col gap-3">
