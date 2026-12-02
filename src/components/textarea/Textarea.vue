@@ -106,7 +106,9 @@ function onInput(event: Event) {
 </script>
 
 <template>
-  <div class="flex w-full flex-col gap-1">
+  <!-- $attrs 里带了 class，必须显式接到外层：只落在 textarea 上时，
+       调用方写的 col-span-2 / w-[320px] 只会改变输入区，外壳宽度不动。 -->
+  <div class="flex w-full flex-col gap-1" :class="$attrs.class">
     <label v-if="label" :for="$attrs.id as string | undefined" class="text-body-medium text-text-primary">
       {{ label }}
       <span v-if="required" class="text-body-medium text-text-error-primary">*</span>

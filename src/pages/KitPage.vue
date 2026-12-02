@@ -143,7 +143,7 @@ const tabs = [
 </script>
 
 <template>
-  <div class="min-h-screen bg-background-tertiary-default p-8">
+  <div class="min-h-screen bg-background-page p-8">
     <div class="mx-auto flex max-w-[1080px] flex-col gap-4">
       <h1 class="text-title-2-semibold text-text-primary">组件自检</h1>
 

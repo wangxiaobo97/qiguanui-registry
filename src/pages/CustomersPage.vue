@@ -127,6 +127,7 @@ function openEdit(row: Customer) {
           :rows="rows"
           row-key="id"
           hoverable
+          class="hidden lg:block"
           :sort-key="sortKey"
           :sort-direction="sortDirection"
           @sort="onSort"
@@ -181,6 +182,33 @@ function openEdit(row: Customer) {
             </div>
           </template>
       </Table>
+
+      <!-- 窄屏：一行一卡，字段从上往下读，操作收成两个图标按钮。 -->
+      <ul class="flex flex-col divide-y divide-separator-border lg:hidden">
+        <li v-for="row in rows" :key="row.id" class="flex flex-col gap-2.5 p-4">
+          <div class="flex items-start gap-3">
+            <div class="flex min-w-0 flex-1 flex-col gap-0.5">
+              <span class="truncate text-body-2-medium text-text-primary">{{ row.name }}</span>
+              <span class="text-caption-1-regular text-text-tertiary">
+                {{ row.owner }} · 到期 {{ row.expireAt }}
+              </span>
+            </div>
+            <Chip :color="row.status === 'renewing' ? 'lime' : 'rose'" variant="bold">
+              {{ row.status === "renewing" ? "待续约" : "已流失" }}
+            </Chip>
+          </div>
+          <div class="flex items-center justify-between border-t border-separator-border pt-2.5">
+            <span class="text-body-2-medium text-text-primary tabular-nums">{{ fmtAmount(Number(row.amount)) }}</span>
+            <div class="flex items-center gap-2">
+              <IconButton icon="QiDeleteTrash" size="small" label="删除" />
+              <IconButton icon="QiPencil" size="small" label="编辑" @click="openEdit(row as Customer)" />
+            </div>
+          </div>
+        </li>
+        <li v-if="rows.length === 0" class="px-4 py-10 text-center">
+          <span class="text-body-2-regular text-text-tertiary">没有符合条件的客户</span>
+        </li>
+      </ul>
     </section>
 
     <Modal v-model:open="editing" title="编辑客户" size="md">

@@ -58,6 +58,7 @@ const NAV: NavGroup[] = [
       { name: "icons", label: "图标库", icon: "QiImages" },
       { name: "settings", label: "设置", icon: "QiPencil" },
       { name: "kit", label: "模块演示", icon: "QiRectangleKeyboard" },
+      { name: "mobile", label: "移动端", icon: "QiAlignLeft" },
     ],
   },
 ];
@@ -70,10 +71,24 @@ function href(name: string) {
 const GROUP_OF = Object.fromEntries(
   NAV.flatMap((group) => group.items.map((item) => [item.name, group.label])),
 );
+
+/**
+ * lg 以下没有侧栏，改成底部 5 格导航。
+ *
+ * 只放 5 条：移动端底栏超过 5 格，手指就点不准了。没进底栏的页面（分析、
+ * 策略、模板市场、图标库）从「工作台」的宫格入口进，不占底栏位置。
+ */
+const BOTTOM = [
+  { name: "workbench", label: "工作台", icon: "QiMenu" },
+  { name: "customers", label: "客户", icon: "QiCircleUser" },
+  { name: "rules", label: "风控", icon: "QiFilterFunnel" },
+  { name: "inbox", label: "通知", icon: "QiBell" },
+  { name: "settings", label: "我的", icon: "QiLock" },
+];
 </script>
 
 <template>
-  <div class="flex min-h-screen bg-background-tertiary-default">
+  <div class="flex min-h-screen bg-background-page">
     <aside
       class="sticky top-0 hidden h-screen w-60 shrink-0 flex-col border-r border-separator-border bg-background-primary-default lg:flex"
     >
@@ -140,11 +155,18 @@ const GROUP_OF = Object.fromEntries(
 
     <div class="flex min-w-0 flex-1 flex-col">
       <header
-        class="sticky top-0 z-30 flex h-16 shrink-0 items-center gap-4 border-b border-separator-border bg-background-primary-default px-6"
+        class="sticky top-0 z-30 flex h-16 shrink-0 items-center gap-3 border-b border-separator-border bg-background-primary-default px-4 lg:px-6"
       >
+        <!-- 侧栏收起后，顶栏要自己带品牌标，否则小屏上没有「我在哪个产品里」 -->
+        <a href="/" aria-label="奇观风控" class="flex shrink-0 items-center gap-2 lg:hidden">
+          <span class="flex size-7 items-center justify-center rounded-lg bg-accent-500 text-body-semibold text-text-white"
+            >奇</span
+          >
+        </a>
+
         <div class="flex min-w-0 items-center gap-1.5">
-          <span class="text-body-2-regular text-text-tertiary">{{ crumb ?? GROUP_OF[active] }}</span>
-          <QiIcon name="QiChevronRight" cls="size-3.5 shrink-0 text-text-tertiary" />
+          <span class="hidden text-body-2-regular text-text-tertiary sm:inline">{{ crumb ?? GROUP_OF[active] }}</span>
+          <QiIcon name="QiChevronRight" cls="hidden size-3.5 shrink-0 text-text-tertiary sm:block" />
           <span class="truncate text-body-2-medium text-text-primary">{{ title }}</span>
         </div>
 
@@ -171,21 +193,42 @@ const GROUP_OF = Object.fromEntries(
           <a
             href="/?view=tpl&t=settings"
             aria-label="设置"
-            class="flex size-8 items-center justify-center rounded-lg text-foreground-icon-secondary transition-colors hover:bg-background-secondary-default"
+            class="hidden size-8 items-center justify-center rounded-lg text-foreground-icon-secondary transition-colors hover:bg-background-secondary-default sm:flex"
           >
             <QiIcon name="QiLock" cls="size-4" />
           </a>
 
-          <span class="mx-1 h-5 w-px bg-separator-border" />
+          <span class="mx-1 hidden h-5 w-px bg-separator-border sm:block" />
           <Avatar size="md" color="blue" initials="王" />
         </div>
       </header>
 
-      <main class="min-w-0 flex-1 p-6">
+      <main class="min-w-0 flex-1 p-4 pb-20 lg:p-6">
         <div class="mx-auto flex w-full max-w-[1200px] flex-col gap-5">
           <slot />
         </div>
       </main>
     </div>
+
+    <nav
+      class="fixed inset-x-0 bottom-0 z-40 flex h-16 items-stretch border-t border-separator-border bg-background-primary-default pb-[env(safe-area-inset-bottom)] lg:hidden"
+      aria-label="主导航"
+    >
+      <a
+        v-for="item in BOTTOM"
+        :key="item.name"
+        :href="href(item.name)"
+        :aria-current="item.name === active ? 'page' : undefined"
+        :class="
+          cx(
+            'flex flex-1 flex-col items-center justify-center gap-0.5 transition-colors',
+            item.name === active ? 'text-accent-600' : 'text-text-tertiary',
+          )
+        "
+      >
+        <QiIcon :name="item.icon" cls="size-5" />
+        <span class="text-[10px] leading-3" :class="item.name === active ? 'font-medium' : ''">{{ item.label }}</span>
+      </a>
+    </nav>
   </div>
 </template>

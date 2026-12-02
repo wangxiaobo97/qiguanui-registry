@@ -15,6 +15,10 @@ import SettingsPage from "@/pages/SettingsPage.vue";
 import AgentsPage from "@/pages/AgentsPage.vue";
 import MarketPage from "@/pages/MarketPage.vue";
 import IconsPage from "@/pages/IconsPage.vue";
+import RuleFormPage from "@/pages/RuleFormPage.vue";
+import EmptyPage from "@/pages/EmptyPage.vue";
+import ErrorPage from "@/pages/ErrorPage.vue";
+import MobilePage from "@/pages/MobilePage.vue";
 import DocsView from "@/docs/DocsView.vue";
 import Toaster from "@/components/toast/Toaster.vue";
 
@@ -44,6 +48,10 @@ const TEMPLATES: Record<string, Component> = {
   market: MarketPage,
   icons: IconsPage,
   settings: SettingsPage,
+  form: RuleFormPage,
+  empty: EmptyPage,
+  error: ErrorPage,
+  mobile: MobilePage,
 };
 
 const template = TEMPLATES[params.get("t") ?? "workbench"] ?? WorkbenchPage;

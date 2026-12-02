@@ -129,7 +129,8 @@ const newScene = ref("账号安全");
         </div>
       </div>
 
-      <div class="border-t border-separator-border">
+      <!-- 桌面走表格，窄屏换成卡片：8 列表格在 390 宽下只能横滑，扫不了。 -->
+      <div class="hidden border-t border-separator-border lg:block">
         <Table :columns="columns" :rows="filtered" row-key="id" hoverable empty-text="没有符合条件的规则">
           <template #cell-pick="{ row }">
             <Checkbox
@@ -182,6 +183,41 @@ const newScene = ref("账号安全");
           </template>
         </Table>
       </div>
+
+      <ul class="flex flex-col divide-y divide-separator-border border-t border-separator-border lg:hidden">
+        <li v-for="rule in filtered" :key="rule.id" class="flex flex-col gap-2 p-4">
+          <div class="flex items-start gap-3">
+            <Checkbox
+              :model-value="selected.includes(String(rule.id))"
+              :aria-label="`选择 ${rule.name}`"
+              @update:model-value="(value) => toggleOne(String(rule.id), value)"
+            />
+            <div class="flex min-w-0 flex-1 flex-col gap-0.5">
+              <span class="text-body-2-medium text-text-primary">{{ rule.name }}</span>
+              <span class="text-caption-1-regular text-text-tertiary">{{ rule.id }}</span>
+            </div>
+            <Switch
+              :model-value="Boolean(rule.enabled)"
+              size="sm"
+              :aria-label="`启用 ${rule.name}`"
+              @update:model-value="(value) => (rule.enabled = value)"
+            />
+          </div>
+          <div class="flex items-center gap-2 ps-7">
+            <Chip color="neutral" variant="caption">{{ rule.scene }}</Chip>
+            <span class="text-caption-1-regular text-text-tertiary tabular-nums">
+              命中 {{ Number(rule.hit).toLocaleString("en-US") }}
+            </span>
+            <div class="ms-auto flex items-center gap-1">
+              <IconButton icon="QiPencil" size="small" label="编辑" />
+              <IconButton icon="QiMoreVert" size="small" label="更多" />
+            </div>
+          </div>
+        </li>
+        <li v-if="filtered.length === 0" class="px-4 py-10 text-center">
+          <span class="text-body-2-regular text-text-tertiary">没有符合条件的规则</span>
+        </li>
+      </ul>
 
       <template #footer>
         <span class="whitespace-nowrap text-caption-1-regular text-text-tertiary">

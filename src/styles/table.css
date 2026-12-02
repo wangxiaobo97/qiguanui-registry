@@ -67,6 +67,14 @@
   z-index: 2;
 }
 
+/* 窄屏下表格本身就要横滑，再压一列固定操作列只会盖住相邻列。 */
+@media (max-width: 1023px) {
+  .bui-sticky-col {
+    position: static;
+    border-left: 0;
+  }
+}
+
 .bui-table.bui-table-sm th,
 .bui-table.bui-table-sm td {
   @apply px-2.5 py-1.5 text-body-2-medium;

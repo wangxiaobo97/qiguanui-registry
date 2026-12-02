@@ -24,6 +24,10 @@ const TEMPLATES = [
   { slug: "market", title: "模板市场", desc: "卡片网格的模板市场。", href: "/?view=tpl&t=market" },
   { slug: "kit", title: "模块演示", desc: "区块与表单组件的组合演示。", href: "/?view=kit" },
   { slug: "icons", title: "图标库", desc: "QingIcon 图标检索与复制。", href: "/?view=tpl&t=icons" },
+  { slug: "form", title: "新建规则（整页表单）", desc: "分五段的长表单，右栏常驻校验与影响面，底部吸底保存。", href: "/?view=tpl&t=form" },
+  { slug: "empty", title: "空状态", desc: "首次无数据、搜不到、无权限三种空态。", href: "/?view=tpl&t=empty" },
+  { slug: "error", title: "错误页", desc: "404 / 403 / 网络失败，一页三态。", href: "/?view=tpl&t=error" },
+  { slug: "mobile", title: "移动端布局", desc: "底栏、卡片列表、整页详情三屏参照。", href: "/?view=tpl&t=mobile" },
 ];
 
 const CHOICES = [
@@ -60,14 +64,29 @@ const CHOICES = [
   {
     need: "新建整页表单",
     stack: "FormSection + Input 系列 + 吸底保存条",
-    ready: "还没有，按组件页拼",
+    ready: "新建规则",
+  },
+  {
+    need: "空列表 / 无权限",
+    stack: "图标 + 原因标题 + 主次按钮",
+    ready: "空状态",
+  },
+  {
+    need: "出错兜底（404 / 403 / 断网）",
+    stack: "整屏居中 + 错误编号 + 回主流程",
+    ready: "错误页",
+  },
+  {
+    need: "移动端",
+    stack: "底部导航 + 卡片列表 + 整页详情",
+    ready: "移动端布局",
   },
 ];
 
 const MISSING = [
-  { title: "新建 / 编辑整页", desc: "目前只有抽屉形态；整页表单需要 FormSection 与吸底保存条。" },
-  { title: "空状态与错误页", desc: "空列表、403、404、网络失败四种，尚未做。" },
-  { title: "移动端布局", desc: "侧栏在 lg 以下隐藏，但没有底部导航与单列适配。" },
+  { title: "登录 / 注册", desc: "带品牌区与表单区的双栏登录页，还没有。" },
+  { title: "暗色主题", desc: "tokens 只有浅色一档，切主题需要先补一套色板。" },
+  { title: "打印与导出", desc: "台账导出只有按钮；打印样式表（A4、隐藏侧栏）还没做。" },
 ];
 </script>
 

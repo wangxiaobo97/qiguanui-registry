@@ -22,6 +22,7 @@ PAGES = {
     **{slug: f"{base}/?view=tpl&t={slug}" for slug in [
         "workbench", "dashboard", "analytics", "opportunity", "rules", "strategies",
         "events", "inbox", "agents", "market", "icons", "settings",
+        "form", "empty", "error", "mobile",
     ]},
 }
 

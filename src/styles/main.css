@@ -14,7 +14,9 @@
 
   body {
     margin: 0;
-    background-color: var(--color-background-tertiary-default);
+    /* 规范里的 background/page（#F5F7FA），不是 tertiary（#E5E7EB）——
+       后者是输入框、chip 那类"控件底"，拿来铺整页会让白卡片浮不起来。 */
+    background-color: var(--color-background-page);
     color: var(--color-text-primary);
     font-family: var(--font-sans);
   }
