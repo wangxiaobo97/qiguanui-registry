@@ -11,6 +11,7 @@ import Dropdown from "@/components/dropdown/Dropdown.vue";
 import DropdownItem from "@/components/dropdown/DropdownItem.vue";
 import IconButton from "@/components/button/IconButton.vue";
 import QiIcon from "@/components/icon/QiIcon.vue";
+import AppShell from "./_shared/AppShell.vue";
 
 /**
  * 验证页：客户台账。
@@ -104,20 +105,19 @@ function openEdit(row: Customer) {
 </script>
 
 <template>
-  <div class="min-h-screen bg-background-tertiary-default p-6">
-    <div class="mx-auto flex max-w-[1200px] flex-col gap-5">
-      <header class="flex items-end justify-between gap-4">
-        <div class="flex flex-col gap-1">
-          <h1 class="text-title-2-semibold text-text-primary">客户台账</h1>
-          <p class="text-body-regular text-text-secondary">
-            共 {{ allRows.length }} 家客户，{{ renewingCount }} 家待续约
-          </p>
-        </div>
-        <Button leading-icon="QiAdd">新建客户</Button>
-      </header>
+  <AppShell active="customers" title="客户台账">
+    <header class="flex items-end justify-between gap-4">
+      <div class="flex flex-col gap-1">
+        <h1 class="text-title-1-semibold text-text-primary">客户台账</h1>
+        <p class="text-body-2-regular text-text-secondary">
+          共 {{ allRows.length }} 家客户，{{ renewingCount }} 家待续约
+        </p>
+      </div>
+      <Button leading-icon="QiAdd">新建客户</Button>
+    </header>
 
-      <section class="overflow-hidden rounded-2xl border border-border-button-default bg-background-primary-default">
-        <div class="flex flex-wrap items-center gap-3 border-b border-separator-border p-4">
+    <section class="overflow-hidden rounded-2xl border border-border-button-default bg-background-primary-default">
+      <div class="flex flex-wrap items-center gap-3 border-b border-separator-border p-4">
           <Input v-model="keyword" placeholder="搜索客户名称或负责人" leading-icon="QiSearch" class="w-[300px]" />
           <Select v-model="status" :items="statusItems" class="w-[160px]" />
         </div>
@@ -180,9 +180,8 @@ function openEdit(row: Customer) {
               </Dropdown>
             </div>
           </template>
-        </Table>
-      </section>
-    </div>
+      </Table>
+    </section>
 
     <Modal v-model:open="editing" title="编辑客户" size="md">
       <div v-if="editingRow" class="flex flex-col gap-4">
@@ -200,5 +199,5 @@ function openEdit(row: Customer) {
         <Button @click="editing = false">保存</Button>
       </template>
     </Modal>
-  </div>
+  </AppShell>
 </template>

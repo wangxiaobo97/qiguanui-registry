@@ -1,0 +1,190 @@
+<script setup lang="ts">
+import { computed, ref } from "vue";
+import AppShell from "./_shared/AppShell.vue";
+import Panel from "./_shared/Panel.vue";
+import StatCard from "./_shared/StatCard.vue";
+import ChartArea from "./_shared/ChartArea.vue";
+import ChartBars from "./_shared/ChartBars.vue";
+import ChartDonut from "./_shared/ChartDonut.vue";
+import Segmented from "@/components/segmented/Segmented.vue";
+import Chip from "@/components/chip/Chip.vue";
+import Avatar from "@/components/avatar/Avatar.vue";
+import Table from "@/components/table/Table.vue";
+import type { TableColumn } from "@/components/table/types";
+import Button from "@/components/button/Button.vue";
+import { EVENTS, TODOS, TREND_EVENTS, TREND_WEEKS, fmtWan } from "./_shared/data";
+
+/**
+ * 概览看板：经营与风险的同一屏。
+ *
+ * 上排四个数、中排一条趋势加两块分布、下排一张待办表。看板不做筛选器，
+ * 筛选留给后面的台账页 —— 首屏的目标是「扫一眼就知道今天什么情况」。
+ */
+const range = ref("30d");
+const RANGES = [
+  { value: "7d", label: "近 7 天" },
+  { value: "30d", label: "近 30 天" },
+  { value: "90d", label: "近 90 天" },
+];
+
+/** 不同区间给不同的点数，切换时曲线形状真的会变，而不是只换个标签。 */
+const series = computed(() => {
+  if (range.value === "7d") return [8, 6, 9, 5, 7, 11, 9];
+  if (range.value === "90d") return [42, 51, 46, 58, 49, 37, 44, 52, 47, 39, 35, 31];
+  return TREND_EVENTS;
+});
+
+const labels = computed(() => {
+  if (range.value === "7d") return ["周一", "周二", "周三", "周四", "周五", "周六", "周日"];
+  if (range.value === "90d") return ["9月", "10月", "11月", "12月"];
+  return TREND_WEEKS;
+});
+
+const byScene = [
+  { label: "登录", value: 1284 },
+  { label: "提现", value: 326 },
+  { label: "注册", value: 512 },
+  { label: "交易", value: 234 },
+  { label: "营销", value: 87 },
+];
+
+const LEVELS = [
+  { label: "高风险", value: 6, color: "var(--color-status-rose-text)" },
+  { label: "中风险", value: 11, color: "var(--color-status-yellow-text)" },
+  { label: "低风险", value: 20, color: "var(--color-status-lime-text)" },
+];
+
+const todoRows = TODOS.map((item, index) => ({
+  id: item.id,
+  title: item.title,
+  owner: ["王小雨", "李振东", "陈嘉", "周亦", "王小雨"][index] ?? "王小雨",
+  due: item.due,
+  level: item.level,
+  status: item.done ? "已完成" : "进行中",
+}));
+
+const columns: TableColumn[] = [
+  { key: "title", label: "待办事项" },
+  { key: "owner", label: "负责人", width: "120px" },
+  { key: "due", label: "截止", width: "120px" },
+  { key: "level", label: "优先级", width: "100px" },
+  { key: "status", label: "状态", width: "110px" },
+];
+
+const openEvents = EVENTS.filter((event) => event.status !== "已关闭");
+</script>
+
+<template>
+  <AppShell active="dashboard" title="概览看板">
+    <header class="flex flex-wrap items-end justify-between gap-3">
+      <div class="flex flex-col gap-1">
+        <h1 class="text-title-1-semibold text-text-primary">概览看板</h1>
+        <p class="text-body-2-regular text-text-secondary">更新于 12-02 11:20 · 数据口径为自然日</p>
+      </div>
+      <div class="flex items-center gap-2">
+        <Segmented v-model="range" :items="RANGES" />
+        <Button variant="secondary" leading-icon="QiCircleDownload">导出</Button>
+      </div>
+    </header>
+
+    <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <StatCard label="风险事件" :value="openEvents.length + ' 起'" delta="-3" trend="down" hint="较昨日" icon="QiWarningAlert" />
+      <StatCard label="拦截金额" value="¥182.4万" delta="+8.6%" trend="up" hint="较上期" icon="QiLock" />
+      <StatCard label="规则命中率" value="3.7%" delta="+0.4pp" trend="up" hint="较上期" icon="QiFilterFunnel" />
+      <StatCard label="误报率" value="0.42%" delta="-0.11pp" trend="down" hint="较上期" icon="QiCircleWarning" />
+    </div>
+
+    <div class="grid grid-cols-1 gap-5 lg:grid-cols-3">
+      <Panel title="事件趋势" description="按发生时间统计" class="lg:col-span-2">
+        <template #action>
+          <div class="flex items-center gap-3 text-caption-1-regular text-text-tertiary">
+            <span class="flex items-center gap-1.5">
+              <span class="h-0.5 w-3 rounded-full bg-accent-500" />事件数
+            </span>
+          </div>
+        </template>
+
+        <ChartArea :values="series" :labels="labels" :height="196" />
+
+        <dl class="mt-4 grid grid-cols-3 gap-4 border-t border-separator-border pt-4">
+          <div class="flex flex-col gap-0.5">
+            <dt class="text-caption-1-regular text-text-tertiary">平均处置时长</dt>
+            <dd class="text-body-medium text-text-primary tabular-nums">2.4 小时</dd>
+          </div>
+          <div class="flex flex-col gap-0.5">
+            <dt class="text-caption-1-regular text-text-tertiary">自动处置占比</dt>
+            <dd class="text-body-medium text-text-primary tabular-nums">68%</dd>
+          </div>
+          <div class="flex flex-col gap-0.5">
+            <dt class="text-caption-1-regular text-text-tertiary">升级为高危</dt>
+            <dd class="text-body-medium text-text-primary tabular-nums">6 起</dd>
+          </div>
+        </dl>
+      </Panel>
+
+      <Panel title="风险等级分布" description="未关闭事件">
+        <ChartDonut :segments="LEVELS" :size="148" center-value="37" center-label="起" />
+
+        <template #footer>
+          <div class="flex items-center gap-2">
+            <Chip color="rose" variant="caption">高危 6 起</Chip>
+            <p class="text-caption-1-regular text-text-secondary">已全部分配负责人</p>
+          </div>
+        </template>
+      </Panel>
+    </div>
+
+    <div class="grid grid-cols-1 gap-5 lg:grid-cols-3">
+      <Panel title="命中场景 Top5" description="近 30 天规则命中次数">
+        <ChartBars :items="byScene" :height="164" :highlight="2" show-value :format="(v: number) => String(v)" />
+      </Panel>
+
+      <Panel title="待办" description="跨模块汇总" class="lg:col-span-2" flush>
+        <template #action>
+          <a href="/?view=tpl&t=workbench" class="text-caption-1-medium text-accent-600 hover:underline">去工作台</a>
+        </template>
+
+        <Table :columns="columns" :rows="todoRows" row-key="id" hoverable>
+          <template #cell-title="{ row }">
+            <span class="text-body-2-regular text-text-primary">{{ row.title }}</span>
+          </template>
+
+          <template #cell-owner="{ row }">
+            <span class="flex items-center gap-1.5">
+              <Avatar size="xs" color="neutral" :initials="String(row.owner).slice(0, 1)" />
+              <span class="text-caption-1-regular text-text-secondary">{{ row.owner }}</span>
+            </span>
+          </template>
+
+          <template #cell-due="{ row }">
+            <span class="text-caption-1-regular text-text-tertiary tabular-nums">{{ row.due }}</span>
+          </template>
+
+          <template #cell-level="{ row }">
+            <Chip
+              :color="row.level === '高' ? 'rose' : row.level === '中' ? 'yellow' : 'neutral'"
+              variant="caption"
+            >
+              {{ row.level }}
+            </Chip>
+          </template>
+
+          <template #cell-status="{ row }">
+            <span
+              :class="row.status === '已完成' ? 'text-caption-1-regular text-text-tertiary' : 'text-caption-1-medium text-accent-600'"
+            >
+              {{ row.status }}
+            </span>
+          </template>
+        </Table>
+      </Panel>
+    </div>
+
+    <Panel title="累计拦截金额" description="近 6 个月，万元">
+      <ChartArea :values="[112, 128, 119, 141, 158, 182]" :labels="['7月', '8月', '9月', '10月', '11月', '12月']" :height="120" tone="lime" />
+      <p class="mt-3 text-caption-1-regular text-text-tertiary">
+        12 月为截至今日的累计值，按 {{ fmtWan(1824000) }} 计。
+      </p>
+    </Panel>
+  </AppShell>
+</template>

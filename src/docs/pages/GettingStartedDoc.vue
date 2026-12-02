@@ -74,9 +74,9 @@ const REASONS = [
 ];
 
 const SHOTS = [
-  { src: "/previews/customers.png", alt: "客户台账页" },
-  { src: "/previews/kit.png", alt: "组件自检页" },
-  { src: "/previews/docs.png", alt: "组件文档页" },
+  { src: "/previews/tpl-customers.webp", alt: "客户台账页" },
+  { src: "/previews/tpl-kit.webp", alt: "组件自检页" },
+  { src: "/previews/tpl-docs.webp", alt: "组件文档页" },
 ];
 
 const CODE_TOKENS = "cp src/styles/tokens.css src/styles/utilities.css 你的项目/src/styles/";
