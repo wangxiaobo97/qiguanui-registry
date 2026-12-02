@@ -4,13 +4,19 @@ import DocsShell from "./DocsShell.vue";
 import DocsIndex from "./DocsIndex.vue";
 import PlaceholderDoc from "./PlaceholderDoc.vue";
 import AccordionDoc from "./pages/AccordionDoc.vue";
+import AnnouncementDoc from "./pages/AnnouncementDoc.vue";
 import BadgeDoc from "./pages/BadgeDoc.vue";
+import BreadcrumbDoc from "./pages/BreadcrumbDoc.vue";
 import ButtonDoc from "./pages/ButtonDoc.vue";
 import CheckboxDoc from "./pages/CheckboxDoc.vue";
 import ChipDoc from "./pages/ChipDoc.vue";
+import DividerDoc from "./pages/DividerDoc.vue";
 import DropdownDoc from "./pages/DropdownDoc.vue";
 import InputDoc from "./pages/InputDoc.vue";
+import KbdDoc from "./pages/KbdDoc.vue";
+import MeterDoc from "./pages/MeterDoc.vue";
 import ModalDoc from "./pages/ModalDoc.vue";
+import PaginationDoc from "./pages/PaginationDoc.vue";
 import PopoverDoc from "./pages/PopoverDoc.vue";
 import ProgressDoc from "./pages/ProgressDoc.vue";
 import RadioDoc from "./pages/RadioDoc.vue";
@@ -19,9 +25,13 @@ import SegmentedDoc from "./pages/SegmentedDoc.vue";
 import SelectDoc from "./pages/SelectDoc.vue";
 import SkeletonDoc from "./pages/SkeletonDoc.vue";
 import SliderDoc from "./pages/SliderDoc.vue";
+import SpinnerDoc from "./pages/SpinnerDoc.vue";
 import SwitchDoc from "./pages/SwitchDoc.vue";
 import TableDoc from "./pages/TableDoc.vue";
 import TabsDoc from "./pages/TabsDoc.vue";
+import TagDoc from "./pages/TagDoc.vue";
+import TextareaDoc from "./pages/TextareaDoc.vue";
+import ToastDoc from "./pages/ToastDoc.vue";
 import TooltipDoc from "./pages/TooltipDoc.vue";
 
 /**
@@ -35,26 +45,36 @@ const props = defineProps<{ slug: string }>();
 
 /** slug → 页面组件。加一页只需在这里补一行。 */
 const PAGES: Record<string, Component> = {
-  accordion: AccordionDoc,
-  badge: BadgeDoc,
-  button: ButtonDoc,
-  checkbox: CheckboxDoc,
-  chip: ChipDoc,
-  dropdown: DropdownDoc,
-  input: InputDoc,
-  modal: ModalDoc,
-  popover: PopoverDoc,
-  progress: ProgressDoc,
-  radio: RadioDoc,
+  "accordion": AccordionDoc,
+  "announcement": AnnouncementDoc,
+  "badge": BadgeDoc,
+  "breadcrumb": BreadcrumbDoc,
+  "button": ButtonDoc,
+  "checkbox": CheckboxDoc,
+  "chip": ChipDoc,
+  "divider": DividerDoc,
+  "dropdown": DropdownDoc,
+  "input": InputDoc,
+  "kbd": KbdDoc,
+  "meter": MeterDoc,
+  "modal": ModalDoc,
+  "pagination": PaginationDoc,
+  "popover": PopoverDoc,
+  "progress": ProgressDoc,
+  "radio": RadioDoc,
   "search-field": SearchFieldDoc,
-  segmented: SegmentedDoc,
-  select: SelectDoc,
-  skeleton: SkeletonDoc,
-  slider: SliderDoc,
-  switch: SwitchDoc,
-  table: TableDoc,
-  tabs: TabsDoc,
-  tooltip: TooltipDoc,
+  "segmented": SegmentedDoc,
+  "select": SelectDoc,
+  "skeleton": SkeletonDoc,
+  "slider": SliderDoc,
+  "spinner": SpinnerDoc,
+  "switch": SwitchDoc,
+  "table": TableDoc,
+  "tabs": TabsDoc,
+  "tag": TagDoc,
+  "textarea": TextareaDoc,
+  "toast": ToastDoc,
+  "tooltip": TooltipDoc
 };
 
 const page = PAGES[props.slug];

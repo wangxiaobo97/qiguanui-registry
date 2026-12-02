@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <title>probe-pending</title>
+    <style>
+      body { margin: 0; font: 13px/1.5 ui-monospace, monospace; }
+      iframe { width: 1280px; height: 900px; border: 0; }
+      #out { position: fixed; right: 0; top: 0; width: 520px; background: #fff; border-left: 1px solid #ddd; padding: 8px; white-space: pre-wrap; }
+    </style>
+  </head>
+  <body>
+    <iframe id="f" src="/?view=kit&toast=stack"></iframe>
+    <pre id="out">running…</pre>
+
+    <script>
+      const out = document.getElementById("out");
+      const log = [];
+      const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+      const say = (s) => {
+        log.push(s);
+        out.textContent = log.join("\n");
+      };
+
+      async function run() {
+        const frame = document.getElementById("f");
+        await new Promise((r) => (frame.onload = r));
+        const win = frame.contentWindow;
+        const doc = frame.contentDocument;
+        await sleep(1200);
+
+        const toast = doc.querySelector('[data-slot="toast"]');
+        say("toast 根: " + (toast ? toast.className.slice(0, 60) : "无"));
+        const close = toast?.querySelector('button[aria-label="关闭提示"]');
+        say("关闭按钮: " + (close ? close.outerHTML.slice(0, 90) : "未找到"));
+
+        if (close) {
+          close.dispatchEvent(new win.MouseEvent("click", { bubbles: true, cancelable: true, view: win }));
+          await sleep(60);
+          const after = doc.querySelectorAll('[data-slot="toast"]').length;
+          const classes = [...doc.querySelectorAll('[data-slot="toast"]')].map((el) =>
+            el.className.includes("qg-toast-leave") ? "leaving" : "idle",
+          );
+          say(`60ms 后: ${after} 条，状态=${classes.join(",")}`);
+          await sleep(400);
+          say(`460ms 后: ${doc.querySelectorAll('[data-slot="toast"]').length} 条`);
+        }
+
+        const annCount = () => doc.querySelectorAll('[data-slot="announcement"]').length;
+        const ann = doc.querySelector('[data-slot="announcement"]');
+        const annTotal = annCount();
+        say("公告数量: " + annTotal);
+        const annBtns = ann ? [...ann.querySelectorAll("button")] : [];
+        say("公告按钮数: " + annBtns.length);
+        if (annBtns.length) {
+          say("公告首按钮: " + annBtns[0].outerHTML.slice(0, 90));
+          annBtns[0].dispatchEvent(new win.MouseEvent("click", { bubbles: true, cancelable: true, view: win }));
+          await sleep(60);
+          const el = doc.querySelector('[data-slot="announcement"]');
+          say("60ms 后公告: " + annCount() + " 条，class=" + (el ? el.className.includes("qg-announce-leave") : "无"));
+          await sleep(400);
+          say("460ms 后公告: " + annCount() + " 条（应比初始少 1）");
+        }
+
+        document.title = "probe-done";
+      }
+
+      run().catch((e) => {
+        say("异常: " + e);
+        document.title = "probe-done";
+      });
+    </script>
+  </body>
+</html>

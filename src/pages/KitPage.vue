@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref } from "vue";
+import { onMounted, ref } from "vue";
 import Button from "@/components/button/Button.vue";
 import Input from "@/components/input/Input.vue";
 import Select from "@/components/select/Select.vue";
@@ -27,6 +27,18 @@ import Slider from "@/components/slider/Slider.vue";
 import SearchField from "@/components/search-field/SearchField.vue";
 import Skeleton from "@/components/skeleton/Skeleton.vue";
 import SkeletonText from "@/components/skeleton/SkeletonText.vue";
+import Kbd from "@/components/kbd/Kbd.vue";
+import Divider from "@/components/divider/Divider.vue";
+import Spinner from "@/components/spinner/Spinner.vue";
+import Meter from "@/components/meter/Meter.vue";
+import Textarea from "@/components/textarea/Textarea.vue";
+import TagGroup from "@/components/tag/TagGroup.vue";
+import Tag from "@/components/tag/Tag.vue";
+import Breadcrumb from "@/components/breadcrumb/Breadcrumb.vue";
+import BreadcrumbItem from "@/components/breadcrumb/BreadcrumbItem.vue";
+import Pagination from "@/components/pagination/Pagination.vue";
+import Announcement from "@/components/announcement/Announcement.vue";
+import { toast } from "@/components/toast/store";
 
 /**
  * 组件自检页（?view=kit）。
@@ -50,6 +62,46 @@ const sliderRange = ref([20, 70]);
 const query = ref("鸿信");
 const skeletonLoaded = ref(false);
 const accordionOpen = ref("billing");
+
+/* 第二批：Kbd / Divider / Spinner / Meter / Textarea / Tag / Breadcrumb / Pagination / Announcement / Toast */
+const note = ref("下周三前把续约方案同步给客户，附件走企微。");
+const topics = ref(["设计系统", "组件迁移"]);
+const picked = ref<string[]>(["design"]);
+const page = ref(3);
+const announcementClosed = ref(false);
+
+function dropTag(id: string) {
+  topics.value = topics.value.filter((item) => item !== id);
+}
+
+function showToast() {
+  toast.success("已保存", { description: "客户资料更新成功。" });
+}
+
+/**
+ * 自检页的截图开关：`?view=kit&toast=stack` 一进来就弹三条。
+ * 无头截图点不到按钮，留这个口子比每次手点稳。
+ */
+onMounted(() => {
+  const demo = new URLSearchParams(location.search).get("toast");
+  if (!demo) return;
+
+  if (demo === "stack") {
+    toast.success("已保存", { description: "客户资料更新成功。", duration: Infinity });
+    toast.error("上传失败", { description: "文件超过 20MB，请压缩后重试。", duration: Infinity });
+    toast("有新版本可用", {
+      duration: Infinity,
+      actions: [{ label: "稍后" }, { label: "立即刷新", variant: "primary" }],
+    });
+  }
+});
+
+function showExportToast() {
+  const id = toast("正在导出报表…", { duration: Infinity, description: "完成后会在这里提示。" });
+  window.setTimeout(() => {
+    toast.update(id, { title: "导出完成", status: "success", description: "已生成 12 条记录。", duration: 4000 });
+  }, 1600);
+}
 
 const cityItems = [
   { value: "nj", label: "南京" },
@@ -302,6 +354,173 @@ const tabs = [
             </div>
           </div>
         </div>
+      </section>
+    </div>
+
+    <!-- 第二批：10 个补齐的组件 -->
+    <div class="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-2">
+      <section class="flex flex-col gap-4 rounded-2xl border border-border-button-default bg-background-primary-default p-5">
+        <h2 class="text-body-medium text-text-secondary">Kbd / Divider</h2>
+
+        <div class="flex flex-wrap items-center gap-1.5">
+          <Kbd>⌘</Kbd><Kbd>K</Kbd>
+          <span class="mx-2 text-body-regular text-text-tertiary">打开命令面板</span>
+          <Kbd>Esc</Kbd>
+        </div>
+
+        <div class="flex flex-col gap-4">
+          <Divider />
+          <Divider align="start">今天</Divider>
+          <Divider variant="double">已同步 12 条</Divider>
+          <Divider variant="fill">本季度累计回款 386 万</Divider>
+        </div>
+      </section>
+
+      <section class="flex flex-col gap-4 rounded-2xl border border-border-button-default bg-background-primary-default p-5">
+        <h2 class="text-body-medium text-text-secondary">Spinner</h2>
+
+        <div class="flex items-center gap-6">
+          <Spinner size="xs" />
+          <Spinner size="sm" />
+          <Spinner size="md" />
+          <Spinner size="lg" />
+          <Spinner size="xl" />
+        </div>
+
+        <div class="flex items-center gap-3">
+          <Button disabled>
+            <Spinner size="sm" class="text-white" aria-hidden />
+            正在保存
+          </Button>
+          <Spinner size="sm" class="text-text-tertiary" :track="false" />
+          <span class="text-body-regular text-text-secondary">不带轨道</span>
+        </div>
+      </section>
+
+      <section class="flex flex-col gap-4 rounded-2xl border border-border-button-default bg-background-primary-default p-5">
+        <h2 class="text-body-medium text-text-secondary">Meter</h2>
+
+        <Meter label="存储空间" :value="72" value-label="7.2 / 10 GB" description="超出后需要清理归档" />
+        <Meter label="席位" :value="19" :max="20" tone="warning" />
+        <Meter label="接口额度" :value="96" tone="error" size="lg" />
+        <Meter label="线索转化" :value="42" tone="success" size="sm" />
+      </section>
+
+      <section class="flex flex-col gap-4 rounded-2xl border border-border-button-default bg-background-primary-default p-5">
+        <h2 class="text-body-medium text-text-secondary">Textarea</h2>
+
+        <Textarea v-model="note" label="跟进备注" hint="内部可见，客户不会看到" :rows="3" show-count :max-length="200" />
+        <Textarea
+          model-value=""
+          label="自动长高"
+          placeholder="粘贴一段较长的文本，会逐行长高，到 5 行封顶"
+          auto-resize
+          :max-rows="5"
+        />
+      </section>
+
+      <section class="flex flex-col gap-4 rounded-2xl border border-border-button-default bg-background-primary-default p-5">
+        <h2 class="text-body-medium text-text-secondary">Tag</h2>
+
+        <TagGroup v-model="picked" label="筛选题" selection-mode="multiple">
+          <Tag id="design" color="blue">设计系统</Tag>
+          <Tag id="eng" color="purple">组件迁移</Tag>
+          <Tag id="data" color="cyan">数据看板</Tag>
+          <Tag id="ops">运维</Tag>
+        </TagGroup>
+
+        <Divider />
+
+        <TagGroup label="已添加标签" removable :model-value="topics" @remove="dropTag">
+          <Tag v-for="item in topics" :id="item" :key="item" color="neutral">{{ item }}</Tag>
+        </TagGroup>
+
+        <TagGroup label="空状态" empty-state="还没有标签">
+          <template #default />
+        </TagGroup>
+      </section>
+
+      <section class="flex flex-col gap-4 rounded-2xl border border-border-button-default bg-background-primary-default p-5">
+        <h2 class="text-body-medium text-text-secondary">Breadcrumb</h2>
+
+        <Breadcrumb>
+          <BreadcrumbItem href="#" icon="QiArchive">工作台</BreadcrumbItem>
+          <BreadcrumbItem href="#">客户管理</BreadcrumbItem>
+          <BreadcrumbItem current>中电鸿信信息科技</BreadcrumbItem>
+        </Breadcrumb>
+
+        <Divider />
+
+        <Breadcrumb>
+          <BreadcrumbItem href="#">首页</BreadcrumbItem>
+          <BreadcrumbItem current>商机详情</BreadcrumbItem>
+        </Breadcrumb>
+      </section>
+
+      <section class="flex flex-col gap-4 rounded-2xl border border-border-button-default bg-background-primary-default p-5">
+        <h2 class="text-body-medium text-text-secondary">Pagination</h2>
+
+        <Pagination v-model:page="page" :total-pages="12" />
+        <div class="text-caption-1-medium text-text-tertiary">当前第 {{ page }} 页 · 窗口宽于 420px 时显示完整版</div>
+
+        <Divider />
+
+        <div class="w-[300px]">
+          <Pagination v-model:page="page" :total-pages="24" :sibling-count="2" />
+          <div class="mt-2 text-caption-1-medium text-text-tertiary">300px 容器：自动切紧凑版</div>
+        </div>
+      </section>
+
+      <section class="flex flex-col gap-4 rounded-2xl border border-border-button-default bg-background-primary-default p-5">
+        <h2 class="text-body-medium text-text-secondary">Announcement</h2>
+
+        <div class="w-[236px]">
+          <Announcement
+            v-if="!announcementClosed"
+            title="设计系统 2.0 已发布"
+            description="新增 12 个组件，18 处样式修正。"
+            action-label="查看更新"
+            dismissible
+            @close="announcementClosed = true"
+          />
+          <Button v-else size="xs" variant="secondary" @click="announcementClosed = false">重新显示</Button>
+        </div>
+
+        <Divider />
+
+        <div class="w-[236px]">
+          <Announcement title="试用期还剩 6 天" action-label="升级套餐" />
+        </div>
+      </section>
+
+      <section class="flex flex-col gap-4 rounded-2xl border border-border-button-default bg-background-primary-default p-5">
+        <h2 class="text-body-medium text-text-secondary">Toast</h2>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <Button variant="secondary" size="small" @click="showToast">成功提示</Button>
+          <Button
+            variant="secondary"
+            size="small"
+            @click="toast.error('上传失败', { description: '文件超过 20MB，请压缩后重试。' })"
+          >
+            错误提示
+          </Button>
+          <Button variant="secondary" size="small" @click="toast.info('已复制到剪贴板')">信息提示</Button>
+          <Button
+            variant="secondary"
+            size="small"
+            @click="
+              toast('有新版本可用', {
+                actions: [{ label: '稍后' }, { label: '立即刷新', variant: 'primary' }],
+              })
+            "
+          >
+            带操作
+          </Button>
+          <Button variant="secondary" size="small" @click="showExportToast">导出进度</Button>
+        </div>
+
+        <div class="text-caption-1-medium text-text-tertiary">右下角出现；鼠标移入整摞时倒计时暂停。</div>
       </section>
     </div>
 
