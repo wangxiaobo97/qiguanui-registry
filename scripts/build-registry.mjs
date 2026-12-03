@@ -621,17 +621,21 @@ function buildLlms(catalog) {
   p("> 本文件是给 AI 的紧凑索引。每页完整文档在 src/docs/pages/，源码在 src/components/。");
   p();
 
-  p("## 1. 装（四步）");
+  p("## 1. 装");
+  p();
+  p("一条命令，依赖闭包（styles / cx / icon）会自动带上：");
   p();
   p("```bash");
-  p("npm i vue@^3.5 tailwindcss@^4 @tailwindcss/vite reka-ui@^2.12");
-  p("cp src/styles/{tokens,utilities,table,motion}.css 你的项目/src/styles/");
-  p("cp src/lib/cx.ts 你的项目/src/lib/");
-  p("cp -r src/components/icon 你的项目/src/components/");
-  p("cp -r src/components/<你要的组件> 你的项目/src/components/");
+  p("node bin/qiguanui.mjs add button table toast --src 你的项目/src");
+  p("node bin/qiguanui.mjs list                 # 45 个组件的名字与一句话");
+  p("node bin/qiguanui.mjs info table           # 文件清单 + 依赖 + 每个 props 的类型与默认值");
+  p("node bin/qiguanui.mjs list-icons 搜索       # 图标名（53 个，Qi 前缀）");
   p("```");
   p();
-  p("入口样式按顺序 `@import`，顺序不能换（tokens 必须早于 utilities）：");
+  p("它会：拉齐依赖闭包 → 跳过你已改过的文件（加 `--overwrite` 才覆盖）→ 生成 `styles/main.css` →");
+  p("检查 `@` 别名与 npm 依赖。装完在入口 `import \"./styles/main.css\"`。");
+  p();
+  p("样式入口的 `@import` 顺序不能换（tokens 必须早于 utilities）：");
   p();
   p("```css");
   p('@import "tailwindcss";');
@@ -646,12 +650,13 @@ function buildLlms(catalog) {
   p();
   p("1. `@/` 就是 `src/`。**没有桶文件**，必须指到具体文件：`import Button from \"@/components/button/Button.vue\"`。目录导入会在构建期报错。");
   p("2. SFC 默认导出，组件名 = 文件名。`import Button from ...` 不加花括号。");
-  p(`3. 图标传**名字字符串**，不是组件引用。名字只有 icons.json 里那 ${iconNames.length} 个（Qi 前缀）。拼错不会报错，只会渲染出空白 SVG。`);
-  p("4. `QiCancel` 是「方框加叉」。要纯 × 用 `QiCharMultiply`。不确定名字时只写文字，不要猜。");
+  p(`3. 图标传**名字字符串**，不是组件引用。名字只有 icons.json 里那 ${iconNames.length} 个（Qi 前缀）。拼错会渲染成虚线空框，开发态控制台会打「[QiIcon] 缺图标」。不要靠猜，先跑 list-icons。`);
+  p("4. `QiCancel` 是「方框加叉」。要纯 × 用 `QiCharMultiply`。不确定名字时先 `list-icons` 查，查不到就只写文字。");
   p("5. `Table` 不是集合组件：给 `columns` 与 `rows`，单元格用 `#cell-<key>` 插槽。表头要放控件用 `#head-<key>`。");
   p("6. `Button variant=\"ghost\"` 是**浅蓝底 + 主色字**，不是无底色文字按钮。需要无底色用 `secondary`。");
   p("7. 表单控件（Input / Select / Combobox / DatePicker / Textarea …）已经是白底 + 1px 描边 + `h-9`。外面不要再套边框，否则会出现双框。");
   p("8. `bg-background-tertiary-default`（#E5E7EB）是**控件底**，不能当内容容器；卡内嵌面用 `bg-background-inner-default`；整页底色用 `bg-background-page`。");
+  p("9. 纯图标按钮有两种，无障碍名写法不同：`<IconButton icon=\"QiSearch\" label=\"搜索\" />` 用 **`label`**；`<Button icon-only leading-icon=\"QiSearch\" aria-label=\"搜索\" />` 用 **`aria-label`**。把 `aria-label` 写到 IconButton 上不报错，但读屏读不到 —— 这类错上线后才被发现。");
   p();
 
   p(`## 3. 组件清单（${catalog.total}）`);

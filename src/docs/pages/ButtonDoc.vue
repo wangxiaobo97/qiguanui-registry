@@ -20,7 +20,7 @@ import { getEntry } from "../data";
  */
 const entry = getEntry("button")!;
 
-/** 复制按钮落地的不是一条命令（这一版没有 CLI），而是可以照着做的三步。 */
+/** 首屏「复制安装命令」按钮复制的文本：一条能落地的命令，不是文件清单。 */
 const INSTALL_COMMAND = [
   "把下列文件按相同路径复制进项目：",
   "src/components/button/Button.vue",

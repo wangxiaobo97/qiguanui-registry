@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed } from "vue";
+import { computed, watchEffect } from "vue";
 import icons from "./icons.json";
 
 /**
@@ -21,6 +21,28 @@ const props = withDefaults(
 );
 
 const inner = computed(() => (icons as Record<string, string>)[props.name] ?? "");
+
+/**
+ * 名字写错时以前是静默的：v-if 为假，页面上什么都不出现，控制台也不响。
+ * 这类错误只有「那里少了个图标」才被人看见，而人往往不知道那里该有图标。
+ * 现在渲染一个虚线空框占位（尺寸与真实图标一致，不会挤动布局），
+ * 并在开发态把可用名字打到控制台。
+ *
+ * 不用 `import.meta.env`：它由 vite/client 类型提供，而消费方不一定把那套类型
+ * 加进 tsconfig —— 那样这里会报 TS2339，一个纯提示逻辑不该让别人的构建红掉。
+ */
+const DEV = (import.meta as ImportMeta & { env?: { DEV?: boolean } }).env?.DEV === true;
+
+if (DEV) {
+  watchEffect(() => {
+    if (!inner.value) {
+      console.warn(
+        `[QiIcon] 没有名为 "${props.name}" 的图标，已用空框占位。` +
+          `可用名字见 components/icon/icons.json（共 ${Object.keys(icons).length} 个，Qi 前缀）。`,
+      );
+    }
+  });
+}
 </script>
 
 <template>
@@ -32,5 +54,11 @@ const inner = computed(() => (icons as Record<string, string>)[props.name] ?? ""
     :class="cls"
     aria-hidden="true"
     v-html="inner"
+  />
+  <span
+    v-else
+    :class="[cls, 'inline-block rounded-[4px] border border-dashed border-current align-middle opacity-40']"
+    :title="`缺图标：${name}`"
+    aria-hidden="true"
   />
 </template>

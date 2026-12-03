@@ -6,17 +6,20 @@ import CodeBlock from "../CodeBlock.vue";
 /**
  * 安装页。
  *
- * 参考站那一版是 `npx shadcn add …`：它有 CLI。这一版有 registry 产物，但还
- * 没有 CLI，所以「命令」仍是真实的两步 —— 拷样式、拷组件 —— 外加一条取
- * registry JSON 的路子（给脚本与 AI 用）。等 CLI 做出来，这一页再加第一个 tab。
+ * 主路径是 CLI：registry 已有依赖闭包，工具能自己把 styles / cx / icon 带齐，
+ * 并在装完检查别名、样式入口与 npm 依赖。手动拷文件降为「不想让脚本碰磁盘」时的备用。
  *
- * 命令里的路径都以本仓库为源，读者在自己项目里执行时改右侧目标路径即可。
+ * 命令都在本仓库目录下执行，--src 指向目标项目的 src。
  */
 const CODE_SCAFFOLD = `npm create vite@latest my-app -- --template vue-ts
 cd my-app
 npm i tailwindcss @tailwindcss/vite reka-ui`;
-const CODE_STYLES = `cp src/styles/tokens.css src/styles/utilities.css \\
-   src/styles/table.css  src/styles/motion.css 你的项目/src/styles/`;
+const CODE_CLI = `# 在本仓库目录下执行，--src 指向你的项目
+node bin/qiguanui.mjs add button table toast --src ../my-app/src`;
+const CODE_CLI_MORE = `node bin/qiguanui.mjs list                  # 组件名与一句话
+node bin/qiguanui.mjs info table            # 文件、依赖、props 签名
+node bin/qiguanui.mjs list-icons 搜索       # 图标名（53 个）
+node bin/qiguanui.mjs add button --dry-run  # 只看会写哪些文件`;
 const CODE_ENTRY = `@import "tailwindcss";
 @import "./styles/tokens.css";
 @import "./styles/utilities.css";
@@ -32,10 +35,7 @@ import Button from "@/components/button/Button.vue";
 
 <!-- 模板里： -->
 <Button leading-icon="QiPlus">新建客户</Button>`;
-const CODE_BATCH = `BASE=~/WorkBuddy/qiguanui-vue
-cp -r "$BASE/src/components/." src/components/
-cp "$BASE/src/lib/cx.ts" src/lib/
-cp "$BASE/src/styles/"{tokens,utilities,table,motion}.css src/styles/`;
+const CODE_BATCH = `node bin/qiguanui.mjs add --all --src ../my-app/src`;
 
 const CODE_REGISTRY = `# 组件索引：名字、标题、一句话、类型
 curl -s localhost:5175/r/registry.json
@@ -47,6 +47,7 @@ const NOTES = [
   "漏掉 tokens.css 那行 @import 不会报错，但所有颜色与字号失效 —— 页面会变成浏览器默认样式。",
   "reka-ui 对版本敏感，装的是精确版本；升到下一个 minor 前先跑一遍组件自检页。",
   "cx.ts 只有十几行，但每个组件的类名合并都靠它，漏拷会在运行时抛错而不是编译期。",
+  "组件内部用 @/ 互相引用。项目没配这个别名时 CLI 会报出来，别忽略那条提示。",
 ];
 </script>
 
@@ -54,7 +55,7 @@ const NOTES = [
   <GuidePage
     crumb="快速入门"
     title="安装"
-    description="组件以源码形式复制进项目，不是 npm 包。装完可直接改。"
+    description="组件以源码形式写进项目，不是 npm 包。装完可直接改。"
   >
     <DocSection
       title="前置"
@@ -64,24 +65,25 @@ const NOTES = [
     </DocSection>
 
     <DocSection
-      title="基础样式"
-      description="语义色、字号档位与两个自定义工具类，全在几个 CSS 文件里。"
+      title="装组件"
+      description="一条命令。依赖闭包自己带上：styles、cx、icon，外加你点名的组件。"
     >
-      <CodeBlock :code="CODE_STYLES" label="terminal" :prompt="false" />
+      <CodeBlock :code="CODE_CLI" label="terminal" :prompt="false" />
 
       <p class="text-body-2-regular text-pretty text-text-tertiary">
-        拷完不会自动生效，要在入口样式里按顺序 @import。顺序不能换 —— tokens 必须早于 utilities，否则 utilities 里的
-        var() 解析不到值。
+        它会做四件事：拉齐依赖闭包 → 跳过已存在的文件（加 --overwrite 才覆盖，保护你改过的代码）→
+        生成 src/styles/main.css → 检查 @ 别名与缺的 npm 依赖。
+      </p>
+
+      <CodeBlock :code="CODE_CLI_MORE" label="其他命令" :prompt="false" />
+    </DocSection>
+
+    <DocSection title="样式入口" description="CLI 会在首次安装时生成 main.css；项目已有自己的入口就手动补这几行。">
+      <p class="text-body-2-regular text-pretty text-text-tertiary">
+        顺序不能换 —— tokens 必须早于 utilities，否则 utilities 里的 var() 解析不到值。
       </p>
 
       <CodeBlock :code="CODE_ENTRY" label="main.css" />
-    </DocSection>
-
-    <DocSection
-      title="组件"
-      description="一个组件族是一个目录；兄弟组件、工具函数与图标库会一并需要，不用逐个装。"
-    >
-      <CodeBlock :code="CODE_COMPONENT" label="terminal" :prompt="false" />
     </DocSection>
 
     <DocSection title="使用">
@@ -89,17 +91,23 @@ const NOTES = [
     </DocSection>
 
     <DocSection
+      title="手动拷贝"
+      description="不想让脚本碰磁盘时走这条。一个组件族是一个目录，兄弟组件与图标库要一并带上。"
+    >
+      <CodeBlock :code="CODE_COMPONENT" label="terminal" :prompt="false" />
+    </DocSection>
+
+    <DocSection
       title="取 registry"
-      description="每个组件族都有一条 JSON：文件路径、正文、外部依赖、兄弟依赖。给脚本和 AI 用，也方便一次拉齐。"
+      description="每个组件族一条 JSON：文件路径、正文、外部依赖、兄弟依赖。给脚本和 AI 用。"
     >
       <CodeBlock :code="CODE_REGISTRY" label="terminal" :prompt="false" />
       <p class="text-body-2-regular text-pretty text-text-tertiary">
-        索引在 /r/registry.json，单条是 /r/&lt;组件名&gt;.json。CLI 还没做，所以落盘仍要自己来；JSON 里的 path
-        与仓库路径一致，照着写就行。
+        索引在 /r/registry.json，单条是 /r/&lt;组件名&gt;.json。CLI 读的就是这两个地址，缺文件时用它反查最准。
       </p>
     </DocSection>
 
-    <DocSection title="批量" description="要整套搬走时，按目录名循环复制，比一个个点快。">
+    <DocSection title="整套搬走" description="全量 45 个组件一次写入，适合做对照或 fork 一套自己维护。">
       <CodeBlock :code="CODE_BATCH" label="terminal" :prompt="false" />
     </DocSection>
 

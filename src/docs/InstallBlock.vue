@@ -5,9 +5,8 @@ import CodeBlock from "./CodeBlock.vue";
 /**
  * 安装区。
  *
- * 参考站这里分 CLI / 手动两条路，CLI 靠一套 registry（/r/*.json）支撑。
- * Vue 版有 registry 产物、还没有 CLI，所以只留真实可走的一条：把源码文件
- * 按路径复制进项目，另一条『取 registry』在安装页里单独写。
+ * 两条路都给：一条 `qiguanui add` 命令（会自己带上依赖闭包），一份可照着复制的
+ * 文件清单。命令在前 —— 手抄文件最容易漏 cx 或图标，而漏了不报编译错。
  *
  * 文件清单不手写：`import.meta.glob` 只取键名（不是 eager，不会执行模块），
  * 所以列出来的是构建期真实存在的路径，不会出现文档里写了、仓库里没有的文件。
@@ -34,6 +33,8 @@ const SHARED = [
   "src/lib/cx.ts",
   "src/styles/tokens.css",
   "src/styles/utilities.css",
+  "src/styles/table.css",
+  "src/styles/motion.css",
 ];
 
 const fileList = computed(() => {
@@ -46,8 +47,25 @@ const fileList = computed(() => {
   return [...own, ...SHARED];
 });
 
-const tokensImport = computed(
-  () => `@import "tailwindcss";\n@import "${props.tokensPath}";`,
+/**
+ * 四个样式文件一个都不能少：tokens 给变量，utilities 给自定义工具类，
+ * table 给 .bui-table，motion 给动效。少任何一个都不报错，只是看起来不对。
+ * 顺序也是定的 —— tokens 必须早于 utilities，否则 var() 解析不到值。
+ */
+const tokensImport = computed(() => {
+  const dir = props.tokensPath.replace(/tokens\.css$/, "");
+  return [
+    '@import "tailwindcss";',
+    `@import "${dir}tokens.css";`,
+    `@import "${dir}utilities.css";`,
+    `@import "${dir}table.css";`,
+    `@import "${dir}motion.css";`,
+  ].join("\n");
+});
+
+/** 只有组件目录名与 registry 名一致时才能拼出可执行的命令。 */
+const cliCommand = computed(() =>
+  props.slug ? `node bin/qiguanui.mjs add ${props.slug} --src 你的项目/src` : "",
 );
 </script>
 
@@ -55,9 +73,16 @@ const tokensImport = computed(
   <section id="安装" class="flex scroll-mt-14 flex-col gap-6 pt-10">
     <div class="flex flex-col gap-2.5">
       <h2 class="text-title-2-medium text-text-primary">安装</h2>
-      <p class="text-headline-medium text-text-secondary">按路径复制源码，三步即可跑起来。</p>
+      <p class="text-headline-medium text-text-secondary">一条命令，或按路径复制源码。</p>
       <p class="text-body-regular text-text-secondary">
-        CLI 安装还没做；每个组件族有 registry JSON（/r/&lt;组件名&gt;.json），源码与设计变量都在一个仓库里。
+        命令会带上该组件的依赖闭包（样式、图标、<code class="font-mono">cx</code>），并跳过你已改过的文件。
+      </p>
+    </div>
+
+    <div v-if="cliCommand" class="flex flex-col gap-2">
+      <CodeBlock label="terminal" :code="cliCommand" :prompt="false" />
+      <p class="text-[13px] leading-5 text-text-tertiary">
+        在本仓库目录下执行，--src 指向你的项目。下面的步骤是不想让脚本碰磁盘时的做法。
       </p>
     </div>
 
@@ -65,7 +90,7 @@ const tokensImport = computed(
       <li class="flex gap-3">
         <span class="mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-full bg-background-tertiary-default text-[11px] font-medium text-text-secondary">1</span>
         <div class="min-w-0 flex-1">
-          <p class="text-body-medium text-text-primary">复制源码</p>
+          <p class="text-body-medium text-text-primary">复制源码（不用命令时）</p>
           <p class="mt-1 text-body-regular text-text-secondary">
             把下列文件按相同路径放进项目，共 {{ fileList.length }} 个：
           </p>

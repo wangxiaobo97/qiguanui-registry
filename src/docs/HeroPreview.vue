@@ -1,8 +1,9 @@
 <script setup lang="ts">
-import { ref } from "vue";
+import { computed, ref } from "vue";
 import Button from "@/components/button/Button.vue";
 import QiIcon from "@/components/icon/QiIcon.vue";
 import CodeBlock from "./CodeBlock.vue";
+import { getApi } from "./api";
 
 /**
  * 首屏示例 —— 固定 min-h-[327px]，左上角「预览 / 代码」，右上角复制。
@@ -17,9 +18,25 @@ const props = defineProps<{
 const tab = ref<"preview" | "code">("preview");
 const copied = ref(false);
 
+/**
+ * 「复制安装命令」复制的是一条能直接粘进终端跑的命令，而不是文件清单 ——
+ * 手抄清单最容易漏 cx 或图标，而漏了不报编译错，只在运行时白屏。
+ *
+ * 组件名从文案里的 `src/components/<目录>/` 反查 api.json；查不到就退回原文案，
+ * 这样不依赖每个页面再传一个 slug。
+ */
+const addCommand = computed(() => {
+  const dir = props.installCommand.match(/src\/components\/([a-z0-9-]+)\//)?.[1];
+  if (!dir) return "";
+  const item = getApi(dir);
+  return item ? `node bin/qiguanui.mjs add ${item.name} --src 你的项目/src` : "";
+});
+
+const copyText = computed(() => addCommand.value || props.installCommand);
+
 async function copyCommand() {
   try {
-    await navigator.clipboard.writeText(props.installCommand);
+    await navigator.clipboard.writeText(copyText.value);
   } catch {
     return;
   }

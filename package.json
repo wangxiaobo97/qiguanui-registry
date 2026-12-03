@@ -3,11 +3,13 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
+  "bin": { "qiguanui": "./bin/qiguanui.mjs" },
   "scripts": {
     "dev": "node scripts/build-registry.mjs && vite",
     "build:registry": "node scripts/build-registry.mjs",
     "build": "node scripts/build-registry.mjs && vue-tsc -b && vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "qiguanui": "node bin/qiguanui.mjs"
   },
   "dependencies": {
     "reka-ui": "^2.12.0",
