@@ -661,6 +661,7 @@ function buildLlms(catalog) {
   p("7. 表单控件（Input / Select / Combobox / DatePicker / Textarea …）已经是白底 + 1px 描边 + `h-9`。外面不要再套边框，否则会出现双框。");
   p("8. `bg-background-tertiary-default`（#E5E7EB）是**控件底**，不能当内容容器；卡内嵌面用 `bg-background-inner-default`；整页底色用 `bg-background-page`。");
   p("9. 纯图标按钮有两种，无障碍名写法不同：`<IconButton icon=\"QiSearch\" label=\"搜索\" />` 用 **`label`**；`<Button icon-only leading-icon=\"QiSearch\" aria-label=\"搜索\" />` 用 **`aria-label`**。把 `aria-label` 写到 IconButton 上不报错，但读屏读不到 —— 这类错上线后才被发现。");
+  p("10. `Tooltip` 依赖根上的 `TooltipProvider`（管延迟与互斥）。漏了不是样式问题，是 inject 阶段直接抛错 —— 在 App.vue 或布局根上包一次即可，不要每个 Tooltip 各包一层，那样会丢掉相邻提示之间的延迟共享。");
   p();
 
   p(`## 3. 组件清单（${catalog.total}）`);

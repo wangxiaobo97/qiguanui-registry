@@ -15,6 +15,12 @@ const entry = getEntry("tooltip")!;
 
 const INSTALL_COMMAND = "把 src/components/tooltip/Tooltip.vue 与公共文件按路径复制进项目。";
 
+const CODE_PROVIDER = `// App.vue 或布局根上包一次即可，不要每个 Tooltip 各包一层
+import { TooltipProvider } from "reka-ui";
+
+<TooltipProvider :delay-duration="0" :skip-delay-duration="300">
+  <RouterView />
+</TooltipProvider>`;
 const CODE_BASE = `<Tooltip content="悬停或聚焦查看提示">
   <Button variant="secondary">悬停我</Button>
 </Tooltip>`;
@@ -41,6 +47,13 @@ const CODE_SIZE = `<Tooltip content="一句话说明" size="sm">…</Tooltip>
     </HeroPreview>
 
     <InstallBlock slug="tooltip" :deps="['reka-ui']" />
+
+    <DocSection
+      title="先在根上包 Provider"
+      description="Tooltip 依赖 TooltipProvider 管理延迟与相邻提示的互斥。漏了会在 inject 阶段直接抛错 —— 不是样式问题，是根本渲染不出来。"
+    >
+      <CodeBlock :code="CODE_PROVIDER" label="App.vue" />
+    </DocSection>
 
     <DocSection
       title="基础用法"
