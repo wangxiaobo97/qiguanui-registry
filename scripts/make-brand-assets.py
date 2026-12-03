@@ -89,7 +89,7 @@ def make_og(path: Path, w: int = 1200, h: int = 630) -> None:
     f_sub = font(34, 0)
     draw.text(
         (88 * SS, 268 * SS),
-        "45 个组件族 · 57 个组件类 · 53 个图标",
+        "45 个组件族 · 58 个组件类 · 53 个图标",
         font=f_sub,
         fill=MUTED,
     )

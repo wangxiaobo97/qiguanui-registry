@@ -79,6 +79,13 @@ const CODE_DATA = `const files = [
 const CODE_GUIDES = `<!-- 关掉连接线，纯靠缩进表达层级 -->
 <TreeView :items="files" :show-guides="false" />
 <TreeView :items="files" size="sm" :default-expanded="['presale']" />`;
+
+const CODE_MULTI = `<TreeView v-model="checked" :items="files" multiple />
+
+// 在 <script setup> 里：
+const checked = ref<string[]>([]);   // 受控：点一行是加上/去掉，不是替换`;
+
+const checked = ref<string[]>(["presale-1", "delivery-1"]);
 </script>
 
 <template>
@@ -124,6 +131,28 @@ const CODE_GUIDES = `<!-- 关掉连接线，纯靠缩进表达层级 -->
       <CodeBlock :code="CODE_GUIDES" />
     </DocSection>
 
+    <DocSection
+      title="多选"
+      description="加 multiple 后点一行是加上或去掉，选中行右侧出现对勾 —— 只靠背景色分不清「当前键盘焦点」和「已勾选」。单选与多选共用 modelValue：单选传字符串，多选传数组。"
+    >
+      <Preview>
+        <div class="flex w-full flex-col items-start gap-3">
+          <div class="w-full max-w-[360px]">
+            <TreeView
+              v-model="checked"
+              :items="FILES"
+              multiple
+              :default-expanded="['presale', 'delivery']"
+            />
+          </div>
+          <p class="text-body-2-regular text-text-secondary">
+            已选 {{ checked.length }} 项{{ checked.length ? "：" + checked.join("、") : "" }}
+          </p>
+        </div>
+      </Preview>
+      <CodeBlock :code="CODE_MULTI" />
+    </DocSection>
+
     <DocSection title="TreeView" description="节点树是数据，展开状态组件自己管；需要受控时用 toggle 事件同步到外面。">
       <PropsTable
         slug="tree-view"
@@ -133,8 +162,11 @@ const CODE_GUIDES = `<!-- 关掉连接线，纯靠缩进表达层级 -->
           { name: 'defaultExpanded', type: 'string[]', description: '初始展开的节点 id。' },
           { name: 'showGuides', type: 'boolean', default: 'true', description: '是否画连接线。' },
           { name: 'size', type: '&quot;sm&quot; | &quot;md&quot;', default: '&quot;md&quot;', description: '行高 32 或 36。' },
-          { name: 'select', type: '事件', description: '选中的节点 id。' },
+          { name: 'multiple', type: 'boolean', default: 'false', description: '多选。打开后点一行是加上/去掉，选中行出现对勾。' },
+          { name: 'modelValue', type: 'string | string[]', description: '受控选中值：单选给字符串，多选给数组。不传时组件自己管，选中值只从事件里读。' },
+          { name: 'select', type: '事件', description: '点了哪一个节点，参数是节点 id（多选时也是单点的那一行）。' },
           { name: 'toggle', type: '事件', description: '展开状态变化时抛 (id, expanded)。' },
+          { name: 'update:modelValue', type: '事件', description: '选中值变化，单选抛 string、多选抛 string[]。配 v-model 用。' },
         ]"
       />
     </DocSection>

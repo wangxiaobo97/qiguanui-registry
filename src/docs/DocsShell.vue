@@ -50,7 +50,7 @@ onUnmounted(clearTheme);
         class="flex min-w-0 items-center gap-2 rounded-md outline-none focus-visible:ring-2 focus-visible:ring-border-focus-ring"
       >
         <span class="text-title-3-semibold text-text-primary">QiguanUI</span>
-        <span class="shrink-0 rounded-md bg-accent-50 px-1.5 py-0.5 text-[11px] leading-4 font-medium text-accent-600"
+        <span class="shrink-0 rounded-md bg-accent-50 px-1.5 py-0.5 text-[11px] leading-4 font-medium text-accent-600 dark:bg-accent-950 dark:text-accent-400 dark:bg-accent-950 dark:text-accent-400"
           >Vue</span
         >
       </a>
@@ -72,7 +72,7 @@ onUnmounted(clearTheme);
         >
           <span class="text-title-3-semibold text-text-primary">QiguanUI</span>
           <!-- 版本标用 accent-50 底：实底会被读成「可点的按钮」，它只是一条状态标注 -->
-          <span class="rounded-md bg-accent-50 px-1.5 py-0.5 text-[11px] leading-4 font-medium text-accent-600"
+          <span class="rounded-md bg-accent-50 px-1.5 py-0.5 text-[11px] leading-4 font-medium text-accent-600 dark:bg-accent-950 dark:text-accent-400 dark:bg-accent-950 dark:text-accent-400"
             >Vue</span
           >
         </a>

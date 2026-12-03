@@ -1,4 +1,8 @@
 @import "tailwindcss";
+
+/* Tailwind v4 默认的 dark 变体看的是系统偏好，本库的主题是 .dark 类（tokens.css 里那套）。
+ * 不改这一行，组件里写 dark:xxx 只会跟着操作系统切换，跟着站点开关是反的。 */
+@custom-variant dark (&:where(.dark, .dark *));
 @import "./tokens.css";
 @import "./utilities.css";
 @import "./table.css";

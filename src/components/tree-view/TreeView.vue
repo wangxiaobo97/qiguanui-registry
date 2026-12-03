@@ -8,9 +8,12 @@ import type { TreeNode } from "./types";
  * TreeView —— 嵌套目录与结构化内容。
  *
  *   <TreeView :items="files" @select="open" />
+ *   <TreeView :items="files" multiple v-model="checked" />   受控多选
  *
  * 行高 36（sm 32），缩进每层 20px；展开折叠靠左侧箭头，点行是选中。
  * 方向键上下走可见行，右展开、左收起 —— 与文件管理器的手感一致。
+ * 多选时点一行是「加上 / 去掉」，选中行右侧出现对勾 —— 只有背景色的话，
+ * 一屏几十行里分不清是当前焦点还是已勾选。
  */
 
 const props = withDefaults(
@@ -22,15 +25,38 @@ const props = withDefaults(
     /** 默认展开的节点 id。 */
     defaultExpanded?: string[];
     label?: string;
+    /** 多选：点一行是加上或去掉。 */
+    multiple?: boolean;
+    /**
+     * 受控选中值。单选给字符串，多选给数组；不传时组件自己管。
+     * 类型放宽成联合是因为多选只能是数组、单选只能是字符串，
+     * 分成两个 prop 会让「切 multiple」变成一次 API 迁移。
+     */
+    modelValue?: string | string[];
   }>(),
-  { size: "md", showGuides: true, defaultExpanded: () => [], label: "目录" },
+  { size: "md", showGuides: true, defaultExpanded: () => [], label: "目录", multiple: false },
 );
 
-const emit = defineEmits<{ select: [string]; toggle: [string, boolean] }>();
+const emit = defineEmits<{
+  select: [string];
+  toggle: [string, boolean];
+  "update:modelValue": [string | string[]];
+}>();
 
 const expanded = ref(new Set<string>(props.defaultExpanded));
-const selected = ref<string | null>(null);
 const activeId = ref<string | null>(null);
+
+/** 非受控时的选中值。单选也存成数组，出口再按 multiple 决定给字符串还是数组。 */
+const inner = ref<string[]>([]);
+
+const selectedIds = computed<string[]>(() => {
+  const value = props.modelValue;
+  if (Array.isArray(value)) return value;
+  if (typeof value === "string") return value ? [value] : [];
+  return inner.value;
+});
+
+const isSelected = (id: string) => selectedIds.value.includes(id);
 
 watch(
   () => props.defaultExpanded,
@@ -72,8 +98,16 @@ function toggle(node: TreeNode) {
 
 function pick(node: TreeNode) {
   if (node.disabled) return;
-  selected.value = node.id;
+  const current = selectedIds.value;
+  const next: string[] = props.multiple
+    ? current.includes(node.id)
+      ? current.filter((id) => id !== node.id)
+      : [...current, node.id]
+    : [node.id];
+
+  inner.value = next;
   activeId.value = node.id;
+  emit("update:modelValue", props.multiple ? next : (next[0] ?? ""));
   emit("select", node.id);
 }
 
@@ -127,6 +161,7 @@ const iconOf = (row: Row) => {
   <div
     role="tree"
     :aria-label="label"
+    :aria-multiselectable="multiple ? 'true' : undefined"
     :data-size="size"
     :class="
       cx(
@@ -143,14 +178,14 @@ const iconOf = (row: Row) => {
       tabindex="0"
       :aria-level="row.level"
       :aria-expanded="hasChildren(row.node) ? expanded.has(row.node.id) : undefined"
-      :aria-selected="selected === row.node.id"
+      :aria-selected="isSelected(row.node.id)"
       :aria-disabled="row.node.disabled || undefined"
       :class="
         cx(
           'relative flex min-w-0 cursor-pointer items-center gap-2 rounded-xl pe-2 text-body-regular text-text-primary outline-none',
           'transition-[background-color,color,box-shadow] duration-150',
           size === 'sm' ? 'min-h-8 text-body-2-regular' : 'min-h-9',
-          (selected === row.node.id || activeId === row.node.id) && 'bg-dropdown-item-hover-background',
+          (isSelected(row.node.id) || activeId === row.node.id) && 'bg-dropdown-item-hover-background',
           'hover:bg-dropdown-item-hover-background',
           'focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-border-focus-ring',
           row.node.disabled && 'cursor-default text-text-placeholder',
@@ -216,6 +251,16 @@ const iconOf = (row: Row) => {
       <span v-if="row.node.trailing" class="ms-auto shrink-0 text-caption-1-regular text-text-tertiary">
         {{ row.node.trailing }}
       </span>
+
+      <!--
+        多选选中态：只靠背景色分不清「当前焦点」与「已勾选」，补一个对勾。
+        放在 trailing 之后而不是之前 —— 勾选状态在切换时，右侧的字节数/条数不该跟着左右跳。
+      -->
+      <QiIcon
+        v-if="multiple && isSelected(row.node.id)"
+        name="QiCharCheck"
+        :cls="cx('size-4 shrink-0 text-text-primary', !row.node.trailing && 'ms-auto')"
+      />
     </div>
   </div>
 </template>

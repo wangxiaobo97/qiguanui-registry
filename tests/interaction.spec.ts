@@ -7,6 +7,8 @@ import QiIcon from "../src/components/icon/QiIcon.vue";
 import Input from "../src/components/input/Input.vue";
 import Table from "../src/components/table/Table.vue";
 import Toaster from "../src/components/toast/Toaster.vue";
+import StatusDot from "../src/components/badge/StatusDot.vue";
+import TreeView from "../src/components/tree-view/TreeView.vue";
 import { toast } from "../src/components/toast/store";
 
 /**
@@ -120,5 +122,87 @@ describe("QiIcon", () => {
     expect(ph.exists()).toBe(true);
     expect(ph.attributes("title")).toContain("QiSettings");
     expect(ph.classes().join(" ")).toContain("border-dashed");
+  });
+});
+
+describe("TreeView", () => {
+  const ITEMS = [
+    {
+      id: "a",
+      label: "售前",
+      children: [
+        { id: "a1", label: "华瑞制造" },
+        { id: "a2", label: "恒信物流" },
+      ],
+    },
+    { id: "b", label: "说明.md" },
+  ];
+
+  /** 按可见文本找行：展开状态一变，行的下标就会变，按序号断言会假绿。 */
+  const row = (w: ReturnType<typeof mount>, label: string) =>
+    w.findAll("[role=treeitem]").find((r) => r.text().trim() === label)!;
+
+  it("单选：点第二行会替换掉第一行", async () => {
+    const w = mount(TreeView, { props: { items: ITEMS, modelValue: "" } });
+    await row(w, "售前").trigger("click");
+    await row(w, "说明.md").trigger("click");
+    expect(w.emitted("update:modelValue")!.at(-1)).toEqual(["b"]);
+  });
+
+  it("多选（非受控）：点两行是累加，再点一次是去掉", async () => {
+    const w = mount(TreeView, { props: { items: ITEMS, multiple: true } });
+    await row(w, "售前").trigger("click");
+    await row(w, "说明.md").trigger("click");
+    expect(w.emitted("update:modelValue")!.at(-1)).toEqual([["a", "b"]]);
+
+    await row(w, "说明.md").trigger("click");
+    expect(w.emitted("update:modelValue")!.at(-1)).toEqual([["a"]]);
+  });
+
+  it("多选（受控）：自己不改值，靠父组件回写", async () => {
+    const w = mount(TreeView, { props: { items: ITEMS, multiple: true, modelValue: [] } });
+    await row(w, "售前").trigger("click");
+    expect(w.emitted("update:modelValue")!.at(-1)).toEqual([["a"]]);
+
+    // 不回写的话第二次点击只报这一行 —— 受控组件的值只能由父组件决定
+    await row(w, "说明.md").trigger("click");
+    expect(w.emitted("update:modelValue")!.at(-1)).toEqual([["b"]]);
+  });
+
+  it("多选选中态多一个对勾图标，单选没有", () => {
+    const svgs = (modelValue: string[] | string, multiple: boolean) =>
+      mount(TreeView, { props: { items: ITEMS, multiple, modelValue } }).findAll("svg").length;
+
+    expect(svgs(["b"], true)).toBe(svgs([], true) + 1);
+    expect(svgs("b", false)).toBe(svgs("", false));
+  });
+
+  it("多选时 role=tree 带 aria-multiselectable", () => {
+    const w = mount(TreeView, { props: { items: ITEMS, multiple: true } });
+    expect(w.find("[role=tree]").attributes("aria-multiselectable")).toBe("true");
+  });
+
+  it("disabled 行点不动", async () => {
+    const w = mount(TreeView, { props: { items: [{ id: "x", label: "只读", disabled: true }] } });
+    await row(w, "只读").trigger("click");
+    expect(w.emitted("update:modelValue")).toBeUndefined();
+  });
+});
+
+describe("StatusDot", () => {
+  it("三种颜色各自取对应的光晕与实心点", () => {
+    const green = mount(StatusDot, { props: { color: "green" } });
+    expect(green.classes().join(" ")).toContain("bg-status-dot-green-halo");
+    expect(green.html()).toContain("bg-green-500");
+
+    const indigo = mount(StatusDot, { props: { color: "indigo" } });
+    expect(indigo.classes().join(" ")).toContain("bg-status-dot-indigo-halo");
+    expect(indigo.html()).toContain("bg-indigo-500");
+  });
+
+  it("默认 green，且固定 aria-hidden（语义交给旁边文本）", () => {
+    const w = mount(StatusDot);
+    expect(w.classes().join(" ")).toContain("bg-status-dot-green-halo");
+    expect(w.attributes("aria-hidden")).toBe("true");
   });
 });

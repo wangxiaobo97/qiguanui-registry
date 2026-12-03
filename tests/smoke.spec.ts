@@ -9,7 +9,7 @@ import RadioGroup from "../src/components/radio/RadioGroup.vue";
 import api from "../src/docs/api.json";
 
 /**
- * 冒烟测试：57 个组件逐个挂载一次。
+ * 冒烟测试：58 个组件逐个挂载一次。
  *
  * 覆盖不了业务逻辑，但能抓住最贵的一类回归：某次改动让某个组件在 mount 阶段就抛错
  * （缺依赖、`defineProps` 改了必填、内部 computed 访问了 undefined）。

@@ -61,7 +61,7 @@ const AFTER = [
           <p class="text-body-medium text-text-primary">规则与签名</p>
           <CodeBlock :code="TOTAL_HINT" variant="inline" :prompt="false" label="/llms.txt" />
           <p class="text-body-2-regular text-text-tertiary">
-            一份文件装完：八条铁律、45 个组件的一句话说明、每个组件的 props / emits / slots。props 由构建脚本从 defineProps 抽取，与源码同源。
+            一份文件装完：十条铁律、45 个组件的一句话说明、每个组件的 props / emits / slots。props 由构建脚本从 defineProps 抽取，与源码同源。
           </p>
         </div>
 

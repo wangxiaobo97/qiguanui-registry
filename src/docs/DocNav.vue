@@ -142,7 +142,7 @@ function isOpen(group: string, items: NavItem[]) {
                 :class="[
                   'relative flex items-center gap-2 rounded-md py-1.5 pe-2.5 ps-8 transition-colors duration-150 ease focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus-ring',
                   item.name === current
-                    ? 'bg-accent-50 font-medium text-accent-700'
+                    ? 'bg-accent-50 font-medium text-accent-700 dark:bg-accent-950 dark:text-accent-300'
                     : 'text-text-secondary hover:bg-background-secondary-hover hover:text-text-primary',
                 ]"
               >
@@ -162,7 +162,7 @@ function isOpen(group: string, items: NavItem[]) {
 
                 <QiIcon
                   :name="item.icon"
-                  :cls="cx('size-4 shrink-0', item.name === current ? 'text-accent-600' : 'text-foreground-icon-tertiary')"
+                  :cls="cx('size-4 shrink-0', item.name === current ? 'text-accent-600 dark:text-accent-400' : 'text-foreground-icon-tertiary')"
                 />
                 <span class="truncate">{{ item.title }}</span>
                 <span

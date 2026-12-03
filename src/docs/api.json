@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-03T09:14:12.781Z",
+  "generatedAt": "2026-12-03T09:23:07.170Z",
   "items": [
     {
       "name": "accordion",
@@ -258,6 +258,23 @@
           "slots": [
             "default"
           ],
+          "vModel": false
+        },
+        {
+          "component": "StatusDot",
+          "file": "src/components/badge/StatusDot.vue",
+          "props": [
+            {
+              "name": "color",
+              "type": "\"green\" | \"yellow\" | \"indigo\"",
+              "required": false,
+              "default": "\"green\"",
+              "description": ""
+            }
+          ],
+          "types": {},
+          "emits": [],
+          "slots": [],
           "vModel": false
         }
       ]
@@ -3212,6 +3229,20 @@
               "required": false,
               "default": "\"目录\"",
               "description": ""
+            },
+            {
+              "name": "multiple",
+              "type": "boolean",
+              "required": false,
+              "default": "false",
+              "description": "多选：点一行是加上或去掉。"
+            },
+            {
+              "name": "modelValue",
+              "type": "string | string[]",
+              "required": false,
+              "default": null,
+              "description": "受控选中值。单选给字符串，多选给数组；不传时组件自己管。 类型放宽成联合是因为多选只能是数组、单选只能是字符串， 分成两个 prop 会让「切 multiple」变成一次 API 迁移。"
             }
           ],
           "types": {
@@ -3225,10 +3256,14 @@
             {
               "name": "toggle",
               "payload": "string, boolean"
+            },
+            {
+              "name": "update:modelValue",
+              "payload": "string | string[]"
             }
           ],
           "slots": [],
-          "vModel": false
+          "vModel": true
         }
       ]
     }

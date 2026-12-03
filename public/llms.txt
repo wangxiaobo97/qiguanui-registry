@@ -150,11 +150,14 @@ node bin/qiguanui.mjs outdated             # 本地与 registry 的差异（可�
 
 ### badge · 徽标
 
-文件：`src/components/badge/Badge.vue`
+文件：`src/components/badge/Badge.vue`、`src/components/badge/StatusDot.vue`
 
 **Badge** `src/components/badge/Badge.vue`
 - `color?: "primary" | "neutral"` = "neutral"
 - slots：`default`
+
+**StatusDot** `src/components/badge/StatusDot.vue`
+- `color?: "green" | "yellow" | "indigo"` = "green"
 
 ### breadcrumb · 面包屑
 
@@ -799,8 +802,11 @@ node bin/qiguanui.mjs outdated             # 本地与 registry 的差异（可�
 - `showGuides?: boolean` = true — 连接父子行的竖线与弯钩。
 - `defaultExpanded?: string[]` = () => [] — 默认展开的节点 id。
 - `label?: string` = "目录"
+- `multiple?: boolean` = false — 多选：点一行是加上或去掉。
+- `modelValue?: string | string[]` — 受控选中值。单选给字符串，多选给数组；不传时组件自己管。 类型放宽成联合是因为多选只能是数组、单选只能是字符串， 分成两个 prop 会让「切 multiple」变成一次 API 迁移。
 - 类型：`TreeNode` = { id: string; label: string; icon?: string | null; expandedIcon?: string; trailing?: string; disabled?: boolean; children?: TreeNode[]; }
-- emits：`select`(string)、`toggle`(string, boolean)
+- emits：`select`(string)、`toggle`(string, boolean)、`update:modelValue`(string | string[])
+- v-model：`modelValue` / `update:modelValue`
 
 ## 5. 完整源码
 

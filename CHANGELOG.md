@@ -4,6 +4,30 @@
 样式微调与内部重构不改版本号 —— 但那意味着 `add --overwrite` 之后视觉可能有细微差别，
 所以要更新用 `qiguanui outdated` 看清单，而不是无脑覆盖。
 
+## 0.3.0 — 2026-12-03
+
+补齐 React 版有、Vue 版缺的两处**能力**（不是文档缺口，是要动源码的那种）。
+
+### 新增
+
+- **`StatusDot`**（在 badge 族里：`src/components/badge/StatusDot.vue`）
+  12×12 光晕 + 6px 实心点，`green` / `yellow` / `indigo` 三档；暗色只把光晕降到 40% 透明度，
+  中心点保持实心。固定 `aria-hidden`，语义由相邻文本承担
+- **`TreeView` 多选**
+  - `multiple` 开关：点一行是加上 / 去掉，不是替换
+  - `modelValue: string | string[]`：单选传字符串、多选传数组；新增 `update:modelValue`
+  - `role=tree` 带 `aria-multiselectable`，选中行右侧出对勾 —— 只靠背景色分不清「键盘焦点」与「已勾选」
+
+### 变更
+
+- 组件类 57 → 58，props 294 → 297；`badge.json` 现在包含两个文件
+- 测试 71 → 80：新增 TreeView 的受控 / 非受控多选、disabled、aria，StatusDot 的三档配色与 `aria-hidden`
+
+### 兼容
+
+- `TreeView` 不传 `modelValue` 时行为与 0.2.0 完全一致（点一行替换选中），`select` 事件参数不变
+- 老的 `:items` + `@select` 用法不需要改任何代码
+
 ## 0.2.0 — 2026-12-03
 
 这一版的重点不是加组件，是让它能被别人接手、被 AI 正确使用。
