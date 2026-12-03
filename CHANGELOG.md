@@ -37,6 +37,15 @@
   「它和台账页不是一回事」，`Select` 的「长选项在窄容器里」。`llms.txt` 第 5 条同步写明
   **没有 `selectable` / 分页 / 筛选 props**，避免模型编参数
 
+### 文档站
+
+- **窄屏补导航**：侧栏是 `hidden lg:flex`，1024px 以下此前没有任何入口，分享链接在手机上只能看不能走。
+  现在 lg 以下有 52px 顶栏（logo + 外观开关 + 目录按钮），抽屉里装的是同一份 `DocNav`
+- **图标与分享信息**：新增 `public/favicon.svg`、`apple-touch-icon.png`、`og.png`（`scripts/make-brand-assets.py` 可重生成）；
+  `index.html` 补 description、`theme-color`、`og:title/description`。
+  图标写成 data URI —— 站点所有路径都在分享码后面，冷启动请求 `/favicon.svg` 会 403
+- `TreeView` 的「不带连接线与紧凑行」两列并排改竖排：624px 的两列在 390 屏上会撑出横向滚动
+
 ### 修复
 
 - **图标名拼错不再静默**：以前 `v-if` 为假、什么都不渲染、控制台也不响；现在渲染虚线空框占位并打开发态警告

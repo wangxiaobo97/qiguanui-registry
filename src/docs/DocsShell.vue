@@ -1,6 +1,8 @@
 <script setup lang="ts">
-import { onMounted, onUnmounted } from "vue";
+import { onMounted, onUnmounted, ref } from "vue";
 import Button from "@/components/button/Button.vue";
+import Drawer from "@/components/drawer/Drawer.vue";
+import IconButton from "@/components/button/IconButton.vue";
 import DocNav from "./DocNav.vue";
 import DocToc from "./DocToc.vue";
 import { applyTheme, clearTheme, initTheme, isDark, toggleTheme } from "./theme";
@@ -8,16 +10,23 @@ import { applyTheme, clearTheme, initTheme, isDark, toggleTheme } from "./theme"
 /**
  * 文档站外壳 —— 尺寸逐项对齐参考站：
  *
- *   外层       flex min-h-screen bg-background-full
- *   侧栏       sticky top-3 m-3 w-[260px] rounded-3xl shadow-sidebar
- *   内容包裹层 max-w-[1240px] gap-10 px-6 pt-10 pb-14
+ *   外层       min-h-screen bg-background-full
+ *   侧栏       sticky top-3 m-3 w-[260px] rounded-3xl shadow-sidebar，lg 以下不渲染
+ *   窄屏顶栏   sticky top-0 h-[52px]，lg 以下才出现，右侧是目录入口
+ *   内容包裹层 max-w-[1240px] gap-10 px-4 pt-6 pb-14 sm:px-10 lg:pt-10
  *   正文列     main max-w-[900px] gap-3
  *   页内目录   sticky top-10 w-[180px]，xl 以下隐藏
  *
  * 页背景用 background-full 而不是 primary-default：侧栏是浮在页面上的卡片，
  * 两者必须有一点明度差，否则侧栏的圆角与阴影看不出来。
+ *
+ * 窄屏为什么必须补一条顶栏：侧栏是 `hidden lg:flex`，1024px 以下整站就没有任何
+ * 导航入口 —— 分享链接多半在手机上被点开，落到某一页之后只能看不能走。
  */
 defineProps<{ current: string }>();
+
+/** 窄屏目录抽屉。导航项是普通 <a>，点了整页重载，抽屉跟着卸载，不用手动关。 */
+const navOpen = ref(false);
 
 // 暗色只在文档站生效，离开就撤掉 —— 模板页要留亮色基准给截图对照
 onMounted(() => {
@@ -28,39 +37,74 @@ onUnmounted(clearTheme);
 </script>
 
 <template>
-  <div class="flex min-h-screen w-full bg-background-full">
-    <aside
-      class="sticky top-3 m-3 hidden h-[calc(100vh-24px)] w-[260px] shrink-0 flex-col gap-3 overflow-hidden rounded-3xl border border-border-button-white bg-background-secondary-default p-3 shadow-sidebar lg:flex"
+  <div class="min-h-screen w-full bg-background-full">
+    <!--
+      窄屏顶栏。高 52px，和侧栏 logo 行等高，切到宽屏时不会跳一下。
+      主题开关这里也放一份：窄屏没有侧栏底部，不放在这儿就没有切暗色的入口。
+    -->
+    <header
+      class="sticky top-0 z-30 flex h-[52px] items-center justify-between gap-3 border-b border-border-button-white bg-background-full/85 px-4 backdrop-blur-md lg:hidden"
     >
       <a
         href="?view=docs&p=index"
-        class="flex w-full items-center gap-2 rounded-md px-1 outline-none focus-visible:ring-2 focus-visible:ring-border-focus-ring"
+        class="flex min-w-0 items-center gap-2 rounded-md outline-none focus-visible:ring-2 focus-visible:ring-border-focus-ring"
       >
         <span class="text-title-3-semibold text-text-primary">QiguanUI</span>
-        <!-- 版本标用 accent-50 底：实底会被读成「可点的按钮」，它只是一条状态标注 -->
-        <span class="rounded-md bg-accent-50 px-1.5 py-0.5 text-[11px] leading-4 font-medium text-accent-600">Vue</span>
+        <span class="shrink-0 rounded-md bg-accent-50 px-1.5 py-0.5 text-[11px] leading-4 font-medium text-accent-600"
+          >Vue</span
+        >
       </a>
-
-      <DocNav :current="current" />
-
-      <!-- 外观开关放侧栏底部：贴着导航最后一项会让人以为又多了一个入口 -->
-      <div class="mt-auto flex items-center justify-between gap-2 border-t border-border-button-default pt-2.5">
-        <span class="text-caption-1-regular text-text-tertiary">外观</span>
+      <div class="flex shrink-0 items-center gap-1.5">
         <Button variant="secondary" size="small" @click="toggleTheme">
           {{ isDark ? "亮色" : "暗色" }}
         </Button>
+        <IconButton icon="QiMenu" label="打开目录" size="small" @click="navOpen = true" />
       </div>
-    </aside>
+    </header>
 
-    <div class="min-w-0 flex-1">
-      <div class="mx-auto flex w-full max-w-[1240px] justify-center gap-10 px-6 pt-10 pb-14 sm:px-10">
-        <main class="flex w-full min-w-0 max-w-[900px] flex-col gap-3">
-          <slot />
-        </main>
-        <aside class="sticky top-10 hidden h-fit w-[180px] shrink-0 pt-4 xl:block">
-          <DocToc :page="current" />
-        </aside>
+    <div class="flex w-full">
+      <aside
+        class="sticky top-3 m-3 hidden h-[calc(100vh-24px)] w-[260px] shrink-0 flex-col gap-3 overflow-hidden rounded-3xl border border-border-button-white bg-background-secondary-default p-3 shadow-sidebar lg:flex"
+      >
+        <a
+          href="?view=docs&p=index"
+          class="flex w-full items-center gap-2 rounded-md px-1 outline-none focus-visible:ring-2 focus-visible:ring-border-focus-ring"
+        >
+          <span class="text-title-3-semibold text-text-primary">QiguanUI</span>
+          <!-- 版本标用 accent-50 底：实底会被读成「可点的按钮」，它只是一条状态标注 -->
+          <span class="rounded-md bg-accent-50 px-1.5 py-0.5 text-[11px] leading-4 font-medium text-accent-600"
+            >Vue</span
+          >
+        </a>
+
+        <DocNav :current="current" />
+
+        <!-- 外观开关放侧栏底部：贴着导航最后一项会让人以为又多了一个入口 -->
+        <div class="mt-auto flex items-center justify-between gap-2 border-t border-border-button-default pt-2.5">
+          <span class="text-caption-1-regular text-text-tertiary">外观</span>
+          <Button variant="secondary" size="small" @click="toggleTheme">
+            {{ isDark ? "亮色" : "暗色" }}
+          </Button>
+        </div>
+      </aside>
+
+      <div class="min-w-0 flex-1">
+        <div class="mx-auto flex w-full max-w-[1240px] justify-center gap-10 px-4 pt-6 pb-14 sm:px-10 lg:pt-10">
+          <main class="flex w-full min-w-0 max-w-[900px] flex-col gap-3">
+            <slot />
+          </main>
+          <aside class="sticky top-10 hidden h-fit w-[180px] shrink-0 pt-4 xl:block">
+            <DocToc :page="current" />
+          </aside>
+        </div>
       </div>
     </div>
+
+    <!-- 抽屉里装同一份 DocNav：搜索、分组折叠、当前页高亮都不用再实现一遍 -->
+    <Drawer v-model:open="navOpen" placement="start" size="sm" title="目录">
+      <div class="flex h-full min-h-0 flex-col pb-2">
+        <DocNav :current="current" />
+      </div>
+    </Drawer>
   </div>
 </template>

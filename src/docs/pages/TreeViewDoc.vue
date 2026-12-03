@@ -111,11 +111,12 @@ const CODE_GUIDES = `<!-- 关掉连接线，纯靠缩进表达层级 -->
       description="show-guides 关掉后只剩缩进，适合侧栏这种已经很窄的地方；size=sm 把行高压到 32px，一屏多放两行。"
     >
       <Preview>
-        <div class="flex w-full items-start gap-6">
-          <div class="w-full max-w-[300px]">
+        <!-- 窄屏必须竖排：两个 300px 列 + 24px 间距 = 624px，390 的屏直接撑出横向滚动 -->
+        <div class="flex w-full flex-col items-stretch gap-4 sm:flex-row sm:items-start sm:gap-6">
+          <div class="w-full min-w-0 sm:max-w-[300px]">
             <TreeView :items="SIMPLE" :show-guides="false" :default-expanded="['src']" />
           </div>
-          <div class="w-full max-w-[300px]">
+          <div class="w-full min-w-0 sm:max-w-[300px]">
             <TreeView :items="SIMPLE" size="sm" :default-expanded="['src']" />
           </div>
         </div>
