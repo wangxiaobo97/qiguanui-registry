@@ -116,7 +116,7 @@ function openEdit(row: Customer) {
       <Button leading-icon="QiAdd">新建客户</Button>
     </header>
 
-    <section class="overflow-hidden rounded-2xl border border-border-button-default bg-background-primary-default">
+    <section class="overflow-hidden rounded-2xl border border-border-card bg-background-primary-default">
       <div class="flex flex-wrap items-center gap-3 border-b border-separator-border p-4">
           <Input v-model="keyword" placeholder="搜索客户名称或负责人" leading-icon="QiSearch" class="w-[300px]" />
           <Select v-model="status" :items="statusItems" class="w-[160px]" />

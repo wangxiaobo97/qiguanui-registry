@@ -91,7 +91,7 @@ function href(slug: string) {
         v-for="item in shown"
         :key="item.slug"
         :href="href(item.slug)"
-        class="group flex flex-col overflow-hidden rounded-2xl border border-border-button-default bg-background-primary-default transition-colors hover:border-border-button-hover"
+        class="group flex flex-col overflow-hidden rounded-2xl border border-border-card bg-background-primary-default transition-colors hover:border-border-button-hover"
       >
         <div class="aspect-[16/10] overflow-hidden border-b border-border-button-default bg-background-secondary-default">
           <img
@@ -129,7 +129,7 @@ function href(slug: string) {
       没有匹配的模板，换个关键词试试。
     </p>
 
-    <div class="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-border-button-default bg-background-primary-default p-4">
+    <div class="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-border-card bg-background-primary-default p-4">
       <div class="flex flex-col gap-0.5">
         <span class="text-body-medium text-text-primary">需要列表之外的形态？</span>
         <span class="text-caption-1-regular text-text-tertiary">新建、编辑与空状态页还没做，按组件页组合即可。</span>

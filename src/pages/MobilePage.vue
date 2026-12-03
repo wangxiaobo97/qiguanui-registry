@@ -281,7 +281,7 @@ const CURRENT_STAGE = 2;
               </span>
             </div>
 
-            <div class="mx-4 rounded-2xl border border-border-button-default bg-background-primary-default p-3.5">
+            <div class="mx-4 rounded-2xl border border-border-card bg-background-primary-default p-3.5">
               <div class="flex items-start gap-2">
                 <div class="flex min-w-0 flex-1 flex-col gap-1">
                   <span class="text-[15px] font-semibold leading-5 text-text-primary">中电鸿信 · 智慧园区二期</span>
@@ -298,7 +298,7 @@ const CURRENT_STAGE = 2;
               </div>
             </div>
 
-            <div class="mx-4 mt-3 rounded-2xl border border-border-button-default bg-background-primary-default p-3.5">
+            <div class="mx-4 mt-3 rounded-2xl border border-border-card bg-background-primary-default p-3.5">
               <div class="flex items-center justify-between">
                 <p class="text-[12px] font-medium text-text-primary">阶段</p>
                 <span class="text-[10px] text-text-tertiary">3 / 5</span>
@@ -325,7 +325,7 @@ const CURRENT_STAGE = 2;
               </div>
             </div>
 
-            <div class="mx-4 mt-3 overflow-hidden rounded-2xl border border-border-button-default bg-background-primary-default">
+            <div class="mx-4 mt-3 overflow-hidden rounded-2xl border border-border-card bg-background-primary-default">
               <div
                 v-for="row in [
                   { k: '预计签约', v: '12-18' },
@@ -357,7 +357,7 @@ const CURRENT_STAGE = 2;
       </figure>
     </div>
 
-    <section class="rounded-2xl border border-border-button-default bg-background-primary-default">
+    <section class="rounded-2xl border border-border-card bg-background-primary-default">
       <header class="border-b border-separator-border px-4 py-3">
         <p class="text-body-medium text-text-primary">从桌面搬到移动端的三处改动</p>
       </header>

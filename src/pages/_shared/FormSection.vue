@@ -19,11 +19,11 @@ withDefaults(
 </script>
 
 <template>
-  <section class="rounded-2xl border border-border-button-default bg-background-primary-default">
+  <section class="rounded-2xl border border-border-card bg-background-primary-default">
     <header class="flex items-start gap-3 border-b border-separator-border px-5 py-3.5">
       <span
         v-if="index"
-        class="mt-px flex size-5 shrink-0 items-center justify-center rounded-md bg-background-tertiary-default text-caption-1-semibold text-text-secondary tabular-nums"
+        class="mt-px flex size-5 shrink-0 items-center justify-center rounded-md bg-background-inner-default text-caption-1-semibold text-text-secondary tabular-nums"
         >{{ index }}</span
       >
       <div class="flex min-w-0 flex-col gap-0.5">

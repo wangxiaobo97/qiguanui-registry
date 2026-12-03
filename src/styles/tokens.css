@@ -395,6 +395,13 @@
   --color-border-component-detail-container: var(--color-gray-200);
   --color-border-ai-profile-card:             var(--color-gray-200);
   --color-border-table:            var(--color-gray-200);
+  /* 页面级卡片的描边，比控件描边深一档。
+   *
+   * 卡片是白底、画布是 background/page(#F5F7FA)，两者亮度只差 1.05 ——
+   * 用和输入框同一个 gray-200 描边时，1px 线在白底上等于看不见，整排 KPI
+   * 卡会糊成一片。输入框不能一起加深（那会让边框比按钮还重），所以单开
+   * 一档，只给"白底 + rounded-2xl"的页面卡片用。 */
+  --color-border-card:             var(--color-gray-300);
   --color-border-button-group:     var(--color-gray-200);
   --color-border-sidebar-profile-hover: var(--color-gray-300);
   --color-separator-border:        var(--color-gray-200);
@@ -735,6 +742,7 @@
   --color-notification-center-background:      var(--color-neutral-900);
 
   /* Borders and separators */
+  --color-border-card:             var(--color-neutral-600);
   --color-border-button-default:   var(--color-neutral-700);
   --color-border-button-hover:     var(--color-neutral-500);
   --color-border-button-active:    var(--color-neutral-600);
@@ -867,6 +875,7 @@
   --color-file-upload-icon-foreground:   var(--color-file-upload-icon-foreground);
   --color-file-upload-icon-foreground-hover: var(--color-file-upload-icon-foreground-hover);
 
+  --color-border-card:             var(--color-border-card);
   --color-border-button-default:   var(--color-border-button-default);
   --color-border-button-hover:     var(--color-border-button-hover);
   --color-border-button-active:    var(--color-border-button-active);

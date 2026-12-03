@@ -57,7 +57,7 @@ const LOGS: Log[] = [
 <template>
   <AppShell active="opportunity" title="商机详情" crumb="客户">
     <!-- 状态头卡：一行放完身份、金额、负责人与主操作 -->
-    <section class="flex flex-col gap-4 rounded-2xl border border-border-button-default bg-background-primary-default p-5">
+    <section class="flex flex-col gap-4 rounded-2xl border border-border-card bg-background-primary-default p-5">
       <div class="flex flex-wrap items-start justify-between gap-4">
         <div class="flex min-w-0 items-start gap-3">
           <span class="flex size-11 shrink-0 items-center justify-center rounded-xl bg-background-secondary-default text-title-3-semibold text-text-secondary">
@@ -151,7 +151,7 @@ const LOGS: Log[] = [
         </li>
       </ol>
 
-      <div class="mt-5 flex flex-wrap items-center gap-3 rounded-xl bg-background-tertiary-default px-3 py-2.5">
+      <div class="mt-5 flex flex-wrap items-center gap-3 rounded-xl bg-background-inner-default px-3 py-2.5">
         <Progress :value="((currentStage + 1) / STAGES.length) * 100" size="sm" class="w-40" />
         <p class="text-caption-1-regular text-text-secondary">
           当前停留在「{{ deal.stage }}」已 4 天，方案评审定在 12-05。
@@ -219,7 +219,7 @@ const LOGS: Log[] = [
         <Panel v-else-if="tab === 'files'" title="附件" description="3 个文件">
           <ul class="flex flex-col divide-y divide-separator-border">
             <li v-for="file in ['方案评审稿 v2.pdf', '私有化部署拓扑.png', '报价单 2026-11.xlsx']" :key="file" class="flex items-center gap-3 py-2.5 first:pt-0 last:pb-0">
-              <span class="flex size-8 shrink-0 items-center justify-center rounded-lg bg-background-tertiary-default">
+              <span class="flex size-8 shrink-0 items-center justify-center rounded-lg bg-background-inner-default">
                 <QiIcon name="QiFileText" cls="size-4 text-foreground-icon-secondary" />
               </span>
               <span class="min-w-0 flex-1 truncate text-body-2-regular text-text-primary">{{ file }}</span>

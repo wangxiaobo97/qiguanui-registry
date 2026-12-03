@@ -83,7 +83,7 @@ const hotDeals = OPPORTUNITIES.slice(0, 4);
           </li>
         </ul>
 
-        <div class="mt-4 flex items-center gap-2 rounded-xl bg-background-tertiary-default px-3 py-2">
+        <div class="mt-4 flex items-center gap-2 rounded-xl bg-background-inner-default px-3 py-2">
           <QiIcon name="QiInformation" cls="size-4 shrink-0 text-text-tertiary" />
           <p class="text-caption-1-regular text-text-secondary">
             待办来自事件升级、商机阶段变更与规则复核，全部可在对应页面追溯来源。

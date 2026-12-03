@@ -292,7 +292,7 @@ function submit() {
               </span>
             </div>
 
-            <div class="flex items-center justify-between gap-3 rounded-xl bg-background-tertiary-default px-3 py-2.5">
+            <div class="flex items-center justify-between gap-3 rounded-xl bg-background-inner-default px-3 py-2.5">
               <div class="flex flex-col gap-0.5">
                 <span class="text-body-2-medium text-text-primary">14 个白名单客户</span>
                 <span class="text-caption-1-regular text-text-tertiary">客户详情页标记为「免风控」，本条规则不会命中</span>
@@ -324,7 +324,7 @@ function submit() {
       </div>
 
       <aside class="flex flex-col gap-4 lg:sticky lg:top-24">
-        <section class="rounded-2xl border border-border-button-default bg-background-primary-default">
+        <section class="rounded-2xl border border-border-card bg-background-primary-default">
           <header class="border-b border-separator-border px-4 py-3">
             <p class="text-body-medium text-text-primary">提交前检查</p>
           </header>
@@ -350,7 +350,7 @@ function submit() {
           </ul>
         </section>
 
-        <section class="rounded-2xl border border-border-button-default bg-background-primary-default">
+        <section class="rounded-2xl border border-border-card bg-background-primary-default">
           <header class="border-b border-separator-border px-4 py-3">
             <p class="text-body-medium text-text-primary">预计影响</p>
             <p class="mt-0.5 text-caption-1-regular text-text-tertiary">按近 7 天数据回放</p>

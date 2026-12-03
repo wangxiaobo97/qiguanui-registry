@@ -147,7 +147,7 @@ const tabs = [
     <div class="mx-auto flex max-w-[1080px] flex-col gap-4">
       <h1 class="text-title-2-semibold text-text-primary">组件自检</h1>
 
-      <section class="flex flex-col gap-3 rounded-2xl border border-border-button-default bg-background-primary-default p-5">
+      <section class="flex flex-col gap-3 rounded-2xl border border-border-card bg-background-primary-default p-5">
         <h2 class="text-body-medium text-text-secondary">Button · primary / secondary / ghost / danger</h2>
         <div class="flex flex-wrap items-center gap-2">
 
@@ -161,7 +161,7 @@ const tabs = [
         </div>
       </section>
 
-      <section class="flex flex-col gap-3 rounded-2xl border border-border-button-default bg-background-primary-default p-5">
+      <section class="flex flex-col gap-3 rounded-2xl border border-border-card bg-background-primary-default p-5">
         <h2 class="text-body-medium text-text-secondary">IconButton · medium 36 / small 32</h2>
         <div class="flex flex-wrap items-center gap-2.5">
           <IconButton icon="QiDeleteTrash" label="删除" />
@@ -174,7 +174,7 @@ const tabs = [
         </div>
       </section>
 
-      <section class="flex flex-col gap-3 rounded-2xl border border-border-button-default bg-background-primary-default p-5">
+      <section class="flex flex-col gap-3 rounded-2xl border border-border-card bg-background-primary-default p-5">
         <h2 class="text-body-medium text-text-secondary">Button · size / icon-only</h2>
         <div class="flex flex-wrap items-center gap-2">
 
@@ -186,7 +186,7 @@ const tabs = [
         </div>
       </section>
 
-      <section class="flex flex-col gap-3 rounded-2xl border border-border-button-default bg-background-primary-default p-5">
+      <section class="flex flex-col gap-3 rounded-2xl border border-border-card bg-background-primary-default p-5">
         <h2 class="text-body-medium text-text-secondary">Input / Select / Checkbox</h2>
         <div class="flex flex-wrap items-center gap-2">
 
@@ -197,7 +197,7 @@ const tabs = [
         </div>
       </section>
 
-      <section class="flex flex-col gap-3 rounded-2xl border border-border-button-default bg-background-primary-default p-5">
+      <section class="flex flex-col gap-3 rounded-2xl border border-border-card bg-background-primary-default p-5">
         <h2 class="text-body-medium text-text-secondary">Chip / Badge</h2>
         <div class="flex flex-wrap items-center gap-2">
 
@@ -212,7 +212,7 @@ const tabs = [
         </div>
       </section>
 
-      <section class="flex flex-col gap-3 rounded-2xl border border-border-button-default bg-background-primary-default p-5">
+      <section class="flex flex-col gap-3 rounded-2xl border border-border-card bg-background-primary-default p-5">
         <h2 class="text-body-medium text-text-secondary">Dropdown</h2>
         <div class="flex flex-wrap items-center gap-2">
 
@@ -226,7 +226,7 @@ const tabs = [
         </div>
       </section>
 
-      <section class="flex flex-col gap-4 rounded-2xl border border-border-button-default bg-background-primary-default p-5">
+      <section class="flex flex-col gap-4 rounded-2xl border border-border-card bg-background-primary-default p-5">
         <h2 class="text-body-medium text-text-secondary">Tabs · Table</h2>
         <Tabs v-model="tab" :tabs="tabs">
           <template #all>
@@ -241,7 +241,7 @@ const tabs = [
         </Tabs>
       </section>
 
-      <section class="flex flex-col gap-4 rounded-2xl border border-border-button-default bg-background-primary-default p-5">
+      <section class="flex flex-col gap-4 rounded-2xl border border-border-card bg-background-primary-default p-5">
         <h2 class="text-body-medium text-text-secondary">Tooltip / Popover</h2>
         <div class="flex flex-wrap items-center gap-2">
           <Tooltip content="导出为 CSV">
@@ -262,7 +262,7 @@ const tabs = [
         </div>
       </section>
 
-      <section class="flex flex-col gap-4 rounded-2xl border border-border-button-default bg-background-primary-default p-5">
+      <section class="flex flex-col gap-4 rounded-2xl border border-border-card bg-background-primary-default p-5">
         <h2 class="text-body-medium text-text-secondary">Accordion · divided / separated</h2>
         <div class="grid gap-6 md:grid-cols-2">
           <Accordion v-model="accordionOpen" variant="divided">
@@ -285,7 +285,7 @@ const tabs = [
         </div>
       </section>
 
-      <section class="flex flex-col gap-4 rounded-2xl border border-border-button-default bg-background-primary-default p-5">
+      <section class="flex flex-col gap-4 rounded-2xl border border-border-card bg-background-primary-default p-5">
         <h2 class="text-body-medium text-text-secondary">Radio / Switch</h2>
         <div class="flex flex-wrap items-start gap-10">
           <RadioGroup v-model="radio" label="数据范围">
@@ -310,7 +310,7 @@ const tabs = [
         </div>
       </section>
 
-      <section class="flex flex-col gap-4 rounded-2xl border border-border-button-default bg-background-primary-default p-5">
+      <section class="flex flex-col gap-4 rounded-2xl border border-border-card bg-background-primary-default p-5">
         <h2 class="text-body-medium text-text-secondary">Segmented / Progress</h2>
         <div class="flex flex-wrap items-start gap-10">
           <div class="flex flex-col gap-3">
@@ -327,7 +327,7 @@ const tabs = [
         </div>
       </section>
 
-      <section class="flex flex-col gap-4 rounded-2xl border border-border-button-default bg-background-primary-default p-5">
+      <section class="flex flex-col gap-4 rounded-2xl border border-border-card bg-background-primary-default p-5">
         <h2 class="text-body-medium text-text-secondary">Slider · 单值 / 双值</h2>
         <div class="flex w-[420px] max-w-full flex-col gap-6 pb-2">
           <Slider v-model="slider" :min="0" :max="100" label="折扣上限（%）" />
@@ -335,7 +335,7 @@ const tabs = [
         </div>
       </section>
 
-      <section class="flex flex-col gap-4 rounded-2xl border border-border-button-default bg-background-primary-default p-5">
+      <section class="flex flex-col gap-4 rounded-2xl border border-border-card bg-background-primary-default p-5">
         <h2 class="text-body-medium text-text-secondary">SearchField / Skeleton</h2>
         <div class="flex flex-wrap items-start gap-6">
           <div class="flex w-[320px] flex-col gap-3">
@@ -367,7 +367,7 @@ const tabs = [
 
     <!-- 第二批：10 个补齐的组件 -->
     <div class="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-2">
-      <section class="flex flex-col gap-4 rounded-2xl border border-border-button-default bg-background-primary-default p-5">
+      <section class="flex flex-col gap-4 rounded-2xl border border-border-card bg-background-primary-default p-5">
         <h2 class="text-body-medium text-text-secondary">Kbd / Divider</h2>
 
         <div class="flex flex-wrap items-center gap-1.5">
@@ -384,7 +384,7 @@ const tabs = [
         </div>
       </section>
 
-      <section class="flex flex-col gap-4 rounded-2xl border border-border-button-default bg-background-primary-default p-5">
+      <section class="flex flex-col gap-4 rounded-2xl border border-border-card bg-background-primary-default p-5">
         <h2 class="text-body-medium text-text-secondary">Spinner</h2>
 
         <div class="flex items-center gap-6">
@@ -405,7 +405,7 @@ const tabs = [
         </div>
       </section>
 
-      <section class="flex flex-col gap-4 rounded-2xl border border-border-button-default bg-background-primary-default p-5">
+      <section class="flex flex-col gap-4 rounded-2xl border border-border-card bg-background-primary-default p-5">
         <h2 class="text-body-medium text-text-secondary">Meter</h2>
 
         <Meter label="存储空间" :value="72" value-label="7.2 / 10 GB" description="超出后需要清理归档" />
@@ -414,7 +414,7 @@ const tabs = [
         <Meter label="线索转化" :value="42" tone="success" size="sm" />
       </section>
 
-      <section class="flex flex-col gap-4 rounded-2xl border border-border-button-default bg-background-primary-default p-5">
+      <section class="flex flex-col gap-4 rounded-2xl border border-border-card bg-background-primary-default p-5">
         <h2 class="text-body-medium text-text-secondary">Textarea</h2>
 
         <Textarea v-model="note" label="跟进备注" hint="内部可见，客户不会看到" :rows="3" show-count :max-length="200" />
@@ -427,7 +427,7 @@ const tabs = [
         />
       </section>
 
-      <section class="flex flex-col gap-4 rounded-2xl border border-border-button-default bg-background-primary-default p-5">
+      <section class="flex flex-col gap-4 rounded-2xl border border-border-card bg-background-primary-default p-5">
         <h2 class="text-body-medium text-text-secondary">Tag</h2>
 
         <TagGroup v-model="picked" label="筛选题" selection-mode="multiple">
@@ -448,7 +448,7 @@ const tabs = [
         </TagGroup>
       </section>
 
-      <section class="flex flex-col gap-4 rounded-2xl border border-border-button-default bg-background-primary-default p-5">
+      <section class="flex flex-col gap-4 rounded-2xl border border-border-card bg-background-primary-default p-5">
         <h2 class="text-body-medium text-text-secondary">Breadcrumb</h2>
 
         <Breadcrumb>
@@ -465,7 +465,7 @@ const tabs = [
         </Breadcrumb>
       </section>
 
-      <section class="flex flex-col gap-4 rounded-2xl border border-border-button-default bg-background-primary-default p-5">
+      <section class="flex flex-col gap-4 rounded-2xl border border-border-card bg-background-primary-default p-5">
         <h2 class="text-body-medium text-text-secondary">Pagination</h2>
 
         <Pagination v-model:page="page" :total-pages="12" />
@@ -479,7 +479,7 @@ const tabs = [
         </div>
       </section>
 
-      <section class="flex flex-col gap-4 rounded-2xl border border-border-button-default bg-background-primary-default p-5">
+      <section class="flex flex-col gap-4 rounded-2xl border border-border-card bg-background-primary-default p-5">
         <h2 class="text-body-medium text-text-secondary">Announcement</h2>
 
         <div class="w-[236px]">
@@ -501,7 +501,7 @@ const tabs = [
         </div>
       </section>
 
-      <section class="flex flex-col gap-4 rounded-2xl border border-border-button-default bg-background-primary-default p-5">
+      <section class="flex flex-col gap-4 rounded-2xl border border-border-card bg-background-primary-default p-5">
         <h2 class="text-body-medium text-text-secondary">Toast</h2>
 
         <div class="flex flex-wrap items-center gap-2">
@@ -530,7 +530,7 @@ const tabs = [
 
         <div class="text-caption-1-medium text-text-tertiary">右下角出现；鼠标移入整摞时倒计时暂停。</div>
       </section>
-      <section class="flex flex-col gap-4 rounded-2xl border border-border-button-default bg-background-primary-default p-5">
+      <section class="flex flex-col gap-4 rounded-2xl border border-border-card bg-background-primary-default p-5">
         <h2 class="text-body-medium text-text-secondary">Avatar</h2>
 
         <div class="flex flex-wrap items-center gap-4">
@@ -546,7 +546,7 @@ const tabs = [
         </div>
       </section>
 
-      <section class="flex flex-col gap-4 rounded-2xl border border-border-button-default bg-background-primary-default p-5">
+      <section class="flex flex-col gap-4 rounded-2xl border border-border-card bg-background-primary-default p-5">
         <h2 class="text-body-medium text-text-secondary">NumberField</h2>
 
         <!-- 每个字段占满一行：并排时 w-[220px] 会被 flex 压扁，label 和输入框会错位。 -->
@@ -559,7 +559,7 @@ const tabs = [
         <div class="text-caption-1-medium text-text-tertiary">到边界那一侧的按钮应禁用；按住按钮会连续步进。</div>
       </section>
 
-      <section class="flex flex-col gap-4 rounded-2xl border border-border-button-default bg-background-primary-default p-5">
+      <section class="flex flex-col gap-4 rounded-2xl border border-border-card bg-background-primary-default p-5">
         <h2 class="text-body-medium text-text-secondary">InputOtp</h2>
 
         <div class="flex flex-wrap items-center gap-6">
@@ -572,7 +572,7 @@ const tabs = [
         </div>
       </section>
 
-      <section class="flex flex-col gap-4 rounded-2xl border border-border-button-default bg-background-primary-default p-5">
+      <section class="flex flex-col gap-4 rounded-2xl border border-border-card bg-background-primary-default p-5">
         <h2 class="text-body-medium text-text-secondary">Notification</h2>
 
         <div class="flex w-full max-w-[520px] flex-col gap-3">
@@ -599,7 +599,7 @@ const tabs = [
         </div>
       </section>
 
-      <section class="flex flex-col gap-4 rounded-2xl border border-border-button-default bg-background-primary-default p-5">
+      <section class="flex flex-col gap-4 rounded-2xl border border-border-card bg-background-primary-default p-5">
         <h2 class="text-body-medium text-text-secondary">Drawer</h2>
 
         <div class="flex flex-wrap items-center gap-2">

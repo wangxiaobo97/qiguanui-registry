@@ -52,7 +52,7 @@ const keyword = ref("");
       <div class="border-t border-separator-border">
         <!-- 首次空态：还没有任何规则 -->
         <div v-if="mode === 'first'" class="flex flex-col items-center px-6 py-16 text-center">
-          <span class="flex size-14 items-center justify-center rounded-2xl bg-background-tertiary-default">
+          <span class="flex size-14 items-center justify-center rounded-2xl bg-background-inner-default">
             <QiIcon name="QiFilterFunnel" cls="size-6 text-foreground-icon-secondary" />
           </span>
           <p class="mt-4 text-title-3-semibold text-text-primary">还没有规则</p>
@@ -86,7 +86,7 @@ const keyword = ref("");
 
         <!-- 搜不到：条件筛空了 -->
         <div v-else-if="mode === 'search'" class="flex flex-col items-center px-6 py-16 text-center">
-          <span class="flex size-14 items-center justify-center rounded-2xl bg-background-tertiary-default">
+          <span class="flex size-14 items-center justify-center rounded-2xl bg-background-inner-default">
             <QiIcon name="QiSearch" cls="size-6 text-foreground-icon-secondary" />
           </span>
           <p class="mt-4 text-title-3-semibold text-text-primary">

@@ -97,7 +97,7 @@ function submit() {
           { label: '误报率', value: '0.42%', tone: 'text-text-primary', hint: '低于阈值 0.8%' },
         ]"
         :key="item.label"
-        class="flex flex-col gap-2 rounded-2xl border border-border-button-default bg-background-primary-default p-4"
+        class="flex flex-col gap-2 rounded-2xl border border-border-card bg-background-primary-default p-4"
       >
         <span class="text-caption-1-regular text-text-tertiary">{{ item.label }}</span>
         <span :class="cx('text-title-2-semibold tabular-nums', item.tone)">{{ item.value }}</span>
@@ -193,7 +193,7 @@ function submit() {
       @update:open="(value) => !value && (active = null)"
     >
       <div v-if="active" class="flex flex-col gap-5">
-        <div class="flex flex-col gap-3 rounded-xl bg-background-tertiary-default p-3">
+        <div class="flex flex-col gap-3 rounded-lg bg-background-inner-default p-3">
           <div class="flex items-center justify-between gap-2">
             <span class="text-caption-1-regular text-text-tertiary">事件编号</span>
             <span class="text-caption-1-medium text-text-primary tabular-nums">{{ active.id }}</span>

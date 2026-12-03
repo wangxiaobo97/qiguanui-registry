@@ -87,7 +87,7 @@ function save() {
     </header>
 
     <div class="grid grid-cols-1 gap-5 lg:grid-cols-[220px_1fr]">
-      <nav class="flex h-fit flex-col gap-0.5 rounded-2xl border border-border-button-default bg-background-primary-default p-2">
+      <nav class="flex h-fit flex-col gap-0.5 rounded-2xl border border-border-card bg-background-primary-default p-2">
         <button
           v-for="item in SECTIONS"
           :key="item.value"
@@ -238,7 +238,7 @@ function save() {
                 :key="item.name"
                 class="flex items-center gap-3 py-3 first:pt-0 last:pb-0"
               >
-                <span class="flex size-8 shrink-0 items-center justify-center rounded-lg bg-background-tertiary-default">
+                <span class="flex size-8 shrink-0 items-center justify-center rounded-lg bg-background-inner-default">
                   <QiIcon :name="item.icon" cls="size-4 text-foreground-icon-secondary" />
                 </span>
                 <div class="flex min-w-0 flex-1 flex-col gap-0.5">
@@ -252,7 +252,7 @@ function save() {
           </Panel>
         </template>
 
-        <div class="flex items-center justify-between gap-3 rounded-2xl border border-border-button-default bg-background-primary-default px-4 py-3">
+        <div class="flex items-center justify-between gap-3 rounded-2xl border border-border-card bg-background-primary-default px-4 py-3">
           <p class="text-caption-1-regular text-text-tertiary">上次保存：今天 09:12，由王小雨修改「通知类型」</p>
           <div class="flex items-center gap-2">
             <Button variant="secondary">重置</Button>

@@ -19,7 +19,7 @@ withDefaults(
 </script>
 
 <template>
-  <section class="overflow-hidden rounded-2xl border border-border-button-default bg-background-primary-default">
+  <section class="overflow-hidden rounded-2xl border border-border-card bg-background-primary-default">
     <header
       v-if="title || $slots.action"
       :class="

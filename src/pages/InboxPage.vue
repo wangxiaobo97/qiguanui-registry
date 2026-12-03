@@ -59,7 +59,7 @@ function markAll() {
     </header>
 
     <div class="grid grid-cols-1 gap-5 lg:grid-cols-[360px_1fr]">
-      <section class="flex flex-col overflow-hidden rounded-2xl border border-border-button-default bg-background-primary-default">
+      <section class="flex flex-col overflow-hidden rounded-2xl border border-border-card bg-background-primary-default">
         <div class="flex flex-col gap-3 border-b border-separator-border p-3">
           <Input v-model="keyword" placeholder="搜索通知" leading-icon="QiSearch" size="small" />
           <div class="flex items-center justify-between">
@@ -129,7 +129,7 @@ function markAll() {
         </ul>
       </section>
 
-      <section class="flex flex-col gap-4 rounded-2xl border border-border-button-default bg-background-primary-default p-5">
+      <section class="flex flex-col gap-4 rounded-2xl border border-border-card bg-background-primary-default p-5">
         <div class="flex flex-wrap items-start justify-between gap-3">
           <div class="flex min-w-0 flex-col gap-1">
             <div class="flex flex-wrap items-center gap-2">
@@ -150,7 +150,7 @@ function markAll() {
 
         <p class="text-body-2-regular text-text-secondary">{{ active.body }}</p>
 
-        <div class="flex flex-col gap-3 rounded-xl border border-border-button-default bg-background-tertiary-default p-4">
+        <div class="flex flex-col gap-3 rounded-lg bg-background-inner-default p-4">
           <div class="flex items-center gap-2">
             <Avatar size="sm" color="blue" initials="系" />
             <span class="text-caption-1-medium text-text-primary">系统建议</span>
