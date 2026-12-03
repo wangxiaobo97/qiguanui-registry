@@ -27,10 +27,12 @@ import Toaster from "@/components/toast/Toaster.vue";
  *   ?view=docs&p=button        组件文档站（不带 p 时落在「开始使用」）
  *   ?view=tpl&t=workbench      模板页（不带 t 时落在工作台）
  *   ?view=kit                  组件自检页
- *   默认                       客户台账（原有的验证页）
+ *   不带参数                   同样落在组件文档站 —— 这个站点的对外入口就是文档，
+ *                              分享链接打开不该先看到一张 CRM 台账截图。
+ *                              台账那页仍在 ?view=tpl&t=customers。
  */
 const params = new URLSearchParams(window.location.search);
-const view = params.get("view");
+const view = params.get("view") ?? "docs";
 const slug = params.get("p") ?? "getting-started";
 
 /** 模板名 → 组件。键与文档站「模板」页、侧栏导航里的 name 一致。 */

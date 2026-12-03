@@ -98,9 +98,20 @@ function resolveRegistry(opts) {
   );
 }
 
+/**
+ * 拼文件名时把查询串留在末尾。
+ * 线上分享链接的 registry 地址是 `https://host/r?sharecode=XXX`，
+ * 直接 ${registry}/button.json 会拼成 `.../r?sharecode=XXX/button.json` —— 取到的是 403。
+ */
+function joinRegistry(registry, file) {
+  const i = registry.indexOf("?");
+  if (i < 0) return `${registry}/${file}`;
+  return `${registry.slice(0, i)}/${file}${registry.slice(i)}`;
+}
+
 async function readJson(registry, name) {
   if (isUrl(registry)) {
-    const url = `${registry}/${name}.json`;
+    const url = joinRegistry(registry, `${name}.json`);
     const res = await fetch(url);
     if (!res.ok) throw new Error(`${url} → HTTP ${res.status}`);
     return res.json();
@@ -121,6 +132,12 @@ const hashOf = (text) => createHash("sha1").update(text.replace(/\r\n/g, "\n")).
 
 /** registry 里的 path 都以 `src/` 开头；记录里去掉它，这样换 --src 目录也能对上。 */
 const relOf = (registryPath) => registryPath.replace(/^src\//, "");
+
+/** 打印用：在 cwd 里面就显示相对路径，跑到 cwd 外面就显示绝对路径，别甩一串 ../../../ */
+const show = (p) => {
+  const r = relative(process.cwd(), p);
+  return r.startsWith("..") ? p : r;
+};
 
 function manifestPath(srcDir) {
   return join(resolve(srcDir, ".."), MANIFEST);
@@ -347,12 +364,12 @@ async function cmdAdd(names, opts) {
   const fresh = [];
   for (const [dst, info] of writes) (existsSync(dst) ? exists : fresh).push([dst, info]);
 
-  console.log(`\n${c.b(opts.dryRun ? "将写入" : "写入")} ${c.dim(`→ ${relative(process.cwd(), srcDir) || "."}/`)}`);
-  for (const [dst] of fresh) console.log(`  ${c.green("+")} ${relative(process.cwd(), dst)}`);
+  console.log(`\n${c.b(opts.dryRun ? "将写入" : "写入")} ${c.dim(`→ ${show(srcDir) || "."}/`)}`);
+  for (const [dst] of fresh) console.log(`  ${c.green("+")} ${show(dst)}`);
   for (const [dst, info] of exists) {
     const mark = opts.overwrite ? c.yellow("~") : c.dim("-");
     const why = opts.overwrite ? "重写" : "已存在，跳过";
-    console.log(`  ${mark} ${c.dim(relative(process.cwd(), dst))} ${c.dim(why)} ${c.dim(`(${info.from})`)}`);
+    console.log(`  ${mark} ${c.dim(show(dst))} ${c.dim(why)} ${c.dim(`(${info.from})`)}`);
   }
 
   if (!opts.dryRun) {
@@ -394,12 +411,12 @@ async function cmdAdd(names, opts) {
       mkdirSync(dirname(style.entry), { recursive: true });
       writeFileSync(style.entry, STYLE_ENTRY);
       notes.push(
-        `已创建 ${relative(process.cwd(), style.entry)}，在你的入口文件里 import 它：\n` +
+        `已创建 ${show(style.entry)}，在你的入口文件里 import 它：\n` +
           `       import "./styles/main.css"`,
       );
     } else if (style.need.length) {
       problems.push(
-        `${relative(process.cwd(), style.entry)} 少了 ${style.need.join("、")} 的 @import，\n` +
+        `${show(style.entry)} 少了 ${style.need.join("、")} 的 @import，\n` +
           `     顺序必须是 tokens → utilities → table → motion，少一个都会静默失效`,
       );
     }
