@@ -78,6 +78,8 @@ const CODE_WELL = `<!-- 只有色块，用于表格行内或工具条 -->
 
     <DocSection title="ColorPicker" description="值统一是 6 位 hex，空值与非法值不会写回。">
       <PropsTable
+        slug="color-picker"
+        component="ColorPicker"
         :rows="[
           { name: 'modelValue', type: 'string', default: '&quot;#2563eb&quot;', description: '#RRGGBB。' },
           { name: 'swatches', type: 'string[]', description: '常用色，点一下即选中。' },

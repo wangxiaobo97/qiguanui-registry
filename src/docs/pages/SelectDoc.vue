@@ -122,6 +122,8 @@ const CODE_DISABLED = `<Select v-model="v" disabled :items="items" placeholder="
 
     <DocSection title="Select" description="单选下拉；暂不支持分组与搜索，这两块在迁移计划里。">
       <PropsTable
+        slug="select"
+        component="Select"
         :rows="[
           { name: 'modelValue', type: 'string', description: '选中项的 value，配 v-model。' },
           { name: 'items', type: '{ value: string; label: string }[]', required: true, description: '选项数组。' },

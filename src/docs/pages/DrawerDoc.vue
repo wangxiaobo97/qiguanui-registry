@@ -99,6 +99,8 @@ const CODE_SIZE = `<!-- 侧边抽屉三档宽：320 / 400 / 600 -->
 
     <DocSection title="Drawer" description="与弹窗共用 Dialog 内核，所以焦点、Esc、遮罩行为完全一致。">
       <PropsTable
+        slug="drawer"
+        component="Drawer"
         :rows="[
           { name: 'open', type: 'boolean', default: 'false', description: '受控开关，配 v-model:open 使用。' },
           { name: 'title', type: 'string', description: '面板标题；不给时必须给 ariaLabel。' },

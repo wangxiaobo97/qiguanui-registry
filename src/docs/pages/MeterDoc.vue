@@ -77,6 +77,8 @@ const CODE_CUSTOM = `<Meter
 
     <DocSection title="Meter" description="与 Progress 共用同一条轨道，区别在语义：Meter 说「占了多少」。">
       <PropsTable
+        slug="meter"
+        component="Meter"
         :rows="[
           { name: 'value', type: 'number', default: '0', description: '当前值。' },
           { name: 'min / max', type: 'number', default: '0 / 100', description: '区间。percentage 由它们算出，超出自动夹到 0–100。' },

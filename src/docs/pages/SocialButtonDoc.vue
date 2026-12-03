@@ -102,6 +102,8 @@ const CODE_CUSTOM = `<SocialButton brand="custom" label="企业 SSO" color="#1f6
       description="品牌按名字传，logo、品牌色、无障碍名一次带齐，不会各写各的。"
     >
       <PropsTable
+        slug="social-button"
+        component="SocialButton"
         :rows="[
           { name: 'brand', type: 'string', description: '预置 24 家：google、github、apple、slack、figma、okta 等，或 custom。' },
           { name: 'appearance', type: '&quot;colorful&quot; | &quot;black&quot; | &quot;white&quot;', default: '&quot;colorful&quot;', description: '品牌色填充 / 纯黑 / 描边。' },

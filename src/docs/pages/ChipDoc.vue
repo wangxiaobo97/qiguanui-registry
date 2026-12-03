@@ -111,6 +111,8 @@ const CODE_COLORS = `<Chip color="lime">已生效</Chip>
 
     <DocSection title="Chip" description="纯展示，没有行为属性；需要可选中请用标签组。">
       <PropsTable
+        slug="chip"
+        component="Chip"
         :rows="[
           { name: 'color', type: '&quot;lime&quot; | &quot;rose&quot; | &quot;yellow&quot; | &quot;cyan&quot; | &quot;blue&quot; | &quot;purple&quot; | &quot;neutral&quot; | &quot;gray&quot; | &quot;soft&quot;', default: '&quot;neutral&quot;', description: '语义色，按业务含义选。' },
           { name: 'variant', type: '&quot;bold&quot; | &quot;subtle&quot; | &quot;caption&quot;', default: '&quot;bold&quot;', description: '字重与内边距档位。' },

@@ -126,6 +126,8 @@ const CODE_ICON = `<Announcement title="已通过安全审计" icon="QiCircleChe
 
     <DocSection title="Announcement" description="给侧栏用的窄卡片，宽度跟随容器（260 侧栏里是 236）。">
       <PropsTable
+        slug="announcement"
+        component="Announcement"
         :rows="[
           { name: 'title', type: 'string', description: '一句话结论，必填。' },
           { name: 'description', type: 'string', description: '补充一行，说明影响面或下一步。' },

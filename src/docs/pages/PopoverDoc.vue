@@ -129,6 +129,8 @@ const CODE_ARROW = `<Popover :show-arrow="false" side="bottom" align="end" width
 
     <DocSection title="Popover" description="触发器与浮层一起给，浮层内容走默认插槽。">
       <PropsTable
+        slug="popover"
+        component="Popover"
         :rows="[
           { name: 'open', type: 'boolean', description: '受控开关，配 v-model:open；不传则内部自管。' },
           { name: 'title', type: 'string', description: '浮层标题。' },

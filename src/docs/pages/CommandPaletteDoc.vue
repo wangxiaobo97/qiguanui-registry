@@ -91,6 +91,8 @@ const CODE_SHORTCUT = `<!-- 默认 ⌘K / Ctrl+K 开关；shortcut=false 关掉�
 
     <DocSection title="CommandPalette" description="焦点始终留在搜索框，方向键移动的是列表高亮。">
       <PropsTable
+        slug="command-palette"
+        component="CommandPalette"
         :rows="[
           { name: 'open', type: 'boolean', description: 'v-model:open 控制开关。' },
           { name: 'groups', type: '{ title?, items }[]', description: '分组与动作；item 支持 id / label / icon / description / shortcut / disabled。' },

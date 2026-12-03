@@ -81,6 +81,8 @@ const CODE_SIZE = `<DatePicker v-model="v" size="small" label="紧凑（32px）"
 
     <DocSection title="DatePicker" description="值是与表单一致的 YYYY-MM-DD 字符串。">
       <PropsTable
+        slug="date-picker"
+        component="DatePicker"
         :rows="[
           { name: 'modelValue', type: 'string', description: 'YYYY-MM-DD；空串表示未选。' },
           { name: 'label / hint / placeholder', type: 'string', description: '标签、下方说明、空态文案。' },

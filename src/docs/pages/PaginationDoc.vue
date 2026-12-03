@@ -79,6 +79,8 @@ const CODE_NARROW = `<!-- 容器窄于 420px 时自动切紧凑版：按钮只�
 
     <DocSection title="Pagination" description="完全受控：页码由你持有，组件只抛事件。">
       <PropsTable
+        slug="pagination"
+        component="Pagination"
         :rows="[
           { name: 'page', type: 'number', description: '当前页，从 1 开始。' },
           { name: 'totalPages', type: 'number', description: '总页数；小于等于 1 时整个组件不渲染。' },

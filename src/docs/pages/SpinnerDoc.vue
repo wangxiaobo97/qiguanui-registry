@@ -95,6 +95,8 @@ const CODE_BUTTON = `<!-- 按钮里跟文字同色：给 text-white，并 aria-h
 
     <DocSection title="Spinner" description="不确定进度，没有 value 可传。">
       <PropsTable
+        slug="spinner"
+        component="Spinner"
         :rows="[
           { name: 'size', type: '&quot;xs&quot; | &quot;sm&quot; | &quot;md&quot; | &quot;lg&quot; | &quot;xl&quot;', default: '&quot;md&quot;', description: '12 / 16 / 20 / 24 / 32px，线宽随之变。' },
           { name: 'track', type: 'boolean', default: 'true', description: '光带下面那圈 15% 透明度的淡轨道。' },

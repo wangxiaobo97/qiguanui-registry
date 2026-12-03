@@ -112,6 +112,8 @@ const CODE_TEXT = `<SkeletonText :lines="4" />
 
     <DocSection title="Skeleton" description="单个占位块，尺寸与圆角都由外部类名决定。">
       <PropsTable
+        slug="skeleton"
+        component="Skeleton"
         :rows="[
           { name: 'shape', type: '&quot;rect&quot; | &quot;text&quot; | &quot;circle&quot;', default: '&quot;rect&quot;', description: '占位块的圆角形态。' },
           { name: 'isLoaded', type: 'boolean', default: 'false', description: '置 true 后淡入默认插槽的真实内容。' },
@@ -122,6 +124,8 @@ const CODE_TEXT = `<SkeletonText :lines="4" />
 
     <DocSection title="SkeletonText" description="多行文本占位。">
       <PropsTable
+        slug="skeleton"
+        component="SkeletonText"
         :rows="[
           { name: 'lines', type: 'number', default: '3', description: '生成几行占位。' },
           { name: 'lineClassName', type: 'string', default: '&quot;h-3.5&quot;', description: '单行高度，跟它替代的文字对齐。' },

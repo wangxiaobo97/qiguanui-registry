@@ -99,6 +99,8 @@ const CODE_STATE = `<TimeField v-model="v" disabled label="禁用" />
 
     <DocSection title="TimeField" description="段式输入，值以 HH:mm 或 HH:mm:ss 字符串双向绑定。">
       <PropsTable
+        slug="time-field"
+        component="TimeField"
         :rows="[
           { name: 'modelValue', type: 'string', default: '&quot;&quot;', description: 'HH:mm 或 HH:mm:ss，24 小时制。' },
           { name: 'hourCycle', type: '12 | 24', default: '24', description: '换 12 小时显示，存储不变。' },

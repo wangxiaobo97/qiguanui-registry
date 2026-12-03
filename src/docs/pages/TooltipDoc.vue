@@ -110,6 +110,8 @@ const CODE_SIZE = `<Tooltip content="一句话说明" size="sm">…</Tooltip>
 
     <DocSection title="Tooltip" description="触发器由你给，内容是一句话。">
       <PropsTable
+        slug="tooltip"
+        component="Tooltip"
         :rows="[
           { name: 'content', type: 'string', description: '提示文案，建议一句话、不超过 30 字。' },
           { name: 'size', type: '&quot;sm&quot; | &quot;md&quot;', default: '&quot;sm&quot;', description: '内边距与字号档位。' },

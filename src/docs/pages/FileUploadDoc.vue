@@ -73,6 +73,8 @@ const CODE_CUSTOM = `<!-- 只改文案不改行为时，把限制写在自己的
       description="上传本身是模拟的，接真实接口时监听 upload-complete，把文件丢给自己的上传层。"
     >
       <PropsTable
+        slug="file-upload"
+        component="FileUpload"
         :rows="[
           { name: 'allowedExtensions', type: 'readonly string[]', default: 'pdf / jpg / png / xlsx', description: '允许的扩展名，不带点。jpeg 与 jpg 同一类，说明文案会自动去重。' },
           { name: 'maxBytes', type: 'number', default: '8 * 1024 * 1024', description: '单文件体积上限，字节。' },

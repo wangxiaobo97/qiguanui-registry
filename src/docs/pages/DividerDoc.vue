@@ -73,6 +73,8 @@ const CODE_ALIGN = `<Divider align="start">今天</Divider>
 
     <DocSection title="Divider" description="没有内容时渲染成 role=&quot;separator&quot; 的一条线。">
       <PropsTable
+        slug="divider"
+        component="Divider"
         :rows="[
           { name: 'variant', type: '&quot;single&quot; | &quot;double&quot; | &quot;fill&quot;', default: '&quot;single&quot;', description: '单线 / 双线 / 填充带。' },
           { name: 'align', type: '&quot;start&quot; | &quot;center&quot; | &quot;end&quot;', default: '&quot;center&quot;', description: '只对 single 生效，决定哪一侧留线。' },

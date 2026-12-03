@@ -100,6 +100,8 @@ const CODE_DISABLED = `<RadioGroup v-model="channel" label="通知方式">
 
     <DocSection title="RadioGroup" description="管选中值与整组禁用。">
       <PropsTable
+        slug="radio"
+        component="RadioGroup"
         :rows="[
           { name: 'modelValue', type: 'string', description: '选中项的 value，配 v-model。' },
           { name: 'label', type: 'string', description: '这组选项的名称，读屏会先念它。' },
@@ -111,6 +113,8 @@ const CODE_DISABLED = `<RadioGroup v-model="channel" label="通知方式">
 
     <DocSection title="Radio" description="单个选项，方向键在组内移动选中。">
       <PropsTable
+        slug="radio"
+        component="Radio"
         :rows="[
           { name: 'value', type: 'string', required: true, description: '组内唯一标识。' },
           { name: 'label', type: 'string', description: '选项文字，点击文字同样选中。' },

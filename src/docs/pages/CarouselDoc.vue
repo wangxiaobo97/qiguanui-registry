@@ -96,6 +96,8 @@ const SLIDES = [
       description="位置读每张卡的 offsetLeft，不按卡宽算，所以卡宽不等、断点变化、gap 调整都不会算错。"
     >
       <PropsTable
+        slug="carousel"
+        component="Carousel"
         :rows="[
           { name: 'label', type: 'string', description: '这组卡片是什么，给读屏用。' },
           { name: 'showArrows', type: 'boolean', default: 'true', description: '轨道上方的上一张 / 下一张。' },

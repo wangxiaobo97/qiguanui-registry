@@ -100,6 +100,8 @@ const CODE_DISABLED = `<Segmented
 
     <DocSection title="Segmented" description="纯切换，不带内容面板；需要配套内容时用标签页。">
       <PropsTable
+        slug="segmented"
+        component="Segmented"
         :rows="[
           { name: 'modelValue', type: 'string', description: '当前选中项的 value，配 v-model。' },
           { name: 'items', type: '{ value: string; label: string; disabled?: boolean }[]', required: true, description: '选项数组。' },

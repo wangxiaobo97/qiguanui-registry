@@ -95,6 +95,8 @@ const CODE_DISABLED = `<SearchField v-model="value" disabled placeholder="搜索
 
     <DocSection title="SearchField" description="继承原生 input 的事件；另外补了 submit 与 clear 两个语义事件。">
       <PropsTable
+        slug="search-field"
+        component="SearchField"
         :rows="[
           { name: 'modelValue', type: 'string', description: '输入值，配 v-model。' },
           { name: 'shape', type: '&quot;pill&quot; | &quot;rounded&quot;', default: '&quot;pill&quot;', description: '全圆角 / 常规圆角。' },

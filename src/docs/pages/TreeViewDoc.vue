@@ -125,6 +125,8 @@ const CODE_GUIDES = `<!-- 关掉连接线，纯靠缩进表达层级 -->
 
     <DocSection title="TreeView" description="节点树是数据，展开状态组件自己管；需要受控时用 toggle 事件同步到外面。">
       <PropsTable
+        slug="tree-view"
+        component="TreeView"
         :rows="[
           { name: 'items', type: 'TreeNode[]', description: 'id / label / children，可选 icon、expandedIcon、trailing、disabled。' },
           { name: 'defaultExpanded', type: 'string[]', description: '初始展开的节点 id。' },

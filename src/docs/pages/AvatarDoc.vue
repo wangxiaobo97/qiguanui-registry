@@ -88,6 +88,8 @@ const CODE_LIST = `<div class="flex items-center gap-2">
 
     <DocSection title="Avatar" description="纯展示组件，图片地址变化时会重新探测一次。">
       <PropsTable
+        slug="avatar"
+        component="Avatar"
         :rows="[
           { name: 'size', type: '&quot;xs&quot; | &quot;sm&quot; | &quot;md&quot; | &quot;lg&quot;', default: '&quot;md&quot;', description: '20 / 24 / 32 / 36。' },
           { name: 'color', type: '&quot;neutral&quot; | &quot;blue&quot; | &quot;lime&quot; | &quot;pink&quot;', default: '&quot;neutral&quot;', description: '首字母底色，图片模式不生效。' },

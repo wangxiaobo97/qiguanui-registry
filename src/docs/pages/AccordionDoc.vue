@@ -148,6 +148,8 @@ const CODE_ICON = `<AccordionItem
 
     <DocSection title="Accordion" description="一组里同时只有一个能展开，受控值是那一个的 value。">
       <PropsTable
+        slug="accordion"
+        component="Accordion"
         :rows="[
           { name: 'modelValue', type: 'string', description: '当前展开项的 value；空串表示全部收起。配 v-model 使用。' },
           { name: 'variant', type: '&quot;divided&quot; | &quot;contained&quot; | &quot;separated&quot;', default: '&quot;divided&quot;', description: '容器形态。' },
@@ -160,6 +162,8 @@ const CODE_ICON = `<AccordionItem
 
     <DocSection title="AccordionItem" description="每一条的标题区与内容区。">
       <PropsTable
+        slug="accordion"
+        component="AccordionItem"
         :rows="[
           { name: 'value', type: 'string', required: true, description: '组内唯一标识，展开状态靠它判断。' },
           { name: 'title', type: 'string', required: true, description: '标题文字。' },

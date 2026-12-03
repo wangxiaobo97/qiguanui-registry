@@ -98,6 +98,8 @@ const CODE_STATE = `<NumberField v-model="v" disabled label="禁用" />
       description="输入与步进共用同一个值；失焦时把越界或空值纠正回边界。"
     >
       <PropsTable
+        slug="number-field"
+        component="NumberField"
         :rows="[
           { name: 'modelValue', type: 'number', default: '0', description: '当前值，越界会被夹到 min / max。' },
           { name: 'min', type: 'number', default: '0', description: '下限，到位后减号禁用。' },

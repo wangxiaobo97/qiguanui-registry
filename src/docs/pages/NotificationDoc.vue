@@ -132,6 +132,8 @@ const CODE_ACTION = `<Notification
       description="同一张卡，两种用途：Toast 是操作后立刻消失的一句反馈，Notification 是一直挂着、等你看或不看的消息。"
     >
       <PropsTable
+        slug="notification"
+        component="Notification"
         :rows="[
           { name: 'title', type: 'string', required: true, description: '标题，一句话说清发生了什么。' },
           { name: 'description', type: 'string', description: '补充说明，可为空。' },

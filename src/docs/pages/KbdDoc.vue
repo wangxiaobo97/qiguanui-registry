@@ -68,6 +68,8 @@ const CODE_INLINE = `按 <Kbd>Esc</Kbd> 退出全屏，<Kbd>⌘</Kbd> + <Kbd>S</
 
     <DocSection title="Kbd" description="只做展示，不接收键盘事件。">
       <PropsTable
+        slug="kbd"
+        component="Kbd"
         :rows="[
           { name: '默认插槽', type: 'slot', description: '键名。单字用字符（⌘、K、Esc），不要用图标代替。' },
         ]"

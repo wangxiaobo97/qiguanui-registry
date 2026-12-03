@@ -104,6 +104,8 @@ const CODE_BEHAVIOR = `<!-- 链接 -->
 
     <DocSection title="Breadcrumb" description="容器只负责布局、滚动与 aria-label。">
       <PropsTable
+        slug="breadcrumb"
+        component="Breadcrumb"
         :rows="[
           { name: 'label', type: 'string', default: '&quot;Breadcrumb&quot;', description: 'nav 的无障碍名。' },
           { name: '默认插槽', type: 'slot', description: 'BreadcrumbItem 列表；分隔符由容器自动插入。' },
@@ -113,6 +115,8 @@ const CODE_BEHAVIOR = `<!-- 链接 -->
 
     <DocSection title="BreadcrumbItem" description="一级导航项。">
       <PropsTable
+        slug="breadcrumb"
+        component="BreadcrumbItem"
         :rows="[
           { name: 'href', type: 'string', description: '给值渲染成链接。' },
           { name: 'current', type: 'boolean', default: 'false', description: '标记当前页，不可交互。' },

@@ -144,6 +144,8 @@ const CODE_FAMILY = `<!-- 方形图标按钮：两档尺寸都保持 10px 圆角
 
     <DocSection title="Button" description="继承原生 button 的全部属性与事件，以下只列本组件新增的。">
       <PropsTable
+        slug="button"
+        component="Button"
         :rows="[
           { name: 'variant', type: '&quot;primary&quot; | &quot;secondary&quot; | &quot;ghost&quot; | &quot;danger&quot;', default: '&quot;primary&quot;', description: '视觉层级。' },
           { name: 'size', type: '&quot;medium&quot; | &quot;small&quot; | &quot;xs&quot;', default: '&quot;medium&quot;', description: '36 / 32 / 24 px。' },
@@ -159,6 +161,7 @@ const CODE_FAMILY = `<!-- 方形图标按钮：两档尺寸都保持 10px 圆角
 
     <DocSection title="族内其余组件" description="各自独立文件，props 差异如下。">
       <PropsTable
+        slug="button"
         :rows="[
           { name: 'IconButton.icon', type: 'string', required: true, description: '必填图标名；size 仅 medium（36）/ small（32），两者圆角都是 10px。' },
           { name: 'IconButton.label', type: 'string', required: true, description: '无可见文字，必须有可访问名称，落到 aria-label。' },

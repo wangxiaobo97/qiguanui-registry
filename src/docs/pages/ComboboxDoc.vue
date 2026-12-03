@@ -108,6 +108,8 @@ const CODE_EMPTY = `<Combobox v-model="v" :items="cities" empty-text="没有这�
 
     <DocSection title="Combobox" description="外壳与 Input 同一套，列表与 Select 同一张菜单面。">
       <PropsTable
+        slug="combobox"
+        component="Combobox"
         :rows="[
           { name: 'modelValue', type: 'string', description: '选中项的值。' },
           { name: 'items', type: '{ value, label, hint? }[]', description: '候选项；hint 显示在行尾。' },

@@ -98,6 +98,8 @@ const CODE_STATES = `<Textarea label="禁用" disabled model-value="已归档，
 
     <DocSection title="Textarea" description="其余属性（id、name、aria-*）原样落到内部的 textarea 元素上。">
       <PropsTable
+        slug="textarea"
+        component="Textarea"
         :rows="[
           { name: 'v-model', type: 'string', description: '文本内容。' },
           { name: 'label / hint', type: 'string', description: '标签与下方提示。' },

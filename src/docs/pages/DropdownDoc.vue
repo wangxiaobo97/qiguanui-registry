@@ -114,6 +114,8 @@ const CODE_ICON_TRIGGER = `<Dropdown>
 
     <DocSection title="Dropdown" description="浮层容器与触发器。">
       <PropsTable
+        slug="dropdown"
+        component="Dropdown"
         :rows="[
           { name: 'width', type: 'string', default: '&quot;w-[200px]&quot;', description: '浮层宽度类，直接写 Tailwind 类名。' },
           { name: 'align', type: '&quot;start&quot; | &quot;center&quot; | &quot;end&quot;', default: '&quot;start&quot;', description: '相对触发器的对齐方式。' },
@@ -125,6 +127,8 @@ const CODE_ICON_TRIGGER = `<Dropdown>
 
     <DocSection title="DropdownItem" description="一项动作。">
       <PropsTable
+        slug="dropdown"
+        component="DropdownItem"
         :rows="[
           { name: 'icon', type: 'string', description: '左侧图标名，取自 icons.json。' },
           { name: 'danger', type: 'boolean', default: 'false', description: '破坏性动作，文字与图标转危险色。' },

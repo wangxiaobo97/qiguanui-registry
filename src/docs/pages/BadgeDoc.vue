@@ -70,6 +70,8 @@ const CODE_USAGE = `<a class="flex items-center gap-2">
 
     <DocSection title="Badge" description="纯展示，没有行为属性。">
       <PropsTable
+        slug="badge"
+        component="Badge"
         :rows="[
           { name: 'color', type: '&quot;primary&quot; | &quot;neutral&quot;', default: '&quot;neutral&quot;', description: '强调用 primary，其余用 neutral。' },
           { name: '默认插槽', type: 'slot', description: '计数或极短的文字，建议不超过 3 个字符。' },

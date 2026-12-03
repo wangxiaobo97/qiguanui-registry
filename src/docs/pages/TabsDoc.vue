@@ -132,6 +132,8 @@ const CODE_ONE = `<Tabs v-model="tab" :tabs="[{ value: 'detail', label: '详情'
 
     <DocSection title="Tabs" description="下划线式一种形态；胶囊式（PillTab）尚未迁移。">
       <PropsTable
+        slug="tabs"
+        component="Tabs"
         :rows="[
           { name: 'tabs', type: '{ value: string; label: string; count?: number }[]', required: true, description: '标签数组。' },
           { name: 'modelValue', type: 'string', description: '当前选中的 value，配 v-model。' },

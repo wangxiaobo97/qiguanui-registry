@@ -117,6 +117,8 @@ const CODE_COLORS = `<Tag id="a" color="lime">已续约</Tag>
 
     <DocSection title="TagGroup" description="负责标签容器、尺寸与选中/删除的分发。">
       <PropsTable
+        slug="tag"
+        component="TagGroup"
         :rows="[
           { name: 'v-model', type: 'string[]', description: '选中的标签 id 列表。' },
           { name: 'label / hint', type: 'string', description: '上方标签与下方提示。' },
@@ -131,6 +133,8 @@ const CODE_COLORS = `<Tag id="a" color="lime">已续约</Tag>
 
     <DocSection title="Tag" description="id 是必填项，选择与删除都靠它识别。">
       <PropsTable
+        slug="tag"
+        component="Tag"
         :rows="[
           { name: 'id', type: 'string', description: '唯一标识，必填。' },
           { name: 'color', type: 'ChipColor', default: '&quot;neutral&quot;', description: '九组颜色，与 Chip 共用。' },

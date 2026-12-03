@@ -103,6 +103,8 @@ const CODE_DISABLED = `<Switch :model-value="true" disabled label="已开启且�
 
     <DocSection title="Switch" description="继承原生开关的键盘行为（空格切换）。">
       <PropsTable
+        slug="switch"
+        component="Switch"
         :rows="[
           { name: 'modelValue', type: 'boolean', default: 'false', description: '开关状态，配 v-model。' },
           { name: 'size', type: '&quot;sm&quot; | &quot;md&quot; | &quot;lg&quot;', default: '&quot;md&quot;', description: '28×16 / 42×24 / 56×32。' },

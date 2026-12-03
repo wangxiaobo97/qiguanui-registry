@@ -85,6 +85,8 @@ const CODE_COMPLETE = `<InputOtp v-model="code" :length="4" @complete="send" />`
       description="对外是一个字符串；粘贴与系统自动填充都会从当前格起铺开，不会只收到一位。"
     >
       <PropsTable
+        slug="input-otp"
+        component="InputOtp"
         :rows="[
           { name: 'modelValue', type: 'string', default: '&quot;&quot;', description: '整串验证码，非数字会被过滤。' },
           { name: 'length', type: 'number', default: '6', description: '格子数量。' },

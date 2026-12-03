@@ -121,6 +121,8 @@ const CODE_LAYOUT = `<!-- 行内给出快捷键与子菜单；分隔线用 type:
 
     <DocSection title="ContextMenu" description="节点树即数据，递归渲染；子菜单可以继续嵌套。">
       <PropsTable
+        slug="context-menu"
+        component="ContextMenu"
         :rows="[
           { name: 'items', type: 'MenuNode[]', description: '菜单节点，支持 type: item / separator / label 与 children。' },
           { name: 'label', type: 'string', default: '&quot;操作&quot;', description: '菜单的无障碍名。' },

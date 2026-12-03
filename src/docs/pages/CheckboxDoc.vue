@@ -93,6 +93,8 @@ const CODE_DISABLED = `<Checkbox :model-value="true" disabled>已选且不可改
 
     <DocSection title="Checkbox" description="继承原生 input[type=checkbox] 的行为，标签走默认插槽。">
       <PropsTable
+        slug="checkbox"
+        component="Checkbox"
         :rows="[
           { name: 'modelValue', type: 'boolean | &quot;indeterminate&quot;', default: 'false', description: '选中状态；indeterminate 是半选的视觉态。' },
           { name: 'size', type: '&quot;md&quot; | &quot;sm&quot;', default: '&quot;md&quot;', description: '20 / 16 px 方框。' },

@@ -548,6 +548,36 @@ function main() {
   };
   write(join(ROOT, "registry/catalog.json"), JSON.stringify(catalog, null, 2) + "\n");
 
+  /*
+   * 文档站的 props 表读这一份，不再手写。
+   * 单独放 src/docs/ 是因为 tsconfig 的 include 只覆盖 src/，引用仓库根的
+   * JSON 会报 TS6307（file not in project）。只留 API，不带文件正文。
+   */
+  write(
+    join(ROOT, "src/docs/api.json"),
+    JSON.stringify(
+      {
+        generatedAt: catalog.generatedAt,
+        items: catalog.items.map((item) => ({
+          name: item.name,
+          title: item.title,
+          dir: item.dir,
+          components: item.api.map((c) => ({
+            component: c.component,
+            file: c.file,
+            props: c.props,
+            types: c.types,
+            emits: c.emits,
+            slots: c.slots,
+            vModel: c.vModel,
+          })),
+        })),
+      },
+      null,
+      2,
+    ) + "\n",
+  );
+
   /* llms.txt */
   write(join(ROOT, "public/llms.txt"), buildLlms(catalog));
 

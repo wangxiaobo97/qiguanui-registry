@@ -132,6 +132,8 @@ toast.error("同步失败", { description: "下次重试在 30 秒后。", dismi
 
     <DocSection title="Toaster" description="一个应用只需要一个，多挂的会自动让位。">
       <PropsTable
+        slug="toast"
+        component="Toaster"
         :rows="[
           { name: 'position', type: 'Position', default: '&quot;bottom-end&quot;', description: '四个角、两条边中点，或 start/end 的书写方向版。' },
           { name: 'limit', type: 'number', default: '3', description: '同时最多显示几条，超出的最旧那条让位。' },

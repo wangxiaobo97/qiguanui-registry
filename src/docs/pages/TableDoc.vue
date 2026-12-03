@@ -200,6 +200,8 @@ const CODE_HOVER = `<Table :columns="columns" :rows="rows" hoverable />
 
     <DocSection title="Table" description="纯展示表；筛选、分页与行选择由使用方组合。">
       <PropsTable
+        slug="table"
+        component="Table"
         :rows="[
           { name: 'columns', type: 'TableColumn[]', required: true, description: '{ key, label, width?, align?, sortable?, sticky? }。' },
           { name: 'rows', type: 'Record<string, unknown>[]', required: true, description: '行数据。' },

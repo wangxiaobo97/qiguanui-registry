@@ -92,6 +92,8 @@ const CODE_DISABLED = `<Slider v-model="v" disabled label="命中阈值" />`;
 
     <DocSection title="Slider" description="单值与区间共用一套 api，值类型决定形态。">
       <PropsTable
+        slug="slider"
+        component="Slider"
         :rows="[
           { name: 'modelValue', type: 'number | number[]', default: '0', description: '单值或 [下限, 上限]。' },
           { name: 'min', type: 'number', default: '0', description: '取值下限。' },

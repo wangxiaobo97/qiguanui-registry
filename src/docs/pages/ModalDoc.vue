@@ -87,6 +87,8 @@ const CODE_DANGER = `<Modal v-model:open="danger" title="删除这条规则？" 
 
     <DocSection title="Modal" description="受控打开；关闭时把 open 置 false。">
       <PropsTable
+        slug="modal"
+        component="Modal"
         :rows="[
           { name: 'open', type: 'boolean', default: 'false', description: '是否打开，配 v-model:open。' },
           { name: 'title', type: 'string', description: '标题；也可以用 title 插槽放更复杂的内容。' },

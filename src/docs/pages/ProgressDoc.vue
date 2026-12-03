@@ -105,6 +105,8 @@ const CODE_LABEL = `<Progress :value="92" label="规则命中率" />
 
     <DocSection title="Progress" description="只有线形一种形态；卡片里的单指标需要环形时，等环形版本落地。">
       <PropsTable
+        slug="progress"
+        component="Progress"
         :rows="[
           { name: 'value', type: 'number', default: '0', description: '0–100 的百分比；max 可改上限。' },
           { name: 'max', type: 'number', default: '100', description: '进度上限。' },

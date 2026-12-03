@@ -93,8 +93,8 @@ const CODE_STATES = `<!-- 必填：标签后有星号 -->
     </DocSection>
 
     <DocSection
-      title="前后图标"
-      description="leading-icon / trailing-icon 传图标名，尺寸由组件按 size 注入，不要在外部再给宽高。"
+      title="前置图标"
+      description="leading-icon 传图标名，尺寸由组件按 size 注入；右侧要放按钮（清除、单位）用 #trailing 插槽。"
     >
       <Preview>
         <div class="w-[320px]">
@@ -125,13 +125,16 @@ const CODE_STATES = `<!-- 必填：标签后有星号 -->
 
     <DocSection title="Input" description="继承原生 input 的全部属性与事件，以下只列新增的。">
       <PropsTable
+        slug="input"
+        component="Input"
         :rows="[
           { name: 'modelValue', type: 'string', default: '&quot;&quot;', description: '输入值，配 v-model。' },
           { name: 'label', type: 'string', description: '上方标签；给了才有对应的 for/id 关联。' },
           { name: 'hint', type: 'string', description: '标签下方的说明，invalid 时当错误文案用。' },
           { name: 'placeholder', type: 'string', description: '占位文本。' },
           { name: 'size', type: '&quot;medium&quot; | &quot;small&quot;', default: '&quot;medium&quot;', description: '36 / 32 px 高。' },
-          { name: 'leadingIcon / trailingIcon', type: 'string', description: '前后图标名，取自 icons.json。' },
+          { name: 'leadingIcon', type: 'string', description: '前置图标名，取自 icons.json，尺寸按 size 注入。' },
+          { name: 'trailing 插槽', type: 'slot', description: '右侧插槽，放清除按钮、单位或计数。' },
           { name: 'invalid', type: 'boolean', default: 'false', description: '校验失败态。' },
           { name: 'required', type: 'boolean', default: 'false', description: '标签后加星号，并透传给原生 input。' },
           { name: 'disabled', type: 'boolean', default: 'false', description: '禁用态。' },
