@@ -10,7 +10,7 @@ import QiIcon from "@/components/icon/QiIcon.vue";
  * 这里不摆「即将上线」的空卡 —— 列表里出现点不开的条目，比少几条更糟。
  */
 const TEMPLATES = [
-  { slug: "customers", title: "客户台账", desc: "KPI 卡 + 筛选条 + 可分页台账。", href: "/" },
+  { slug: "customers", title: "客户台账", desc: "KPI 卡 + 筛选条 + 可分页台账。", href: "/?view=tpl&t=customers" },
   { slug: "opportunity", title: "商机详情", desc: "状态头卡 + 阶段进度 + 描述卡。", href: "/?view=tpl&t=opportunity" },
   { slug: "dashboard", title: "概览看板", desc: "KPI 卡 + 图表 + 待办表格。", href: "/?view=tpl&t=dashboard" },
   { slug: "workbench", title: "工作台", desc: "带 KPI 与待办的工作台首页。", href: "/?view=tpl&t=workbench" },
@@ -85,7 +85,7 @@ const CHOICES = [
 
 const MISSING = [
   { title: "登录 / 注册", desc: "带品牌区与表单区的双栏登录页，还没有。" },
-  { title: "暗色主题", desc: "tokens 只有浅色一档，切主题需要先补一套色板。" },
+  { title: "暗色主题", desc: "tokens 里有 .dark 一档（文档站侧栏底部可切）；模板页固定亮色，它是逐像素对照设计稿的基准。" },
   { title: "打印与导出", desc: "台账导出只有按钮；打印样式表（A4、隐藏侧栏）还没做。" },
 ];
 </script>
