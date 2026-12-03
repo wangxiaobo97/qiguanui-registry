@@ -1,10 +1,11 @@
-/* QiguanUI design tokens（registry 版，由 scripts/build-registry.mjs 自动生成）
+/* QiguanUI design tokens
  *
  * 引入方式（Tailwind v4）：
  *   @import "tailwindcss";
- *   @import "../styles/qiguan-tokens.css";
+ *   @import "./styles/tokens.css";
  *
- * 不要手改 —— 改 styles/theme.css 或 styles/typography.css 后重新构建。
+ * 这个文件是手写的，不是生成物：改它就是改源头。它同时被 registry 当作
+ * `styles` 项发布，所以改完要跑 `npm run build:registry` 让下游能装到新值。
  */
 
 /* 字体名兜底：仓库内由 styles/inter-font.css 提供 --font-inter */
@@ -596,7 +597,14 @@
    *      避免「浅灰文字落到深灰卡面」的对比度回退；
    *   2) 规范三元组补上对应的暗色配对（与旧的 lime/rose 暗色配对同口径）。
    * 靠这层间接，state-* / status-* 里引用规范 token 的那些行不用再自己写暗色值。 */
-  --color-text-secondary:            var(--color-neutral-500);
+  /* 暗底上的文字层级按对比度倒推，不是把亮色值直接搬过来：
+   *   primary neutral-50  #FAFAFA → 17.9:1
+   *   secondary neutral-300 #D4D4D4 → 11.4:1
+   *   tertiary  neutral-400 #A3A3A3 → 7.3:1
+   *   placeholder neutral-400（与 tertiary 同色，占位符不与正文争层次）
+   * 原来的 neutral-500（3.96:1）与 neutral-600（2.40:1）在 #121212 上读不清，
+   * 表头整行尤其明显。 */
+  --color-text-secondary:            var(--color-neutral-300);
   --color-text-placeholder:          var(--color-neutral-400);
   --color-foreground-icon-secondary: var(--color-neutral-500);
   --color-background-page:           var(--color-neutral-925);
@@ -641,7 +649,7 @@
 
   /* Text */
   --color-text-primary:  var(--color-neutral-50);
-  --color-text-tertiary: var(--color-neutral-600);
+  --color-text-tertiary: var(--color-neutral-400);
   --color-text-disabled: var(--color-neutral-800);
   --color-text-error-primary: var(--color-red-400);
   --color-input-disabled-text: color-mix(in srgb, var(--color-neutral-500) 40%, transparent);

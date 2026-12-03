@@ -19,7 +19,13 @@ node bin/qiguanui.mjs add button table toast --src ../my-app/src`;
 const CODE_CLI_MORE = `node bin/qiguanui.mjs list                  # 组件名与一句话
 node bin/qiguanui.mjs info table            # 文件、依赖、props 签名
 node bin/qiguanui.mjs list-icons 搜索       # 图标名（53 个）
+node bin/qiguanui.mjs outdated              # 本地与 registry 的差异
 node bin/qiguanui.mjs add button --dry-run  # 只看会写哪些文件`;
+const CODE_UPGRADE = `# 先看差异，再决定覆盖哪些
+node bin/qiguanui.mjs outdated --src ../my-app/src
+
+# 更新（只会重写已存在且内容变了的文件）
+node bin/qiguanui.mjs add button --overwrite --src ../my-app/src`;
 const CODE_ENTRY = `@import "tailwindcss";
 @import "./styles/tokens.css";
 @import "./styles/utilities.css";
@@ -48,6 +54,7 @@ const NOTES = [
   "reka-ui 对版本敏感，装的是精确版本；升到下一个 minor 前先跑一遍组件自检页。",
   "cx.ts 只有十几行，但每个组件的类名合并都靠它，漏拷会在运行时抛错而不是编译期。",
   "组件内部用 @/ 互相引用。项目没配这个别名时 CLI 会报出来，别忽略那条提示。",
+  ".qiguanui.json 要提交进仓库：团队里谁跑升级都靠它对差异，删了就只剩「全都算本地已改」。",
 ];
 </script>
 
@@ -88,6 +95,17 @@ const NOTES = [
 
     <DocSection title="使用">
       <CodeBlock :code="CODE_USE" label="CustomersPage.vue" />
+    </DocSection>
+
+    <DocSection
+      title="升级"
+      description="组件是复制进项目的源码，所以没有「锁版本」这回事 —— 靠 .qiguanui.json 记录装过什么、当时长什么样。"
+    >
+      <CodeBlock :code="CODE_UPGRADE" label="terminal" :prompt="false" />
+      <p class="text-body-2-regular text-pretty text-text-tertiary">
+        比对分四类：有新版本（你没动过，可安全覆盖）、本地已改（覆盖会丢你的改动）、文件缺失、registry 里已没有。
+        记录里只存指纹不存全文，改过哪一行它不猜。
+      </p>
     </DocSection>
 
     <DocSection

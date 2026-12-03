@@ -1,0 +1,48 @@
+# 变更记录
+
+版本号跟随组件源码的**对外契约**：props / emits / 插槽改名、组件删除、安装方式变化，进 minor。
+样式微调与内部重构不改版本号 —— 但那意味着 `add --overwrite` 之后视觉可能有细微差别，
+所以要更新用 `qiguanui outdated` 看清单，而不是无脑覆盖。
+
+## 0.2.0 — 2026-12-03
+
+这一版的重点不是加组件，是让它能被别人接手、被 AI 正确使用。
+
+### 新增
+
+- **安装 CLI**（`bin/qiguanui.mjs`）
+  - `add <组件...>` 按 registry 依赖闭包装文件；`--all` 装 45 个
+  - 默认跳过已存在的文件，`--overwrite` 才覆盖；`--dry-run` 只列清单
+  - 装完检查 `@` 别名、样式入口、npm 依赖，有问题 exit 1
+  - `list` / `info <组件>` / `list-icons [关键字]` 三个查询命令
+  - 写入 `<项目根>/.qiguanui.json` 记录已装文件与指纹，供 `outdated` 比对
+- **registry 产物**：`public/r/` 49 条 JSON（文件正文、外部依赖、兄弟依赖、按组件分组的 props），`registry.json` 索引带版本号
+- **`public/llms.txt`**：给 AI 的紧凑索引 —— 9 条铁律 + 45 个组件清单 + 294 条 props 摘要
+- **测试**：vitest + jsdom，71 条
+  - 冒烟 58 条：57 个组件逐个挂载（子零件用真实父容器包起来）
+  - 交互 13 条：Button 点击与 disabled、Input 回写与 aria-invalid、Checkbox 勾选、Table 渲染/排序/空态、Toast 队列、图标兜底
+
+### 变更
+
+- 文档页的 props 表改为**读源码**：属性名 / 类型 / 默认值 / 必填来自 `src/docs/api.json`，
+  手写部分只留说明文案与插槽、事件行。表与实现不会再各自漂移。
+- 组件页安装区改为「一条命令 + 可照着复制的文件清单」两条路，命令在前
+- 安装页重写：CLI 为主路径，手动拷贝降为备用
+- 首屏「复制安装命令」复制的是一条可执行命令，不再是文件清单
+
+### 修复
+
+- **图标名拼错不再静默**：以前 `v-if` 为假、什么都不渲染、控制台也不响；现在渲染虚线空框占位并打开发态警告
+- 组件页安装区的手抄清单漏 `table.css` 与 `motion.css`（照它复制，Table 会变形）；样式入口从 2 行 `@import` 补到 5 行
+- `Input` 文档写「leading-icon / trailing-icon」，但 `Input` 没有 `trailingIcon`，右侧是 `#trailing` 插槽
+- `Table` 的 `sort` 是事件，之前和属性混在一张表里
+- 图标库共 53 个，没有设置/齿轮一类 —— 这条写进了 llms.txt，避免模型凭印象写 `QiSettings`
+
+## 0.1.0 — 2026-11-26
+
+初始版本。
+
+- 45 个组件族（57 个 SFC）：表单、浮层、导航、数据展示、反馈
+- 文档站：45 个组件页 + 6 个说明页 + 18 个整页模板
+- 设计变量：`tokens.css` 语义色 / 字号档位 / 圆角，`utilities.css` 自定义工具类，`table.css` 表格骨架，`motion.css` 动效
+- 图标出口 `QiIcon.vue` + `icons.json`（24 网格、线宽 2、53 个）

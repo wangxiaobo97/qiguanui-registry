@@ -13,6 +13,7 @@ node bin/qiguanui.mjs add button table toast --src 你的项目/src
 node bin/qiguanui.mjs list                 # 45 个组件的名字与一句话
 node bin/qiguanui.mjs info table           # 文件清单 + 依赖 + 每个 props 的类型与默认值
 node bin/qiguanui.mjs list-icons 搜索       # 图标名（53 个，Qi 前缀）
+node bin/qiguanui.mjs outdated             # 本地与 registry 的差异（可更新/已改/缺失）
 ```
 
 它会：拉齐依赖闭包 → 跳过你已改过的文件（加 `--overwrite` 才覆盖）→ 生成 `styles/main.css` →

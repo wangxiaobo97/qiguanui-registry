@@ -1,6 +1,9 @@
 <script setup lang="ts">
+import { onMounted, onUnmounted } from "vue";
+import Button from "@/components/button/Button.vue";
 import DocNav from "./DocNav.vue";
 import DocToc from "./DocToc.vue";
+import { applyTheme, clearTheme, initTheme, isDark, toggleTheme } from "./theme";
 
 /**
  * 文档站外壳 —— 尺寸逐项对齐参考站：
@@ -15,6 +18,13 @@ import DocToc from "./DocToc.vue";
  * 两者必须有一点明度差，否则侧栏的圆角与阴影看不出来。
  */
 defineProps<{ current: string }>();
+
+// 暗色只在文档站生效，离开就撤掉 —— 模板页要留亮色基准给截图对照
+onMounted(() => {
+  initTheme();
+  applyTheme();
+});
+onUnmounted(clearTheme);
 </script>
 
 <template>
@@ -32,6 +42,14 @@ defineProps<{ current: string }>();
       </a>
 
       <DocNav :current="current" />
+
+      <!-- 外观开关放侧栏底部：贴着导航最后一项会让人以为又多了一个入口 -->
+      <div class="mt-auto flex items-center justify-between gap-2 border-t border-border-button-default pt-2.5">
+        <span class="text-caption-1-regular text-text-tertiary">外观</span>
+        <Button variant="secondary" size="small" @click="toggleTheme">
+          {{ isDark ? "亮色" : "暗色" }}
+        </Button>
+      </div>
     </aside>
 
     <div class="min-w-0 flex-1">

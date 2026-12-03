@@ -15,7 +15,8 @@
  * 3. 装完要能自证。写完检查别名、样式入口、npm 依赖三件事并逐条报告，
  *    而不是打一行「安装成功」把问题留给用户。
  */
-import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { createHash } from "node:crypto";
 import { dirname, join, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -40,6 +41,7 @@ ${c.b("用法")}
   qiguanui list [选项]
   qiguanui info <组件> [选项]
   qiguanui list-icons [关键字]
+  qiguanui outdated [选项]      比对本地与 registry，列出可更新/已改/缺失
 
 ${c.b("选项")}
   --src <目录>        目标项目的 src 目录，默认 ./src
@@ -50,6 +52,7 @@ ${c.b("选项")}
   --dry-run          只打印会写哪些文件，不落盘
   --install          顺手执行 npm install 装缺的依赖
   -h, --help         显示这段
+  --version          显示 registry 版本
 
 ${c.b("例子")}
   qiguanui add button table
@@ -65,6 +68,7 @@ function parseArgs(argv) {
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
     if (a === "-h" || a === "--help") opts.help = true;
+    else if (a === "-v" || a === "--version") opts.version = true;
     else if (a === "--overwrite") opts.overwrite = true;
     else if (a === "--dry-run") opts.dryRun = true;
     else if (a === "--install") opts.install = true;
@@ -109,6 +113,50 @@ async function readJson(registry, name) {
 /** 从 `/r/cx.json` 这种依赖地址里取出名字。 */
 const depName = (ref) => ref.split("/").pop().replace(/\.json$/, "");
 
+/* ---------- 安装记录 ---------- */
+
+const MANIFEST = ".qiguanui.json";
+// 统一换行再算：Windows 上检出成 CRLF 不该被当成「你改过这个文件」
+const hashOf = (text) => createHash("sha1").update(text.replace(/\r\n/g, "\n")).digest("hex").slice(0, 12);
+
+/** registry 里的 path 都以 `src/` 开头；记录里去掉它，这样换 --src 目录也能对上。 */
+const relOf = (registryPath) => registryPath.replace(/^src\//, "");
+
+function manifestPath(srcDir) {
+  return join(resolve(srcDir, ".."), MANIFEST);
+}
+
+function readManifest(srcDir) {
+  const file = manifestPath(srcDir);
+  if (!existsSync(file)) return null;
+  try {
+    return JSON.parse(readFileSync(file, "utf8"));
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * 记录「这个文件是我装的、装的时候长这样」。
+ *
+ * 有它才能回答两个真问题：哪些文件你后来改过（重装会覆盖所以要先问），
+ * 以及 registry 里有没有新版本（不改契约的小升级也能被发现）。
+ * 只记 hash 不记全文 —— 全文会让人以为这是第二份源码。
+ */
+function remember(srcDir, registryVersion, entries) {
+  const prev = readManifest(srcDir) ?? { registry: "qiguanui-vue", version: "", files: {} };
+  const files = { ...prev.files };
+  for (const e of entries) files[e.rel] = { item: e.item, hash: hashOf(e.content) };
+  const next = {
+    registry: "qiguanui-vue",
+    version: registryVersion ?? prev.version ?? "",
+    installedAt: new Date().toISOString(),
+    files: Object.fromEntries(Object.entries(files).sort(([a], [b]) => a.localeCompare(b))),
+  };
+  writeFileSync(manifestPath(srcDir), JSON.stringify(next, null, 2) + "\n");
+  return next;
+}
+
 /* ---------- 依赖闭包 ---------- */
 
 async function collect(registry, names) {
@@ -142,7 +190,7 @@ async function collect(registry, names) {
   }
 
   for (const n of names) await walk(n, null);
-  return { items, order, known };
+  return { items, order, known, index };
 }
 
 /* ---------- 落盘 ---------- */
@@ -287,7 +335,7 @@ async function cmdAdd(names, opts) {
     names = index.items.filter((i) => i.type === "registry:ui").map((i) => i.name);
   }
   const srcDir = resolve(opts.src);
-  const { items, order } = await collect(registry, names);
+  const { items, order, index } = await collect(registry, names);
   const writes = plan({ items, order }, srcDir);
 
   // 分两行说清楚「你要的」和「顺带带的」，比按拓扑序罗列好读
@@ -314,6 +362,14 @@ async function cmdAdd(names, opts) {
     }
     if (opts.overwrite) {
       for (const [dst, info] of exists) writeFileSync(dst, info.content);
+    }
+    const landed = opts.overwrite ? [...fresh, ...exists] : fresh;
+    if (landed.length) {
+      remember(
+        srcDir,
+        index.version,
+        landed.map(([, info]) => ({ rel: relOf(info.path), item: info.from, content: info.content })),
+      );
     }
   }
 
@@ -375,6 +431,83 @@ async function cmdAdd(names, opts) {
   if (problems.length) process.exitCode = 1;
 }
 
+async function cmdOutdated(opts) {
+  const registry = resolveRegistry(opts);
+  const srcDir = resolve(opts.src);
+  const manifest = readManifest(srcDir);
+  if (!manifest) {
+    throw new Error(
+      `没找到 ${MANIFEST}。它由 add 写入 —— 说明这些文件不是用本工具装的，` +
+        `或者装在了别的目录（用 --src 指过去）`,
+    );
+  }
+
+  // 组件被改名或删掉时 registry 里已经没有这一条了 —— 这是要报给用户的状态，
+  // 不能让整个命令直接抛错退出
+  const latest = new Map();
+  const vanished = new Set();
+  for (const name of new Set(Object.values(manifest.files).map((f) => f.item))) {
+    try {
+      const item = await readJson(registry, name);
+      for (const f of item.files ?? []) latest.set(relOf(f.path), f.content);
+    } catch {
+      vanished.add(name);
+    }
+  }
+  const index = await readJson(registry, "registry");
+
+  const buckets = { update: [], changed: [], same: [], gone: [], unknown: [] };
+  for (const [rel, rec] of Object.entries(manifest.files)) {
+    const local = join(srcDir, ...rel.split("/"));
+    if (!existsSync(local)) {
+      buckets.gone.push(rel);
+      continue;
+    }
+    const localHash = hashOf(readFileSync(local, "utf8"));
+    if (vanished.has(rec.item)) {
+      buckets.unknown.push(rel);
+      continue;
+    }
+    const next = latest.get(rel);
+    if (next == null) {
+      buckets.unknown.push(rel);
+      continue;
+    }
+    if (localHash !== rec.hash) buckets.changed.push(rel);
+    else if (hashOf(next) !== rec.hash) buckets.update.push(rel);
+    else buckets.same.push(rel);
+  }
+
+  const total = Object.values(buckets).reduce((n, b) => n + b.length, 0);
+  const stamp = manifest.installedAt ? new Date(manifest.installedAt).toLocaleString("zh-CN") : "未知时间";
+  console.log(
+    `\n本地装的是 ${c.b(manifest.version || "未知版本")}（${stamp}，${total} 个文件）` +
+      `　registry 现在 ${c.b(index.version || "未知版本")}`,
+  );
+
+  const line = (label, list, color, note) => {
+    if (!list.length) return;
+    console.log(`\n${color(label)} ${c.dim(`(${list.length})`)}${note ? " " + c.dim(note) : ""}`);
+    const head = list.slice(0, 12);
+    for (const rel of head) console.log(`  ${rel}`);
+    if (list.length > head.length) console.log(c.dim(`  …还有 ${list.length - head.length} 个`));
+  };
+
+  line("有新版本", buckets.update, c.cyan, "你改过之前的样子没动，可以直接 --overwrite");
+  line("本地已改", buckets.changed, c.yellow, "覆盖会丢掉你的改动，先 diff 再决定");
+  line("文件缺失", buckets.gone, c.red, "被删了，或者换过目录");
+  line("registry 里已没有", buckets.unknown, c.red, "组件被改名或删除了，需要手工处理");
+
+  if (!buckets.update.length && !buckets.changed.length && !buckets.gone.length && !buckets.unknown.length) {
+    console.log(`\n${c.green("✓")} 全部是最新的\n`);
+    return;
+  }
+  if (buckets.update.length) {
+    console.log(`\n${c.dim("更新：")} ${c.b(`qiguanui add ${[...new Set(buckets.update.map((r) => manifest.files[r].item))].join(" ")} --overwrite`)}`);
+  }
+  console.log();
+}
+
 async function cmdIcons(keyword, opts) {
   const registry = resolveRegistry(opts);
   const item = await readJson(registry, "qingicon");
@@ -399,6 +532,11 @@ async function cmdIcons(keyword, opts) {
 
 async function main() {
   const { opts, words } = parseArgs(process.argv.slice(2));
+  if (opts.version) {
+    const index = await readJson(resolveRegistry(opts), "registry");
+    console.log(index.version ?? "unknown");
+    return;
+  }
   if (opts.help || !words.length) {
     console.log(HELP);
     return;
@@ -416,7 +554,8 @@ async function main() {
     return cmdAdd(rest, opts);
   }
   if (cmd === "list-icons" || cmd === "icons") return cmdIcons(rest[0], opts);
-  throw new Error(`不认识的命令：${cmd}（可用 add / list / info / list-icons）`);
+  if (cmd === "outdated") return cmdOutdated(opts);
+  throw new Error(`不认识的命令：${cmd}（可用 add / list / info / list-icons / outdated）`);
 }
 
 main().catch((err) => {

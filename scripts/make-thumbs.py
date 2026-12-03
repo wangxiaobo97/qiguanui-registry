@@ -70,6 +70,13 @@ failures = []
 for index, slug in enumerate(SLUGS, 1):
     cdp.call("Page.navigate", {"url": f"{BASE}/?view=docs&p={slug}"})
 
+    # 缩略图必须是亮色基准。文档站的暗色选择存在 localStorage，手动切过一次之后
+    # 每张图都会变暗 —— 这里显式清掉，别让一次手工操作污染整套素材。
+    evaluate(
+        "localStorage.removeItem('qiguanui-theme');"
+        "document.documentElement.classList.remove('dark');"
+    )
+
     # 轮询而不是固定等待：个别页面（tooltip）首屏要更久，固定 1.4s 会撞上空 DOM。
     rect = None
     for _ in range(24):

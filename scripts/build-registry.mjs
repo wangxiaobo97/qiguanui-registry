@@ -514,12 +514,15 @@ function main() {
   for (const item of all) {
     write(join(OUT_DIR, `${item.name}.json`), JSON.stringify(item, null, 2) + "\n");
   }
+  // 版本号只有一个来源：package.json。CLI 靠它判断装的是哪一版、有没有更新。
+  const { version } = JSON.parse(read("package.json"));
   write(
     join(OUT_DIR, "registry.json"),
     JSON.stringify(
       {
         $schema: "https://shadcn-vue.com/schema/registry.json",
         name: "qiguanui-vue",
+        version,
         homepage: BASE || "/",
         items: all.map(({ name, type, title, description }) => ({ name, type, title, description })),
       },
@@ -630,6 +633,7 @@ function buildLlms(catalog) {
   p("node bin/qiguanui.mjs list                 # 45 个组件的名字与一句话");
   p("node bin/qiguanui.mjs info table           # 文件清单 + 依赖 + 每个 props 的类型与默认值");
   p("node bin/qiguanui.mjs list-icons 搜索       # 图标名（53 个，Qi 前缀）");
+  p("node bin/qiguanui.mjs outdated             # 本地与 registry 的差异（可更新/已改/缺失）");
   p("```");
   p();
   p("它会：拉齐依赖闭包 → 跳过你已改过的文件（加 `--overwrite` 才覆盖）→ 生成 `styles/main.css` →");
