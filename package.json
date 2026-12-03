@@ -1,10 +1,22 @@
 {
   "name": "@qiguan/qiguanui-vue",
   "version": "0.2.0",
-  "private": true,
+  "description": "QiguanUI 的 Vue 3 组件库：45 个组件族，按 registry 把源码复制进你的项目，附文档站与安装 CLI。",
+  "license": "UNLICENSED",
   "type": "module",
   "bin": {
     "qiguanui": "./bin/qiguanui.mjs"
+  },
+  "files": [
+    "bin/",
+    "public/r/",
+    "CHANGELOG.md"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "publishConfig": {
+    "access": "public"
   },
   "scripts": {
     "dev": "node scripts/build-registry.mjs && vite",
@@ -13,11 +25,8 @@
     "preview": "vite preview",
     "qiguanui": "node bin/qiguanui.mjs",
     "test": "vitest run",
-    "test:watch": "vitest"
-  },
-  "dependencies": {
-    "reka-ui": "^2.12.0",
-    "vue": "^3.5.46"
+    "test:watch": "vitest",
+    "pack:check": "npm pack --dry-run"
   },
   "devDependencies": {
     "@tailwindcss/vite": "^4.3.5",
@@ -25,11 +34,13 @@
     "@vitejs/plugin-vue": "^6.0.11",
     "@vue/test-utils": "^2.6.0",
     "jsdom": "^31.0.1",
+    "reka-ui": "^2.12.0",
     "tailwind-merge": "^3.7.2",
     "tailwindcss": "^4.3.5",
     "typescript": "^6.0.3",
     "vite": "^8.4.0",
     "vitest": "^5.1.2",
+    "vue": "^3.5.46",
     "vue-tsc": "^3.3.14"
   }
 }
