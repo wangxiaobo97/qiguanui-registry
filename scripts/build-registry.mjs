@@ -657,6 +657,7 @@ function buildLlms(catalog) {
   p(`3. 图标传**名字字符串**，不是组件引用。名字只有 icons.json 里那 ${iconNames.length} 个（Qi 前缀）。拼错会渲染成虚线空框，开发态控制台会打「[QiIcon] 缺图标」。不要靠猜，先跑 list-icons。`);
   p("4. `QiCancel` 是「方框加叉」。要纯 × 用 `QiCharMultiply`。不确定名字时先 `list-icons` 查，查不到就只写文字。");
   p("5. `Table` 不是集合组件：给 `columns` 与 `rows`，单元格用 `#cell-<key>` 插槽。表头要放控件用 `#head-<key>`。");
+  p("   **没有 `selectable` / `selection` / 分页 / 筛选 props，不要编。** 多选就是一列：`{ key: \"select\", label: \"\", width: \"44px\" }`，表头用 `#head-select` 放 Checkbox（`all` / `'indeterminate'` / `false` 三态），行用 `#cell-select` 放 Checkbox，选中态自己用 Set 存；翻页用 `Pagination`，切片在 computed 里做。");
   p("6. `Button variant=\"ghost\"` 是**浅蓝底 + 主色字**，不是无底色文字按钮。需要无底色用 `secondary`。");
   p("7. 表单控件（Input / Select / Combobox / DatePicker / Textarea …）已经是白底 + 1px 描边 + `h-9`。外面不要再套边框，否则会出现双框。");
   p("8. `bg-background-tertiary-default`（#E5E7EB）是**控件底**，不能当内容容器；卡内嵌面用 `bg-background-inner-default`；整页底色用 `bg-background-page`。");

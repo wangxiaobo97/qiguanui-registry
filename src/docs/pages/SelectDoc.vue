@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref } from "vue";
+import { computed, ref } from "vue";
 import Select from "@/components/select/Select.vue";
 import DocPage from "../DocPage.vue";
 import DocSection from "../DocSection.vue";
@@ -35,6 +35,15 @@ const SIZE_ITEMS = [
   { value: "b", label: "选项二" },
 ];
 
+/* 长选项：真实台账里的枚举很少是「低风险」这么短 */
+const LONG_ITEMS = [
+  { value: "l1", label: "大额转账二次核验（对公账户 · 单笔 500 万元以上）" },
+  { value: "l2", label: "异地登录提醒（跨省且为新设备）" },
+  { value: "l3", label: "同一 IP 多账户登录（10 分钟内 3 个以上账户）" },
+];
+const long = ref("l1");
+const longLabel = computed(() => LONG_ITEMS.find((i) => i.value === long.value)?.label ?? "");
+
 const INSTALL_COMMAND = "把 src/components/select/Select.vue 与公共文件按路径复制进项目。";
 
 const CODE_BASE = `<Select v-model="risk" label="风险等级" placeholder="请选择" :items="[
@@ -57,6 +66,13 @@ const CODE_REQUIRED = `<Select v-model="assignee" label="审核人" required :it
 />`;
 
 const CODE_DISABLED = `<Select v-model="v" disabled :items="items" placeholder="不可选" />`;
+
+const CODE_LONG = `const items = [
+  { value: 'l1', label: '大额转账二次核验（对公账户 · 单笔 500 万元以上）' },
+]
+
+<!-- 容器给窄，触发器自己会单行省略；完整值放 hint -->
+<Select v-model="long" label="触发规则" :items="items" :hint="currentLabel" />`;
 </script>
 
 <template>
@@ -118,6 +134,18 @@ const CODE_DISABLED = `<Select v-model="v" disabled :items="items" placeholder="
         </div>
       </Preview>
       <CodeBlock :code="CODE_REQUIRED" />
+    </DocSection>
+
+    <DocSection
+      title="长选项在窄容器里"
+      description="触发器单行省略，不会把布局顶开：值那一行是 min-w-0 + truncate，图标 shrink-0 固定不动。被截掉的完整值放 hint，或另给 title 挂悬停。真实台账的枚举常常二三十个字，别指望用户从省略号里猜。"
+    >
+      <Preview>
+        <div class="flex w-[260px] flex-col gap-3">
+          <Select v-model="long" label="触发规则" :items="LONG_ITEMS" :hint="longLabel" />
+        </div>
+      </Preview>
+      <CodeBlock :code="CODE_LONG" />
     </DocSection>
 
     <DocSection title="Select" description="单选下拉；暂不支持分组与搜索，这两块在迁移计划里。">
