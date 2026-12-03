@@ -1,0 +1,125 @@
+{
+  "$schema": "https://shadcn-vue.com/schema/registry-item.json",
+  "name": "input",
+  "type": "registry:ui",
+  "title": "输入框",
+  "description": "带标签与提示文本的单行输入，覆盖默认、聚焦、错误、禁用四态。",
+  "dependencies": [],
+  "registryDependencies": [
+    "/r/styles.json",
+    "/r/cx.json",
+    "/r/qingicon.json"
+  ],
+  "files": [
+    {
+      "path": "src/components/input/Input.vue",
+      "type": "registry:ui",
+      "target": "src/components/input/Input.vue",
+      "content": "<script setup lang=\"ts\">\nimport { computed, useAttrs } from \"vue\";\nimport { cx } from \"@/lib/cx\";\nimport QiIcon from \"@/components/icon/QiIcon.vue\";\n\n/**\n * class 必须由这里显式合并：Vue 的自动继承会把外部 class 追加到根元素，\n * 与根元素自带的 w-full 并存，浏览器按 CSS 生成顺序取一个 —— 结果\n * w-full 赢，外部写的 w-[260px] 静默失效（规则台账的搜索框就是这么被\n * 拉成 866px、把两个下拉挤到下一行的）。\n */\ndefineOptions({ inheritAttrs: false });\nconst attrs = useAttrs();\n\n/**\n * Figma: Qiguan UI → Input (node 3665:1849)。\n *\n * 外壳：rounded-2lg、白底 + 1px 描边 + shadow-xs，与 Select / DatePicker /\n * InputOtp 同一套配方 —— 这几种控件经常并排出现在查询栏里，外壳不同一眼就\n * 看得出来。hover 换 border + 浅底，focus 加 2px 主色 ring。\n *\n * 尺寸：medium h-9（36，含描边，与 Button 齐平）、small h-8（32）。\n */\nconst props = withDefaults(\n  defineProps<{\n    modelValue?: string;\n    label?: string;\n    hint?: string;\n    placeholder?: string;\n    size?: \"medium\" | \"small\";\n    leadingIcon?: string;\n    /** 原生 input 类型，NumberField 这类要在同一层外壳里换形态时会用到。 */\n    type?: string;\n    disabled?: boolean;\n    invalid?: boolean;\n    required?: boolean;\n  }>(),\n  { size: \"medium\", type: \"text\", disabled: false, invalid: false, required: false },\n);\n\nconst emit = defineEmits<{\n  \"update:modelValue\": [string];\n  /** 透传原生事件。blur 不冒泡，外层组件靠 fallthrough 监听不到，只能在这里转一次。 */\n  blur: [FocusEvent];\n  focus: [FocusEvent];\n  keydown: [KeyboardEvent];\n}>();\n\nconst value = computed({\n  get: () => props.modelValue ?? \"\",\n  set: (v: string) => emit(\"update:modelValue\", v),\n});\n\n/**\n * 外壳与 Select / DatePicker 同一配方：白底 + 1px 描边 + shadow-xs。\n *\n * 早先是灰底无描边（background/tertiary + 透明 ring），单看没问题，但和\n * 下拉框并排时同一行里两种外壳 —— 查询栏一眼就能看出不是一套控件。\n */\nconst shell = computed(() =>\n  cx(\n    \"relative flex w-full items-center rounded-2lg\",\n    \"border border-border-button-default bg-background-primary-default shadow-xs text-foreground-icon-tertiary\",\n    \"transition-[background-color,border-color,box-shadow,color] duration-200 ease\",\n    props.size === \"medium\" ? \"h-9 px-2\" : \"h-8 px-1.5\",\n    props.disabled\n      ? \"cursor-not-allowed bg-background-primary-disabled text-text-tertiary shadow-none\"\n      : \"hover:border-border-button-hover hover:bg-background-primary-hover\",\n    props.invalid && \"border-border-error-default bg-background-tertiary-error text-foreground-icon-error\",\n    !props.disabled && !props.invalid && \"focus-within:ring-2 focus-within:ring-border-focus-ring\",\n  ),\n);\nconst rootClass = computed(() =>\n  cx(\"group flex w-full flex-col gap-1\", attrs.class as string | undefined),\n);\n\n/** class 已在 rootClass 里消解过，剩下的 attrs 交给内层 input（id/name/aria 之类）。 */\nconst inputAttrs = computed(() => {\n  const rest = { ...(attrs as Record<string, unknown>) };\n  delete rest.class;\n  return rest;\n});\n</script>\n\n<template>\n  <!-- w-full：NumberField 的根容器是 items-start，不撑宽的话外壳会缩成\n       内容宽度，步进按钮就跑到卡片外面去了。 -->\n  <div :class=\"rootClass\">\n    <label v-if=\"label\" class=\"text-body-medium text-text-primary\">\n      {{ label }}\n      <span v-if=\"required\" class=\"text-body-medium text-text-error-primary\">*</span>\n    </label>\n\n    <div :class=\"shell\">\n      <div class=\"flex w-full min-w-0 items-center gap-2\">\n        <div class=\"flex min-w-0 flex-1 items-center gap-0.5\">\n          <QiIcon v-if=\"leadingIcon\" :name=\"leadingIcon\" cls=\"size-5 shrink-0\" />\n          <input\n            v-model=\"value\"\n            v-bind=\"inputAttrs\"\n            :type=\"type\"\n            :placeholder=\"placeholder\"\n            :disabled=\"disabled\"\n            :aria-invalid=\"invalid || undefined\"\n            class=\"min-w-0 flex-1 bg-transparent border-0 outline-none p-0 m-0 pl-1 font-sans text-body-medium text-text-primary placeholder:text-text-tertiary focus:placeholder:text-text-primary disabled:cursor-not-allowed disabled:text-input-disabled-text disabled:placeholder:text-input-disabled-text\"\n            @blur=\"emit('blur', $event)\"\n            @focus=\"emit('focus', $event)\"\n            @keydown=\"emit('keydown', $event)\"\n          />\n        </div>\n\n        <!-- 尾部附加区（步进按钮之类）。负外边距把 8px 内边距吃掉，让按钮贴到外壳边缘。 -->\n        <slot name=\"trailing\" />\n      </div>\n    </div>\n\n    <span\n      v-if=\"hint\"\n      :class=\"cx('pt-px text-caption-1-medium', invalid ? 'text-text-error-primary' : 'text-text-secondary')\"\n    >\n      {{ hint }}\n    </span>\n  </div>\n</template>\n"
+    }
+  ],
+  "meta": {
+    "dir": "input",
+    "icon": "QiPencil",
+    "components": [
+      "Input"
+    ],
+    "api": [
+      {
+        "component": "Input",
+        "file": "src/components/input/Input.vue",
+        "props": [
+          {
+            "name": "modelValue",
+            "type": "string",
+            "required": false,
+            "default": null,
+            "description": ""
+          },
+          {
+            "name": "label",
+            "type": "string",
+            "required": false,
+            "default": null,
+            "description": ""
+          },
+          {
+            "name": "hint",
+            "type": "string",
+            "required": false,
+            "default": null,
+            "description": ""
+          },
+          {
+            "name": "placeholder",
+            "type": "string",
+            "required": false,
+            "default": null,
+            "description": ""
+          },
+          {
+            "name": "size",
+            "type": "\"medium\" | \"small\"",
+            "required": false,
+            "default": "\"medium\"",
+            "description": ""
+          },
+          {
+            "name": "leadingIcon",
+            "type": "string",
+            "required": false,
+            "default": null,
+            "description": ""
+          },
+          {
+            "name": "type",
+            "type": "string",
+            "required": false,
+            "default": "\"text\"",
+            "description": "原生 input 类型，NumberField 这类要在同一层外壳里换形态时会用到。"
+          },
+          {
+            "name": "disabled",
+            "type": "boolean",
+            "required": false,
+            "default": "false",
+            "description": ""
+          },
+          {
+            "name": "invalid",
+            "type": "boolean",
+            "required": false,
+            "default": "false",
+            "description": ""
+          },
+          {
+            "name": "required",
+            "type": "boolean",
+            "required": false,
+            "default": "false",
+            "description": ""
+          }
+        ],
+        "types": {},
+        "emits": [
+          {
+            "name": "update:modelValue",
+            "payload": "string"
+          },
+          {
+            "name": "focus",
+            "payload": "FocusEvent"
+          },
+          {
+            "name": "keydown",
+            "payload": "KeyboardEvent"
+          }
+        ],
+        "slots": [
+          "trailing"
+        ],
+        "vModel": true
+      }
+    ]
+  }
+}

@@ -1,0 +1,48 @@
+{
+  "$schema": "https://shadcn-vue.com/schema/registry-item.json",
+  "name": "badge",
+  "type": "registry:ui",
+  "title": "徽标",
+  "description": "状态徽标与标签，用于表达状态、分类与数量。",
+  "dependencies": [],
+  "registryDependencies": [
+    "/r/styles.json",
+    "/r/cx.json"
+  ],
+  "files": [
+    {
+      "path": "src/components/badge/Badge.vue",
+      "type": "registry:ui",
+      "target": "src/components/badge/Badge.vue",
+      "content": "<script setup lang=\"ts\">\nimport { cx } from \"@/lib/cx\";\n\n/**\n * Figma: dashboard 1 侧栏计数器（node 3731:2964）。\n * caption-1-semibold / px-4 / py-px / radius-sm，12×16 的小数字胶囊。\n */\nwithDefaults(defineProps<{ color?: \"primary\" | \"neutral\" }>(), { color: \"neutral\" });\n\nconst base =\n  \"inline-flex items-center justify-center rounded-sm px-1 py-px text-caption-1-semibold tracking-normal whitespace-nowrap\";\n</script>\n\n<template>\n  <span\n    :class=\"cx(base, color === 'primary' ? 'bg-accent-400 text-text-white' : 'bg-badge-neutral-background text-text-secondary')\"\n    data-slot=\"badge\"\n  >\n    <slot />\n  </span>\n</template>\n"
+    }
+  ],
+  "meta": {
+    "dir": "badge",
+    "icon": "QiCircleWarning",
+    "components": [
+      "Badge"
+    ],
+    "api": [
+      {
+        "component": "Badge",
+        "file": "src/components/badge/Badge.vue",
+        "props": [
+          {
+            "name": "color",
+            "type": "\"primary\" | \"neutral\"",
+            "required": false,
+            "default": "\"neutral\"",
+            "description": ""
+          }
+        ],
+        "types": {},
+        "emits": [],
+        "slots": [
+          "default"
+        ],
+        "vModel": false
+      }
+    ]
+  }
+}

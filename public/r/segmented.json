@@ -1,0 +1,67 @@
+{
+  "$schema": "https://shadcn-vue.com/schema/registry-item.json",
+  "name": "segmented",
+  "type": "registry:ui",
+  "title": "分段控件",
+  "description": "多个互斥视图的切换开关，带滑动指示块。",
+  "dependencies": [
+    "reka-ui@^2.12.0"
+  ],
+  "registryDependencies": [
+    "/r/styles.json",
+    "/r/cx.json"
+  ],
+  "files": [
+    {
+      "path": "src/components/segmented/Segmented.vue",
+      "type": "registry:ui",
+      "target": "src/components/segmented/Segmented.vue",
+      "content": "<script setup lang=\"ts\">\nimport { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from \"vue\";\nimport { ToggleGroupItem, ToggleGroupRoot } from \"reka-ui\";\nimport { cx } from \"@/lib/cx\";\n\n/**\n * Segmented —— 对应 React 版 components/base/segmented-control\n * （Figma dashboard 的 Weekly / Monthly / Yearly，node 3731:3096）。\n *\n *   track    bg background/tertiary，p 4，radius 10，gap 2\n *   segment  px 10 py 4，radius 6\n *     选中    bg segmented-control/selected（浅色下为白）、shadow/2xs、Body 1/Medium\n *     未选中  透明、Body 1/Regular、text/secondary\n *\n * 白色滑块是单独一层绝对定位的 span，位置和宽高从选中项实测得来 ——\n * 用背景色直接切会让选中态「跳」，这里能横向滑过去。\n */\ntype Variant = \"solid\" | \"plain\";\n\nconst props = withDefaults(\n  defineProps<{\n    modelValue?: string;\n    items?: { value: string; label: string; disabled?: boolean }[];\n    variant?: Variant;\n  }>(),\n  { variant: \"solid\", items: () => [] },\n);\n\nconst emit = defineEmits<{ \"update:modelValue\": [string] }>();\n\nconst root = ref<HTMLElement | null>(null);\nconst thumb = ref<{ left: number; top: number; width: number; height: number } | null>(null);\n\nconst selected = computed({\n  get: () => props.modelValue ?? \"\",\n  set: (v: string) => emit(\"update:modelValue\", v),\n});\n\n/**\n * 模板 ref 挂在 ToggleGroupRoot 上，拿到的是组件实例而不是 DOM，\n * 直接 querySelector 会失败（滑块一直是 null）。这里统一取一次根元素。\n */\nfunction el(): HTMLElement | null {\n  const ref: unknown = root.value;\n  const node = (ref as { $el?: unknown })?.$el ?? ref;\n  return node instanceof HTMLElement ? node : null;\n}\n\nfunction measure() {\n  const node = el();\n  if (!node) return;\n  const active = node.querySelector<HTMLElement>('[data-state=\"on\"]');\n  if (!active) {\n    thumb.value = null;\n    return;\n  }\n  thumb.value = {\n    left: active.offsetLeft,\n    top: active.offsetTop,\n    width: active.offsetWidth,\n    height: active.offsetHeight,\n  };\n}\n\nlet resizeObserver: ResizeObserver | null = null;\nlet mutationObserver: MutationObserver | null = null;\n\n/*\n * 首帧量不到滑块：Reka 在挂载之后才把 data-state=\"on\" 写到选中项上，\n * 这时 onMounted 里的量取已经跑完，thumb 一直是 null，白色滑块整个不出现。\n * 所以除了 ResizeObserver，还要监听 data-state 的变化，选中态一变就重量。\n */\nonMounted(async () => {\n  await nextTick();\n  measure();\n\n  const node = el();\n  if (node) {\n    resizeObserver = new ResizeObserver(measure);\n    resizeObserver.observe(node);\n\n    mutationObserver = new MutationObserver(measure);\n    mutationObserver.observe(node, {\n      attributes: true,\n      subtree: true,\n      attributeFilter: [\"data-state\"],\n    });\n  }\n});\n\nonBeforeUnmount(() => {\n  resizeObserver?.disconnect();\n  mutationObserver?.disconnect();\n});\n\nwatch([selected, () => props.items], () => nextTick(measure), { deep: true });\n</script>\n\n<template>\n  <ToggleGroupRoot\n    ref=\"root\"\n    v-model=\"selected\"\n    data-slot=\"segmented-control\"\n    type=\"single\"\n    :class=\"\n      cx(\n        'relative inline-flex items-start gap-0.5 rounded-2lg',\n        variant === 'solid' && 'bg-segmented-control-background p-1',\n      )\n    \"\n  >\n    <span\n      v-if=\"variant === 'solid' && thumb\"\n      aria-hidden\n      class=\"pointer-events-none absolute left-0 top-0 rounded-md bg-segmented-control-selected-background shadow-2xs transition-[transform,width,height] duration-200 ease\"\n      :style=\"{\n        transform: `translate(${thumb.left}px, ${thumb.top}px)`,\n        width: `${thumb.width}px`,\n        height: `${thumb.height}px`,\n      }\"\n    />\n\n    <ToggleGroupItem\n      v-for=\"item in items\"\n      :key=\"item.value\"\n      :value=\"item.value\"\n      :disabled=\"item.disabled\"\n      data-slot=\"segmented-control-item\"\n      :class=\"\n        cx(\n          'relative z-10 inline-flex cursor-pointer items-center justify-center rounded-md px-2.5 py-1 text-center whitespace-nowrap',\n          'transition-colors duration-200 ease',\n          'outline-none focus-visible:ring-2 focus-visible:ring-border-focus-ring',\n          'text-body-regular text-text-secondary hover:text-text-primary data-[state=on]:text-body-medium data-[state=on]:text-text-primary',\n          'data-[disabled]:cursor-not-allowed data-[disabled]:opacity-50',\n        )\n      \"\n    >\n      {{ item.label }}\n    </ToggleGroupItem>\n  </ToggleGroupRoot>\n</template>\n"
+    }
+  ],
+  "meta": {
+    "dir": "segmented",
+    "icon": "QiFilterFunnel",
+    "components": [
+      "Segmented"
+    ],
+    "api": [
+      {
+        "component": "Segmented",
+        "file": "src/components/segmented/Segmented.vue",
+        "props": [
+          {
+            "name": "modelValue",
+            "type": "string",
+            "required": false,
+            "default": null,
+            "description": ""
+          },
+          {
+            "name": "items",
+            "type": "{ value: string; label: string; disabled?: boolean }[]",
+            "required": false,
+            "default": "() => []",
+            "description": ""
+          },
+          {
+            "name": "variant",
+            "type": "\"solid\" | \"plain\"",
+            "required": false,
+            "default": "\"solid\"",
+            "description": ""
+          }
+        ],
+        "types": {},
+        "emits": [
+          {
+            "name": "update:modelValue",
+            "payload": "string"
+          }
+        ],
+        "slots": [],
+        "vModel": true
+      }
+    ]
+  }
+}

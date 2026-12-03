@@ -1,0 +1,99 @@
+{
+  "$schema": "https://shadcn-vue.com/schema/registry-item.json",
+  "name": "dropdown",
+  "type": "registry:ui",
+  "title": "下拉菜单",
+  "description": "带分组、分隔线与图标槽的动作菜单，支持危险项。",
+  "dependencies": [
+    "reka-ui@^2.12.0"
+  ],
+  "registryDependencies": [
+    "/r/styles.json",
+    "/r/cx.json",
+    "/r/qingicon.json"
+  ],
+  "files": [
+    {
+      "path": "src/components/dropdown/Dropdown.vue",
+      "type": "registry:ui",
+      "target": "src/components/dropdown/Dropdown.vue",
+      "content": "<script setup lang=\"ts\">\nimport {\n  DropdownMenuContent,\n  DropdownMenuItem,\n  DropdownMenuLabel,\n  DropdownMenuPortal,\n  DropdownMenuRoot,\n  DropdownMenuSeparator,\n  DropdownMenuTrigger,\n} from \"reka-ui\";\n\n/**\n * Dropdown —— 对应 React 版 components/base/dropdown（react-aria Menu）。\n *\n * 面板与 Select 共用同一套表面配方（MENU_POPOVER_SURFACE）：\n * rounded-2xl、p-2.5、shadow-dropdown、行间距 gap-1。\n *\n * 用法：\n *   <Dropdown>\n *     <template #trigger><Button>操作</Button></template>\n *     <DropdownItem @select=\"...\">编辑</DropdownItem>\n *   </Dropdown>\n */\nwithDefaults(defineProps<{ width?: string; align?: \"start\" | \"center\" | \"end\" }>(), {\n  width: \"w-[200px]\",\n  align: \"end\",\n});\n</script>\n\n<template>\n  <DropdownMenuRoot>\n    <DropdownMenuTrigger as-child>\n      <slot name=\"trigger\" />\n    </DropdownMenuTrigger>\n\n    <DropdownMenuPortal>\n      <DropdownMenuContent\n        :side-offset=\"4\"\n        :align=\"align\"\n        :class=\"[\n          width,\n          'z-50 max-w-[calc(100vw-32px)] overflow-y-auto rounded-2xl border border-border-button-default bg-background-primary-default p-2.5 shadow-dropdown outline-none',\n        ]\"\n      >\n        <div class=\"flex w-full flex-col gap-1\">\n          <slot />\n        </div>\n      </DropdownMenuContent>\n    </DropdownMenuPortal>\n  </DropdownMenuRoot>\n</template>\n"
+    },
+    {
+      "path": "src/components/dropdown/DropdownItem.vue",
+      "type": "registry:ui",
+      "target": "src/components/dropdown/DropdownItem.vue",
+      "content": "<script setup lang=\"ts\">\nimport { DropdownMenuItem } from \"reka-ui\";\nimport QiIcon from \"@/components/icon/QiIcon.vue\";\n\n/**\n * 菜单行 —— 对应 MENU_ITEM：rounded-2lg、p-2、gap-2、悬停垫底色。\n * React 版靠 data-[highlighted]，Vue 侧 Reka 给的也是 data-highlighted，\n * 键盘上下移动时同样有底色。\n */\nwithDefaults(defineProps<{ icon?: string; danger?: boolean; disabled?: boolean }>(), {\n  disabled: false,\n  danger: false,\n});\n</script>\n\n<template>\n  <DropdownMenuItem\n    :disabled=\"disabled\"\n    :class=\"[\n      'flex w-full cursor-pointer items-center gap-2 rounded-2lg p-2 text-left text-body-medium outline-none transition-colors',\n      'data-[highlighted]:bg-dropdown-item-hover-background',\n      'data-[disabled]:cursor-not-allowed data-[disabled]:opacity-50',\n      danger ? 'text-text-error-primary' : 'text-text-primary',\n    ]\"\n  >\n    <QiIcon v-if=\"icon\" :name=\"icon\" cls=\"size-4 shrink-0 text-foreground-icon-secondary\" />\n    <slot />\n  </DropdownMenuItem>\n</template>\n"
+    }
+  ],
+  "meta": {
+    "dir": "dropdown",
+    "icon": "QiMoreVert",
+    "components": [
+      "Dropdown",
+      "DropdownItem"
+    ],
+    "api": [
+      {
+        "component": "Dropdown",
+        "file": "src/components/dropdown/Dropdown.vue",
+        "props": [
+          {
+            "name": "width",
+            "type": "string",
+            "required": false,
+            "default": "\"w-[200px]\"",
+            "description": ""
+          },
+          {
+            "name": "align",
+            "type": "\"start\" | \"center\" | \"end\"",
+            "required": false,
+            "default": "\"end\"",
+            "description": ""
+          }
+        ],
+        "types": {},
+        "emits": [],
+        "slots": [
+          "trigger",
+          "default"
+        ],
+        "vModel": false
+      },
+      {
+        "component": "DropdownItem",
+        "file": "src/components/dropdown/DropdownItem.vue",
+        "props": [
+          {
+            "name": "icon",
+            "type": "string",
+            "required": false,
+            "default": null,
+            "description": ""
+          },
+          {
+            "name": "danger",
+            "type": "boolean",
+            "required": false,
+            "default": "false",
+            "description": ""
+          },
+          {
+            "name": "disabled",
+            "type": "boolean",
+            "required": false,
+            "default": "false",
+            "description": ""
+          }
+        ],
+        "types": {},
+        "emits": [],
+        "slots": [
+          "default"
+        ],
+        "vModel": false
+      }
+    ]
+  }
+}

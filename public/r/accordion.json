@@ -1,0 +1,144 @@
+{
+  "$schema": "https://shadcn-vue.com/schema/registry-item.json",
+  "name": "accordion",
+  "type": "registry:ui",
+  "title": "折叠面板",
+  "description": "可展开收起的若干区块，支持单开与多开模式。",
+  "dependencies": [
+    "reka-ui@^2.12.0"
+  ],
+  "registryDependencies": [
+    "/r/styles.json",
+    "/r/cx.json",
+    "/r/qingicon.json"
+  ],
+  "files": [
+    {
+      "path": "src/components/accordion/Accordion.vue",
+      "type": "registry:ui",
+      "target": "src/components/accordion/Accordion.vue",
+      "content": "<script setup lang=\"ts\">\nimport { provide } from \"vue\";\nimport { AccordionRoot } from \"reka-ui\";\nimport { cx } from \"@/lib/cx\";\nimport type { AccordionIndicator, AccordionVariant } from \"./types\";\n\n/**\n * Accordion —— 对应 React 版 components/base/accordion。\n *\n * 三种样式：\n *   divided    行间一条细线（默认）\n *   contained  一整块托盘里放卡片（落地页 FAQ 的用法）\n *   separated  每一项各自一张带边框的卡\n *\n * 折叠高度由 Reka 量出并写到 `--reka-accordion-content-height`，动画全在\n * CSS 里：面板 300ms 缓动展开，内容同时淡入、上浮 4px、从 4px 模糊变清晰。\n */\nconst props = withDefaults(\n  defineProps<{\n    modelValue?: string;\n    variant?: AccordionVariant;\n    indicator?: AccordionIndicator;\n    /** 是否允许把展开的那一项再收起，默认允许。 */\n    collapsible?: boolean;\n  }>(),\n  { modelValue: \"\", variant: \"divided\", indicator: \"chevron\", collapsible: true },\n);\n\nconst emit = defineEmits<{ \"update:modelValue\": [string] }>();\n\nprovide(\"accordionVariant\", props.variant);\nprovide(\"accordionIndicator\", props.indicator);\n\nconst groupClass = {\n  divided: \"flex flex-col divide-y divide-separator-border\",\n  contained: \"flex flex-col gap-[3px] rounded-[26px] bg-background-secondary-default p-[3px]\",\n  separated: \"flex flex-col gap-2\",\n} as const;\n</script>\n\n<template>\n  <AccordionRoot\n    data-slot=\"accordion\"\n    type=\"single\"\n    :collapsible=\"collapsible\"\n    :model-value=\"modelValue || undefined\"\n    :class=\"cx(groupClass[variant])\"\n    @update:model-value=\"(v) => emit('update:modelValue', (v as string) ?? '')\"\n  >\n    <slot />\n  </AccordionRoot>\n</template>\n"
+    },
+    {
+      "path": "src/components/accordion/AccordionItem.vue",
+      "type": "registry:ui",
+      "target": "src/components/accordion/AccordionItem.vue",
+      "content": "<script setup lang=\"ts\">\nimport { computed, inject } from \"vue\";\nimport {\n  AccordionContent,\n  AccordionHeader,\n  AccordionItem,\n  AccordionTrigger,\n} from \"reka-ui\";\nimport { cx } from \"@/lib/cx\";\nimport QiIcon from \"@/components/icon/QiIcon.vue\";\nimport type { AccordionIndicator, AccordionVariant } from \"./types\";\n\n/**\n * 手风琴里的一项。触发器是真正的 button（带 aria-expanded），\n * 收起的面板仍可被页内搜索命中并由浏览器自动展开。\n */\nconst props = withDefaults(\n  defineProps<{\n    value: string;\n    title: string;\n    /** 标题下方的补充说明，比如「已开启 3 项」。 */\n    description?: string;\n    /** 标题前的图标名，见 components/icon/icons.json。 */\n    icon?: string;\n    /** 标题的标题层级，默认 h3。 */\n    headingLevel?: 2 | 3 | 4 | 5 | 6;\n    disabled?: boolean;\n  }>(),\n  { headingLevel: 3, disabled: false },\n);\n\nconst variant = inject<AccordionVariant>(\"accordionVariant\", \"divided\");\nconst indicator = inject<AccordionIndicator>(\"accordionIndicator\", \"chevron\");\n\nconst itemClass = {\n  divided: \"\",\n  contained: \"rounded-[23px] bg-background-primary-default\",\n  separated: \"rounded-2xl border border-border-button-default bg-background-full shadow-xs\",\n} as const;\n\nconst triggerClass = {\n  divided: \"rounded-lg py-4\",\n  contained: \"rounded-[23px] px-5 py-4\",\n  separated: \"rounded-2xl px-4 py-3.5\",\n} as const;\n\nconst contentClass = {\n  divided: \"pb-4\",\n  contained: \"px-5 pb-5\",\n  separated: \"px-4 pb-4\",\n} as const;\n\nconst heading = computed(() => `h${props.headingLevel}`);\n/**\n * 加号自己画两条线，不用 QiAdd —— qingicon 的 QiAdd 是「方框 + 右下角加号」，\n * 旋转 45° 之后读起来像一个歪掉的方框，不是「加号变叉」。\n */\nconst indicatorIcon = computed(() => (indicator === \"plus\" ? \"\" : \"QiChevronDown\"));\n</script>\n\n<template>\n  <AccordionItem\n    :value=\"value\"\n    :disabled=\"disabled\"\n    data-slot=\"accordion-item\"\n    :class=\"cx('qg-acc-item group/item', itemClass[variant])\"\n  >\n    <AccordionHeader :class=\"['flex', heading]\">\n      <AccordionTrigger\n        :class=\"\n          cx(\n            'group/trigger flex w-full cursor-pointer items-center gap-3 text-start outline-none',\n            'focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-border-focus-ring',\n            'disabled:cursor-not-allowed',\n            triggerClass[variant],\n          )\n        \"\n      >\n        <QiIcon v-if=\"icon\" :name=\"icon\" cls=\"size-5 shrink-0 text-foreground-icon-secondary\" />\n\n        <span class=\"flex min-w-0 flex-1 flex-col gap-0.5\">\n          <span class=\"text-headline-medium text-text-primary\">{{ title }}</span>\n          <span v-if=\"description\" class=\"text-body-regular text-text-secondary\">{{ description }}</span>\n        </span>\n\n        <svg\n          v-if=\"indicator === 'plus'\"\n          aria-hidden\n          viewBox=\"0 0 20 20\"\n          fill=\"none\"\n          :class=\"\n            cx(\n              'qg-acc-indicator size-5 shrink-0 text-foreground-icon-tertiary transition-[rotate,color] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none',\n              'group-hover/trigger:text-foreground-icon-secondary group-data-[state=open]/item:text-foreground-icon-primary',\n            )\n          \"\n        >\n          <path d=\"M10 4V16M4 10H16\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" />\n        </svg>\n        <QiIcon\n          v-else\n          name=\"QiChevronDown\"\n          :cls=\"\n            cx(\n              'qg-acc-indicator size-5 shrink-0 text-foreground-icon-tertiary transition-[rotate,color] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none',\n              'group-hover/trigger:text-foreground-icon-secondary group-data-[state=open]/item:text-foreground-icon-primary',\n            )\n          \"\n        />\n      </AccordionTrigger>\n    </AccordionHeader>\n\n    <AccordionContent data-slot=\"accordion-panel\" class=\"qg-acc-panel\">\n      <div\n        :class=\"\n          cx(\n            'qg-acc-content-inner text-body-regular text-text-secondary',\n            contentClass[variant],\n          )\n        \"\n      >\n        <slot />\n      </div>\n    </AccordionContent>\n  </AccordionItem>\n</template>\n\n<style scoped>\n/* 面板高度由 Reka 量好写在变量上，这里只做高度过渡。 */\n.qg-acc-panel {\n  overflow: clip;\n  transition: height 300ms cubic-bezier(0.22, 1, 0.36, 1);\n}\n\n.qg-acc-panel[data-state=\"open\"] {\n  height: var(--reka-accordion-content-height);\n}\n\n.qg-acc-panel[data-state=\"closed\"] {\n  height: 0;\n}\n\n.qg-acc-content-inner {\n  opacity: 0;\n  translate: 0 -4px;\n  filter: blur(4px);\n  transition:\n    opacity 300ms cubic-bezier(0.22, 1, 0.36, 1),\n    translate 300ms cubic-bezier(0.22, 1, 0.36, 1),\n    filter 300ms cubic-bezier(0.22, 1, 0.36, 1);\n}\n\n.group\\/item[data-state=\"open\"] .qg-acc-content-inner {\n  opacity: 1;\n  translate: 0 0;\n  filter: blur(0);\n}\n\n.group\\/item[data-state=\"open\"] .qg-acc-indicator {\n  rotate: 180deg;\n}\n\n@media (prefers-reduced-motion: reduce) {\n  .qg-acc-panel,\n  .qg-acc-content-inner {\n    transition: none;\n  }\n}\n</style>\n"
+    },
+    {
+      "path": "src/components/accordion/types.ts",
+      "type": "registry:ui",
+      "target": "src/components/accordion/types.ts",
+      "content": "/** 手风琴的三种样式。 */\nexport type AccordionVariant = \"divided\" | \"contained\" | \"separated\";\n\n/** 展开指示器的形状：箭头翻转 / 加号转成叉。 */\nexport type AccordionIndicator = \"chevron\" | \"plus\";\n"
+    }
+  ],
+  "meta": {
+    "dir": "accordion",
+    "icon": "QiChevronDown",
+    "components": [
+      "Accordion",
+      "AccordionItem"
+    ],
+    "api": [
+      {
+        "component": "Accordion",
+        "file": "src/components/accordion/Accordion.vue",
+        "props": [
+          {
+            "name": "modelValue",
+            "type": "string",
+            "required": false,
+            "default": "\"\"",
+            "description": ""
+          },
+          {
+            "name": "variant",
+            "type": "\"divided\" | \"contained\" | \"separated\"",
+            "required": false,
+            "default": "\"divided\"",
+            "description": ""
+          },
+          {
+            "name": "indicator",
+            "type": "\"chevron\" | \"plus\"",
+            "required": false,
+            "default": "\"chevron\"",
+            "description": ""
+          },
+          {
+            "name": "collapsible",
+            "type": "boolean",
+            "required": false,
+            "default": "true",
+            "description": "是否允许把展开的那一项再收起，默认允许。"
+          }
+        ],
+        "types": {},
+        "emits": [
+          {
+            "name": "update:modelValue",
+            "payload": "string"
+          }
+        ],
+        "slots": [
+          "default"
+        ],
+        "vModel": true
+      },
+      {
+        "component": "AccordionItem",
+        "file": "src/components/accordion/AccordionItem.vue",
+        "props": [
+          {
+            "name": "value",
+            "type": "string",
+            "required": true,
+            "default": null,
+            "description": ""
+          },
+          {
+            "name": "title",
+            "type": "string",
+            "required": true,
+            "default": null,
+            "description": ""
+          },
+          {
+            "name": "description",
+            "type": "string",
+            "required": false,
+            "default": null,
+            "description": "标题下方的补充说明，比如「已开启 3 项」。"
+          },
+          {
+            "name": "icon",
+            "type": "string",
+            "required": false,
+            "default": null,
+            "description": "标题前的图标名，见 components/icon/icons.json。"
+          },
+          {
+            "name": "headingLevel",
+            "type": "2 | 3 | 4 | 5 | 6",
+            "required": false,
+            "default": "3",
+            "description": "标题的标题层级，默认 h3。"
+          },
+          {
+            "name": "disabled",
+            "type": "boolean",
+            "required": false,
+            "default": "false",
+            "description": ""
+          }
+        ],
+        "types": {},
+        "emits": [],
+        "slots": [
+          "default"
+        ],
+        "vModel": false
+      }
+    ]
+  }
+}

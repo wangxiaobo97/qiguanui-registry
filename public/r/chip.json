@@ -1,0 +1,55 @@
+{
+  "$schema": "https://shadcn-vue.com/schema/registry-item.json",
+  "name": "chip",
+  "type": "registry:ui",
+  "title": "标签",
+  "description": "短标签，用于分类、筛选项与选中态标记。",
+  "dependencies": [],
+  "registryDependencies": [
+    "/r/styles.json",
+    "/r/cx.json"
+  ],
+  "files": [
+    {
+      "path": "src/components/chip/Chip.vue",
+      "type": "registry:ui",
+      "target": "src/components/chip/Chip.vue",
+      "content": "<script setup lang=\"ts\">\nimport { computed } from \"vue\";\nimport { cx } from \"@/lib/cx\";\n\n/**\n * Figma: dashboard 1 的 Chip 图层（3731:3273 / 3094 / 3280 / 3055）。\n * 圆角 md(6px)、px 6，三种强度：\n *   bold    py 2  body-medium      状态、涨跌\n *   subtle  py 4  body-medium      价格\n *   caption py 4  caption-1-medium 角色\n *\n * 配色与 Tag Group 共用一份（React 版的 CHIP_COLORS），保证同一个「蓝」\n * 只有一处定义。\n */\nexport type ChipColor =\n  | \"lime\"\n  | \"rose\"\n  | \"yellow\"\n  | \"cyan\"\n  | \"blue\"\n  | \"purple\"\n  | \"neutral\"\n  | \"gray\"\n  | \"soft\";\n\nconst props = withDefaults(\n  defineProps<{ variant?: \"bold\" | \"subtle\" | \"caption\"; color?: ChipColor }>(),\n  { variant: \"bold\", color: \"neutral\" },\n);\n\nconst COLOR_CLASS: Record<ChipColor, string> = {\n  lime: \"bg-status-lime-background text-status-lime-text\",\n  rose: \"bg-status-rose-background text-status-rose-text\",\n  yellow: \"bg-status-yellow-background text-status-yellow-text\",\n  cyan: \"bg-status-cyan-background text-status-cyan-text\",\n  blue: \"bg-status-blue-background text-status-blue-text\",\n  purple: \"bg-status-purple-background text-status-purple-text\",\n  neutral: \"bg-background-tertiary-default text-text-secondary\",\n  gray: \"bg-background-secondary-default text-text-primary\",\n  soft: \"bg-background-secondary-default text-text-secondary\",\n};\n\nconst VARIANT_CLASS = {\n  bold: \"py-0.5 text-body-medium\",\n  subtle: \"py-1 text-body-medium\",\n  caption: \"py-1 text-caption-1-medium\",\n};\n\nconst classes = computed(() =>\n  cx(\n    \"inline-flex items-center justify-center rounded-md px-1.5 whitespace-nowrap transition-[padding,font-size] duration-200 ease\",\n    VARIANT_CLASS[props.variant],\n    COLOR_CLASS[props.color],\n  ),\n);\n</script>\n\n<template>\n  <span :class=\"classes\" data-slot=\"chip\"><slot /></span>\n</template>\n"
+    }
+  ],
+  "meta": {
+    "dir": "chip",
+    "icon": "QiCharMultiply",
+    "components": [
+      "Chip"
+    ],
+    "api": [
+      {
+        "component": "Chip",
+        "file": "src/components/chip/Chip.vue",
+        "props": [
+          {
+            "name": "variant",
+            "type": "\"bold\" | \"subtle\" | \"caption\"",
+            "required": false,
+            "default": "\"bold\"",
+            "description": ""
+          },
+          {
+            "name": "color",
+            "type": "\"lime\" | \"rose\" | \"yellow\" | \"cyan\" | \"blue\" | \"purple\" | \"neutral\" | \"gray\" | \"soft\"",
+            "required": false,
+            "default": "\"neutral\"",
+            "description": ""
+          }
+        ],
+        "types": {},
+        "emits": [],
+        "slots": [
+          "default"
+        ],
+        "vModel": false
+      }
+    ]
+  }
+}

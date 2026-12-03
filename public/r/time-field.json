@@ -1,0 +1,108 @@
+{
+  "$schema": "https://shadcn-vue.com/schema/registry-item.json",
+  "name": "time-field",
+  "type": "registry:ui",
+  "title": "时间输入",
+  "description": "逐段输入时刻，支持 12 小时制与秒，值按 24 小时制存储。",
+  "dependencies": [],
+  "registryDependencies": [
+    "/r/styles.json",
+    "/r/cx.json",
+    "/r/qingicon.json"
+  ],
+  "files": [
+    {
+      "path": "src/components/time-field/TimeField.vue",
+      "type": "registry:ui",
+      "target": "src/components/time-field/TimeField.vue",
+      "content": "<script setup lang=\"ts\">\nimport { computed, nextTick, ref, watch } from \"vue\";\nimport QiIcon from \"@/components/icon/QiIcon.vue\";\nimport { cx } from \"@/lib/cx\";\n\n/**\n * TimeField —— 逐段输入的时刻：会议开始、营业时间、提醒。\n *\n *   <TimeField v-model=\"start\" label=\"开始时间\" />\n *   <TimeField v-model=\"alarm\" hour-cycle=\"12\" granularity=\"second\" label=\"闹钟\" />\n *\n * 值是 \"HH:mm\" 或 \"HH:mm:ss\"（24 小时制存储）。12 小时制只影响显示，\n * 多一段上下午。上下键改当前段，数字键覆盖，输满两位自动跳下一段。\n */\nconst props = withDefaults(\n  defineProps<{\n    modelValue?: string;\n    label?: string;\n    hint?: string;\n    size?: \"medium\" | \"small\";\n    /** 12 或 24。 */\n    hourCycle?: 12 | 24;\n    granularity?: \"minute\" | \"second\";\n    /** 显示左侧时钟；false 隐藏。 */\n    withIcon?: boolean;\n    disabled?: boolean;\n    invalid?: boolean;\n  }>(),\n  {\n    modelValue: \"\",\n    size: \"medium\",\n    hourCycle: 24,\n    granularity: \"minute\",\n    withIcon: true,\n    disabled: false,\n    invalid: false,\n  },\n);\n\nconst emit = defineEmits<{ \"update:modelValue\": [string] }>();\n\ntype PartKey = \"hour\" | \"minute\" | \"second\" | \"meridiem\";\n\nconst order = computed<PartKey[]>(() => {\n  const base: PartKey[] = [\"hour\", \"minute\"];\n  if (props.granularity === \"second\") base.push(\"second\");\n  if (props.hourCycle === 12) base.push(\"meridiem\");\n  return base;\n});\n\n/** 编辑中的显示值：12 小时制下 hour 是 1–12，存储仍是 24 小时。 */\nconst parts = ref<Record<PartKey, string>>({ hour: \"\", minute: \"\", second: \"\", meridiem: \"AM\" });\n\nfunction toDisplay(h24: number) {\n  // 24 小时制按两位显示（09:30）；12 小时制只有一位时留一位（9:30 AM）。\n  if (props.hourCycle === 12) return String(h24 % 12 === 0 ? 12 : h24 % 12);\n  return String(h24).padStart(2, \"0\");\n}\n\nfunction fromDisplay(hour: string, meridiem: string) {\n  const h = Number(hour);\n  if (props.hourCycle === 12) {\n    const base = h % 12;\n    return meridiem === \"PM\" ? base + 12 : base;\n  }\n  return h;\n}\n\nfunction parse(value: string) {\n  const m = /^(\\d{1,2}):(\\d{1,2})(?::(\\d{1,2}))?$/.exec(value.trim());\n  if (!m) return null;\n  return { hour: Number(m[1]), minute: Number(m[2]), second: Number(m[3] ?? 0) };\n}\n\nfunction syncFromModel(value: string) {\n  const parsed = parse(value);\n  if (!parsed) {\n    parts.value = { hour: \"\", minute: \"\", second: \"\", meridiem: \"AM\" };\n    return;\n  }\n  const h24 = parsed.hour;\n  parts.value = {\n    hour: toDisplay(h24),\n    minute: String(parsed.minute).padStart(2, \"0\"),\n    second: String(parsed.second).padStart(2, \"0\"),\n    meridiem: h24 >= 12 ? \"PM\" : \"AM\",\n  };\n}\n\nwatch(() => [props.modelValue, props.hourCycle], () => syncFromModel(props.modelValue), { immediate: true });\n\nconst segRefs = new Map<PartKey, HTMLInputElement>();\nconst setRef = (key: PartKey) => (el: unknown) => {\n  if (el) segRefs.set(key, el as HTMLInputElement);\n  else segRefs.delete(key);\n};\n\nconst focusAt = async (key: PartKey) => {\n  await nextTick();\n  const el = segRefs.get(key);\n  el?.focus();\n  el?.select();\n};\n\nconst nextKey = (key: PartKey) => {\n  const list = order.value;\n  const index = list.indexOf(key);\n  return list[index + 1];\n};\n\nconst prevKey = (key: PartKey) => {\n  const list = order.value;\n  const index = list.indexOf(key);\n  return index > 0 ? list[index - 1] : undefined;\n};\n\n/** 段内允许的最大值：12 小时制的小时是 12，不是 11。 */\nconst maxOf = (key: PartKey) => (key === \"hour\" ? (props.hourCycle === 12 ? 12 : 23) : 59);\n\nfunction commit() {\n  const { hour, minute, second, meridiem } = parts.value;\n  if (hour === \"\" || minute === \"\") {\n    emit(\"update:modelValue\", \"\");\n    return;\n  }\n  const h = fromDisplay(hour, meridiem);\n  const mm = String(Math.min(59, Number(minute))).padStart(2, \"0\");\n  const ss = String(Math.min(59, Number(second || 0))).padStart(2, \"0\");\n  emit(\"update:modelValue\", props.granularity === \"second\" ? `${String(h).padStart(2, \"0\")}:${mm}:${ss}` : `${String(h).padStart(2, \"0\")}:${mm}`);\n}\n\nfunction onInput(key: PartKey, event: Event) {\n  const el = event.target as HTMLInputElement;\n  const digits = el.value.replace(/\\D/g, \"\").slice(-2);\n\n  if (key === \"meridiem\") return;\n\n  if (digits === \"\") {\n    parts.value[key] = \"\";\n    el.value = \"\";\n    return;\n  }\n\n  // 输满两位才判断越界：先让 \"1\" 停住，等第二位进来再决定 13 是不是 3。\n  if (digits.length === 2) {\n    const max = maxOf(key);\n    const clamped = Math.min(max, Number(digits));\n    parts.value[key] = String(clamped).padStart(2, \"0\");\n    el.value = parts.value[key];\n    commit();\n    const next = nextKey(key);\n    if (next) focusAt(next);\n    return;\n  }\n\n  parts.value[key] = digits;\n  el.value = digits;\n  if (key === \"hour\" && props.hourCycle === 12 && Number(digits) > 1) {\n    commit();\n    const next = nextKey(key);\n    if (next) focusAt(next);\n  }\n}\n\nfunction onBlurSegment(key: PartKey) {\n  if (key === \"meridiem\") return;\n  const value = parts.value[key];\n  if (value === \"\") return;\n  // 只输了一位就离开：补零，别把 \"9\" 当成 90。\n  parts.value[key] = value.padStart(2, \"0\");\n  if (props.hourCycle === 12 && key === \"hour\" && Number(parts.value.hour) > 12) parts.value.hour = \"12\";\n  commit();\n}\n\nfunction step(key: PartKey, delta: number) {\n  if (key === \"meridiem\") {\n    parts.value.meridiem = parts.value.meridiem === \"AM\" ? \"PM\" : \"AM\";\n    commit();\n    return;\n  }\n  const max = maxOf(key);\n  const min = key === \"hour\" && props.hourCycle === 12 ? 1 : 0;\n  const current = Number(parts.value[key] || min);\n  let next = current + delta;\n  if (next > max) next = min;\n  if (next < min) next = max;\n  parts.value[key] = String(next).padStart(2, \"0\");\n  commit();\n}\n\nfunction onKeydown(key: PartKey, event: KeyboardEvent) {\n  if (props.disabled) return;\n  if (event.key === \"ArrowUp\") {\n    event.preventDefault();\n    step(key, 1);\n  } else if (event.key === \"ArrowDown\") {\n    event.preventDefault();\n    step(key, -1);\n  } else if (event.key === \"ArrowRight\") {\n    event.preventDefault();\n    const next = key === \"meridiem\" ? undefined : nextKey(key);\n    if (next) focusAt(next);\n  } else if (event.key === \"ArrowLeft\") {\n    event.preventDefault();\n    const prev = prevKey(key);\n    if (prev) focusAt(prev);\n  } else if (event.key === \"Backspace\" && parts.value[key] !== \"\") {\n    event.preventDefault();\n    parts.value[key] = \"\";\n    const el = segRefs.get(key);\n    if (el) el.value = \"\";\n    commit();\n  } else if ((event.key === \"a\" || event.key === \"p\") && key === \"meridiem\") {\n    event.preventDefault();\n    parts.value.meridiem = event.key === \"a\" ? \"AM\" : \"PM\";\n    commit();\n  }\n}\n\nconst shell = computed(() =>\n  cx(\n    \"relative flex w-full items-center rounded-2lg\",\n    \"border border-border-button-default bg-background-primary-default shadow-xs text-foreground-icon-tertiary\",\n    \"transition-[background-color,border-color,box-shadow,color] duration-200 ease\",\n    props.size === \"medium\" ? \"h-9 px-2\" : \"h-8 px-1.5\",\n    props.disabled\n      ? \"cursor-not-allowed bg-background-primary-disabled text-text-tertiary shadow-none\"\n      : \"hover:border-border-button-hover hover:bg-background-primary-hover\",\n    props.invalid && \"border-border-error-default bg-background-tertiary-error text-foreground-icon-error\",\n    !props.disabled && !props.invalid && \"focus-within:ring-2 focus-within:ring-border-focus-ring\",\n  ),\n);\n\nconst segmentClass = computed(() =>\n  cx(\n    \"min-w-0 rounded-md border-0 bg-transparent px-0.5 text-center font-sans text-body-regular tabular-nums text-text-primary caret-transparent outline-none\",\n    \"transition-colors duration-100 ease-out\",\n    \"placeholder:text-text-tertiary focus:bg-accent-500 focus:text-white\",\n    props.disabled && \"cursor-not-allowed text-input-disabled-text\",\n  ),\n);\n\nconst segWidth = computed(() => (props.hourCycle === 12 ? \"w-[2.2ch]\" : \"w-[2.4ch]\"));\n</script>\n\n<template>\n  <div data-slot=\"time-field\" class=\"group flex w-full flex-col gap-1\">\n    <label v-if=\"label\" class=\"text-body-medium text-text-primary\">{{ label }}</label>\n\n    <div :class=\"shell\">\n      <QiIcon\n        v-if=\"withIcon\"\n        name=\"QiClock\"\n        :class=\"cx('size-5 shrink-0', invalid ? 'text-foreground-icon-error' : 'text-foreground-icon-tertiary')\"\n      />\n      <div :class=\"cx('flex items-center gap-0', size === 'small' ? 'ps-0.5' : 'ps-1')\">\n        <template v-for=\"(key, index) in order\" :key=\"key\">\n          <span v-if=\"index > 0 && key !== 'meridiem'\" class=\"text-body-regular text-text-tertiary\" aria-hidden=\"true\">:</span>\n\n          <button\n            v-if=\"key === 'meridiem'\"\n            type=\"button\"\n            :disabled=\"disabled\"\n            :class=\"cx(segmentClass, 'w-[3.2ch] cursor-pointer text-body-regular')\"\n            :aria-label=\"`上下午，当前 ${parts.meridiem === 'AM' ? '上午' : '下午'}`\"\n            @click=\"step('meridiem', 1)\"\n          >\n            {{ parts.meridiem === \"AM\" ? \"AM\" : \"PM\" }}\n          </button>\n\n          <input\n            v-else\n            :ref=\"setRef(key)\"\n            :value=\"parts[key]\"\n            type=\"text\"\n            inputmode=\"numeric\"\n            maxlength=\"2\"\n            :disabled=\"disabled\"\n            :placeholder=\"key === 'hour' ? 'hh' : key === 'minute' ? 'mm' : 'ss'\"\n            :aria-label=\"key === 'hour' ? '小时' : key === 'minute' ? '分钟' : '秒'\"\n            :aria-invalid=\"invalid || undefined\"\n            :class=\"cx(segmentClass, segWidth)\"\n            @focus=\"($event.target as HTMLInputElement).select()\"\n            @input=\"onInput(key, $event)\"\n            @blur=\"onBlurSegment(key)\"\n            @keydown=\"onKeydown(key, $event)\"\n          />\n        </template>\n      </div>\n    </div>\n\n    <span v-if=\"hint\" :class=\"cx('pt-px text-caption-1-medium', invalid ? 'text-text-error-primary' : 'text-text-secondary')\">\n      {{ hint }}\n    </span>\n  </div>\n</template>\n"
+    }
+  ],
+  "meta": {
+    "dir": "time-field",
+    "icon": "QiClock",
+    "components": [
+      "TimeField"
+    ],
+    "api": [
+      {
+        "component": "TimeField",
+        "file": "src/components/time-field/TimeField.vue",
+        "props": [
+          {
+            "name": "modelValue",
+            "type": "string",
+            "required": false,
+            "default": "\"\"",
+            "description": ""
+          },
+          {
+            "name": "label",
+            "type": "string",
+            "required": false,
+            "default": null,
+            "description": ""
+          },
+          {
+            "name": "hint",
+            "type": "string",
+            "required": false,
+            "default": null,
+            "description": ""
+          },
+          {
+            "name": "size",
+            "type": "\"medium\" | \"small\"",
+            "required": false,
+            "default": "\"medium\"",
+            "description": ""
+          },
+          {
+            "name": "hourCycle",
+            "type": "12 | 24",
+            "required": false,
+            "default": "24",
+            "description": "12 或 24。"
+          },
+          {
+            "name": "granularity",
+            "type": "\"minute\" | \"second\"",
+            "required": false,
+            "default": "\"minute\"",
+            "description": ""
+          },
+          {
+            "name": "withIcon",
+            "type": "boolean",
+            "required": false,
+            "default": "true",
+            "description": "显示左侧时钟；false 隐藏。"
+          },
+          {
+            "name": "disabled",
+            "type": "boolean",
+            "required": false,
+            "default": "false",
+            "description": ""
+          },
+          {
+            "name": "invalid",
+            "type": "boolean",
+            "required": false,
+            "default": "false",
+            "description": ""
+          }
+        ],
+        "types": {},
+        "emits": [
+          {
+            "name": "update:modelValue",
+            "payload": "string"
+          }
+        ],
+        "slots": [],
+        "vModel": true
+      }
+    ]
+  }
+}

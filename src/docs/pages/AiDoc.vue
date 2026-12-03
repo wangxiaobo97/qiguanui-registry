@@ -6,38 +6,40 @@ import CodeBlock from "../CodeBlock.vue";
 /**
  * 智能体接入。
  *
- * 参考站这里给的是 llms.txt 与 registry.json 两个公网地址 —— 这一版两者都还没
- * 有，所以换成本仓库里真实存在、也真的够用的三样东西：组件清单（data.ts）、
- * 组件页的 props 表、组件源码本身。不写一个打不开的 URL。
+ * 两个产物给 AI 用：`public/llms.txt`（铁律 + 45 个组件的 API 摘要）与
+ * `public/r/*.json`（每个组件族的全部源码正文）。都由
+ * `scripts/build-registry.mjs` 从源码生成，不手写，所以不会和组件对不上。
+ *
+ * 地址写成根相对路径，本地开发时就是 localhost:5175/llms.txt —— 不摆一个
+ * 当前打不开的公网 URL。
  */
-const TOTAL_HINT = "src/docs/data.ts —— 组件清单、标题与一句话描述";
-const PROPS_HINT = "src/docs/pages/*.vue —— 每个组件页的 props 表与示例";
+const TOTAL_HINT = "/llms.txt —— 铁律、组件清单与每个组件的 props（源码抽取）";
+const PROPS_HINT = "/r/registry.json —— 组件索引；/r/<name>.json 是该组件的全部源码";
 
-const CODE_PROMPT = `读下面这些文件，然后写一个「客户续约风险」列表页。
+const CODE_PROMPT = `读下面两个地址，然后写一个「客户续约风险」列表页。
 
-- src/docs/data.ts
-  规则：有哪些组件、各自一句话说清干什么
-- src/docs/pages/TableDoc.vue
-  台账的用法与 props 签名
-- src/components/table/
-  实现本身，props 以这里为准
+- /llms.txt
+  铁律与全部组件的 props 签名，先读这一份，不要猜 API
+- /r/registry.json
+  组件索引。找到要用的组件后，再读 /r/<name>.json 拿它的完整源码
 
 要求：
-1. 只用清单里有的组件；动手前先看对应组件页的 props 表
-2. 具名导入并指到具体文件：@/components/button/Button.vue
-3. 颜色、字号只用语义 token，不写 hex 与 px
-4. 台账页用 Table + Pagination，不要自己拼 <table>
-5. 字段只取下面给的，不要带组件示例里的字段
-6. 输出完整文件，不省略
+1. 只用清单里有的组件
+2. 默认导入并指到具体文件：import Button from "@/components/button/Button.vue"（不要加花括号，也没有桶文件）
+3. 图标只传 icons.json 里有的名字，不确定就只写文字
+4. 颜色、字号只用语义 token，不写 hex 与 px
+5. 台账页用 Table + Pagination，不要自己拼 <table>
+6. 字段只取下面给的，不要带组件示例里的字段
+7. 输出完整文件，不省略
 
 页面字段：
 - 客户名称 / 负责人 / 到期日 / 续约金额
 - 顶部两个数：待续约、已流失`;
 
 const TOOLS = [
-  { tool: "Cursor", how: "把 src/docs 与目标组件目录加进上下文，规则写在 .cursor/rules 里" },
-  { tool: "Claude Code", how: "CLAUDE.md 里 @ 上 src/docs/data.ts 与组件目录" },
-  { tool: "任意对话", how: "粘贴 data.ts 的组件清单，再附上要做的页面与字段" },
+  { tool: "Cursor", how: "@ 上 public/llms.txt 与要改的组件目录；规则写进 .cursor/rules" },
+  { tool: "Claude Code", how: "CLAUDE.md 里 @public/llms.txt，需要实现细节时再让它读 public/r/<name>.json" },
+  { tool: "任意对话", how: "粘贴 llms.txt 全文，再附上要做的页面与字段" },
 ];
 
 const AFTER = [
@@ -56,18 +58,18 @@ const AFTER = [
     <DocSection title="地址">
       <div class="flex flex-col gap-2">
         <div class="flex flex-col gap-2">
-          <p class="text-body-medium text-text-primary">规则</p>
-          <CodeBlock :code="TOTAL_HINT" variant="inline" :prompt="false" label="src/docs" />
+          <p class="text-body-medium text-text-primary">规则与签名</p>
+          <CodeBlock :code="TOTAL_HINT" variant="inline" :prompt="false" label="/llms.txt" />
           <p class="text-body-2-regular text-text-tertiary">
-            组件清单唯一的一份，页面标题与描述也从它来 —— 目录里没有的组件，AI 不该用。
+            一份文件装完：八条铁律、45 个组件的一句话说明、每个组件的 props / emits / slots。props 由构建脚本从 defineProps 抽取，与源码同源。
           </p>
         </div>
 
         <div class="flex flex-col gap-2 pt-2">
-          <p class="text-body-medium text-text-primary">清单</p>
-          <CodeBlock :code="PROPS_HINT" variant="inline" :prompt="false" label="props" />
+          <p class="text-body-medium text-text-primary">源码</p>
+          <CodeBlock :code="PROPS_HINT" variant="inline" :prompt="false" label="/r" />
           <p class="text-body-2-regular text-text-tertiary">
-            每个组件的 props 表就是它的签名，源码目录是唯一实现。两者冲突时以源码为准。
+            每个组件族一条 JSON，含文件正文、外部依赖与兄弟依赖。AI 需要精确实现细节时读它，不用翻仓库。
           </p>
         </div>
       </div>

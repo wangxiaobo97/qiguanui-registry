@@ -1,0 +1,40 @@
+{
+  "$schema": "https://shadcn-vue.com/schema/registry-item.json",
+  "name": "kbd",
+  "type": "registry:ui",
+  "title": "快捷键",
+  "description": "键帽样式的快捷键提示，用于命令面板与提示文案。",
+  "dependencies": [],
+  "registryDependencies": [
+    "/r/styles.json",
+    "/r/cx.json"
+  ],
+  "files": [
+    {
+      "path": "src/components/kbd/Kbd.vue",
+      "type": "registry:ui",
+      "target": "src/components/kbd/Kbd.vue",
+      "content": "<script setup lang=\"ts\">\n/**\n * Kbd —— 对应 React 版 components/base/kbd。\n *\n * Figma: dashboard 1 快捷搜索的快捷键（3731:2955）。\n * 12/16 semibold，中性底 + 全圆角，内边距 4/2。\n *\n *   <Kbd>⌘</Kbd><Kbd>K</Kbd>\n */\ndefineOptions({ inheritAttrs: false });\n</script>\n\n<template>\n  <kbd\n    v-bind=\"$attrs\"\n    data-slot=\"kbd\"\n    class=\"inline-flex items-center justify-center rounded-full bg-kbd-background px-1 py-0.5 font-sans text-caption-1-semibold tracking-normal whitespace-nowrap text-kbd-foreground\"\n  >\n    <slot />\n  </kbd>\n</template>\n"
+    }
+  ],
+  "meta": {
+    "dir": "kbd",
+    "icon": "QiRectangleKeyboard",
+    "components": [
+      "Kbd"
+    ],
+    "api": [
+      {
+        "component": "Kbd",
+        "file": "src/components/kbd/Kbd.vue",
+        "props": [],
+        "types": {},
+        "emits": [],
+        "slots": [
+          "default"
+        ],
+        "vModel": false
+      }
+    ]
+  }
+}

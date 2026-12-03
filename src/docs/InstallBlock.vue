@@ -5,9 +5,9 @@ import CodeBlock from "./CodeBlock.vue";
 /**
  * 安装区。
  *
- * 参考站这里分 CLI / 手动两条路，CLI 靠一套 registry（/r/*.json）支撑 ——
- * Vue 版还没有那套产物，所以这一版只留真实可走的一条：把源码文件按路径
- * 复制进项目。等 registry 做出来，再加第二个 tab，不先摆一个点不动的。
+ * 参考站这里分 CLI / 手动两条路，CLI 靠一套 registry（/r/*.json）支撑。
+ * Vue 版有 registry 产物、还没有 CLI，所以只留真实可走的一条：把源码文件
+ * 按路径复制进项目，另一条『取 registry』在安装页里单独写。
  *
  * 文件清单不手写：`import.meta.glob` 只取键名（不是 eager，不会执行模块），
  * 所以列出来的是构建期真实存在的路径，不会出现文档里写了、仓库里没有的文件。
@@ -57,7 +57,7 @@ const tokensImport = computed(
       <h2 class="text-title-2-medium text-text-primary">安装</h2>
       <p class="text-headline-medium text-text-secondary">按路径复制源码，三步即可跑起来。</p>
       <p class="text-body-regular text-text-secondary">
-        这一版还没有 registry，CLI 安装暂不支持；源码与设计变量都在这一个仓库里。
+        CLI 安装还没做；每个组件族有 registry JSON（/r/&lt;组件名&gt;.json），源码与设计变量都在一个仓库里。
       </p>
     </div>
 

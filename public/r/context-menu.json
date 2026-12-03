@@ -1,0 +1,102 @@
+{
+  "$schema": "https://shadcn-vue.com/schema/registry-item.json",
+  "name": "context-menu",
+  "type": "registry:ui",
+  "title": "右键菜单",
+  "description": "右键、长按与 Shift+F10 打开的上下文动作，支持子菜单。",
+  "dependencies": [
+    "reka-ui@^2.12.0"
+  ],
+  "registryDependencies": [
+    "/r/styles.json",
+    "/r/cx.json",
+    "/r/qingicon.json"
+  ],
+  "files": [
+    {
+      "path": "src/components/context-menu/ContextMenu.vue",
+      "type": "registry:ui",
+      "target": "src/components/context-menu/ContextMenu.vue",
+      "content": "<script setup lang=\"ts\">\nimport {\n  ContextMenuContent,\n  ContextMenuPortal,\n  ContextMenuRoot,\n  ContextMenuTrigger,\n} from \"reka-ui\";\nimport ContextMenuList from \"./ContextMenuList.vue\";\nimport type { MenuNode } from \"./types\";\nimport { cx } from \"@/lib/cx\";\n\n/**\n * ContextMenu —— 指针下面那个东西能做的动作：一份文件、一行记录、一条消息。\n *\n * 右键、触屏长按（500ms，允许 10px 抖动）、目标聚焦后按 Shift+F10 或菜单键，\n * 三种入口都走同一条路。\n *\n *   <ContextMenu :items=\"fileActions\" @select=\"run\">\n *     <FileCard />\n *   </ContextMenu>\n *\n * 面板 14px 圆角、4px 内边距，行高 32px、图标 20px；从指针处淡入并放大\n * （0.95 → 1，150ms，起点带 2px 模糊）。越界时自动翻转，不出屏。\n */\nconst props = withDefaults(defineProps<{ items: MenuNode[]; label?: string }>(), { label: \"操作\" });\n\nconst emit = defineEmits<{ select: [string] }>();\n</script>\n\n<template>\n  <ContextMenuRoot>\n    <ContextMenuTrigger as-child>\n      <slot />\n    </ContextMenuTrigger>\n\n    <ContextMenuPortal>\n      <ContextMenuContent\n        :aria-label=\"label\"\n        :class=\"\n          cx(\n            'z-[110] flex min-w-52 max-w-[calc(100vw_-_32px)] flex-col overflow-hidden p-1 outline-none',\n            'rounded-[14px] border border-border-button-default bg-background-primary-default shadow-dropdown',\n            'origin-[var(--reka-context-menu-content-transform-origin)] transition-[opacity,scale,filter] duration-150 ease-out',\n            'data-[state=closed]:opacity-0 motion-safe:data-[state=closed]:scale-95 motion-safe:data-[state=closed]:blur-[2px]',\n          )\n        \"\n      >\n        <ContextMenuList :items=\"props.items\" @select=\"(id) => emit('select', id)\" />\n      </ContextMenuContent>\n    </ContextMenuPortal>\n  </ContextMenuRoot>\n</template>\n"
+    },
+    {
+      "path": "src/components/context-menu/ContextMenuList.vue",
+      "type": "registry:ui",
+      "target": "src/components/context-menu/ContextMenuList.vue",
+      "content": "<script setup lang=\"ts\">\nimport {\n  ContextMenuItem,\n  ContextMenuLabel,\n  ContextMenuPortal,\n  ContextMenuSeparator,\n  ContextMenuSub,\n  ContextMenuSubContent,\n  ContextMenuSubTrigger,\n} from \"reka-ui\";\nimport QiIcon from \"@/components/icon/QiIcon.vue\";\nimport { cx } from \"@/lib/cx\";\nimport type { MenuNode } from \"./types\";\n\n/**\n * 菜单内容：递归渲染一份节点树。\n *\n * 单独成文件是为了能引用自己 —— 子菜单里还能再放子菜单，用模板递归最省事。\n */\n\nconst props = defineProps<{ items: MenuNode[] }>();\nconst emit = defineEmits<{ select: [string] }>();\n\nconst rowClass = (node: MenuNode) =>\n  cx(\n    \"flex w-full cursor-pointer items-center gap-2 rounded-2lg px-2 py-1.5 text-left text-body-medium outline-none transition-colors\",\n    node.variant === \"danger\" ? \"text-text-error-primary\" : \"text-text-primary\",\n    \"data-[highlighted]:bg-dropdown-item-hover-background data-[state=open]:bg-dropdown-item-hover-background\",\n    node.disabled && \"cursor-not-allowed text-text-disabled\",\n  );\n\nconst iconClass = (node: MenuNode) =>\n  cx(\n    \"size-5 shrink-0\",\n    node.variant === \"danger\" || node.disabled ? \"text-current\" : \"text-foreground-icon-secondary\",\n  );\n</script>\n\n<template>\n  <template v-for=\"(node, index) in props.items\" :key=\"node.id ?? `${node.type ?? 'item'}-${index}`\">\n    <ContextMenuSeparator\n      v-if=\"node.type === 'separator' || node.separator\"\n      class=\"-mx-1 my-0.5 h-px shrink-0 bg-border-button-default\"\n    />\n\n    <ContextMenuLabel\n      v-else-if=\"node.type === 'label'\"\n      class=\"px-2 pt-1 pb-0.5 text-body-2-medium text-text-tertiary\"\n    >\n      {{ node.label }}\n    </ContextMenuLabel>\n\n    <ContextMenuSub v-else-if=\"node.children?.length\">\n      <ContextMenuSubTrigger :class=\"rowClass(node)\">\n        <QiIcon v-if=\"node.icon\" :name=\"node.icon\" :cls=\"iconClass(node)\" />\n        <span class=\"min-w-0 flex-1 truncate\">{{ node.label }}</span>\n        <QiIcon name=\"QiChevronRight\" cls=\"-me-1 size-5 shrink-0 text-foreground-icon-secondary\" />\n      </ContextMenuSubTrigger>\n\n      <ContextMenuPortal>\n        <ContextMenuSubContent\n          :class=\"\n            cx(\n              'z-[110] flex min-w-52 flex-col overflow-hidden p-1 outline-none',\n              'rounded-[14px] border border-border-button-default bg-background-primary-default shadow-dropdown',\n            )\n          \"\n        >\n          <ContextMenuList :items=\"node.children\" @select=\"(id) => emit('select', id)\" />\n        </ContextMenuSubContent>\n      </ContextMenuPortal>\n    </ContextMenuSub>\n\n    <ContextMenuItem\n      v-else\n      :class=\"rowClass(node)\"\n      :disabled=\"node.disabled\"\n      @select=\"node.id && emit('select', node.id)\"\n    >\n      <QiIcon v-if=\"node.icon\" :name=\"node.icon\" :cls=\"iconClass(node)\" />\n      <span class=\"min-w-0 flex-1 truncate\">{{ node.label }}</span>\n      <kbd v-if=\"node.shortcut\" class=\"shrink-0 ps-3 font-sans text-body-regular text-text-tertiary\">\n        {{ node.shortcut }}\n      </kbd>\n    </ContextMenuItem>\n  </template>\n</template>\n"
+    },
+    {
+      "path": "src/components/context-menu/types.ts",
+      "type": "registry:ui",
+      "target": "src/components/context-menu/types.ts",
+      "content": "/** 右键菜单的节点树：既是数据，也是 ContextMenuList 的递归输入。 */\nexport type MenuNode = {\n  id?: string;\n  label?: string;\n  icon?: string;\n  /** 行尾的快捷键提示，比如 ⌘C。 */\n  shortcut?: string;\n  /** danger 用于删除这类不可逆动作。 */\n  variant?: \"default\" | \"danger\";\n  disabled?: boolean;\n  /** 在这一项之前画一条分隔线。 */\n  separator?: boolean;\n  /** separator 单独成行；label 是分组标题。 */\n  type?: \"item\" | \"separator\" | \"label\";\n  children?: MenuNode[];\n};\n"
+    }
+  ],
+  "meta": {
+    "dir": "context-menu",
+    "icon": "QiMoreVert",
+    "components": [
+      "ContextMenu",
+      "ContextMenuList"
+    ],
+    "api": [
+      {
+        "component": "ContextMenu",
+        "file": "src/components/context-menu/ContextMenu.vue",
+        "props": [
+          {
+            "name": "items",
+            "type": "MenuNode[]",
+            "required": true,
+            "default": null,
+            "description": ""
+          },
+          {
+            "name": "label",
+            "type": "string",
+            "required": false,
+            "default": "\"操作\"",
+            "description": ""
+          }
+        ],
+        "types": {
+          "MenuNode": "{ id?: string; label?: string; icon?: string; shortcut?: string; variant?: \"default\" | \"danger\"; disabled?: boolean; separator?: boolean; type?: \"item\" | \"separator\" | \"label\"; children?: MenuNode[]; }"
+        },
+        "emits": [
+          {
+            "name": "select",
+            "payload": "string"
+          }
+        ],
+        "slots": [
+          "default"
+        ],
+        "vModel": false
+      },
+      {
+        "component": "ContextMenuList",
+        "file": "src/components/context-menu/ContextMenuList.vue",
+        "props": [
+          {
+            "name": "items",
+            "type": "MenuNode[]",
+            "required": true,
+            "default": null,
+            "description": ""
+          }
+        ],
+        "types": {
+          "MenuNode": "{ id?: string; label?: string; icon?: string; shortcut?: string; variant?: \"default\" | \"danger\"; disabled?: boolean; separator?: boolean; type?: \"item\" | \"separator\" | \"label\"; children?: MenuNode[]; }"
+        },
+        "emits": [
+          {
+            "name": "select",
+            "payload": "string"
+          }
+        ],
+        "slots": [],
+        "vModel": false
+      }
+    ]
+  }
+}

@@ -1,0 +1,3921 @@
+{
+  "generatedAt": "2026-12-03T06:42:19.478Z",
+  "base": "",
+  "total": 45,
+  "items": [
+    {
+      "name": "accordion",
+      "title": "折叠面板",
+      "description": "可展开收起的若干区块，支持单开与多开模式。",
+      "icon": "QiChevronDown",
+      "dir": "src/components/accordion",
+      "files": [
+        "src/components/accordion/Accordion.vue",
+        "src/components/accordion/AccordionItem.vue",
+        "src/components/accordion/types.ts"
+      ],
+      "components": [
+        "Accordion",
+        "AccordionItem"
+      ],
+      "api": [
+        {
+          "component": "Accordion",
+          "file": "src/components/accordion/Accordion.vue",
+          "props": [
+            {
+              "name": "modelValue",
+              "type": "string",
+              "required": false,
+              "default": "\"\"",
+              "description": ""
+            },
+            {
+              "name": "variant",
+              "type": "\"divided\" | \"contained\" | \"separated\"",
+              "required": false,
+              "default": "\"divided\"",
+              "description": ""
+            },
+            {
+              "name": "indicator",
+              "type": "\"chevron\" | \"plus\"",
+              "required": false,
+              "default": "\"chevron\"",
+              "description": ""
+            },
+            {
+              "name": "collapsible",
+              "type": "boolean",
+              "required": false,
+              "default": "true",
+              "description": "是否允许把展开的那一项再收起，默认允许。"
+            }
+          ],
+          "types": {},
+          "emits": [
+            {
+              "name": "update:modelValue",
+              "payload": "string"
+            }
+          ],
+          "slots": [
+            "default"
+          ],
+          "vModel": true
+        },
+        {
+          "component": "AccordionItem",
+          "file": "src/components/accordion/AccordionItem.vue",
+          "props": [
+            {
+              "name": "value",
+              "type": "string",
+              "required": true,
+              "default": null,
+              "description": ""
+            },
+            {
+              "name": "title",
+              "type": "string",
+              "required": true,
+              "default": null,
+              "description": ""
+            },
+            {
+              "name": "description",
+              "type": "string",
+              "required": false,
+              "default": null,
+              "description": "标题下方的补充说明，比如「已开启 3 项」。"
+            },
+            {
+              "name": "icon",
+              "type": "string",
+              "required": false,
+              "default": null,
+              "description": "标题前的图标名，见 components/icon/icons.json。"
+            },
+            {
+              "name": "headingLevel",
+              "type": "2 | 3 | 4 | 5 | 6",
+              "required": false,
+              "default": "3",
+              "description": "标题的标题层级，默认 h3。"
+            },
+            {
+              "name": "disabled",
+              "type": "boolean",
+              "required": false,
+              "default": "false",
+              "description": ""
+            }
+          ],
+          "types": {},
+          "emits": [],
+          "slots": [
+            "default"
+          ],
+          "vModel": false
+        }
+      ],
+      "dependencies": [
+        "reka-ui@^2.12.0"
+      ],
+      "registryDependencies": [
+        "styles",
+        "cx",
+        "qingicon"
+      ]
+    },
+    {
+      "name": "announcement",
+      "title": "公告",
+      "description": "带图标与关闭按钮的公告条，用于版本更新与重要提示。",
+      "icon": "QiMedal",
+      "dir": "src/components/announcement",
+      "files": [
+        "src/components/announcement/Announcement.vue"
+      ],
+      "components": [
+        "Announcement"
+      ],
+      "api": [
+        {
+          "component": "Announcement",
+          "file": "src/components/announcement/Announcement.vue",
+          "props": [
+            {
+              "name": "title",
+              "type": "string",
+              "required": true,
+              "default": null,
+              "description": ""
+            },
+            {
+              "name": "description",
+              "type": "string",
+              "required": false,
+              "default": null,
+              "description": ""
+            },
+            {
+              "name": "icon",
+              "type": "string",
+              "required": false,
+              "default": "\"QiMedal\"",
+              "description": "前置图标名，默认 QiMedal。"
+            },
+            {
+              "name": "actionLabel",
+              "type": "string",
+              "required": false,
+              "default": null,
+              "description": "有值时渲染一条通栏 secondary 按钮。"
+            },
+            {
+              "name": "dismissible",
+              "type": "boolean",
+              "required": false,
+              "default": "false",
+              "description": "右上角显示关闭按钮。"
+            },
+            {
+              "name": "closeLabel",
+              "type": "string",
+              "required": false,
+              "default": "\"关闭公告\"",
+              "description": "关闭按钮的无障碍名。"
+            },
+            {
+              "name": "introDelay",
+              "type": "number",
+              "required": false,
+              "default": null,
+              "description": "入场延迟（秒）。不传则不播入场，直接出现。"
+            }
+          ],
+          "types": {},
+          "emits": [
+            {
+              "name": "action",
+              "payload": "—"
+            },
+            {
+              "name": "close",
+              "payload": "—"
+            }
+          ],
+          "slots": [],
+          "vModel": false
+        }
+      ],
+      "dependencies": [],
+      "registryDependencies": [
+        "styles",
+        "cx",
+        "qingicon",
+        "button"
+      ]
+    },
+    {
+      "name": "avatar",
+      "title": "头像",
+      "description": "有图显示图片、无图显示首字母，四档尺寸与四种底色。",
+      "icon": "QiUser",
+      "dir": "src/components/avatar",
+      "files": [
+        "src/components/avatar/Avatar.vue"
+      ],
+      "components": [
+        "Avatar"
+      ],
+      "api": [
+        {
+          "component": "Avatar",
+          "file": "src/components/avatar/Avatar.vue",
+          "props": [
+            {
+              "name": "size",
+              "type": "\"xs\" | \"sm\" | \"md\" | \"lg\"",
+              "required": false,
+              "default": "\"md\"",
+              "description": ""
+            },
+            {
+              "name": "color",
+              "type": "\"neutral\" | \"blue\" | \"lime\" | \"pink\"",
+              "required": false,
+              "default": "\"neutral\"",
+              "description": ""
+            },
+            {
+              "name": "src",
+              "type": "string",
+              "required": false,
+              "default": null,
+              "description": "图片地址。给了就优先于首字母。"
+            },
+            {
+              "name": "alt",
+              "type": "string",
+              "required": false,
+              "default": null,
+              "description": ""
+            },
+            {
+              "name": "initials",
+              "type": "string",
+              "required": false,
+              "default": null,
+              "description": "回落到首字母时可省。"
+            }
+          ],
+          "types": {},
+          "emits": [],
+          "slots": [
+            "default"
+          ],
+          "vModel": false
+        }
+      ],
+      "dependencies": [],
+      "registryDependencies": [
+        "styles",
+        "cx"
+      ]
+    },
+    {
+      "name": "badge",
+      "title": "徽标",
+      "description": "状态徽标与标签，用于表达状态、分类与数量。",
+      "icon": "QiCircleWarning",
+      "dir": "src/components/badge",
+      "files": [
+        "src/components/badge/Badge.vue"
+      ],
+      "components": [
+        "Badge"
+      ],
+      "api": [
+        {
+          "component": "Badge",
+          "file": "src/components/badge/Badge.vue",
+          "props": [
+            {
+              "name": "color",
+              "type": "\"primary\" | \"neutral\"",
+              "required": false,
+              "default": "\"neutral\"",
+              "description": ""
+            }
+          ],
+          "types": {},
+          "emits": [],
+          "slots": [
+            "default"
+          ],
+          "vModel": false
+        }
+      ],
+      "dependencies": [],
+      "registryDependencies": [
+        "styles",
+        "cx"
+      ]
+    },
+    {
+      "name": "breadcrumb",
+      "title": "面包屑",
+      "description": "层级路径导航，支持链接、按钮与当前页三种形态。",
+      "icon": "QiChevronRight",
+      "dir": "src/components/breadcrumb",
+      "files": [
+        "src/components/breadcrumb/Breadcrumb.vue",
+        "src/components/breadcrumb/BreadcrumbItem.vue"
+      ],
+      "components": [
+        "Breadcrumb",
+        "BreadcrumbItem"
+      ],
+      "api": [
+        {
+          "component": "Breadcrumb",
+          "file": "src/components/breadcrumb/Breadcrumb.vue",
+          "props": [
+            {
+              "name": "label",
+              "type": "string",
+              "required": false,
+              "default": "\"Breadcrumb\"",
+              "description": ""
+            }
+          ],
+          "types": {},
+          "emits": [],
+          "slots": [
+            "default"
+          ],
+          "vModel": false
+        },
+        {
+          "component": "BreadcrumbItem",
+          "file": "src/components/breadcrumb/BreadcrumbItem.vue",
+          "props": [
+            {
+              "name": "href",
+              "type": "string",
+              "required": false,
+              "default": null,
+              "description": ""
+            },
+            {
+              "name": "current",
+              "type": "boolean",
+              "required": false,
+              "default": "false",
+              "description": "当前页：不交互，颜色用 text/secondary。"
+            },
+            {
+              "name": "icon",
+              "type": "string",
+              "required": false,
+              "default": null,
+              "description": "前置图标名，16px，跟随本级颜色。"
+            }
+          ],
+          "types": {},
+          "emits": [
+            {
+              "name": "click",
+              "payload": "MouseEvent"
+            }
+          ],
+          "slots": [
+            "default"
+          ],
+          "vModel": false
+        }
+      ],
+      "dependencies": [],
+      "registryDependencies": [
+        "styles",
+        "cx",
+        "qingicon"
+      ]
+    },
+    {
+      "name": "button",
+      "title": "按钮",
+      "description": "三种尺寸的主要、次要、幽灵与危险变体，支持前后图标槽、仅图标方形模式，以及原生的悬停、按下与禁用状态。",
+      "icon": "QiPlus",
+      "dir": "src/components/button",
+      "files": [
+        "src/components/button/Button.vue",
+        "src/components/button/CloseButton.vue",
+        "src/components/button/IconButton.vue"
+      ],
+      "components": [
+        "Button",
+        "CloseButton",
+        "IconButton"
+      ],
+      "api": [
+        {
+          "component": "Button",
+          "file": "src/components/button/Button.vue",
+          "props": [
+            {
+              "name": "variant",
+              "type": "\"primary\" | \"secondary\" | \"ghost\" | \"danger\"",
+              "required": false,
+              "default": "\"primary\"",
+              "description": ""
+            },
+            {
+              "name": "size",
+              "type": "\"medium\" | \"small\" | \"xs\"",
+              "required": false,
+              "default": "\"medium\"",
+              "description": ""
+            },
+            {
+              "name": "iconOnly",
+              "type": "boolean",
+              "required": false,
+              "default": "false",
+              "description": ""
+            },
+            {
+              "name": "leadingIcon",
+              "type": "string",
+              "required": false,
+              "default": null,
+              "description": "图标名，见 components/icon/icons.json。"
+            },
+            {
+              "name": "trailingIcon",
+              "type": "string",
+              "required": false,
+              "default": null,
+              "description": ""
+            },
+            {
+              "name": "disabled",
+              "type": "boolean",
+              "required": false,
+              "default": "false",
+              "description": ""
+            },
+            {
+              "name": "type",
+              "type": "\"button\" | \"submit\" | \"reset\"",
+              "required": false,
+              "default": "\"button\"",
+              "description": ""
+            }
+          ],
+          "types": {},
+          "emits": [],
+          "slots": [
+            "default"
+          ],
+          "vModel": false
+        },
+        {
+          "component": "CloseButton",
+          "file": "src/components/button/CloseButton.vue",
+          "props": [
+            {
+              "name": "size",
+              "type": "\"2xs\" | \"xs\" | \"sm\" | \"md\"",
+              "required": false,
+              "default": "\"xs\"",
+              "description": ""
+            },
+            {
+              "name": "label",
+              "type": "string",
+              "required": false,
+              "default": "\"关闭\"",
+              "description": ""
+            },
+            {
+              "name": "disabled",
+              "type": "boolean",
+              "required": false,
+              "default": "false",
+              "description": ""
+            }
+          ],
+          "types": {},
+          "emits": [],
+          "slots": [],
+          "vModel": false
+        },
+        {
+          "component": "IconButton",
+          "file": "src/components/button/IconButton.vue",
+          "props": [
+            {
+              "name": "icon",
+              "type": "string",
+              "required": true,
+              "default": null,
+              "description": "图标名，见 components/icon/icons.json。"
+            },
+            {
+              "name": "size",
+              "type": "\"medium\" | \"small\"",
+              "required": false,
+              "default": "\"medium\"",
+              "description": ""
+            },
+            {
+              "name": "label",
+              "type": "string",
+              "required": true,
+              "default": null,
+              "description": "无障碍名称，纯图标按钮必填。"
+            },
+            {
+              "name": "disabled",
+              "type": "boolean",
+              "required": false,
+              "default": "false",
+              "description": ""
+            },
+            {
+              "name": "type",
+              "type": "\"button\" | \"submit\" | \"reset\"",
+              "required": false,
+              "default": "\"button\"",
+              "description": ""
+            }
+          ],
+          "types": {},
+          "emits": [],
+          "slots": [],
+          "vModel": false
+        }
+      ],
+      "dependencies": [],
+      "registryDependencies": [
+        "styles",
+        "cx",
+        "qingicon"
+      ]
+    },
+    {
+      "name": "carousel",
+      "title": "轮播",
+      "description": "横向滑动的卡片序列，原生滚动吸附，带箭头与位置圆点。",
+      "icon": "QiArrowLeftRight",
+      "dir": "src/components/carousel",
+      "files": [
+        "src/components/carousel/Carousel.vue",
+        "src/components/carousel/CarouselItem.vue"
+      ],
+      "components": [
+        "Carousel",
+        "CarouselItem"
+      ],
+      "api": [
+        {
+          "component": "Carousel",
+          "file": "src/components/carousel/Carousel.vue",
+          "props": [
+            {
+              "name": "label",
+              "type": "string",
+              "required": false,
+              "default": "\"轮播\"",
+              "description": "给读屏用，说明这组是什么。"
+            },
+            {
+              "name": "showArrows",
+              "type": "boolean",
+              "required": false,
+              "default": "true",
+              "description": ""
+            },
+            {
+              "name": "showDots",
+              "type": "boolean",
+              "required": false,
+              "default": "true",
+              "description": ""
+            },
+            {
+              "name": "align",
+              "type": "\"start\" | \"center\"",
+              "required": false,
+              "default": "\"start\"",
+              "description": ""
+            },
+            {
+              "name": "gap",
+              "type": "number",
+              "required": false,
+              "default": "16",
+              "description": ""
+            }
+          ],
+          "types": {},
+          "emits": [],
+          "slots": [
+            "default"
+          ],
+          "vModel": false
+        },
+        {
+          "component": "CarouselItem",
+          "file": "src/components/carousel/CarouselItem.vue",
+          "props": [
+            {
+              "name": "label",
+              "type": "string",
+              "required": false,
+              "default": "\"\"",
+              "description": ""
+            }
+          ],
+          "types": {},
+          "emits": [],
+          "slots": [
+            "default"
+          ],
+          "vModel": false
+        }
+      ],
+      "dependencies": [],
+      "registryDependencies": [
+        "styles",
+        "cx",
+        "button"
+      ]
+    },
+    {
+      "name": "checkbox",
+      "title": "复选框",
+      "description": "支持单选、多选与半选状态，含独立的分组用法。",
+      "icon": "QiCharCheck",
+      "dir": "src/components/checkbox",
+      "files": [
+        "src/components/checkbox/Checkbox.vue"
+      ],
+      "components": [
+        "Checkbox"
+      ],
+      "api": [
+        {
+          "component": "Checkbox",
+          "file": "src/components/checkbox/Checkbox.vue",
+          "props": [
+            {
+              "name": "modelValue",
+              "type": "boolean | \"indeterminate\"",
+              "required": false,
+              "default": "false",
+              "description": ""
+            },
+            {
+              "name": "size",
+              "type": "\"md\" | \"sm\"",
+              "required": false,
+              "default": "\"md\"",
+              "description": ""
+            },
+            {
+              "name": "disabled",
+              "type": "boolean",
+              "required": false,
+              "default": "false",
+              "description": ""
+            }
+          ],
+          "types": {},
+          "emits": [
+            {
+              "name": "update:modelValue",
+              "payload": "boolean | \"indeterminate\""
+            }
+          ],
+          "slots": [
+            "default"
+          ],
+          "vModel": true
+        }
+      ],
+      "dependencies": [
+        "reka-ui@^2.12.0"
+      ],
+      "registryDependencies": [
+        "styles",
+        "cx"
+      ]
+    },
+    {
+      "name": "chip",
+      "title": "标签",
+      "description": "短标签，用于分类、筛选项与选中态标记。",
+      "icon": "QiCharMultiply",
+      "dir": "src/components/chip",
+      "files": [
+        "src/components/chip/Chip.vue"
+      ],
+      "components": [
+        "Chip"
+      ],
+      "api": [
+        {
+          "component": "Chip",
+          "file": "src/components/chip/Chip.vue",
+          "props": [
+            {
+              "name": "variant",
+              "type": "\"bold\" | \"subtle\" | \"caption\"",
+              "required": false,
+              "default": "\"bold\"",
+              "description": ""
+            },
+            {
+              "name": "color",
+              "type": "\"lime\" | \"rose\" | \"yellow\" | \"cyan\" | \"blue\" | \"purple\" | \"neutral\" | \"gray\" | \"soft\"",
+              "required": false,
+              "default": "\"neutral\"",
+              "description": ""
+            }
+          ],
+          "types": {},
+          "emits": [],
+          "slots": [
+            "default"
+          ],
+          "vModel": false
+        }
+      ],
+      "dependencies": [],
+      "registryDependencies": [
+        "styles",
+        "cx"
+      ]
+    },
+    {
+      "name": "color-picker",
+      "title": "取色器",
+      "description": "色板点选加自定义取值，值统一为 6 位 hex。",
+      "icon": "QiTagVert",
+      "dir": "src/components/color-picker",
+      "files": [
+        "src/components/color-picker/ColorPicker.vue"
+      ],
+      "components": [
+        "ColorPicker"
+      ],
+      "api": [
+        {
+          "component": "ColorPicker",
+          "file": "src/components/color-picker/ColorPicker.vue",
+          "props": [
+            {
+              "name": "modelValue",
+              "type": "string",
+              "required": false,
+              "default": "\"#2563eb\"",
+              "description": ""
+            },
+            {
+              "name": "label",
+              "type": "string",
+              "required": false,
+              "default": null,
+              "description": ""
+            },
+            {
+              "name": "hint",
+              "type": "string",
+              "required": false,
+              "default": null,
+              "description": ""
+            },
+            {
+              "name": "swatches",
+              "type": "string[]",
+              "required": false,
+              "default": "() => [ \"#2563eb\", \"#0ea5e9\", \"#16a34a\", \"#eab308\", \"#f97316\", \"#ef4444\", \"#a855f7\", \"#64748b\", ]",
+              "description": "常用色，点一下就选中。"
+            },
+            {
+              "name": "allowCustom",
+              "type": "boolean",
+              "required": false,
+              "default": "true",
+              "description": "允许自己填色值。"
+            },
+            {
+              "name": "disabled",
+              "type": "boolean",
+              "required": false,
+              "default": "false",
+              "description": ""
+            },
+            {
+              "name": "placeholder",
+              "type": "string",
+              "required": false,
+              "default": "\"输入色值\"",
+              "description": ""
+            },
+            {
+              "name": "well",
+              "type": "boolean",
+              "required": false,
+              "default": "false",
+              "description": "只显示一个色块（ColorWell 形态），不显示色值与箭头。"
+            }
+          ],
+          "types": {},
+          "emits": [
+            {
+              "name": "update:modelValue",
+              "payload": "string"
+            }
+          ],
+          "slots": [],
+          "vModel": true
+        }
+      ],
+      "dependencies": [],
+      "registryDependencies": [
+        "styles",
+        "cx",
+        "qingicon"
+      ]
+    },
+    {
+      "name": "combobox",
+      "title": "组合框",
+      "description": "边打字边筛的下拉选择，列表贴整框宽度展开。",
+      "icon": "QiChevronDown",
+      "dir": "src/components/combobox",
+      "files": [
+        "src/components/combobox/Combobox.vue"
+      ],
+      "components": [
+        "Combobox"
+      ],
+      "api": [
+        {
+          "component": "Combobox",
+          "file": "src/components/combobox/Combobox.vue",
+          "props": [
+            {
+              "name": "modelValue",
+              "type": "string",
+              "required": false,
+              "default": null,
+              "description": ""
+            },
+            {
+              "name": "items",
+              "type": "Item[]",
+              "required": true,
+              "default": null,
+              "description": ""
+            },
+            {
+              "name": "label",
+              "type": "string",
+              "required": false,
+              "default": null,
+              "description": ""
+            },
+            {
+              "name": "hint",
+              "type": "string",
+              "required": false,
+              "default": null,
+              "description": ""
+            },
+            {
+              "name": "placeholder",
+              "type": "string",
+              "required": false,
+              "default": null,
+              "description": ""
+            },
+            {
+              "name": "emptyText",
+              "type": "string",
+              "required": false,
+              "default": "\"没有匹配项\"",
+              "description": "没有匹配项时的一句提示。"
+            },
+            {
+              "name": "leadingIcon",
+              "type": "string",
+              "required": false,
+              "default": null,
+              "description": ""
+            },
+            {
+              "name": "size",
+              "type": "\"medium\" | \"small\"",
+              "required": false,
+              "default": "\"medium\"",
+              "description": ""
+            },
+            {
+              "name": "disabled",
+              "type": "boolean",
+              "required": false,
+              "default": "false",
+              "description": ""
+            },
+            {
+              "name": "invalid",
+              "type": "boolean",
+              "required": false,
+              "default": "false",
+              "description": ""
+            },
+            {
+              "name": "required",
+              "type": "boolean",
+              "required": false,
+              "default": "false",
+              "description": ""
+            },
+            {
+              "name": "filterable",
+              "type": "boolean",
+              "required": false,
+              "default": "true",
+              "description": "打字时按 label 过滤；关掉就只能点选。"
+            }
+          ],
+          "types": {
+            "Item": "{ value: string; label: string; hint?: string }"
+          },
+          "emits": [
+            {
+              "name": "update:modelValue",
+              "payload": "string"
+            }
+          ],
+          "slots": [],
+          "vModel": true
+        }
+      ],
+      "dependencies": [
+        "reka-ui@^2.12.0"
+      ],
+      "registryDependencies": [
+        "styles",
+        "cx",
+        "qingicon"
+      ]
+    },
+    {
+      "name": "command-palette",
+      "title": "命令面板",
+      "description": "⌘K 唤出的动作清单，分组、搜索与键盘导航齐备。",
+      "icon": "QiSearch",
+      "dir": "src/components/command-palette",
+      "files": [
+        "src/components/command-palette/CommandPalette.vue"
+      ],
+      "components": [
+        "CommandPalette"
+      ],
+      "api": [
+        {
+          "component": "CommandPalette",
+          "file": "src/components/command-palette/CommandPalette.vue",
+          "props": [
+            {
+              "name": "open",
+              "type": "boolean",
+              "required": false,
+              "default": "false",
+              "description": ""
+            },
+            {
+              "name": "groups",
+              "type": "Group[]",
+              "required": true,
+              "default": null,
+              "description": ""
+            },
+            {
+              "name": "shortcut",
+              "type": "string | false",
+              "required": false,
+              "default": "\"k\"",
+              "description": "打开与关闭的快捷键字母；false 关闭该功能。"
+            },
+            {
+              "name": "label",
+              "type": "string",
+              "required": false,
+              "default": "\"命令面板\"",
+              "description": ""
+            },
+            {
+              "name": "placeholder",
+              "type": "string",
+              "required": false,
+              "default": "\"输入命令或搜索…\"",
+              "description": ""
+            },
+            {
+              "name": "emptyText",
+              "type": "string",
+              "required": false,
+              "default": "\"没有匹配项\"",
+              "description": ""
+            }
+          ],
+          "types": {
+            "Group": "{ title?: string; items: Item[] }"
+          },
+          "emits": [
+            {
+              "name": "update:open",
+              "payload": "boolean"
+            },
+            {
+              "name": "select",
+              "payload": "string"
+            }
+          ],
+          "slots": [],
+          "vModel": false
+        }
+      ],
+      "dependencies": [
+        "reka-ui@^2.12.0"
+      ],
+      "registryDependencies": [
+        "styles",
+        "cx",
+        "qingicon",
+        "kbd"
+      ]
+    },
+    {
+      "name": "context-menu",
+      "title": "右键菜单",
+      "description": "右键、长按与 Shift+F10 打开的上下文动作，支持子菜单。",
+      "icon": "QiMoreVert",
+      "dir": "src/components/context-menu",
+      "files": [
+        "src/components/context-menu/ContextMenu.vue",
+        "src/components/context-menu/ContextMenuList.vue",
+        "src/components/context-menu/types.ts"
+      ],
+      "components": [
+        "ContextMenu",
+        "ContextMenuList"
+      ],
+      "api": [
+        {
+          "component": "ContextMenu",
+          "file": "src/components/context-menu/ContextMenu.vue",
+          "props": [
+            {
+              "name": "items",
+              "type": "MenuNode[]",
+              "required": true,
+              "default": null,
+              "description": ""
+            },
+            {
+              "name": "label",
+              "type": "string",
+              "required": false,
+              "default": "\"操作\"",
+              "description": ""
+            }
+          ],
+          "types": {
+            "MenuNode": "{ id?: string; label?: string; icon?: string; shortcut?: string; variant?: \"default\" | \"danger\"; disabled?: boolean; separator?: boolean; type?: \"item\" | \"separator\" | \"label\"; children?: MenuNode[]; }"
+          },
+          "emits": [
+            {
+              "name": "select",
+              "payload": "string"
+            }
+          ],
+          "slots": [
+            "default"
+          ],
+          "vModel": false
+        },
+        {
+          "component": "ContextMenuList",
+          "file": "src/components/context-menu/ContextMenuList.vue",
+          "props": [
+            {
+              "name": "items",
+              "type": "MenuNode[]",
+              "required": true,
+              "default": null,
+              "description": ""
+            }
+          ],
+          "types": {
+            "MenuNode": "{ id?: string; label?: string; icon?: string; shortcut?: string; variant?: \"default\" | \"danger\"; disabled?: boolean; separator?: boolean; type?: \"item\" | \"separator\" | \"label\"; children?: MenuNode[]; }"
+          },
+          "emits": [
+            {
+              "name": "select",
+              "payload": "string"
+            }
+          ],
+          "slots": [],
+          "vModel": false
+        }
+      ],
+      "dependencies": [
+        "reka-ui@^2.12.0"
+      ],
+      "registryDependencies": [
+        "styles",
+        "cx",
+        "qingicon"
+      ]
+    },
+    {
+      "name": "date-picker",
+      "title": "日期选择",
+      "description": "单月日历选一天，先选后应用，值按 YYYY-MM-DD 存。",
+      "icon": "QiCalendar",
+      "dir": "src/components/date-picker",
+      "files": [
+        "src/components/date-picker/DatePicker.vue"
+      ],
+      "components": [
+        "DatePicker"
+      ],
+      "api": [
+        {
+          "component": "DatePicker",
+          "file": "src/components/date-picker/DatePicker.vue",
+          "props": [
+            {
+              "name": "modelValue",
+              "type": "string",
+              "required": false,
+              "default": "\"\"",
+              "description": ""
+            },
+            {
+              "name": "label",
+              "type": "string",
+              "required": false,
+              "default": null,
+              "description": ""
+            },
+            {
+              "name": "hint",
+              "type": "string",
+              "required": false,
+              "default": null,
+              "description": ""
+            },
+            {
+              "name": "placeholder",
+              "type": "string",
+              "required": false,
+              "default": "\"选择日期\"",
+              "description": ""
+            },
+            {
+              "name": "size",
+              "type": "\"medium\" | \"small\"",
+              "required": false,
+              "default": "\"medium\"",
+              "description": ""
+            },
+            {
+              "name": "disabled",
+              "type": "boolean",
+              "required": false,
+              "default": "false",
+              "description": ""
+            },
+            {
+              "name": "min",
+              "type": "string",
+              "required": false,
+              "default": null,
+              "description": "最早 / 最晚可选，含端点。"
+            },
+            {
+              "name": "max",
+              "type": "string",
+              "required": false,
+              "default": null,
+              "description": ""
+            }
+          ],
+          "types": {},
+          "emits": [
+            {
+              "name": "update:modelValue",
+              "payload": "string"
+            }
+          ],
+          "slots": [],
+          "vModel": true
+        }
+      ],
+      "dependencies": [
+        "reka-ui@^2.12.0",
+        "@internationalized/date"
+      ],
+      "registryDependencies": [
+        "styles",
+        "cx",
+        "qingicon",
+        "button"
+      ]
+    },
+    {
+      "name": "divider",
+      "title": "分隔线",
+      "description": "横向分隔线，三种表面并可带文字内容。",
+      "icon": "QiCharMinus",
+      "dir": "src/components/divider",
+      "files": [
+        "src/components/divider/Divider.vue"
+      ],
+      "components": [
+        "Divider"
+      ],
+      "api": [
+        {
+          "component": "Divider",
+          "file": "src/components/divider/Divider.vue",
+          "props": [
+            {
+              "name": "variant",
+              "type": "\"single\" | \"double\" | \"fill\"",
+              "required": false,
+              "default": "\"single\"",
+              "description": ""
+            },
+            {
+              "name": "align",
+              "type": "\"start\" | \"center\" | \"end\"",
+              "required": false,
+              "default": "\"center\"",
+              "description": ""
+            }
+          ],
+          "types": {},
+          "emits": [],
+          "slots": [
+            "default"
+          ],
+          "vModel": false
+        }
+      ],
+      "dependencies": [],
+      "registryDependencies": [
+        "styles",
+        "cx"
+      ]
+    },
+    {
+      "name": "drawer",
+      "title": "抽屉",
+      "description": "从屏幕边缘滑入的面板，与弹窗共用焦点与关闭行为。",
+      "icon": "QiArrowRight",
+      "dir": "src/components/drawer",
+      "files": [
+        "src/components/drawer/Drawer.vue"
+      ],
+      "components": [
+        "Drawer"
+      ],
+      "api": [
+        {
+          "component": "Drawer",
+          "file": "src/components/drawer/Drawer.vue",
+          "props": [
+            {
+              "name": "open",
+              "type": "boolean",
+              "required": false,
+              "default": "false",
+              "description": ""
+            },
+            {
+              "name": "title",
+              "type": "string",
+              "required": false,
+              "default": null,
+              "description": ""
+            },
+            {
+              "name": "placement",
+              "type": "\"start\" | \"end\" | \"top\" | \"bottom\"",
+              "required": false,
+              "default": "\"end\"",
+              "description": "从哪条边进来。"
+            },
+            {
+              "name": "size",
+              "type": "\"sm\" | \"md\" | \"lg\"",
+              "required": false,
+              "default": "\"md\"",
+              "description": "侧边抽屉的宽度：320 / 400 / 600。"
+            },
+            {
+              "name": "ariaLabel",
+              "type": "string",
+              "required": false,
+              "default": "\"抽屉\"",
+              "description": "没有 title 时的可访问名。"
+            }
+          ],
+          "types": {},
+          "emits": [
+            {
+              "name": "update:open",
+              "payload": "boolean"
+            }
+          ],
+          "slots": [
+            "default",
+            "footer"
+          ],
+          "vModel": false
+        }
+      ],
+      "dependencies": [
+        "reka-ui@^2.12.0"
+      ],
+      "registryDependencies": [
+        "styles",
+        "cx"
+      ]
+    },
+    {
+      "name": "dropdown",
+      "title": "下拉菜单",
+      "description": "带分组、分隔线与图标槽的动作菜单，支持危险项。",
+      "icon": "QiMoreVert",
+      "dir": "src/components/dropdown",
+      "files": [
+        "src/components/dropdown/Dropdown.vue",
+        "src/components/dropdown/DropdownItem.vue"
+      ],
+      "components": [
+        "Dropdown",
+        "DropdownItem"
+      ],
+      "api": [
+        {
+          "component": "Dropdown",
+          "file": "src/components/dropdown/Dropdown.vue",
+          "props": [
+            {
+              "name": "width",
+              "type": "string",
+              "required": false,
+              "default": "\"w-[200px]\"",
+              "description": ""
+            },
+            {
+              "name": "align",
+              "type": "\"start\" | \"center\" | \"end\"",
+              "required": false,
+              "default": "\"end\"",
+              "description": ""
+            }
+          ],
+          "types": {},
+          "emits": [],
+          "slots": [
+            "trigger",
+            "default"
+          ],
+          "vModel": false
+        },
+        {
+          "component": "DropdownItem",
+          "file": "src/components/dropdown/DropdownItem.vue",
+          "props": [
+            {
+              "name": "icon",
+              "type": "string",
+              "required": false,
+              "default": null,
+              "description": ""
+            },
+            {
+              "name": "danger",
+              "type": "boolean",
+              "required": false,
+              "default": "false",
+              "description": ""
+            },
+            {
+              "name": "disabled",
+              "type": "boolean",
+              "required": false,
+              "default": "false",
+              "description": ""
+            }
+          ],
+          "types": {},
+          "emits": [],
+          "slots": [
+            "default"
+          ],
+          "vModel": false
+        }
+      ],
+      "dependencies": [
+        "reka-ui@^2.12.0"
+      ],
+      "registryDependencies": [
+        "styles",
+        "cx",
+        "qingicon"
+      ]
+    },
+    {
+      "name": "file-upload",
+      "title": "文件上传",
+      "description": "拖拽或点选上传，校验格式与体积，四边描边走进度。",
+      "icon": "QiCloudArrowUp",
+      "dir": "src/components/file-upload",
+      "files": [
+        "src/components/file-upload/FileUpload.vue"
+      ],
+      "components": [
+        "FileUpload"
+      ],
+      "api": [
+        {
+          "component": "FileUpload",
+          "file": "src/components/file-upload/FileUpload.vue",
+          "props": [
+            {
+              "name": "allowedExtensions",
+              "type": "readonly string[]",
+              "required": false,
+              "default": "() => [\"pdf\", \"jpg\", \"jpeg\", \"png\", \"xlsx\"]",
+              "description": "允许的扩展名，不带点。"
+            },
+            {
+              "name": "maxBytes",
+              "type": "number",
+              "required": false,
+              "default": "8 * 1024 * 1024",
+              "description": "单个文件上限，字节。"
+            }
+          ],
+          "types": {},
+          "emits": [
+            {
+              "name": "uploadComplete",
+              "payload": "File"
+            }
+          ],
+          "slots": [],
+          "vModel": false
+        }
+      ],
+      "dependencies": [],
+      "registryDependencies": [
+        "styles",
+        "cx",
+        "qingicon"
+      ]
+    },
+    {
+      "name": "input",
+      "title": "输入框",
+      "description": "带标签与提示文本的单行输入，覆盖默认、聚焦、错误、禁用四态。",
+      "icon": "QiPencil",
+      "dir": "src/components/input",
+      "files": [
+        "src/components/input/Input.vue"
+      ],
+      "components": [
+        "Input"
+      ],
+      "api": [
+        {
+          "component": "Input",
+          "file": "src/components/input/Input.vue",
+          "props": [
+            {
+              "name": "modelValue",
+              "type": "string",
+              "required": false,
+              "default": null,
+              "description": ""
+            },
+            {
+              "name": "label",
+              "type": "string",
+              "required": false,
+              "default": null,
+              "description": ""
+            },
+            {
+              "name": "hint",
+              "type": "string",
+              "required": false,
+              "default": null,
+              "description": ""
+            },
+            {
+              "name": "placeholder",
+              "type": "string",
+              "required": false,
+              "default": null,
+              "description": ""
+            },
+            {
+              "name": "size",
+              "type": "\"medium\" | \"small\"",
+              "required": false,
+              "default": "\"medium\"",
+              "description": ""
+            },
+            {
+              "name": "leadingIcon",
+              "type": "string",
+              "required": false,
+              "default": null,
+              "description": ""
+            },
+            {
+              "name": "type",
+              "type": "string",
+              "required": false,
+              "default": "\"text\"",
+              "description": "原生 input 类型，NumberField 这类要在同一层外壳里换形态时会用到。"
+            },
+            {
+              "name": "disabled",
+              "type": "boolean",
+              "required": false,
+              "default": "false",
+              "description": ""
+            },
+            {
+              "name": "invalid",
+              "type": "boolean",
+              "required": false,
+              "default": "false",
+              "description": ""
+            },
+            {
+              "name": "required",
+              "type": "boolean",
+              "required": false,
+              "default": "false",
+              "description": ""
+            }
+          ],
+          "types": {},
+          "emits": [
+            {
+              "name": "update:modelValue",
+              "payload": "string"
+            },
+            {
+              "name": "focus",
+              "payload": "FocusEvent"
+            },
+            {
+              "name": "keydown",
+              "payload": "KeyboardEvent"
+            }
+          ],
+          "slots": [
+            "trailing"
+          ],
+          "vModel": true
+        }
+      ],
+      "dependencies": [],
+      "registryDependencies": [
+        "styles",
+        "cx",
+        "qingicon"
+      ]
+    },
+    {
+      "name": "input-otp",
+      "title": "验证码输入",
+      "description": "一位一格的验证码输入，支持粘贴与系统自动填充。",
+      "icon": "QiCharCheck",
+      "dir": "src/components/input-otp",
+      "files": [
+        "src/components/input-otp/InputOtp.vue"
+      ],
+      "components": [
+        "InputOtp"
+      ],
+      "api": [
+        {
+          "component": "InputOtp",
+          "file": "src/components/input-otp/InputOtp.vue",
+          "props": [
+            {
+              "name": "modelValue",
+              "type": "string",
+              "required": false,
+              "default": "undefined",
+              "description": ""
+            },
+            {
+              "name": "length",
+              "type": "number",
+              "required": false,
+              "default": "6",
+              "description": ""
+            },
+            {
+              "name": "disabled",
+              "type": "boolean",
+              "required": false,
+              "default": "false",
+              "description": ""
+            },
+            {
+              "name": "invalid",
+              "type": "boolean",
+              "required": false,
+              "default": "false",
+              "description": ""
+            },
+            {
+              "name": "groupEvery",
+              "type": "number",
+              "required": false,
+              "default": null,
+              "description": "每多少位插一个空隙，比如 3 → 000 000。"
+            },
+            {
+              "name": "ariaLabel",
+              "type": "string",
+              "required": false,
+              "default": "\"验证码\"",
+              "description": ""
+            }
+          ],
+          "types": {},
+          "emits": [
+            {
+              "name": "update:modelValue",
+              "payload": "string"
+            },
+            {
+              "name": "complete",
+              "payload": "string"
+            }
+          ],
+          "slots": [],
+          "vModel": true
+        }
+      ],
+      "dependencies": [],
+      "registryDependencies": [
+        "styles",
+        "cx"
+      ]
+    },
+    {
+      "name": "kbd",
+      "title": "快捷键",
+      "description": "键帽样式的快捷键提示，用于命令面板与提示文案。",
+      "icon": "QiRectangleKeyboard",
+      "dir": "src/components/kbd",
+      "files": [
+        "src/components/kbd/Kbd.vue"
+      ],
+      "components": [
+        "Kbd"
+      ],
+      "api": [
+        {
+          "component": "Kbd",
+          "file": "src/components/kbd/Kbd.vue",
+          "props": [],
+          "types": {},
+          "emits": [],
+          "slots": [
+            "default"
+          ],
+          "vModel": false
+        }
+      ],
+      "dependencies": [],
+      "registryDependencies": [
+        "styles",
+        "cx"
+      ]
+    },
+    {
+      "name": "meter",
+      "title": "量表",
+      "description": "带阈值的用量表，用于容量、额度这类有上限的指标。",
+      "icon": "QiChartColumn",
+      "dir": "src/components/meter",
+      "files": [
+        "src/components/meter/Meter.vue"
+      ],
+      "components": [
+        "Meter"
+      ],
+      "api": [
+        {
+          "component": "Meter",
+          "file": "src/components/meter/Meter.vue",
+          "props": [
+            {
+              "name": "label",
+              "type": "string",
+              "required": false,
+              "default": null,
+              "description": ""
+            },
+            {
+              "name": "value",
+              "type": "number",
+              "required": false,
+              "default": "0",
+              "description": "0 到 max 之间的当前值。"
+            },
+            {
+              "name": "max",
+              "type": "number",
+              "required": false,
+              "default": "100",
+              "description": ""
+            },
+            {
+              "name": "min",
+              "type": "number",
+              "required": false,
+              "default": "0",
+              "description": ""
+            },
+            {
+              "name": "valueLabel",
+              "type": "string",
+              "required": false,
+              "default": "undefined",
+              "description": "标签行右侧的值。不传则按百分比取整。"
+            },
+            {
+              "name": "showValueLabel",
+              "type": "boolean",
+              "required": false,
+              "default": null,
+              "description": "是否显示值。默认有 label 时显示。"
+            },
+            {
+              "name": "description",
+              "type": "string",
+              "required": false,
+              "default": null,
+              "description": ""
+            },
+            {
+              "name": "tone",
+              "type": "\"accent\" | \"success\" | \"warning\" | \"error\"",
+              "required": false,
+              "default": "\"accent\"",
+              "description": ""
+            },
+            {
+              "name": "size",
+              "type": "\"sm\" | \"md\" | \"lg\"",
+              "required": false,
+              "default": "\"md\"",
+              "description": ""
+            }
+          ],
+          "types": {},
+          "emits": [],
+          "slots": [],
+          "vModel": false
+        }
+      ],
+      "dependencies": [],
+      "registryDependencies": [
+        "styles",
+        "cx",
+        "progress"
+      ]
+    },
+    {
+      "name": "modal",
+      "title": "模态框",
+      "description": "居中弹窗，含标题、描述与操作区，支持尺寸档位与关闭方式控制。",
+      "icon": "QiChevronRight",
+      "dir": "src/components/modal",
+      "files": [
+        "src/components/modal/Modal.vue"
+      ],
+      "components": [
+        "Modal"
+      ],
+      "api": [
+        {
+          "component": "Modal",
+          "file": "src/components/modal/Modal.vue",
+          "props": [
+            {
+              "name": "open",
+              "type": "boolean",
+              "required": false,
+              "default": "false",
+              "description": ""
+            },
+            {
+              "name": "title",
+              "type": "string",
+              "required": false,
+              "default": null,
+              "description": ""
+            },
+            {
+              "name": "size",
+              "type": "\"sm\" | \"md\" | \"lg\" | \"xl\"",
+              "required": false,
+              "default": "\"md\"",
+              "description": ""
+            }
+          ],
+          "types": {},
+          "emits": [
+            {
+              "name": "update:open",
+              "payload": "boolean"
+            }
+          ],
+          "slots": [
+            "title",
+            "default",
+            "footer"
+          ],
+          "vModel": false
+        }
+      ],
+      "dependencies": [
+        "reka-ui@^2.12.0"
+      ],
+      "registryDependencies": [
+        "styles",
+        "cx"
+      ]
+    },
+    {
+      "name": "notification",
+      "title": "通知",
+      "description": "常驻的消息卡片，带状态、时间、动作与关闭。",
+      "icon": "QiBell",
+      "dir": "src/components/notification",
+      "files": [
+        "src/components/notification/Notification.vue"
+      ],
+      "components": [
+        "Notification"
+      ],
+      "api": [
+        {
+          "component": "Notification",
+          "file": "src/components/notification/Notification.vue",
+          "props": [
+            {
+              "name": "title",
+              "type": "string",
+              "required": true,
+              "default": null,
+              "description": ""
+            },
+            {
+              "name": "description",
+              "type": "string",
+              "required": false,
+              "default": null,
+              "description": ""
+            },
+            {
+              "name": "timestamp",
+              "type": "string",
+              "required": false,
+              "default": null,
+              "description": "右侧/标题下方的时间戳，如「3 分钟前」。"
+            },
+            {
+              "name": "status",
+              "type": "\"neutral\" | \"information\" | \"success\" | \"error\"",
+              "required": false,
+              "default": "\"neutral\"",
+              "description": ""
+            },
+            {
+              "name": "avatar",
+              "type": "{ src?: string; initials?: string; color?: \"neutral\" | \"blue\" | \"lime\" | \"pink\" }",
+              "required": false,
+              "default": null,
+              "description": "传了头像就顶掉状态图标。"
+            },
+            {
+              "name": "actions",
+              "type": "Array<{ label: string; variant?: \"primary\" | \"secondary\" | \"ghost\" | \"danger\" }>",
+              "required": false,
+              "default": null,
+              "description": ""
+            },
+            {
+              "name": "dismissible",
+              "type": "boolean",
+              "required": false,
+              "default": "true",
+              "description": ""
+            },
+            {
+              "name": "closeLabel",
+              "type": "string",
+              "required": false,
+              "default": "\"关闭通知\"",
+              "description": ""
+            },
+            {
+              "name": "icon",
+              "type": "string",
+              "required": false,
+              "default": null,
+              "description": "自定义状态图标名，默认按 status 取。"
+            },
+            {
+              "name": "reopenable",
+              "type": "boolean",
+              "required": false,
+              "default": "false",
+              "description": "关掉后是否留一个「重新显示」入口。 业务里通常由调用方 v-if 控制显隐，保持 false；文档示例靠它演示关闭效果。"
+            }
+          ],
+          "types": {},
+          "emits": [
+            {
+              "name": "close",
+              "payload": "—"
+            },
+            {
+              "name": "action",
+              "payload": "number"
+            }
+          ],
+          "slots": [
+            "reopen"
+          ],
+          "vModel": false
+        }
+      ],
+      "dependencies": [],
+      "registryDependencies": [
+        "styles",
+        "cx",
+        "qingicon",
+        "avatar",
+        "button"
+      ]
+    },
+    {
+      "name": "number-field",
+      "title": "数字输入",
+      "description": "带加减步进的数字输入，到边界自动禁用。",
+      "icon": "QiArrowUpDown",
+      "dir": "src/components/number-field",
+      "files": [
+        "src/components/number-field/NumberField.vue"
+      ],
+      "components": [
+        "NumberField"
+      ],
+      "api": [
+        {
+          "component": "NumberField",
+          "file": "src/components/number-field/NumberField.vue",
+          "props": [
+            {
+              "name": "modelValue",
+              "type": "number",
+              "required": false,
+              "default": "0",
+              "description": ""
+            },
+            {
+              "name": "min",
+              "type": "number",
+              "required": false,
+              "default": "0",
+              "description": ""
+            },
+            {
+              "name": "max",
+              "type": "number",
+              "required": false,
+              "default": "9999",
+              "description": ""
+            },
+            {
+              "name": "step",
+              "type": "number",
+              "required": false,
+              "default": "1",
+              "description": ""
+            },
+            {
+              "name": "label",
+              "type": "string",
+              "required": false,
+              "default": null,
+              "description": ""
+            },
+            {
+              "name": "hint",
+              "type": "string",
+              "required": false,
+              "default": null,
+              "description": ""
+            },
+            {
+              "name": "placeholder",
+              "type": "string",
+              "required": false,
+              "default": null,
+              "description": ""
+            },
+            {
+              "name": "size",
+              "type": "\"medium\" | \"small\"",
+              "required": false,
+              "default": "\"medium\"",
+              "description": ""
+            },
+            {
+              "name": "leadingIcon",
+              "type": "string",
+              "required": false,
+              "default": null,
+              "description": ""
+            },
+            {
+              "name": "hideSteppers",
+              "type": "boolean",
+              "required": false,
+              "default": "false",
+              "description": "隐藏加减按钮；方向键仍可步进。"
+            },
+            {
+              "name": "disabled",
+              "type": "boolean",
+              "required": false,
+              "default": "false",
+              "description": ""
+            },
+            {
+              "name": "invalid",
+              "type": "boolean",
+              "required": false,
+              "default": "false",
+              "description": ""
+            }
+          ],
+          "types": {},
+          "emits": [
+            {
+              "name": "update:modelValue",
+              "payload": "number"
+            }
+          ],
+          "slots": [],
+          "vModel": true
+        }
+      ],
+      "dependencies": [],
+      "registryDependencies": [
+        "styles",
+        "cx",
+        "qingicon",
+        "input"
+      ]
+    },
+    {
+      "name": "pagination",
+      "title": "分页",
+      "description": "页码、上一页与下一页，窄容器自动切紧凑版。",
+      "icon": "QiArrowLeftRight",
+      "dir": "src/components/pagination",
+      "files": [
+        "src/components/pagination/Pagination.vue"
+      ],
+      "components": [
+        "Pagination"
+      ],
+      "api": [
+        {
+          "component": "Pagination",
+          "file": "src/components/pagination/Pagination.vue",
+          "props": [
+            {
+              "name": "page",
+              "type": "number",
+              "required": true,
+              "default": null,
+              "description": ""
+            },
+            {
+              "name": "totalPages",
+              "type": "number",
+              "required": true,
+              "default": null,
+              "description": ""
+            },
+            {
+              "name": "siblingCount",
+              "type": "number",
+              "required": false,
+              "default": "1",
+              "description": "当前页两侧各显示几个页码。默认 1。"
+            }
+          ],
+          "types": {},
+          "emits": [
+            {
+              "name": "update:page",
+              "payload": "number"
+            },
+            {
+              "name": "change",
+              "payload": "number"
+            }
+          ],
+          "slots": [],
+          "vModel": false
+        }
+      ],
+      "dependencies": [],
+      "registryDependencies": [
+        "styles",
+        "cx",
+        "button"
+      ]
+    },
+    {
+      "name": "popover",
+      "title": "气泡层",
+      "description": "锚定在触发元素旁的浮层容器，是下拉、菜单与提示的底座。",
+      "icon": "QiInformation",
+      "dir": "src/components/popover",
+      "files": [
+        "src/components/popover/Popover.vue"
+      ],
+      "components": [
+        "Popover"
+      ],
+      "api": [
+        {
+          "component": "Popover",
+          "file": "src/components/popover/Popover.vue",
+          "props": [
+            {
+              "name": "open",
+              "type": "boolean",
+              "required": false,
+              "default": "false",
+              "description": ""
+            },
+            {
+              "name": "title",
+              "type": "string",
+              "required": false,
+              "default": null,
+              "description": ""
+            },
+            {
+              "name": "description",
+              "type": "string",
+              "required": false,
+              "default": null,
+              "description": ""
+            },
+            {
+              "name": "width",
+              "type": "string",
+              "required": false,
+              "default": "\"w-80\"",
+              "description": "表面宽度类，默认 w-80。"
+            },
+            {
+              "name": "showArrow",
+              "type": "boolean",
+              "required": false,
+              "default": "false",
+              "description": ""
+            },
+            {
+              "name": "side",
+              "type": "\"top\" | \"bottom\" | \"left\" | \"right\"",
+              "required": false,
+              "default": "\"bottom\"",
+              "description": ""
+            },
+            {
+              "name": "align",
+              "type": "\"start\" | \"center\" | \"end\"",
+              "required": false,
+              "default": "\"center\"",
+              "description": ""
+            },
+            {
+              "name": "closeOnOutside",
+              "type": "boolean",
+              "required": false,
+              "default": "true",
+              "description": "点外部是否关闭。默认关 —— 但「点确定才关」这类表单浮层要传 false， 否则用户点一下输入框外面填的内容就丢了。"
+            }
+          ],
+          "types": {},
+          "emits": [
+            {
+              "name": "update:open",
+              "payload": "boolean"
+            }
+          ],
+          "slots": [
+            "trigger",
+            "default",
+            "footer"
+          ],
+          "vModel": false
+        }
+      ],
+      "dependencies": [
+        "reka-ui@^2.12.0"
+      ],
+      "registryDependencies": [
+        "styles",
+        "cx"
+      ]
+    },
+    {
+      "name": "progress",
+      "title": "进度条",
+      "description": "线形进度与不确定态，可显示百分比。",
+      "icon": "QiArrowRight",
+      "dir": "src/components/progress",
+      "files": [
+        "src/components/progress/Progress.vue",
+        "src/components/progress/ProgressTrack.vue"
+      ],
+      "components": [
+        "Progress",
+        "ProgressTrack"
+      ],
+      "api": [
+        {
+          "component": "Progress",
+          "file": "src/components/progress/Progress.vue",
+          "props": [
+            {
+              "name": "value",
+              "type": "number",
+              "required": false,
+              "default": "0",
+              "description": "0–100。不传且没有 isIndeterminate 时按 0 处理。"
+            },
+            {
+              "name": "max",
+              "type": "number",
+              "required": false,
+              "default": "100",
+              "description": ""
+            },
+            {
+              "name": "label",
+              "type": "string",
+              "required": false,
+              "default": null,
+              "description": ""
+            },
+            {
+              "name": "description",
+              "type": "string",
+              "required": false,
+              "default": null,
+              "description": ""
+            },
+            {
+              "name": "showValueLabel",
+              "type": "boolean",
+              "required": false,
+              "default": "undefined",
+              "description": "是否在标签行右侧显示百分比。默认有 label 且不是不确定态时显示。"
+            },
+            {
+              "name": "isIndeterminate",
+              "type": "boolean",
+              "required": false,
+              "default": "false",
+              "description": ""
+            },
+            {
+              "name": "size",
+              "type": "\"sm\" | \"md\" | \"lg\"",
+              "required": false,
+              "default": "\"md\"",
+              "description": ""
+            }
+          ],
+          "types": {},
+          "emits": [],
+          "slots": [],
+          "vModel": false
+        },
+        {
+          "component": "ProgressTrack",
+          "file": "src/components/progress/ProgressTrack.vue",
+          "props": [
+            {
+              "name": "percentage",
+              "type": "number",
+              "required": false,
+              "default": "0",
+              "description": "0–100。"
+            },
+            {
+              "name": "size",
+              "type": "\"sm\" | \"md\" | \"lg\"",
+              "required": false,
+              "default": "\"md\"",
+              "description": ""
+            },
+            {
+              "name": "indeterminate",
+              "type": "boolean",
+              "required": false,
+              "default": "false",
+              "description": "不确定进度：光带扫过，不画填充。"
+            }
+          ],
+          "types": {},
+          "emits": [],
+          "slots": [],
+          "vModel": false
+        }
+      ],
+      "dependencies": [],
+      "registryDependencies": [
+        "styles",
+        "cx"
+      ]
+    },
+    {
+      "name": "radio",
+      "title": "单选框",
+      "description": "一组互斥选项，支持横向与纵向排布以及禁用态。",
+      "icon": "QiCircleCheck",
+      "dir": "src/components/radio",
+      "files": [
+        "src/components/radio/Radio.vue",
+        "src/components/radio/RadioGroup.vue"
+      ],
+      "components": [
+        "Radio",
+        "RadioGroup"
+      ],
+      "api": [
+        {
+          "component": "Radio",
+          "file": "src/components/radio/Radio.vue",
+          "props": [
+            {
+              "name": "value",
+              "type": "string",
+              "required": true,
+              "default": null,
+              "description": ""
+            },
+            {
+              "name": "size",
+              "type": "\"sm\" | \"md\"",
+              "required": false,
+              "default": "\"md\"",
+              "description": ""
+            },
+            {
+              "name": "disabled",
+              "type": "boolean",
+              "required": false,
+              "default": "false",
+              "description": ""
+            },
+            {
+              "name": "label",
+              "type": "string",
+              "required": false,
+              "default": null,
+              "description": ""
+            }
+          ],
+          "types": {},
+          "emits": [],
+          "slots": [
+            "default"
+          ],
+          "vModel": false
+        },
+        {
+          "component": "RadioGroup",
+          "file": "src/components/radio/RadioGroup.vue",
+          "props": [
+            {
+              "name": "modelValue",
+              "type": "string",
+              "required": false,
+              "default": "\"\"",
+              "description": ""
+            },
+            {
+              "name": "label",
+              "type": "string",
+              "required": false,
+              "default": null,
+              "description": ""
+            },
+            {
+              "name": "disabled",
+              "type": "boolean",
+              "required": false,
+              "default": "false",
+              "description": ""
+            }
+          ],
+          "types": {},
+          "emits": [
+            {
+              "name": "update:modelValue",
+              "payload": "string"
+            }
+          ],
+          "slots": [
+            "default"
+          ],
+          "vModel": true
+        }
+      ],
+      "dependencies": [
+        "reka-ui@^2.12.0"
+      ],
+      "registryDependencies": [
+        "styles",
+        "cx"
+      ]
+    },
+    {
+      "name": "search-field",
+      "title": "搜索框",
+      "description": "带搜索图标与清除按钮的查询输入，用于列表页顶部筛选。",
+      "icon": "QiSearch",
+      "dir": "src/components/search-field",
+      "files": [
+        "src/components/search-field/SearchField.vue"
+      ],
+      "components": [
+        "SearchField"
+      ],
+      "api": [
+        {
+          "component": "SearchField",
+          "file": "src/components/search-field/SearchField.vue",
+          "props": [
+            {
+              "name": "modelValue",
+              "type": "string",
+              "required": false,
+              "default": "\"\"",
+              "description": ""
+            },
+            {
+              "name": "label",
+              "type": "string",
+              "required": false,
+              "default": null,
+              "description": ""
+            },
+            {
+              "name": "hint",
+              "type": "string",
+              "required": false,
+              "default": null,
+              "description": ""
+            },
+            {
+              "name": "placeholder",
+              "type": "string",
+              "required": false,
+              "default": null,
+              "description": ""
+            },
+            {
+              "name": "size",
+              "type": "\"medium\" | \"small\"",
+              "required": false,
+              "default": "\"medium\"",
+              "description": ""
+            },
+            {
+              "name": "shape",
+              "type": "\"pill\" | \"rounded\"",
+              "required": false,
+              "default": "\"pill\"",
+              "description": ""
+            },
+            {
+              "name": "disabled",
+              "type": "boolean",
+              "required": false,
+              "default": "false",
+              "description": ""
+            },
+            {
+              "name": "invalid",
+              "type": "boolean",
+              "required": false,
+              "default": "false",
+              "description": ""
+            },
+            {
+              "name": "clearLabel",
+              "type": "string",
+              "required": false,
+              "default": "\"清除\"",
+              "description": ""
+            }
+          ],
+          "types": {},
+          "emits": [
+            {
+              "name": "update:modelValue",
+              "payload": "string"
+            },
+            {
+              "name": "submit",
+              "payload": "string"
+            },
+            {
+              "name": "clear",
+              "payload": "—"
+            }
+          ],
+          "slots": [],
+          "vModel": true
+        }
+      ],
+      "dependencies": [],
+      "registryDependencies": [
+        "styles",
+        "cx",
+        "qingicon",
+        "button"
+      ]
+    },
+    {
+      "name": "segmented",
+      "title": "分段控件",
+      "description": "多个互斥视图的切换开关，带滑动指示块。",
+      "icon": "QiFilterFunnel",
+      "dir": "src/components/segmented",
+      "files": [
+        "src/components/segmented/Segmented.vue"
+      ],
+      "components": [
+        "Segmented"
+      ],
+      "api": [
+        {
+          "component": "Segmented",
+          "file": "src/components/segmented/Segmented.vue",
+          "props": [
+            {
+              "name": "modelValue",
+              "type": "string",
+              "required": false,
+              "default": null,
+              "description": ""
+            },
+            {
+              "name": "items",
+              "type": "{ value: string; label: string; disabled?: boolean }[]",
+              "required": false,
+              "default": "() => []",
+              "description": ""
+            },
+            {
+              "name": "variant",
+              "type": "\"solid\" | \"plain\"",
+              "required": false,
+              "default": "\"solid\"",
+              "description": ""
+            }
+          ],
+          "types": {},
+          "emits": [
+            {
+              "name": "update:modelValue",
+              "payload": "string"
+            }
+          ],
+          "slots": [],
+          "vModel": true
+        }
+      ],
+      "dependencies": [
+        "reka-ui@^2.12.0"
+      ],
+      "registryDependencies": [
+        "styles",
+        "cx"
+      ]
+    },
+    {
+      "name": "select",
+      "title": "下拉选择",
+      "description": "单选下拉，支持分组与键盘交互。",
+      "icon": "QiArrowUpDown",
+      "dir": "src/components/select",
+      "files": [
+        "src/components/select/Select.vue"
+      ],
+      "components": [
+        "Select"
+      ],
+      "api": [
+        {
+          "component": "Select",
+          "file": "src/components/select/Select.vue",
+          "props": [
+            {
+              "name": "modelValue",
+              "type": "string",
+              "required": false,
+              "default": null,
+              "description": ""
+            },
+            {
+              "name": "items",
+              "type": "Item[]",
+              "required": true,
+              "default": null,
+              "description": ""
+            },
+            {
+              "name": "label",
+              "type": "string",
+              "required": false,
+              "default": null,
+              "description": ""
+            },
+            {
+              "name": "hint",
+              "type": "string",
+              "required": false,
+              "default": null,
+              "description": ""
+            },
+            {
+              "name": "placeholder",
+              "type": "string",
+              "required": false,
+              "default": null,
+              "description": ""
+            },
+            {
+              "name": "size",
+              "type": "\"medium\" | \"small\"",
+              "required": false,
+              "default": "\"medium\"",
+              "description": ""
+            },
+            {
+              "name": "disabled",
+              "type": "boolean",
+              "required": false,
+              "default": "false",
+              "description": ""
+            },
+            {
+              "name": "invalid",
+              "type": "boolean",
+              "required": false,
+              "default": "false",
+              "description": ""
+            },
+            {
+              "name": "required",
+              "type": "boolean",
+              "required": false,
+              "default": "false",
+              "description": ""
+            }
+          ],
+          "types": {
+            "Item": "{ value: string; label: string }"
+          },
+          "emits": [
+            {
+              "name": "update:modelValue",
+              "payload": "string"
+            }
+          ],
+          "slots": [],
+          "vModel": true
+        }
+      ],
+      "dependencies": [
+        "reka-ui@^2.12.0"
+      ],
+      "registryDependencies": [
+        "styles",
+        "cx",
+        "qingicon"
+      ]
+    },
+    {
+      "name": "skeleton",
+      "title": "骨架屏",
+      "description": "内容加载前的占位块，保持布局不跳动。",
+      "icon": "QiCopy",
+      "dir": "src/components/skeleton",
+      "files": [
+        "src/components/skeleton/Skeleton.vue",
+        "src/components/skeleton/SkeletonText.vue"
+      ],
+      "components": [
+        "Skeleton",
+        "SkeletonText"
+      ],
+      "api": [
+        {
+          "component": "Skeleton",
+          "file": "src/components/skeleton/Skeleton.vue",
+          "props": [
+            {
+              "name": "shape",
+              "type": "\"rect\" | \"text\" | \"circle\"",
+              "required": false,
+              "default": "\"rect\"",
+              "description": ""
+            },
+            {
+              "name": "isLoaded",
+              "type": "boolean",
+              "required": false,
+              "default": "false",
+              "description": ""
+            }
+          ],
+          "types": {},
+          "emits": [],
+          "slots": [
+            "default"
+          ],
+          "vModel": false
+        },
+        {
+          "component": "SkeletonText",
+          "file": "src/components/skeleton/SkeletonText.vue",
+          "props": [
+            {
+              "name": "lines",
+              "type": "number",
+              "required": false,
+              "default": "3",
+              "description": ""
+            },
+            {
+              "name": "lineClassName",
+              "type": "string",
+              "required": false,
+              "default": "\"h-3.5\"",
+              "description": "行高，跟它所替代的文字对齐。默认 h-3.5（正文 14/20）。"
+            }
+          ],
+          "types": {},
+          "emits": [],
+          "slots": [],
+          "vModel": false
+        }
+      ],
+      "dependencies": [],
+      "registryDependencies": [
+        "styles",
+        "cx"
+      ]
+    },
+    {
+      "name": "slider",
+      "title": "滑块",
+      "description": "在连续或分段区间内取值，可单值也可双端区间。",
+      "icon": "QiArrowLeft",
+      "dir": "src/components/slider",
+      "files": [
+        "src/components/slider/Slider.vue"
+      ],
+      "components": [
+        "Slider"
+      ],
+      "api": [
+        {
+          "component": "Slider",
+          "file": "src/components/slider/Slider.vue",
+          "props": [
+            {
+              "name": "modelValue",
+              "type": "number | number[]",
+              "required": false,
+              "default": "0",
+              "description": ""
+            },
+            {
+              "name": "min",
+              "type": "number",
+              "required": false,
+              "default": "0",
+              "description": ""
+            },
+            {
+              "name": "max",
+              "type": "number",
+              "required": false,
+              "default": "100",
+              "description": ""
+            },
+            {
+              "name": "step",
+              "type": "number",
+              "required": false,
+              "default": "1",
+              "description": ""
+            },
+            {
+              "name": "label",
+              "type": "string",
+              "required": false,
+              "default": null,
+              "description": ""
+            },
+            {
+              "name": "showTooltip",
+              "type": "boolean",
+              "required": false,
+              "default": "true",
+              "description": "是否显示数值气泡，默认显示。"
+            },
+            {
+              "name": "disabled",
+              "type": "boolean",
+              "required": false,
+              "default": "false",
+              "description": ""
+            }
+          ],
+          "types": {},
+          "emits": [
+            {
+              "name": "update:modelValue",
+              "payload": "ModelValue"
+            }
+          ],
+          "slots": [],
+          "vModel": true
+        }
+      ],
+      "dependencies": [
+        "reka-ui@^2.12.0"
+      ],
+      "registryDependencies": [
+        "styles",
+        "cx"
+      ]
+    },
+    {
+      "name": "social-button",
+      "title": "第三方登录",
+      "description": "24 家品牌的登录按钮，品牌色、正版标与无障碍名一次带齐。",
+      "icon": "QiUser",
+      "dir": "src/components/social-button",
+      "files": [
+        "src/components/social-button/SocialButton.vue",
+        "src/components/social-button/social.json"
+      ],
+      "components": [
+        "SocialButton"
+      ],
+      "api": [
+        {
+          "component": "SocialButton",
+          "file": "src/components/social-button/SocialButton.vue",
+          "props": [
+            {
+              "name": "brand",
+              "type": "string",
+              "required": true,
+              "default": null,
+              "description": ""
+            },
+            {
+              "name": "size",
+              "type": "\"medium\" | \"small\"",
+              "required": false,
+              "default": "\"medium\"",
+              "description": ""
+            },
+            {
+              "name": "appearance",
+              "type": "\"colorful\" | \"black\" | \"white\"",
+              "required": false,
+              "default": "\"colorful\"",
+              "description": ""
+            },
+            {
+              "name": "iconOnly",
+              "type": "boolean",
+              "required": false,
+              "default": "false",
+              "description": "只显示 logo 的方形按钮，文案转为 aria-label。"
+            },
+            {
+              "name": "fullWidth",
+              "type": "boolean",
+              "required": false,
+              "default": "false",
+              "description": "撑满容器，不再固定 300px。"
+            },
+            {
+              "name": "href",
+              "type": "string",
+              "required": false,
+              "default": null,
+              "description": "给则渲染 a 标签（OAuth 跳转）。"
+            },
+            {
+              "name": "label",
+              "type": "string",
+              "required": false,
+              "default": null,
+              "description": "brand=\"custom\" 时的名字。"
+            },
+            {
+              "name": "color",
+              "type": "string",
+              "required": false,
+              "default": null,
+              "description": "brand=\"custom\" 时的填充色。"
+            },
+            {
+              "name": "disabled",
+              "type": "boolean",
+              "required": false,
+              "default": "false",
+              "description": ""
+            }
+          ],
+          "types": {},
+          "emits": [],
+          "slots": [
+            "icon",
+            "default"
+          ],
+          "vModel": false
+        }
+      ],
+      "dependencies": [],
+      "registryDependencies": [
+        "styles",
+        "cx"
+      ]
+    },
+    {
+      "name": "spinner",
+      "title": "加载指示",
+      "description": "旋转的加载标识，用于按钮内或区块加载。",
+      "icon": "QiLoader",
+      "dir": "src/components/spinner",
+      "files": [
+        "src/components/spinner/Spinner.vue"
+      ],
+      "components": [
+        "Spinner"
+      ],
+      "api": [
+        {
+          "component": "Spinner",
+          "file": "src/components/spinner/Spinner.vue",
+          "props": [
+            {
+              "name": "size",
+              "type": "\"xs\" | \"sm\" | \"md\" | \"lg\" | \"xl\"",
+              "required": false,
+              "default": "\"md\"",
+              "description": ""
+            },
+            {
+              "name": "track",
+              "type": "boolean",
+              "required": false,
+              "default": "true",
+              "description": ""
+            },
+            {
+              "name": "label",
+              "type": "string",
+              "required": false,
+              "default": "\"Loading\"",
+              "description": ""
+            }
+          ],
+          "types": {},
+          "emits": [],
+          "slots": [],
+          "vModel": false
+        }
+      ],
+      "dependencies": [],
+      "registryDependencies": [
+        "styles",
+        "cx"
+      ]
+    },
+    {
+      "name": "switch",
+      "title": "开关",
+      "description": "二元状态的即时切换控件，用于设置项的开启与关闭。",
+      "icon": "QiWarningAlert",
+      "dir": "src/components/switch",
+      "files": [
+        "src/components/switch/Switch.vue"
+      ],
+      "components": [
+        "Switch"
+      ],
+      "api": [
+        {
+          "component": "Switch",
+          "file": "src/components/switch/Switch.vue",
+          "props": [
+            {
+              "name": "modelValue",
+              "type": "boolean",
+              "required": false,
+              "default": "false",
+              "description": ""
+            },
+            {
+              "name": "size",
+              "type": "\"sm\" | \"md\" | \"lg\"",
+              "required": false,
+              "default": "\"md\"",
+              "description": ""
+            },
+            {
+              "name": "shape",
+              "type": "\"pill\" | \"rectangle\"",
+              "required": false,
+              "default": "\"pill\"",
+              "description": ""
+            },
+            {
+              "name": "disabled",
+              "type": "boolean",
+              "required": false,
+              "default": "false",
+              "description": ""
+            },
+            {
+              "name": "label",
+              "type": "string",
+              "required": false,
+              "default": null,
+              "description": ""
+            }
+          ],
+          "types": {},
+          "emits": [
+            {
+              "name": "update:modelValue",
+              "payload": "boolean"
+            }
+          ],
+          "slots": [
+            "default"
+          ],
+          "vModel": true
+        }
+      ],
+      "dependencies": [
+        "reka-ui@^2.12.0"
+      ],
+      "registryDependencies": [
+        "styles",
+        "cx"
+      ]
+    },
+    {
+      "name": "table",
+      "title": "表格",
+      "description": "基础表格与排序、选择、空状态配合使用。",
+      "icon": "QiArchive",
+      "dir": "src/components/table",
+      "files": [
+        "src/components/table/Table.vue",
+        "src/components/table/types.ts"
+      ],
+      "components": [
+        "Table"
+      ],
+      "api": [
+        {
+          "component": "Table",
+          "file": "src/components/table/Table.vue",
+          "props": [
+            {
+              "name": "columns",
+              "type": "TableColumn[]",
+              "required": true,
+              "default": null,
+              "description": ""
+            },
+            {
+              "name": "rows",
+              "type": "Record<string, unknown>[]",
+              "required": true,
+              "default": null,
+              "description": ""
+            },
+            {
+              "name": "rowKey",
+              "type": "string",
+              "required": false,
+              "default": "\"id\"",
+              "description": ""
+            },
+            {
+              "name": "size",
+              "type": "\"sm\" | \"md\"",
+              "required": false,
+              "default": "\"md\"",
+              "description": ""
+            },
+            {
+              "name": "hoverable",
+              "type": "boolean",
+              "required": false,
+              "default": "false",
+              "description": "行悬停变色（只读表不要开，避免暗示可点）。"
+            },
+            {
+              "name": "emptyText",
+              "type": "string",
+              "required": false,
+              "default": "\"暂无数据\"",
+              "description": ""
+            },
+            {
+              "name": "sortKey",
+              "type": "string",
+              "required": false,
+              "default": "\"\"",
+              "description": ""
+            },
+            {
+              "name": "sortDirection",
+              "type": "\"asc\" | \"desc\"",
+              "required": false,
+              "default": "\"asc\"",
+              "description": ""
+            }
+          ],
+          "types": {
+            "TableColumn": "{ key: string; label: string; width?: string; align?: \"left\" | \"right\" | \"center\"; sortable?: boolean; sticky?: boolean; }"
+          },
+          "emits": [
+            {
+              "name": "sort",
+              "payload": "key: string"
+            }
+          ],
+          "slots": [
+            "`head-${col.key}`",
+            "`cell-${col.key}`"
+          ],
+          "vModel": false
+        }
+      ],
+      "dependencies": [],
+      "registryDependencies": [
+        "styles",
+        "cx",
+        "qingicon"
+      ]
+    },
+    {
+      "name": "tabs",
+      "title": "标签页",
+      "description": "页内视图切换，含下划线式两种形态。",
+      "icon": "QiMenu",
+      "dir": "src/components/tabs",
+      "files": [
+        "src/components/tabs/Tabs.vue"
+      ],
+      "components": [
+        "Tabs"
+      ],
+      "api": [
+        {
+          "component": "Tabs",
+          "file": "src/components/tabs/Tabs.vue",
+          "props": [
+            {
+              "name": "tabs",
+              "type": "{ value: string; label: string; count?: number }[]",
+              "required": true,
+              "default": null,
+              "description": ""
+            },
+            {
+              "name": "modelValue",
+              "type": "string",
+              "required": false,
+              "default": null,
+              "description": ""
+            }
+          ],
+          "types": {},
+          "emits": [
+            {
+              "name": "update:modelValue",
+              "payload": "string"
+            }
+          ],
+          "slots": [
+            "tab.value"
+          ],
+          "vModel": true
+        }
+      ],
+      "dependencies": [
+        "reka-ui@^2.12.0"
+      ],
+      "registryDependencies": [
+        "styles",
+        "cx"
+      ]
+    },
+    {
+      "name": "tag",
+      "title": "标签组",
+      "description": "可选、可删的标签集合，颜色与 Chip 共用一套。",
+      "icon": "QiTagVert",
+      "dir": "src/components/tag",
+      "files": [
+        "src/components/tag/Tag.vue",
+        "src/components/tag/TagGroup.vue",
+        "src/components/tag/types.ts"
+      ],
+      "components": [
+        "Tag",
+        "TagGroup"
+      ],
+      "api": [
+        {
+          "component": "Tag",
+          "file": "src/components/tag/Tag.vue",
+          "props": [
+            {
+              "name": "id",
+              "type": "string",
+              "required": true,
+              "default": null,
+              "description": "选择与删除要靠它识别，必填。"
+            },
+            {
+              "name": "color",
+              "type": "\"lime\" | \"rose\" | \"yellow\" | \"cyan\" | \"blue\" | \"purple\" | \"neutral\" | \"gray\" | \"soft\"",
+              "required": false,
+              "default": "\"neutral\"",
+              "description": ""
+            },
+            {
+              "name": "icon",
+              "type": "string",
+              "required": false,
+              "default": null,
+              "description": "图标名，见 components/icon/icons.json。"
+            },
+            {
+              "name": "disabled",
+              "type": "boolean",
+              "required": false,
+              "default": "false",
+              "description": ""
+            }
+          ],
+          "types": {},
+          "emits": [],
+          "slots": [
+            "default"
+          ],
+          "vModel": false
+        },
+        {
+          "component": "TagGroup",
+          "file": "src/components/tag/TagGroup.vue",
+          "props": [
+            {
+              "name": "modelValue",
+              "type": "string[]",
+              "required": false,
+              "default": "() => []",
+              "description": "已选中的标签 id。"
+            },
+            {
+              "name": "label",
+              "type": "string",
+              "required": false,
+              "default": null,
+              "description": ""
+            },
+            {
+              "name": "hint",
+              "type": "string",
+              "required": false,
+              "default": null,
+              "description": ""
+            },
+            {
+              "name": "emptyState",
+              "type": "string",
+              "required": false,
+              "default": null,
+              "description": "没有标签时显示的文案。"
+            },
+            {
+              "name": "size",
+              "type": "\"medium\" | \"small\"",
+              "required": false,
+              "default": "\"medium\"",
+              "description": ""
+            },
+            {
+              "name": "selectionMode",
+              "type": "\"none\" | \"single\" | \"multiple\"",
+              "required": false,
+              "default": "\"none\"",
+              "description": ""
+            },
+            {
+              "name": "removable",
+              "type": "boolean",
+              "required": false,
+              "default": "false",
+              "description": "每个标签带一个删除按钮。"
+            }
+          ],
+          "types": {},
+          "emits": [
+            {
+              "name": "update:modelValue",
+              "payload": "string[]"
+            },
+            {
+              "name": "remove",
+              "payload": "string"
+            }
+          ],
+          "slots": [
+            "default"
+          ],
+          "vModel": true
+        }
+      ],
+      "dependencies": [],
+      "registryDependencies": [
+        "styles",
+        "cx",
+        "qingicon"
+      ]
+    },
+    {
+      "name": "textarea",
+      "title": "多行输入",
+      "description": "可自适应高度的多行文本域，沿用输入框的标签与错误态。",
+      "icon": "QiAlignLeft",
+      "dir": "src/components/textarea",
+      "files": [
+        "src/components/textarea/Textarea.vue"
+      ],
+      "components": [
+        "Textarea"
+      ],
+      "api": [
+        {
+          "component": "Textarea",
+          "file": "src/components/textarea/Textarea.vue",
+          "props": [
+            {
+              "name": "modelValue",
+              "type": "string",
+              "required": false,
+              "default": "\"\"",
+              "description": ""
+            },
+            {
+              "name": "label",
+              "type": "string",
+              "required": false,
+              "default": null,
+              "description": ""
+            },
+            {
+              "name": "hint",
+              "type": "string",
+              "required": false,
+              "default": null,
+              "description": ""
+            },
+            {
+              "name": "placeholder",
+              "type": "string",
+              "required": false,
+              "default": null,
+              "description": ""
+            },
+            {
+              "name": "size",
+              "type": "\"medium\" | \"small\"",
+              "required": false,
+              "default": null,
+              "description": ""
+            },
+            {
+              "name": "rows",
+              "type": "number",
+              "required": false,
+              "default": "3",
+              "description": ""
+            },
+            {
+              "name": "autoResize",
+              "type": "boolean",
+              "required": false,
+              "default": "false",
+              "description": ""
+            },
+            {
+              "name": "maxRows",
+              "type": "number",
+              "required": false,
+              "default": null,
+              "description": ""
+            },
+            {
+              "name": "resize",
+              "type": "\"none\" | \"vertical\"",
+              "required": false,
+              "default": "\"vertical\"",
+              "description": ""
+            },
+            {
+              "name": "maxLength",
+              "type": "number",
+              "required": false,
+              "default": null,
+              "description": ""
+            },
+            {
+              "name": "showCount",
+              "type": "boolean",
+              "required": false,
+              "default": "false",
+              "description": ""
+            },
+            {
+              "name": "disabled",
+              "type": "boolean",
+              "required": false,
+              "default": "false",
+              "description": ""
+            },
+            {
+              "name": "invalid",
+              "type": "boolean",
+              "required": false,
+              "default": "false",
+              "description": ""
+            },
+            {
+              "name": "required",
+              "type": "boolean",
+              "required": false,
+              "default": "false",
+              "description": ""
+            }
+          ],
+          "types": {},
+          "emits": [
+            {
+              "name": "update:modelValue",
+              "payload": "string"
+            }
+          ],
+          "slots": [],
+          "vModel": true
+        }
+      ],
+      "dependencies": [],
+      "registryDependencies": [
+        "styles",
+        "cx"
+      ]
+    },
+    {
+      "name": "time-field",
+      "title": "时间输入",
+      "description": "逐段输入时刻，支持 12 小时制与秒，值按 24 小时制存储。",
+      "icon": "QiClock",
+      "dir": "src/components/time-field",
+      "files": [
+        "src/components/time-field/TimeField.vue"
+      ],
+      "components": [
+        "TimeField"
+      ],
+      "api": [
+        {
+          "component": "TimeField",
+          "file": "src/components/time-field/TimeField.vue",
+          "props": [
+            {
+              "name": "modelValue",
+              "type": "string",
+              "required": false,
+              "default": "\"\"",
+              "description": ""
+            },
+            {
+              "name": "label",
+              "type": "string",
+              "required": false,
+              "default": null,
+              "description": ""
+            },
+            {
+              "name": "hint",
+              "type": "string",
+              "required": false,
+              "default": null,
+              "description": ""
+            },
+            {
+              "name": "size",
+              "type": "\"medium\" | \"small\"",
+              "required": false,
+              "default": "\"medium\"",
+              "description": ""
+            },
+            {
+              "name": "hourCycle",
+              "type": "12 | 24",
+              "required": false,
+              "default": "24",
+              "description": "12 或 24。"
+            },
+            {
+              "name": "granularity",
+              "type": "\"minute\" | \"second\"",
+              "required": false,
+              "default": "\"minute\"",
+              "description": ""
+            },
+            {
+              "name": "withIcon",
+              "type": "boolean",
+              "required": false,
+              "default": "true",
+              "description": "显示左侧时钟；false 隐藏。"
+            },
+            {
+              "name": "disabled",
+              "type": "boolean",
+              "required": false,
+              "default": "false",
+              "description": ""
+            },
+            {
+              "name": "invalid",
+              "type": "boolean",
+              "required": false,
+              "default": "false",
+              "description": ""
+            }
+          ],
+          "types": {},
+          "emits": [
+            {
+              "name": "update:modelValue",
+              "payload": "string"
+            }
+          ],
+          "slots": [],
+          "vModel": true
+        }
+      ],
+      "dependencies": [],
+      "registryDependencies": [
+        "styles",
+        "cx",
+        "qingicon"
+      ]
+    },
+    {
+      "name": "toast",
+      "title": "轻提示",
+      "description": "短期出现后自动消失的操作反馈，支持多种状态与操作按钮。",
+      "icon": "QiBell",
+      "dir": "src/components/toast",
+      "files": [
+        "src/components/toast/ToastCard.vue",
+        "src/components/toast/Toaster.vue",
+        "src/components/toast/store.ts"
+      ],
+      "components": [
+        "ToastCard",
+        "Toaster"
+      ],
+      "api": [
+        {
+          "component": "ToastCard",
+          "file": "src/components/toast/ToastCard.vue",
+          "props": [
+            {
+              "name": "record",
+              "type": "ToastRecord",
+              "required": true,
+              "default": null,
+              "description": ""
+            },
+            {
+              "name": "paused",
+              "type": "boolean",
+              "required": false,
+              "default": "false",
+              "description": "鼠标或键盘焦点在这一摞里时暂停倒计时。"
+            },
+            {
+              "name": "closeLabel",
+              "type": "string",
+              "required": false,
+              "default": "\"关闭提示\"",
+              "description": ""
+            },
+            {
+              "name": "duration",
+              "type": "number",
+              "required": false,
+              "default": "5000",
+              "description": "Toaster 给的总时长，record 没写时用它。"
+            }
+          ],
+          "types": {},
+          "emits": [
+            {
+              "name": "dismiss",
+              "payload": "—"
+            }
+          ],
+          "slots": [],
+          "vModel": false
+        },
+        {
+          "component": "Toaster",
+          "file": "src/components/toast/Toaster.vue",
+          "props": [
+            {
+              "name": "position",
+              "type": "\"top-left\" | \"top-center\" | \"top-right\" | \"bottom-left\" | \"bottom-center\" | \"bottom-right\" | \"top-start\" | \"top-end\" | \"bottom-start\" | \"bottom-end\"",
+              "required": false,
+              "default": "\"bottom-end\"",
+              "description": "停靠位置，默认右下（跟随书写方向用 bottom-end）。"
+            },
+            {
+              "name": "limit",
+              "type": "number",
+              "required": false,
+              "default": "3",
+              "description": "同时最多显示几条，超出的最旧那条会让位。默认 3。"
+            },
+            {
+              "name": "duration",
+              "type": "number",
+              "required": false,
+              "default": "5000",
+              "description": "默认倒计时毫秒数，默认 5000。"
+            },
+            {
+              "name": "label",
+              "type": "string",
+              "required": false,
+              "default": "\"通知\"",
+              "description": "区域的无障碍名。"
+            },
+            {
+              "name": "closeLabel",
+              "type": "string",
+              "required": false,
+              "default": "\"关闭提示\"",
+              "description": "每条关闭按钮的无障碍名。"
+            }
+          ],
+          "types": {},
+          "emits": [],
+          "slots": [],
+          "vModel": false
+        }
+      ],
+      "dependencies": [],
+      "registryDependencies": [
+        "styles",
+        "cx",
+        "qingicon",
+        "button"
+      ]
+    },
+    {
+      "name": "tooltip",
+      "title": "文字提示",
+      "description": "悬停或聚焦时出现的简短说明，不承载交互元素。",
+      "icon": "QiInformation",
+      "dir": "src/components/tooltip",
+      "files": [
+        "src/components/tooltip/Tooltip.vue"
+      ],
+      "components": [
+        "Tooltip"
+      ],
+      "api": [
+        {
+          "component": "Tooltip",
+          "file": "src/components/tooltip/Tooltip.vue",
+          "props": [
+            {
+              "name": "content",
+              "type": "string",
+              "required": false,
+              "default": null,
+              "description": ""
+            },
+            {
+              "name": "size",
+              "type": "\"sm\" | \"md\"",
+              "required": false,
+              "default": "\"sm\"",
+              "description": ""
+            },
+            {
+              "name": "showArrow",
+              "type": "boolean",
+              "required": false,
+              "default": "true",
+              "description": "显示指向触发器的小三角，默认显示。"
+            },
+            {
+              "name": "side",
+              "type": "\"top\" | \"bottom\" | \"left\" | \"right\"",
+              "required": false,
+              "default": "\"top\"",
+              "description": ""
+            },
+            {
+              "name": "disabled",
+              "type": "boolean",
+              "required": false,
+              "default": "false",
+              "description": ""
+            }
+          ],
+          "types": {},
+          "emits": [],
+          "slots": [
+            "trigger",
+            "default"
+          ],
+          "vModel": false
+        }
+      ],
+      "dependencies": [
+        "reka-ui@^2.12.0"
+      ],
+      "registryDependencies": [
+        "styles",
+        "cx"
+      ]
+    },
+    {
+      "name": "tree-view",
+      "title": "树形视图",
+      "description": "嵌套目录的展开、选中与键盘导航，可画连接线。",
+      "icon": "QiMenu",
+      "dir": "src/components/tree-view",
+      "files": [
+        "src/components/tree-view/TreeView.vue",
+        "src/components/tree-view/types.ts"
+      ],
+      "components": [
+        "TreeView"
+      ],
+      "api": [
+        {
+          "component": "TreeView",
+          "file": "src/components/tree-view/TreeView.vue",
+          "props": [
+            {
+              "name": "items",
+              "type": "TreeNode[]",
+              "required": true,
+              "default": null,
+              "description": ""
+            },
+            {
+              "name": "size",
+              "type": "\"sm\" | \"md\"",
+              "required": false,
+              "default": "\"md\"",
+              "description": ""
+            },
+            {
+              "name": "showGuides",
+              "type": "boolean",
+              "required": false,
+              "default": "true",
+              "description": "连接父子行的竖线与弯钩。"
+            },
+            {
+              "name": "defaultExpanded",
+              "type": "string[]",
+              "required": false,
+              "default": "() => []",
+              "description": "默认展开的节点 id。"
+            },
+            {
+              "name": "label",
+              "type": "string",
+              "required": false,
+              "default": "\"目录\"",
+              "description": ""
+            }
+          ],
+          "types": {
+            "TreeNode": "{ id: string; label: string; icon?: string | null; expandedIcon?: string; trailing?: string; disabled?: boolean; children?: TreeNode[]; }"
+          },
+          "emits": [
+            {
+              "name": "select",
+              "payload": "string"
+            },
+            {
+              "name": "toggle",
+              "payload": "string, boolean"
+            }
+          ],
+          "slots": [],
+          "vModel": false
+        }
+      ],
+      "dependencies": [],
+      "registryDependencies": [
+        "styles",
+        "cx",
+        "qingicon"
+      ]
+    }
+  ]
+}

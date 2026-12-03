@@ -1,0 +1,153 @@
+{
+  "$schema": "https://shadcn-vue.com/schema/registry-item.json",
+  "name": "tag",
+  "type": "registry:ui",
+  "title": "标签组",
+  "description": "可选、可删的标签集合，颜色与 Chip 共用一套。",
+  "dependencies": [],
+  "registryDependencies": [
+    "/r/styles.json",
+    "/r/cx.json",
+    "/r/qingicon.json"
+  ],
+  "files": [
+    {
+      "path": "src/components/tag/Tag.vue",
+      "type": "registry:ui",
+      "target": "src/components/tag/Tag.vue",
+      "content": "<script setup lang=\"ts\">\nimport { computed, inject, onBeforeUnmount, onMounted } from \"vue\";\nimport { cx } from \"@/lib/cx\";\nimport QiIcon from \"@/components/icon/QiIcon.vue\";\nimport type { TagColor, TagGroupContext } from \"./types\";\n\n/**\n * Tag —— 对应 React 版 components/base/tag-group 里的 Tag。\n *\n * 尺寸与配色跟着 TagGroup 走：medium 28 高、small 24 高；颜色取自 Chip 的\n * 九组语义对。选中时整块填 accent、文字转白，和 React 版一致。\n *\n *   <Tag id=\"design\" color=\"blue\">设计</Tag>\n *   <Tag id=\"urgent\" icon=\"QiCircleWarning\">紧急</Tag>\n */\nconst props = withDefaults(\n  defineProps<{\n    /** 选择与删除要靠它识别，必填。 */\n    id: string;\n    color?: TagColor;\n    /** 图标名，见 components/icon/icons.json。 */\n    icon?: string;\n    disabled?: boolean;\n  }>(),\n  { color: \"neutral\", disabled: false },\n);\n\n/** 脱离 TagGroup 单独用时也有兜底，不至于渲染成空壳。 */\nconst group = inject<TagGroupContext | null>(\"qg-tag-group\", null);\n\nconst COLOR_CLASS: Record<TagColor, string> = {\n  lime: \"bg-status-lime-background text-status-lime-text\",\n  rose: \"bg-status-rose-background text-status-rose-text\",\n  yellow: \"bg-status-yellow-background text-status-yellow-text\",\n  cyan: \"bg-status-cyan-background text-status-cyan-text\",\n  blue: \"bg-status-blue-background text-status-blue-text\",\n  purple: \"bg-status-purple-background text-status-purple-text\",\n  neutral: \"bg-background-tertiary-default text-text-secondary\",\n  gray: \"bg-background-secondary-default text-text-primary\",\n  soft: \"bg-background-secondary-default text-text-secondary\",\n};\n\nconst size = computed(() => group?.size ?? \"medium\");\nconst selectable = computed(() => (group?.selectionMode ?? \"none\") !== \"none\");\n// 只在可选中时才算「选中」——否则纯展示的标签组只要 id 撞上 modelValue\n// 就会被染成 accent 实心（自检页上真踩到过）。\nconst isSelected = computed(() => selectable.value && (group?.selected(props.id) ?? false));\nconst canRemove = computed(() => Boolean(group?.removable) && !props.disabled);\n\nonMounted(() => group?.register(props.id));\nonBeforeUnmount(() => group?.unregister(props.id));\n\nconst classes = computed(() =>\n  cx(\n    \"inline-flex max-w-full items-center gap-1 rounded-lg outline-none\",\n    \"transition-[background-color,color,box-shadow,filter] duration-150 ease-out\",\n    size.value === \"small\" ? \"h-6 px-1.5 text-caption-1-medium\" : \"h-7 px-2 text-body-medium\",\n    canRemove.value && (size.value === \"small\" ? \"pe-0.5\" : \"pe-1\"),\n    isSelected.value ? \"bg-accent-500 text-white\" : COLOR_CLASS[props.color],\n    selectable.value ? \"cursor-pointer\" : \"cursor-default\",\n    selectable.value &&\n      !isSelected.value &&\n      \"hover:brightness-95 focus-visible:ring-2 focus-visible:ring-border-focus-ring\",\n    props.disabled && \"cursor-not-allowed opacity-50\",\n  ),\n);\n\nfunction activate() {\n  if (props.disabled) return;\n  group?.toggle(props.id);\n}\n\nfunction onKeydown(event: KeyboardEvent) {\n  if (props.disabled) return;\n\n  if ((event.key === \"Backspace\" || event.key === \"Delete\") && canRemove.value) {\n    event.preventDefault();\n    group?.remove(props.id);\n    return;\n  }\n\n  if (event.key === \"ArrowRight\" || event.key === \"ArrowLeft\") {\n    event.preventDefault();\n    group?.focusAt(props.id, event.key === \"ArrowRight\" ? 1 : -1);\n    return;\n  }\n\n  if (selectable.value && (event.key === \"Enter\" || event.key === \" \")) {\n    event.preventDefault();\n    activate();\n  }\n}\n</script>\n\n<template>\n  <span\n    :data-tag-id=\"id\"\n    data-slot=\"tag\"\n    :role=\"selectable ? 'option' : undefined\"\n    :aria-selected=\"selectable ? isSelected : undefined\"\n    :aria-disabled=\"disabled || undefined\"\n    :tabindex=\"selectable || canRemove ? 0 : undefined\"\n    :class=\"classes\"\n    @click=\"activate\"\n    @keydown=\"onKeydown\"\n  >\n    <QiIcon v-if=\"icon\" :name=\"icon\" :cls=\"cx('shrink-0', size === 'small' ? 'size-3.5' : 'size-4')\" />\n    <span class=\"truncate\"><slot /></span>\n\n    <button\n      v-if=\"canRemove\"\n      type=\"button\"\n      :aria-label=\"`移除`\"\n      :class=\"\n        cx(\n          'flex shrink-0 cursor-pointer items-center justify-center rounded-md opacity-60 outline-none',\n          'transition-[opacity,background-color] duration-150 ease-out hover:bg-current/15 hover:opacity-100',\n          'focus-visible:opacity-100 focus-visible:ring-2 focus-visible:ring-border-focus-ring',\n          size === 'small' ? 'size-4' : 'size-5',\n        )\n      \"\n      @click.stop=\"group?.remove(id)\"\n    >\n      <QiIcon name=\"QiCharMultiply\" :cls=\"size === 'small' ? 'size-3' : 'size-3.5'\" />\n    </button>\n  </span>\n</template>\n"
+    },
+    {
+      "path": "src/components/tag/TagGroup.vue",
+      "type": "registry:ui",
+      "target": "src/components/tag/TagGroup.vue",
+      "content": "<script setup lang=\"ts\">\nimport { computed, provide, reactive } from \"vue\";\nimport { cx } from \"@/lib/cx\";\nimport type { TagGroupContext, TagSelectionMode, TagSize } from \"./types\";\n\n/**\n * TagGroup —— 对应 React 版 components/base/tag-group。\n *\n * 一组可筛选、可选择、可删除的标签：话题、技能、收件人、工单标签。\n * 视觉沿用 Chip 的配色对（默认 neutral），高度 28（small 是 24）。\n *\n * 与 React 版的差别只有一处：那边把 React Aria 的 grid 键盘模型整套带过来\n * （Tab 进组、方向键走位），Vue 这里没有等价的底层，于是退到最常见的做法：\n * 每个标签自己可 Tab，Enter / Space 切换选中，聚焦时 Backspace / Delete 删除。\n * 语义仍是 aria-selected，屏幕阅读器听到的结果一致。\n *\n *   <TagGroup v-model=\"picked\" label=\"话题\" selection-mode=\"multiple\">\n *     <Tag id=\"design\">设计</Tag>\n *     <Tag id=\"eng\">工程</Tag>\n *   </TagGroup>\n *\n *   <TagGroup label=\"技能\" removable v-model=\"skills\" @remove=\"drop\">\n *     <Tag v-for=\"s in skills\" :key=\"s\" :id=\"s\">{{ s }}</Tag>\n *   </TagGroup>\n */\nconst props = withDefaults(\n  defineProps<{\n    /** 已选中的标签 id。 */\n    modelValue?: string[];\n    label?: string;\n    hint?: string;\n    /** 没有标签时显示的文案。 */\n    emptyState?: string;\n    size?: TagSize;\n    selectionMode?: TagSelectionMode;\n    /** 每个标签带一个删除按钮。 */\n    removable?: boolean;\n  }>(),\n  {\n    modelValue: () => [],\n    size: \"medium\",\n    selectionMode: \"none\",\n    removable: false,\n  },\n);\n\nconst emit = defineEmits<{\n  \"update:modelValue\": [string[]];\n  remove: [string];\n}>();\n\nconst order = reactive<string[]>([]);\n\nconst selected = (id: string) => props.modelValue.includes(id);\n\nfunction toggle(id: string) {\n  if (props.selectionMode === \"none\") return;\n  if (props.selectionMode === \"single\") {\n    emit(\"update:modelValue\", selected(id) ? [] : [id]);\n    return;\n  }\n  emit(\"update:modelValue\", selected(id) ? props.modelValue.filter((item) => item !== id) : [...props.modelValue, id]);\n}\n\nfunction remove(id: string) {\n  emit(\"remove\", id);\n  // 删除顺手清掉选中，避免选中列表里留下已经看不见的 id。\n  if (selected(id)) emit(\"update:modelValue\", props.modelValue.filter((item) => item !== id));\n}\n\nfunction register(id: string) {\n  if (!order.includes(id)) order.push(id);\n}\n\nfunction unregister(id: string) {\n  const index = order.indexOf(id);\n  if (index >= 0) order.splice(index, 1);\n}\n\n/** 方向键在标签之间移动焦点；RTL 由浏览器处理，这里只按视觉左右算。 */\nfunction focusAt(id: string, delta: number) {\n  const index = order.indexOf(id);\n  if (index < 0 || !order.length) return;\n  const next = order[(index + delta + order.length) % order.length];\n  document.querySelector<HTMLElement>(`[data-tag-id=\"${CSS.escape(next)}\"]`)?.focus();\n}\n\nprovide<TagGroupContext>(\"qg-tag-group\", {\n  get size() {\n    return props.size;\n  },\n  get selectionMode() {\n    return props.selectionMode;\n  },\n  get removable() {\n    return props.removable;\n  },\n  selected,\n  toggle,\n  remove,\n  order,\n  register,\n  unregister,\n  focusAt,\n});\n\nconst hasTags = computed(() => order.length > 0);\n</script>\n\n<template>\n  <div data-slot=\"tag-group\" class=\"flex flex-col items-start gap-1.5\">\n    <span v-if=\"label\" class=\"text-body-medium text-text-primary\">{{ label }}</span>\n\n    <!-- 标签为 0 时也要撑住高度，否则提示文案会让整块跳一下。 -->\n    <div :class=\"cx('flex flex-wrap gap-1.5', !hasTags && 'min-h-7')\">\n      <slot />\n      <span v-if=\"!hasTags && emptyState\" class=\"py-1 text-body-regular text-text-tertiary\">{{ emptyState }}</span>\n    </div>\n\n    <span v-if=\"hint\" class=\"pt-px text-caption-1-medium text-text-secondary\">{{ hint }}</span>\n  </div>\n</template>\n"
+    },
+    {
+      "path": "src/components/tag/types.ts",
+      "type": "registry:ui",
+      "target": "src/components/tag/types.ts",
+      "content": "/**\n * Tag 族的共享类型。\n *\n * 单独成文件是因为 `<script setup>` 里不能做 ES 导出 —— 把接口写在 SFC 里\n * 另一个文件就没法引用它。\n */\n\nexport type TagSize = \"medium\" | \"small\";\nexport type TagSelectionMode = \"none\" | \"single\" | \"multiple\";\n\nexport type TagColor =\n  | \"lime\"\n  | \"rose\"\n  | \"yellow\"\n  | \"cyan\"\n  | \"blue\"\n  | \"purple\"\n  | \"neutral\"\n  | \"gray\"\n  | \"soft\";\n\n/** TagGroup 通过 provide 交给 Tag 的上下文。 */\nexport interface TagGroupContext {\n  readonly size: TagSize;\n  readonly selectionMode: TagSelectionMode;\n  readonly removable: boolean;\n  selected: (id: string) => boolean;\n  toggle: (id: string) => void;\n  remove: (id: string) => void;\n  /** 当前挂载的标签 id，用于方向键与空状态判断。 */\n  order: string[];\n  register: (id: string) => void;\n  unregister: (id: string) => void;\n  focusAt: (id: string, delta: number) => void;\n}\n"
+    }
+  ],
+  "meta": {
+    "dir": "tag",
+    "icon": "QiTagVert",
+    "components": [
+      "Tag",
+      "TagGroup"
+    ],
+    "api": [
+      {
+        "component": "Tag",
+        "file": "src/components/tag/Tag.vue",
+        "props": [
+          {
+            "name": "id",
+            "type": "string",
+            "required": true,
+            "default": null,
+            "description": "选择与删除要靠它识别，必填。"
+          },
+          {
+            "name": "color",
+            "type": "\"lime\" | \"rose\" | \"yellow\" | \"cyan\" | \"blue\" | \"purple\" | \"neutral\" | \"gray\" | \"soft\"",
+            "required": false,
+            "default": "\"neutral\"",
+            "description": ""
+          },
+          {
+            "name": "icon",
+            "type": "string",
+            "required": false,
+            "default": null,
+            "description": "图标名，见 components/icon/icons.json。"
+          },
+          {
+            "name": "disabled",
+            "type": "boolean",
+            "required": false,
+            "default": "false",
+            "description": ""
+          }
+        ],
+        "types": {},
+        "emits": [],
+        "slots": [
+          "default"
+        ],
+        "vModel": false
+      },
+      {
+        "component": "TagGroup",
+        "file": "src/components/tag/TagGroup.vue",
+        "props": [
+          {
+            "name": "modelValue",
+            "type": "string[]",
+            "required": false,
+            "default": "() => []",
+            "description": "已选中的标签 id。"
+          },
+          {
+            "name": "label",
+            "type": "string",
+            "required": false,
+            "default": null,
+            "description": ""
+          },
+          {
+            "name": "hint",
+            "type": "string",
+            "required": false,
+            "default": null,
+            "description": ""
+          },
+          {
+            "name": "emptyState",
+            "type": "string",
+            "required": false,
+            "default": null,
+            "description": "没有标签时显示的文案。"
+          },
+          {
+            "name": "size",
+            "type": "\"medium\" | \"small\"",
+            "required": false,
+            "default": "\"medium\"",
+            "description": ""
+          },
+          {
+            "name": "selectionMode",
+            "type": "\"none\" | \"single\" | \"multiple\"",
+            "required": false,
+            "default": "\"none\"",
+            "description": ""
+          },
+          {
+            "name": "removable",
+            "type": "boolean",
+            "required": false,
+            "default": "false",
+            "description": "每个标签带一个删除按钮。"
+          }
+        ],
+        "types": {},
+        "emits": [
+          {
+            "name": "update:modelValue",
+            "payload": "string[]"
+          },
+          {
+            "name": "remove",
+            "payload": "string"
+          }
+        ],
+        "slots": [
+          "default"
+        ],
+        "vModel": true
+      }
+    ]
+  }
+}

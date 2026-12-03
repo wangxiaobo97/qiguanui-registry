@@ -1,0 +1,103 @@
+{
+  "$schema": "https://shadcn-vue.com/schema/registry-item.json",
+  "name": "carousel",
+  "type": "registry:ui",
+  "title": "轮播",
+  "description": "横向滑动的卡片序列，原生滚动吸附，带箭头与位置圆点。",
+  "dependencies": [],
+  "registryDependencies": [
+    "/r/styles.json",
+    "/r/cx.json",
+    "/r/button.json"
+  ],
+  "files": [
+    {
+      "path": "src/components/carousel/Carousel.vue",
+      "type": "registry:ui",
+      "target": "src/components/carousel/Carousel.vue",
+      "content": "<script setup lang=\"ts\">\nimport { computed, onBeforeUnmount, onMounted, provide, ref } from \"vue\";\nimport IconButton from \"@/components/button/IconButton.vue\";\nimport { cx } from \"@/lib/cx\";\n\n/**\n * Carousel —— 横向滑动的卡片序列。\n *\n * 用原生滚动 + CSS scroll-snap，不套 transform 轨道：触摸滑动、触控板惯性、\n * 键盘滚动全都免费，亚像素定位也比 translate 稳。JS 只回答 DOM 答不了的三件事：\n * 现在停在第几张、两端到了没有。\n *\n * 位置读每张卡的 offsetLeft，不按卡宽算，所以卡宽不等、断点变化、gap 调整都不会算错。\n */\nconst props = withDefaults(\n  defineProps<{\n    /** 给读屏用，说明这组是什么。 */\n    label?: string;\n    showArrows?: boolean;\n    showDots?: boolean;\n    align?: \"start\" | \"center\";\n    gap?: number;\n  }>(),\n  { label: \"轮播\", showArrows: true, showDots: true, align: \"start\", gap: 16 },\n);\n\nconst trackRef = ref<HTMLDivElement | null>(null);\nconst active = ref(0);\nconst atStart = ref(true);\nconst atEnd = ref(false);\nconst count = ref(0);\n\nprovide(\"carousel-count\", count);\n\nconst items = () => Array.from(trackRef.value?.children ?? []) as HTMLElement[];\n\nfunction measure() {\n  const track = trackRef.value;\n  if (!track) return;\n\n  count.value = track.children.length;\n\n  // 1px 余量：retina 上 scrollLeft 是小数，严格相等会让末端箭头一直亮着。\n  const start = track.scrollLeft <= 1;\n  const end = track.scrollLeft >= track.scrollWidth - track.clientWidth - 1;\n  atStart.value = start;\n  atEnd.value = end;\n\n  const all = items();\n  if (all.length === 0) return;\n\n  // 末端几张会共用视口，最后一张永远靠不到左边缘，按「最近」会停在前一张，\n  // 于是最后一个圆点永远不亮、点了像坏了 —— 两端直接钉住。\n  if (end) {\n    active.value = all.length - 1;\n    return;\n  }\n  if (start) {\n    active.value = 0;\n    return;\n  }\n\n  let nearest = 0;\n  let shortest = Number.POSITIVE_INFINITY;\n  all.forEach((item, index) => {\n    const distance = Math.abs(item.offsetLeft - track.scrollLeft);\n    if (distance < shortest) {\n      shortest = distance;\n      nearest = index;\n    }\n  });\n  active.value = nearest;\n}\n\nlet observer: ResizeObserver | undefined;\n\nonMounted(() => {\n  const track = trackRef.value;\n  if (!track) return;\n  // ResizeObserver 观察时会先触发一次，首次测量就靠这个。\n  observer = new ResizeObserver(measure);\n  observer.observe(track);\n  track.addEventListener(\"scroll\", measure, { passive: true });\n  measure();\n});\n\nonBeforeUnmount(() => {\n  observer?.disconnect();\n  trackRef.value?.removeEventListener(\"scroll\", measure);\n});\n\nfunction scrollToIndex(index: number) {\n  const track = trackRef.value;\n  const target = items()[Math.max(0, Math.min(index, count.value - 1))];\n  if (!track || !target) return;\n  const reduce = window.matchMedia(\"(prefers-reduced-motion: reduce)\").matches;\n  track.scrollTo({ left: target.offsetLeft, behavior: reduce ? \"auto\" : \"smooth\" });\n}\n\nconst trackClass = computed(() =>\n  cx(\n    \"relative flex w-full overflow-x-auto overscroll-x-contain outline-none\",\n    \"snap-x snap-mandatory [scrollbar-width:none] [&::-webkit-scrollbar]:hidden\",\n    \"focus-visible:ring-2 focus-visible:ring-border-focus-ring focus-visible:ring-offset-2\",\n    props.align === \"center\" && \"[&>*]:snap-center\",\n  ),\n);\n</script>\n\n<template>\n  <div data-slot=\"carousel\" role=\"group\" aria-roledescription=\"carousel\" :aria-label=\"label\" class=\"flex w-full flex-col gap-4\">\n    <div v-if=\"showArrows && count > 0\" class=\"flex items-center justify-end gap-2\">\n      <IconButton\n        icon=\"QiArrowLeft\"\n        size=\"small\"\n        label=\"上一张\"\n        :disabled=\"atStart\"\n        @click=\"scrollToIndex(active - 1)\"\n      />\n      <IconButton icon=\"QiArrowRight\" size=\"small\" label=\"下一张\" :disabled=\"atEnd\" @click=\"scrollToIndex(active + 1)\" />\n    </div>\n\n    <!-- tabindex 让轨道可聚焦，聚焦后方向键就能滚 —— 浏览器自己的行为。滚动条内联隐藏，组件自包含。 -->\n    <div ref=\"trackRef\" tabindex=\"0\" :class=\"trackClass\" :style=\"{ gap: `${gap}px` }\">\n      <slot />\n    </div>\n\n    <div v-if=\"showDots && count > 1\" class=\"flex items-center justify-center gap-1.5\">\n      <button\n        v-for=\"index in count\"\n        :key=\"index\"\n        type=\"button\"\n        :aria-label=\"`第 ${index} 张`\"\n        :aria-current=\"index - 1 === active\"\n        :class=\"\n          cx(\n            'h-1.5 cursor-pointer rounded-full transition-all duration-200 ease-out',\n            index - 1 === active ? 'w-4 bg-text-primary' : 'w-1.5 bg-background-tertiary-default hover:bg-border-button-active',\n          )\n        \"\n        @click=\"scrollToIndex(index - 1)\"\n      />\n    </div>\n  </div>\n</template>\n"
+    },
+    {
+      "path": "src/components/carousel/CarouselItem.vue",
+      "type": "registry:ui",
+      "target": "src/components/carousel/CarouselItem.vue",
+      "content": "<script setup lang=\"ts\">\nimport { computed, inject, onMounted, ref, type Ref } from \"vue\";\n\n/**\n * CarouselItem —— 轮播里的一张卡。\n *\n * 默认铺满轨道，一屏一张；要让下一张露一角时，用 class 覆盖宽度即可\n * （比如 w-[80%]）。位置与总数由父级 Carousel 提供，这里不用手编号。\n */\ndefineOptions({ inheritAttrs: false });\n\nconst props = withDefaults(defineProps<{ label?: string }>(), { label: \"\" });\n\nconst count = inject<Ref<number>>(\"carousel-count\", ref(0));\nconst el = ref<HTMLElement | null>(null);\nconst index = ref(0);\n\nonMounted(() => {\n  const parent = el.value?.parentElement;\n  if (parent && el.value) index.value = Array.from(parent.children).indexOf(el.value);\n});\n\nconst positionLabel = computed(() => props.label || (count.value ? `第 ${index.value + 1} 张，共 ${count.value} 张` : \"\"));\n</script>\n\n<template>\n  <div\n    ref=\"el\"\n    data-slot=\"carousel-item\"\n    role=\"group\"\n    aria-roledescription=\"slide\"\n    :aria-label=\"positionLabel\"\n    v-bind=\"$attrs\"\n    class=\"w-full shrink-0 snap-start\"\n  >\n    <slot />\n  </div>\n</template>\n"
+    }
+  ],
+  "meta": {
+    "dir": "carousel",
+    "icon": "QiArrowLeftRight",
+    "components": [
+      "Carousel",
+      "CarouselItem"
+    ],
+    "api": [
+      {
+        "component": "Carousel",
+        "file": "src/components/carousel/Carousel.vue",
+        "props": [
+          {
+            "name": "label",
+            "type": "string",
+            "required": false,
+            "default": "\"轮播\"",
+            "description": "给读屏用，说明这组是什么。"
+          },
+          {
+            "name": "showArrows",
+            "type": "boolean",
+            "required": false,
+            "default": "true",
+            "description": ""
+          },
+          {
+            "name": "showDots",
+            "type": "boolean",
+            "required": false,
+            "default": "true",
+            "description": ""
+          },
+          {
+            "name": "align",
+            "type": "\"start\" | \"center\"",
+            "required": false,
+            "default": "\"start\"",
+            "description": ""
+          },
+          {
+            "name": "gap",
+            "type": "number",
+            "required": false,
+            "default": "16",
+            "description": ""
+          }
+        ],
+        "types": {},
+        "emits": [],
+        "slots": [
+          "default"
+        ],
+        "vModel": false
+      },
+      {
+        "component": "CarouselItem",
+        "file": "src/components/carousel/CarouselItem.vue",
+        "props": [
+          {
+            "name": "label",
+            "type": "string",
+            "required": false,
+            "default": "\"\"",
+            "description": ""
+          }
+        ],
+        "types": {},
+        "emits": [],
+        "slots": [
+          "default"
+        ],
+        "vModel": false
+      }
+    ]
+  }
+}

@@ -1,0 +1,79 @@
+{
+  "$schema": "https://shadcn-vue.com/schema/registry-item.json",
+  "name": "tooltip",
+  "type": "registry:ui",
+  "title": "文字提示",
+  "description": "悬停或聚焦时出现的简短说明，不承载交互元素。",
+  "dependencies": [
+    "reka-ui@^2.12.0"
+  ],
+  "registryDependencies": [
+    "/r/styles.json",
+    "/r/cx.json"
+  ],
+  "files": [
+    {
+      "path": "src/components/tooltip/Tooltip.vue",
+      "type": "registry:ui",
+      "target": "src/components/tooltip/Tooltip.vue",
+      "content": "<script setup lang=\"ts\">\nimport { TooltipArrow, TooltipContent, TooltipPortal, TooltipRoot, TooltipTrigger } from \"reka-ui\";\nimport { cx } from \"@/lib/cx\";\n\n/**\n * Tooltip —— 对应 React 版 components/base/tooltip。\n *\n * 浅色表面，和卡片 / 下拉同一族：\n *   surface  bg background/primary/default、1px border/button/default、\n *            radius/lg（8px）、shadow/dropdown、text/primary\n *   sizes    sm → px 10 py 6，Caption 1/Medium（12px）\n *            md → px 12 py 8，Body 1/Medium（14px）\n *   arrow    贴住触发器那一侧的实心小三角。四个方向各画一条路径而不是用 CSS\n *            旋转 —— 旋转 12×7 的图形后视觉占位变成 7×12，但布局盒不变，\n *            会和面板之间留出约 2.5px 的缝。\n *\n *   <Tooltip content=\"导出为 CSV\"><Button>导出</Button></Tooltip>\n */\ntype Size = \"sm\" | \"md\";\n\nwithDefaults(\n  defineProps<{\n    content?: string;\n    size?: Size;\n    /** 显示指向触发器的小三角，默认显示。 */\n    showArrow?: boolean;\n    side?: \"top\" | \"bottom\" | \"left\" | \"right\";\n    disabled?: boolean;\n  }>(),\n  { size: \"sm\", showArrow: true, side: \"top\", disabled: false },\n);\n\nconst sizes: Record<Size, string> = {\n  sm: \"px-2.5 py-1.5 text-caption-1-medium\",\n  md: \"rounded-2lg px-3 py-2 text-body-medium\",\n};\n</script>\n\n<template>\n  <TooltipRoot :delay-duration=\"0\" :disable-closing-trigger=\"false\">\n    <TooltipTrigger as-child :disabled=\"disabled\">\n      <!--\n        默认插槽也当触发器：绝大多数用法是「包一个按钮」，要求写 <template #trigger>\n        只会让人漏掉 —— 漏掉时页面上什么都不显示，而且不报错。具名槽留给需要\n        精确控制挂载元素的场景。\n      -->\n      <slot name=\"trigger\"><slot /></slot>\n    </TooltipTrigger>\n\n    <TooltipPortal>\n      <TooltipContent\n        data-slot=\"tooltip\"\n        :side=\"side\"\n        :side-offset=\"10\"\n        :class=\"\n          cx(\n            'qg-tooltip pointer-events-none z-50 max-w-[240px] select-none rounded-lg border border-border-button-default bg-background-primary-default text-text-primary shadow-dropdown',\n            sizes[size],\n          )\n        \"\n      >\n        <span v-if=\"showArrow\" aria-hidden class=\"qg-tooltip-arrow\">\n          <svg\n            v-for=\"dir in ['top', 'bottom', 'left', 'right']\"\n            :key=\"dir\"\n            :class=\"`qg-tooltip-arrow--${dir}`\"\n            :width=\"dir === 'left' || dir === 'right' ? 7 : 12\"\n            :height=\"dir === 'left' || dir === 'right' ? 12 : 7\"\n            :viewBox=\"dir === 'left' || dir === 'right' ? '0 0 7 12' : '0 0 12 7'\"\n            class=\"block overflow-visible fill-background-primary-default stroke-border-button-default\"\n          >\n            <path\n              :d=\"\n                dir === 'top'\n                  ? 'M0 0 L6 6 L12 0'\n                  : dir === 'bottom'\n                    ? 'M0 7 L6 1 L12 7'\n                    : dir === 'left'\n                      ? 'M0 0 L6 6 L0 12'\n                      : 'M7 0 L1 6 L7 12'\n              \"\n            />\n          </svg>\n        </span>\n\n        <slot>{{ content }}</slot>\n      </TooltipContent>\n    </TooltipPortal>\n  </TooltipRoot>\n</template>\n\n<style scoped>\n/* 进场：淡入 + 从 95% 放大 + 2px 模糊。退出 Reka 立刻卸载，所以只做进场。 */\n.qg-tooltip[data-state=\"delayed-open\"],\n.qg-tooltip[data-state=\"instant-open\"] {\n  animation: qg-tooltip-in 200ms ease-out;\n}\n\n@keyframes qg-tooltip-in {\n  from {\n    opacity: 0;\n    scale: 0.9;\n    filter: blur(4px);\n  }\n}\n\n/* 小三角：外层跟着 data-side 摆位置，只显示对应方向的那一个。 */\n.qg-tooltip-arrow {\n  position: absolute;\n  display: block;\n}\n\n.qg-tooltip-arrow > svg {\n  display: none;\n}\n\n.qg-tooltip[data-side=\"top\"] .qg-tooltip-arrow {\n  bottom: -6px;\n  left: 50%;\n  translate: -50% 0;\n}\n\n.qg-tooltip[data-side=\"top\"] .qg-tooltip-arrow--top {\n  display: block;\n}\n\n.qg-tooltip[data-side=\"bottom\"] .qg-tooltip-arrow {\n  top: -6px;\n  left: 50%;\n  translate: -50% 0;\n}\n\n.qg-tooltip[data-side=\"bottom\"] .qg-tooltip-arrow--bottom {\n  display: block;\n}\n\n.qg-tooltip[data-side=\"left\"] .qg-tooltip-arrow {\n  right: -6px;\n  top: 50%;\n  translate: 0 -50%;\n}\n\n.qg-tooltip[data-side=\"left\"] .qg-tooltip-arrow--left {\n  display: block;\n}\n\n.qg-tooltip[data-side=\"right\"] .qg-tooltip-arrow {\n  left: -6px;\n  top: 50%;\n  translate: 0 -50%;\n}\n\n.qg-tooltip[data-side=\"right\"] .qg-tooltip-arrow--right {\n  display: block;\n}\n</style>\n"
+    }
+  ],
+  "meta": {
+    "dir": "tooltip",
+    "icon": "QiInformation",
+    "components": [
+      "Tooltip"
+    ],
+    "api": [
+      {
+        "component": "Tooltip",
+        "file": "src/components/tooltip/Tooltip.vue",
+        "props": [
+          {
+            "name": "content",
+            "type": "string",
+            "required": false,
+            "default": null,
+            "description": ""
+          },
+          {
+            "name": "size",
+            "type": "\"sm\" | \"md\"",
+            "required": false,
+            "default": "\"sm\"",
+            "description": ""
+          },
+          {
+            "name": "showArrow",
+            "type": "boolean",
+            "required": false,
+            "default": "true",
+            "description": "显示指向触发器的小三角，默认显示。"
+          },
+          {
+            "name": "side",
+            "type": "\"top\" | \"bottom\" | \"left\" | \"right\"",
+            "required": false,
+            "default": "\"top\"",
+            "description": ""
+          },
+          {
+            "name": "disabled",
+            "type": "boolean",
+            "required": false,
+            "default": "false",
+            "description": ""
+          }
+        ],
+        "types": {},
+        "emits": [],
+        "slots": [
+          "trigger",
+          "default"
+        ],
+        "vModel": false
+      }
+    ]
+  }
+}

@@ -1,0 +1,181 @@
+{
+  "$schema": "https://shadcn-vue.com/schema/registry-item.json",
+  "name": "button",
+  "type": "registry:ui",
+  "title": "按钮",
+  "description": "三种尺寸的主要、次要、幽灵与危险变体，支持前后图标槽、仅图标方形模式，以及原生的悬停、按下与禁用状态。",
+  "dependencies": [],
+  "registryDependencies": [
+    "/r/styles.json",
+    "/r/cx.json",
+    "/r/qingicon.json"
+  ],
+  "files": [
+    {
+      "path": "src/components/button/Button.vue",
+      "type": "registry:ui",
+      "target": "src/components/button/Button.vue",
+      "content": "<script setup lang=\"ts\">\nimport { computed } from \"vue\";\nimport { cx } from \"@/lib/cx\";\nimport QiIcon from \"@/components/icon/QiIcon.vue\";\n\n/**\n * Figma: Qiguan UI → Buttons (node 3656:13819)。\n *\n * 尺寸与 React 版逐项一致（注释里的数值来自 Figma）：\n *                       Medium            Small                  Xs\n *   container          h=36 p=8 r=10     h=32 px=8 py=6 r=8     h=24 px=8 r=4\n *   icon               20×20             18×18                  14×14\n *   text               body-medium       body-medium            caption-1-semibold\n *\n * primary / danger 用渐变 + 悬停叠层，走 @utility bg-button-primary /\n * bg-button-danger，和 React 版同一份 CSS。\n */\ntype Variant = \"primary\" | \"secondary\" | \"ghost\" | \"danger\";\ntype Size = \"medium\" | \"small\" | \"xs\";\n\nconst props = withDefaults(\n  defineProps<{\n    variant?: Variant;\n    size?: Size;\n    iconOnly?: boolean;\n    /** 图标名，见 components/icon/icons.json。 */\n    leadingIcon?: string;\n    trailingIcon?: string;\n    disabled?: boolean;\n    type?: \"button\" | \"submit\" | \"reset\";\n  }>(),\n  { variant: \"primary\", size: \"medium\", iconOnly: false, disabled: false, type: \"button\" },\n);\n\n/** 允许父组件补充类名（比如 w-full）。 */\ndefineOptions({ inheritAttrs: false });\n\nconst base =\n  \"inline-flex items-center justify-center gap-0.5 whitespace-nowrap overflow-hidden font-sans select-none cursor-pointer button-press-motion outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-border-focus-ring disabled:cursor-not-allowed\";\n\nconst sizeClass: Record<Size, string> = {\n  medium: \"h-9 rounded-2lg p-2 text-body-medium\",\n  small: \"h-8 rounded-lg px-2 py-1.5 text-body-medium\",\n  xs: \"h-6 rounded-sm px-2 text-caption-1-semibold\",\n};\n\n/** icon-only 时 Medium 靠内容撑出 36×36；Small / Xs 要硬定尺寸。 */\nconst iconOnlySize: Record<Size, string> = {\n  medium: \"\",\n  small: \"size-8 p-0\",\n  xs: \"size-6 p-0\",\n};\n\nconst iconSize: Record<Size, string> = {\n  medium: \"size-5 shrink-0\",\n  small: \"size-[18px] shrink-0\",\n  xs: \"size-3.5 shrink-0\",\n};\n\nconst labelPad: Record<Size, string> = {\n  medium: \"inline-flex items-center justify-center px-1 shrink-0\",\n  small: \"inline-flex items-center justify-center px-0.5 shrink-0\",\n  xs: \"inline-flex items-center justify-center px-0.5 shrink-0\",\n};\n\nconst variantClass: Record<Variant, string> = {\n  primary: \"bg-button-primary text-text-white shadow-xs\",\n  danger: \"bg-button-danger text-text-white shadow-xs\",\n  secondary:\n    \"bg-background-primary-default text-text-primary border border-border-button-default shadow-xs hover:bg-background-primary-hover hover:border-border-button-hover active:bg-background-primary-active active:border-border-button-active disabled:bg-background-primary-disabled disabled:border-border-button-default disabled:text-text-tertiary disabled:shadow-none\",\n  ghost:\n    \"bg-button-ghost-background text-button-ghost-foreground hover:bg-button-ghost-hover active:bg-button-ghost-active disabled:bg-button-ghost-disabled disabled:text-button-ghost-disabled-foreground disabled:shadow-none\",\n};\n\nconst classes = computed(() =>\n  cx(base, sizeClass[props.size], variantClass[props.variant], props.iconOnly && iconOnlySize[props.size]),\n);\n</script>\n\n<template>\n  <button\n    v-bind=\"$attrs\"\n    :type=\"type\"\n    :disabled=\"disabled\"\n    :class=\"classes\"\n    data-slot=\"button\"\n  >\n    <QiIcon v-if=\"leadingIcon\" :name=\"leadingIcon\" :cls=\"iconSize[size]\" />\n    <span v-if=\"!iconOnly\" :class=\"labelPad[size]\">\n      <slot />\n    </span>\n    <QiIcon v-if=\"!iconOnly && trailingIcon\" :name=\"trailingIcon\" :cls=\"iconSize[size]\" />\n  </button>\n</template>\n"
+    },
+    {
+      "path": "src/components/button/CloseButton.vue",
+      "type": "registry:ui",
+      "target": "src/components/button/CloseButton.vue",
+      "content": "<script setup lang=\"ts\">\nimport { computed } from \"vue\";\nimport { cx } from \"@/lib/cx\";\n\n/**\n * CloseButton —— 对应 React 版 components/base/buttons/close-button。\n *\n * 圆形的关闭按钮（公告、Toast、弹窗、抽屉右上角）。每个尺寸各画一条自己的\n * X，而不是共用一条缩放的路径 —— 缩放会把线宽一起放，2px 在 32px 上会变成\n * 约 3.2px。\n *\n *   2xs 16 容器 / 6.8 图形 / 1.6 线宽（紧凑浮层）\n *   xs  20 容器 / 10.8 图形 / 2\n *   sm  24 容器 / 12.6 图形 / 2\n *   md  32 容器 / 16.2 图形 / 2.5（弹窗标题栏，稍粗才压得住）\n */\ntype Size = \"2xs\" | \"xs\" | \"sm\" | \"md\";\n\nconst props = withDefaults(defineProps<{ size?: Size; label?: string; disabled?: boolean }>(), {\n  size: \"xs\",\n  label: \"关闭\",\n  disabled: false,\n});\n\nconst glyph: Record<Size, number> = { \"2xs\": 6.8, xs: 10.8, sm: 12.6, md: 16.2 };\nconst stroke: Record<Size, number> = { \"2xs\": 1.6, xs: 2, sm: 2, md: 2.5 };\nconst inset: Record<Size, number> = { \"2xs\": 0.57, xs: 2, sm: 2, md: 2 };\nconst container: Record<Size, string> = {\n  \"2xs\": \"size-4\",\n  xs: \"size-5\",\n  sm: \"size-6\",\n  md: \"size-8\",\n};\n\nconst classList = computed(() =>\n  cx(\n    \"qg-close inline-flex shrink-0 cursor-pointer items-center justify-center rounded-full\",\n    \"bg-background-tertiary-default text-foreground-icon-secondary\",\n    \"select-none transition-colors duration-150 ease hover:text-text-primary\",\n    \"outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-border-focus-ring\",\n    \"disabled:cursor-not-allowed disabled:opacity-50\",\n    container[props.size],\n  ),\n);\n</script>\n\n<template>\n  <button\n    data-slot=\"close-button\"\n    type=\"button\"\n    :aria-label=\"label\"\n    :disabled=\"disabled\"\n    :class=\"classList\"\n  >\n    <svg :width=\"glyph[size]\" :height=\"glyph[size]\" :viewBox=\"`0 0 ${glyph[size]} ${glyph[size]}`\" fill=\"none\" aria-hidden>\n      <path\n        :d=\"`M${inset[size]} ${inset[size]}L${glyph[size] - inset[size]} ${glyph[size] - inset[size]}`\"\n        stroke=\"currentColor\"\n        :stroke-width=\"stroke[size]\"\n        stroke-linecap=\"round\"\n      />\n      <path\n        :d=\"`M${glyph[size] - inset[size]} ${inset[size]}L${inset[size]} ${glyph[size] - inset[size]}`\"\n        stroke=\"currentColor\"\n        :stroke-width=\"stroke[size]\"\n        stroke-linecap=\"round\"\n      />\n    </svg>\n  </button>\n</template>\n"
+    },
+    {
+      "path": "src/components/button/IconButton.vue",
+      "type": "registry:ui",
+      "target": "src/components/button/IconButton.vue",
+      "content": "<script setup lang=\"ts\">\nimport { computed } from \"vue\";\nimport { cx } from \"@/lib/cx\";\nimport QiIcon from \"@/components/icon/QiIcon.vue\";\n\n/**\n * Figma: Qiguan UI → dashboard 1 icon-only buttons\n * （通知按钮 3731:3035，表格行操作 3731:3284/3287/3290）。\n *\n * 方形纯图标按钮。与 Button 的 small 不同：两种尺寸都保持 radius/2lg（10px）。\n *\n *            容器      padding   图标\n *   medium   36×36     8         20×20\n *   small    32×32     8         16×16\n *\n * 设计里只有 secondary 一种（白底、border/button/default、shadow/xs）。\n */\ntype Size = \"medium\" | \"small\";\n\nconst props = withDefaults(\n  defineProps<{\n    /** 图标名，见 components/icon/icons.json。 */\n    icon: string;\n    size?: Size;\n    /** 无障碍名称，纯图标按钮必填。 */\n    label: string;\n    disabled?: boolean;\n    type?: \"button\" | \"submit\" | \"reset\";\n  }>(),\n  { size: \"medium\", disabled: false, type: \"button\" },\n);\n\ndefineOptions({ inheritAttrs: false });\n\nconst sizeClass: Record<Size, string> = {\n  medium: \"size-9\",\n  small: \"size-8\",\n};\n\nconst iconSize: Record<Size, string> = {\n  medium: \"size-5 shrink-0\",\n  small: \"size-4 shrink-0\",\n};\n\nconst classes = computed(() =>\n  cx(\n    \"relative inline-flex shrink-0 items-center justify-center overflow-visible rounded-2lg\",\n    \"bg-background-primary-default text-foreground-icon-primary\",\n    \"border border-border-button-default shadow-xs\",\n    \"select-none cursor-pointer\",\n    \"transition-[background-color,border-color,box-shadow,color] duration-150 ease\",\n    \"outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-border-focus-ring\",\n    \"hover:bg-background-primary-hover hover:border-border-button-hover\",\n    \"active:bg-background-primary-active active:border-border-button-active\",\n    \"disabled:cursor-not-allowed disabled:bg-background-primary-disabled disabled:border-border-button-default disabled:opacity-60 disabled:shadow-none\",\n    sizeClass[props.size],\n  ),\n);\n</script>\n\n<template>\n  <button\n    v-bind=\"$attrs\"\n    :type=\"type\"\n    :disabled=\"disabled\"\n    :aria-label=\"label\"\n    :class=\"classes\"\n    data-slot=\"icon-button\"\n  >\n    <QiIcon :name=\"icon\" :cls=\"iconSize[size]\" />\n  </button>\n</template>\n"
+    }
+  ],
+  "meta": {
+    "dir": "button",
+    "icon": "QiPlus",
+    "components": [
+      "Button",
+      "CloseButton",
+      "IconButton"
+    ],
+    "api": [
+      {
+        "component": "Button",
+        "file": "src/components/button/Button.vue",
+        "props": [
+          {
+            "name": "variant",
+            "type": "\"primary\" | \"secondary\" | \"ghost\" | \"danger\"",
+            "required": false,
+            "default": "\"primary\"",
+            "description": ""
+          },
+          {
+            "name": "size",
+            "type": "\"medium\" | \"small\" | \"xs\"",
+            "required": false,
+            "default": "\"medium\"",
+            "description": ""
+          },
+          {
+            "name": "iconOnly",
+            "type": "boolean",
+            "required": false,
+            "default": "false",
+            "description": ""
+          },
+          {
+            "name": "leadingIcon",
+            "type": "string",
+            "required": false,
+            "default": null,
+            "description": "图标名，见 components/icon/icons.json。"
+          },
+          {
+            "name": "trailingIcon",
+            "type": "string",
+            "required": false,
+            "default": null,
+            "description": ""
+          },
+          {
+            "name": "disabled",
+            "type": "boolean",
+            "required": false,
+            "default": "false",
+            "description": ""
+          },
+          {
+            "name": "type",
+            "type": "\"button\" | \"submit\" | \"reset\"",
+            "required": false,
+            "default": "\"button\"",
+            "description": ""
+          }
+        ],
+        "types": {},
+        "emits": [],
+        "slots": [
+          "default"
+        ],
+        "vModel": false
+      },
+      {
+        "component": "CloseButton",
+        "file": "src/components/button/CloseButton.vue",
+        "props": [
+          {
+            "name": "size",
+            "type": "\"2xs\" | \"xs\" | \"sm\" | \"md\"",
+            "required": false,
+            "default": "\"xs\"",
+            "description": ""
+          },
+          {
+            "name": "label",
+            "type": "string",
+            "required": false,
+            "default": "\"关闭\"",
+            "description": ""
+          },
+          {
+            "name": "disabled",
+            "type": "boolean",
+            "required": false,
+            "default": "false",
+            "description": ""
+          }
+        ],
+        "types": {},
+        "emits": [],
+        "slots": [],
+        "vModel": false
+      },
+      {
+        "component": "IconButton",
+        "file": "src/components/button/IconButton.vue",
+        "props": [
+          {
+            "name": "icon",
+            "type": "string",
+            "required": true,
+            "default": null,
+            "description": "图标名，见 components/icon/icons.json。"
+          },
+          {
+            "name": "size",
+            "type": "\"medium\" | \"small\"",
+            "required": false,
+            "default": "\"medium\"",
+            "description": ""
+          },
+          {
+            "name": "label",
+            "type": "string",
+            "required": true,
+            "default": null,
+            "description": "无障碍名称，纯图标按钮必填。"
+          },
+          {
+            "name": "disabled",
+            "type": "boolean",
+            "required": false,
+            "default": "false",
+            "description": ""
+          },
+          {
+            "name": "type",
+            "type": "\"button\" | \"submit\" | \"reset\"",
+            "required": false,
+            "default": "\"button\"",
+            "description": ""
+          }
+        ],
+        "types": {},
+        "emits": [],
+        "slots": [],
+        "vModel": false
+      }
+    ]
+  }
+}

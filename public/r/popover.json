@@ -1,0 +1,106 @@
+{
+  "$schema": "https://shadcn-vue.com/schema/registry-item.json",
+  "name": "popover",
+  "type": "registry:ui",
+  "title": "气泡层",
+  "description": "锚定在触发元素旁的浮层容器，是下拉、菜单与提示的底座。",
+  "dependencies": [
+    "reka-ui@^2.12.0"
+  ],
+  "registryDependencies": [
+    "/r/styles.json",
+    "/r/cx.json"
+  ],
+  "files": [
+    {
+      "path": "src/components/popover/Popover.vue",
+      "type": "registry:ui",
+      "target": "src/components/popover/Popover.vue",
+      "content": "<script setup lang=\"ts\">\nimport { computed } from \"vue\";\nimport { PopoverContent, PopoverPortal, PopoverRoot, PopoverTrigger } from \"reka-ui\";\nimport { cx } from \"@/lib/cx\";\n\n/**\n * Popover —— 对应 React 版 components/base/popover。\n *\n * 挂在触发器旁的自由内容块：分享链接、一小段表单、说明文字。定位与翻转由\n * Reka 负责，Esc 关闭、关闭后焦点回到触发器。\n *\n * 表面：radius 20、p-1.5、1px border/button/default、bg/primary、\n * shadow/dropdown；内层内容区再留 p-2.5、gap-3。\n *\n *   <Popover title=\"分享看板\" description=\"拿到链接的人可以只读查看\">\n *     <template #trigger><Button variant=\"secondary\">分享</Button></template>\n *     ……内容……\n *     <template #footer><Button size=\"small\">复制链接</Button></template>\n *   </Popover>\n */\nconst props = withDefaults(\n  defineProps<{\n    open?: boolean;\n    title?: string;\n    description?: string;\n    /** 表面宽度类，默认 w-80。 */\n    width?: string;\n    showArrow?: boolean;\n    side?: \"top\" | \"bottom\" | \"left\" | \"right\";\n    align?: \"start\" | \"center\" | \"end\";\n    /**\n     * 点外部是否关闭。默认关 —— 但「点确定才关」这类表单浮层要传 false，\n     * 否则用户点一下输入框外面填的内容就丢了。\n     */\n    closeOnOutside?: boolean;\n  }>(),\n  { open: false, width: \"w-80\", showArrow: false, side: \"bottom\", align: \"center\", closeOnOutside: true },\n);\n\nconst emit = defineEmits<{ \"update:open\": [boolean] }>();\n\nconst isOpen = computed({\n  get: () => props.open,\n  set: (v: boolean) => emit(\"update:open\", v),\n});\n</script>\n\n<template>\n  <PopoverRoot v-model:open=\"isOpen\">\n    <PopoverTrigger as-child>\n      <slot name=\"trigger\" />\n    </PopoverTrigger>\n\n    <PopoverPortal>\n      <PopoverContent\n        data-slot=\"popover\"\n        :side=\"side\"\n        :align=\"align\"\n        :side-offset=\"showArrow ? 10 : 8\"\n        @interact-outside=\"(event: Event) => { if (!closeOnOutside) event.preventDefault(); }\"\n        :class=\"\n          cx(\n            'qg-popover z-[110] max-w-[calc(100vw-32px)]',\n            'rounded-[20px] border border-border-button-default bg-background-primary-default p-1.5 shadow-dropdown outline-none',\n            width,\n          )\n        \"\n      >\n        <span v-if=\"showArrow\" aria-hidden class=\"qg-popover-arrow\">\n          <svg\n            v-for=\"dir in ['top', 'bottom', 'left', 'right']\"\n            :key=\"dir\"\n            :class=\"`qg-popover-arrow--${dir}`\"\n            :width=\"dir === 'left' || dir === 'right' ? 7 : 12\"\n            :height=\"dir === 'left' || dir === 'right' ? 12 : 7\"\n            :viewBox=\"dir === 'left' || dir === 'right' ? '0 0 7 12' : '0 0 12 7'\"\n            class=\"block overflow-visible fill-background-primary-default stroke-border-button-default\"\n          >\n            <path\n              :d=\"\n                dir === 'top'\n                  ? 'M0 0 L6 6 L12 0'\n                  : dir === 'bottom'\n                    ? 'M0 7 L6 1 L12 7'\n                    : dir === 'left'\n                      ? 'M0 0 L6 6 L0 12'\n                      : 'M7 0 L1 6 L7 12'\n              \"\n            />\n          </svg>\n        </span>\n\n        <div class=\"flex flex-col gap-3 p-2.5\">\n          <div v-if=\"title || description\" class=\"flex flex-col gap-0.5\">\n            <span class=\"text-body-medium text-text-primary\">{{ title }}</span>\n            <p v-if=\"description\" class=\"text-body-2-regular text-text-secondary\">{{ description }}</p>\n          </div>\n\n          <slot />\n\n          <div v-if=\"$slots.footer\" class=\"flex items-center justify-end gap-2\">\n            <slot name=\"footer\" />\n          </div>\n        </div>\n      </PopoverContent>\n    </PopoverPortal>\n  </PopoverRoot>\n</template>\n\n<style scoped>\n.qg-popover[data-state=\"open\"] {\n  animation: qg-popover-in 150ms ease-out;\n}\n\n@keyframes qg-popover-in {\n  from {\n    opacity: 0;\n    scale: 0.95;\n    filter: blur(2px);\n  }\n}\n\n.qg-popover-arrow {\n  position: absolute;\n  display: block;\n}\n\n.qg-popover-arrow > svg {\n  display: none;\n}\n\n.qg-popover[data-side=\"top\"] .qg-popover-arrow {\n  bottom: -6px;\n  left: 50%;\n  translate: -50% 0;\n}\n\n.qg-popover[data-side=\"top\"] .qg-popover-arrow--top {\n  display: block;\n}\n\n.qg-popover[data-side=\"bottom\"] .qg-popover-arrow {\n  top: -6px;\n  left: 50%;\n  translate: -50% 0;\n}\n\n.qg-popover[data-side=\"bottom\"] .qg-popover-arrow--bottom {\n  display: block;\n}\n\n.qg-popover[data-side=\"left\"] .qg-popover-arrow {\n  right: -6px;\n  top: 50%;\n  translate: 0 -50%;\n}\n\n.qg-popover[data-side=\"left\"] .qg-popover-arrow--left {\n  display: block;\n}\n\n.qg-popover[data-side=\"right\"] .qg-popover-arrow {\n  left: -6px;\n  top: 50%;\n  translate: 0 -50%;\n}\n\n.qg-popover[data-side=\"right\"] .qg-popover-arrow--right {\n  display: block;\n}\n</style>\n"
+    }
+  ],
+  "meta": {
+    "dir": "popover",
+    "icon": "QiInformation",
+    "components": [
+      "Popover"
+    ],
+    "api": [
+      {
+        "component": "Popover",
+        "file": "src/components/popover/Popover.vue",
+        "props": [
+          {
+            "name": "open",
+            "type": "boolean",
+            "required": false,
+            "default": "false",
+            "description": ""
+          },
+          {
+            "name": "title",
+            "type": "string",
+            "required": false,
+            "default": null,
+            "description": ""
+          },
+          {
+            "name": "description",
+            "type": "string",
+            "required": false,
+            "default": null,
+            "description": ""
+          },
+          {
+            "name": "width",
+            "type": "string",
+            "required": false,
+            "default": "\"w-80\"",
+            "description": "表面宽度类，默认 w-80。"
+          },
+          {
+            "name": "showArrow",
+            "type": "boolean",
+            "required": false,
+            "default": "false",
+            "description": ""
+          },
+          {
+            "name": "side",
+            "type": "\"top\" | \"bottom\" | \"left\" | \"right\"",
+            "required": false,
+            "default": "\"bottom\"",
+            "description": ""
+          },
+          {
+            "name": "align",
+            "type": "\"start\" | \"center\" | \"end\"",
+            "required": false,
+            "default": "\"center\"",
+            "description": ""
+          },
+          {
+            "name": "closeOnOutside",
+            "type": "boolean",
+            "required": false,
+            "default": "true",
+            "description": "点外部是否关闭。默认关 —— 但「点确定才关」这类表单浮层要传 false， 否则用户点一下输入框外面填的内容就丢了。"
+          }
+        ],
+        "types": {},
+        "emits": [
+          {
+            "name": "update:open",
+            "payload": "boolean"
+          }
+        ],
+        "slots": [
+          "trigger",
+          "default",
+          "footer"
+        ],
+        "vModel": false
+      }
+    ]
+  }
+}

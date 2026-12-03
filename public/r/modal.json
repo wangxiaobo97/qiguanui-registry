@@ -1,0 +1,71 @@
+{
+  "$schema": "https://shadcn-vue.com/schema/registry-item.json",
+  "name": "modal",
+  "type": "registry:ui",
+  "title": "模态框",
+  "description": "居中弹窗，含标题、描述与操作区，支持尺寸档位与关闭方式控制。",
+  "dependencies": [
+    "reka-ui@^2.12.0"
+  ],
+  "registryDependencies": [
+    "/r/styles.json",
+    "/r/cx.json"
+  ],
+  "files": [
+    {
+      "path": "src/components/modal/Modal.vue",
+      "type": "registry:ui",
+      "target": "src/components/modal/Modal.vue",
+      "content": "<script setup lang=\"ts\">\nimport { computed } from \"vue\";\nimport {\n  DialogClose,\n  DialogContent,\n  DialogOverlay,\n  DialogPortal,\n  DialogRoot,\n  DialogTitle,\n} from \"reka-ui\";\n\n/**\n * Modal —— 对应 React 版 components/base/modal（react-aria Dialog）。\n *\n * 表面：rounded-3xl、1px separator 边框、bg-background-full、shadow-xs。\n * overflow-clip 不是 hidden —— hidden 的盒子仍可被程序化滚动，聚焦一个被\n * 裁掉的字段会把整个面板滚走（React 版踩过）。\n *\n * 尺寸与 React 一致：sm 400 / md 480 / lg 640 / xl 800。\n */\nconst props = withDefaults(\n  defineProps<{\n    open?: boolean;\n    title?: string;\n    size?: \"sm\" | \"md\" | \"lg\" | \"xl\";\n  }>(),\n  { open: false, size: \"md\" },\n);\n\nconst emit = defineEmits<{ \"update:open\": [boolean] }>();\n\nconst isOpen = computed({\n  get: () => props.open,\n  set: (v: boolean) => emit(\"update:open\", v),\n});\n\nconst sizeClass = {\n  sm: \"max-w-[400px]\",\n  md: \"max-w-[480px]\",\n  lg: \"max-w-[640px]\",\n  xl: \"max-w-[800px]\",\n};\n</script>\n\n<template>\n  <DialogRoot v-model:open=\"isOpen\">\n    <DialogPortal>\n      <DialogOverlay\n        class=\"fixed inset-0 z-[100] bg-black/70 transition-opacity duration-300 ease-out data-[state=closed]:opacity-0\"\n      />\n      <DialogContent\n        :class=\"[\n          'fixed left-1/2 top-1/2 z-[101] flex max-h-[85vh] w-[calc(100vw-32px)] -translate-x-1/2 -translate-y-1/2 flex-col overflow-clip rounded-3xl border border-separator-border bg-background-full py-6 shadow-xs outline-none',\n          'transition-[opacity,transform] duration-300 ease-out data-[state=closed]:opacity-0',\n          sizeClass[size],\n        ]\"\n      >\n        <div class=\"flex items-start justify-between gap-4 px-6\">\n          <DialogTitle class=\"text-title-3-semibold text-text-primary\">\n            <slot name=\"title\">{{ title }}</slot>\n          </DialogTitle>\n          <DialogClose\n            class=\"cursor-pointer rounded-sm p-1 text-foreground-icon-secondary outline-none transition-colors hover:bg-background-secondary-hover focus-visible:ring-2 focus-visible:ring-border-focus-ring\"\n            aria-label=\"关闭\"\n          >\n            <svg viewBox=\"0 0 16 16\" fill=\"none\" class=\"size-4\" aria-hidden=\"true\">\n              <path d=\"M4 4L12 12M12 4L4 12\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" />\n            </svg>\n          </DialogClose>\n        </div>\n\n        <div class=\"min-h-0 flex-1 overflow-y-auto px-6 pt-4\">\n          <slot />\n        </div>\n\n        <div class=\"flex items-center justify-end gap-2 px-6 pt-6\">\n          <slot name=\"footer\" />\n        </div>\n      </DialogContent>\n    </DialogPortal>\n  </DialogRoot>\n</template>\n"
+    }
+  ],
+  "meta": {
+    "dir": "modal",
+    "icon": "QiChevronRight",
+    "components": [
+      "Modal"
+    ],
+    "api": [
+      {
+        "component": "Modal",
+        "file": "src/components/modal/Modal.vue",
+        "props": [
+          {
+            "name": "open",
+            "type": "boolean",
+            "required": false,
+            "default": "false",
+            "description": ""
+          },
+          {
+            "name": "title",
+            "type": "string",
+            "required": false,
+            "default": null,
+            "description": ""
+          },
+          {
+            "name": "size",
+            "type": "\"sm\" | \"md\" | \"lg\" | \"xl\"",
+            "required": false,
+            "default": "\"md\"",
+            "description": ""
+          }
+        ],
+        "types": {},
+        "emits": [
+          {
+            "name": "update:open",
+            "payload": "boolean"
+          }
+        ],
+        "slots": [
+          "title",
+          "default",
+          "footer"
+        ],
+        "vModel": false
+      }
+    ]
+  }
+}

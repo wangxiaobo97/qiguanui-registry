@@ -1,0 +1,70 @@
+{
+  "$schema": "https://shadcn-vue.com/schema/registry-item.json",
+  "name": "pagination",
+  "type": "registry:ui",
+  "title": "分页",
+  "description": "页码、上一页与下一页，窄容器自动切紧凑版。",
+  "dependencies": [],
+  "registryDependencies": [
+    "/r/styles.json",
+    "/r/cx.json",
+    "/r/button.json"
+  ],
+  "files": [
+    {
+      "path": "src/components/pagination/Pagination.vue",
+      "type": "registry:ui",
+      "target": "src/components/pagination/Pagination.vue",
+      "content": "<script setup lang=\"ts\">\nimport { computed, onBeforeUnmount, onMounted, ref } from \"vue\";\nimport { cx } from \"@/lib/cx\";\nimport Button from \"@/components/button/Button.vue\";\n\n/**\n * Pagination —— 对应 React 版 components/base/pagination。\n *\n * 上一页 / 下一页用 secondary small 按钮，页码是 32×32 的方格：当前页借\n * secondary 按钮的表面（白底 + 描边 + shadow/xs），其余是幽灵格、悬停浮灰。\n * 溢出折叠成首尾的省略号，围绕当前页开一个兄弟窗口。\n *\n * 窄于 420px 时切成紧凑版：按钮只剩图标、兄弟数归零。这样整行不会撑破容器\n * 把文字裁掉一半 —— React 版也是这么判的。\n *\n *   <Pagination v-model:page=\"page\" :total-pages=\"12\" />\n */\nconst props = withDefaults(\n  defineProps<{\n    page: number;\n    totalPages: number;\n    /** 当前页两侧各显示几个页码。默认 1。 */\n    siblingCount?: number;\n  }>(),\n  { siblingCount: 1 },\n);\n\nconst emit = defineEmits<{ \"update:page\": [number]; change: [number] }>();\n\nconst nav = ref<HTMLElement | null>(null);\nconst compact = ref(false);\nlet observer: ResizeObserver | null = null;\n\n/** 低于这个宽度，带文字的「上一页 / 下一页」就开始裁字了。 */\nconst COMPACT_WIDTH = 420;\n\nonMounted(() => {\n  if (!nav.value) return;\n  observer = new ResizeObserver(([entry]) => {\n    compact.value = entry.contentRect.width < COMPACT_WIDTH;\n  });\n  observer.observe(nav.value);\n});\n\nonBeforeUnmount(() => observer?.disconnect());\n\nconst DOTS = \"dots\" as const;\n\nfunction range(start: number, end: number): number[] {\n  return Array.from({ length: end - start + 1 }, (_, i) => start + i);\n}\n\nfunction paginationRange(current: number, total: number, sibling: number): (number | typeof DOTS)[] {\n  // 首页 + 尾页 + 当前 + 两侧兄弟 + 两个省略号\n  const totalPageNumbers = sibling * 2 + 5;\n  if (totalPageNumbers >= total) return range(1, total);\n\n  const leftSibling = Math.max(current - sibling, 1);\n  const rightSibling = Math.min(current + sibling, total);\n  const showLeftDots = leftSibling > 2;\n  const showRightDots = rightSibling < total - 2;\n\n  if (!showLeftDots && showRightDots) return [...range(1, 3 + 2 * sibling), DOTS, total];\n  if (showLeftDots && !showRightDots) return [1, DOTS, ...range(total - (2 + 2 * sibling), total)];\n  return [1, DOTS, ...range(leftSibling, rightSibling), DOTS, total];\n}\n\nconst pages = computed(() => paginationRange(props.page, props.totalPages, compact.value ? 0 : props.siblingCount));\n\nfunction go(next: number) {\n  if (next < 1 || next > props.totalPages || next === props.page) return;\n  emit(\"update:page\", next);\n  emit(\"change\", next);\n}\n\n/** 不加 transition：给底色/阴影做过渡会让上一个活动格淡出，翻页时看着像闪。 */\nconst cell = \"flex size-8 shrink-0 items-center justify-center rounded-lg text-body-medium\";\n</script>\n\n<template>\n  <nav\n    v-if=\"totalPages > 1\"\n    ref=\"nav\"\n    data-slot=\"pagination\"\n    aria-label=\"Pagination\"\n    class=\"flex w-full items-center justify-between gap-2\"\n  >\n    <Button\n      variant=\"secondary\"\n      size=\"small\"\n      :icon-only=\"compact\"\n      leading-icon=\"QiArrowLeft\"\n      :aria-label=\"compact ? '上一页' : undefined\"\n      :disabled=\"page <= 1\"\n      @click=\"go(page - 1)\"\n    >\n      <template v-if=\"!compact\">上一页</template>\n    </Button>\n\n    <ul class=\"flex min-w-0 items-center gap-0.5\">\n      <li v-for=\"(item, i) in pages\" :key=\"item === DOTS ? `dots-${i}` : item\">\n        <span v-if=\"item === DOTS\" aria-hidden :class=\"cx(cell, 'text-text-tertiary')\">…</span>\n        <button\n          v-else\n          type=\"button\"\n          :aria-label=\"`跳转到第 ${item} 页`\"\n          :aria-current=\"item === page ? 'page' : undefined\"\n          :class=\"\n            cx(\n              cell,\n              'cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-border-focus-ring',\n              item === page\n                ? 'border border-border-button-default bg-background-primary-default text-text-primary shadow-xs'\n                : 'text-text-secondary hover:bg-background-secondary-hover hover:text-text-primary',\n            )\n          \"\n          @click=\"go(item as number)\"\n        >\n          {{ item }}\n        </button>\n      </li>\n    </ul>\n\n    <Button\n      variant=\"secondary\"\n      size=\"small\"\n      :icon-only=\"compact\"\n      :leading-icon=\"compact ? 'QiArrowRight' : undefined\"\n      :trailing-icon=\"compact ? undefined : 'QiArrowRight'\"\n      :aria-label=\"compact ? '下一页' : undefined\"\n      :disabled=\"page >= totalPages\"\n      @click=\"go(page + 1)\"\n    >\n      <template v-if=\"!compact\">下一页</template>\n    </Button>\n  </nav>\n</template>\n"
+    }
+  ],
+  "meta": {
+    "dir": "pagination",
+    "icon": "QiArrowLeftRight",
+    "components": [
+      "Pagination"
+    ],
+    "api": [
+      {
+        "component": "Pagination",
+        "file": "src/components/pagination/Pagination.vue",
+        "props": [
+          {
+            "name": "page",
+            "type": "number",
+            "required": true,
+            "default": null,
+            "description": ""
+          },
+          {
+            "name": "totalPages",
+            "type": "number",
+            "required": true,
+            "default": null,
+            "description": ""
+          },
+          {
+            "name": "siblingCount",
+            "type": "number",
+            "required": false,
+            "default": "1",
+            "description": "当前页两侧各显示几个页码。默认 1。"
+          }
+        ],
+        "types": {},
+        "emits": [
+          {
+            "name": "update:page",
+            "payload": "number"
+          },
+          {
+            "name": "change",
+            "payload": "number"
+          }
+        ],
+        "slots": [],
+        "vModel": false
+      }
+    ]
+  }
+}

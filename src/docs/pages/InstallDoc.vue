@@ -6,9 +6,9 @@ import CodeBlock from "../CodeBlock.vue";
 /**
  * 安装页。
  *
- * 参考站那一版是 `npx shadcn add …`：它有 registry，一条命令拉齐模板文件。
- * 这一版没有 registry，所以把「命令」换成真实的两步 —— 拷样式、拷组件 ——
- * 而不是摆一条点不动的 CLI。等 registry 做出来，这一页再加第一个 tab。
+ * 参考站那一版是 `npx shadcn add …`：它有 CLI。这一版有 registry 产物，但还
+ * 没有 CLI，所以「命令」仍是真实的两步 —— 拷样式、拷组件 —— 外加一条取
+ * registry JSON 的路子（给脚本与 AI 用）。等 CLI 做出来，这一页再加第一个 tab。
  *
  * 命令里的路径都以本仓库为源，读者在自己项目里执行时改右侧目标路径即可。
  */
@@ -33,13 +33,15 @@ import Button from "@/components/button/Button.vue";
 <!-- 模板里： -->
 <Button leading-icon="QiPlus">新建客户</Button>`;
 const CODE_BATCH = `BASE=~/WorkBuddy/qiguanui-vue
-for c in accordion avatar badge button checkbox dialog input \\
-         pagination select table tabs tag toast tooltip
-do
-  cp -r "$BASE/src/components/$c" src/components/
-done
+cp -r "$BASE/src/components/." src/components/
 cp "$BASE/src/lib/cx.ts" src/lib/
-cp -r "$BASE/src/components/icon" src/components/`;
+cp "$BASE/src/styles/"{tokens,utilities,table,motion}.css src/styles/`;
+
+const CODE_REGISTRY = `# 组件索引：名字、标题、一句话、类型
+curl -s localhost:5175/r/registry.json
+
+# 单个组件族的全部文件（path / content / dependencies）
+curl -s localhost:5175/r/button.json`;
 
 const NOTES = [
   "漏掉 tokens.css 那行 @import 不会报错，但所有颜色与字号失效 —— 页面会变成浏览器默认样式。",
@@ -84,6 +86,17 @@ const NOTES = [
 
     <DocSection title="使用">
       <CodeBlock :code="CODE_USE" label="CustomersPage.vue" />
+    </DocSection>
+
+    <DocSection
+      title="取 registry"
+      description="每个组件族都有一条 JSON：文件路径、正文、外部依赖、兄弟依赖。给脚本和 AI 用，也方便一次拉齐。"
+    >
+      <CodeBlock :code="CODE_REGISTRY" label="terminal" :prompt="false" />
+      <p class="text-body-2-regular text-pretty text-text-tertiary">
+        索引在 /r/registry.json，单条是 /r/&lt;组件名&gt;.json。CLI 还没做，所以落盘仍要自己来；JSON 里的 path
+        与仓库路径一致，照着写就行。
+      </p>
     </DocSection>
 
     <DocSection title="批量" description="要整套搬走时，按目录名循环复制，比一个个点快。">

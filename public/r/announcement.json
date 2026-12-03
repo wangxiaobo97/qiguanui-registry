@@ -1,0 +1,99 @@
+{
+  "$schema": "https://shadcn-vue.com/schema/registry-item.json",
+  "name": "announcement",
+  "type": "registry:ui",
+  "title": "公告",
+  "description": "带图标与关闭按钮的公告条，用于版本更新与重要提示。",
+  "dependencies": [],
+  "registryDependencies": [
+    "/r/styles.json",
+    "/r/cx.json",
+    "/r/qingicon.json",
+    "/r/button.json"
+  ],
+  "files": [
+    {
+      "path": "src/components/announcement/Announcement.vue",
+      "type": "registry:ui",
+      "target": "src/components/announcement/Announcement.vue",
+      "content": "<script setup lang=\"ts\">\nimport { computed, ref } from \"vue\";\nimport Button from \"@/components/button/Button.vue\";\nimport CloseButton from \"@/components/button/CloseButton.vue\";\nimport QiIcon from \"@/components/icon/QiIcon.vue\";\n\n/**\n * Announcement —— 对应 React 版 components/base/announcement。\n *\n * Figma: Qiguan UI「Event card」（3718:2317）。给侧栏用的小卡片，宽度跟着容器\n * （260 侧栏里是 236）。结构 1:1：\n *\n *   卡片    flex-col，gap 12，p 12，圆角 12，描边，白底，无阴影\n *   ├─ 内容 flex-col，gap 4\n *   │  ├─ 图标 20×20，默认奖章\n *   │  ├─ 关闭 绝对定位右上\n *   │  └─ 文字 flex-col，gap 2：标题 body-medium，描述 body-2-medium\n *   └─ 动作 secondary small，通栏\n *\n * 高度：12 + 20 + 4 + (20 + 2 + 36) + 12 + 32 + 12 = 150，与设计稿一致。\n *\n * 关闭是自管理的：先播完模糊 + 缩小的退场，再回调 onClose。introDelay 给的是\n * 入场延迟（秒），用于「周围界面稳定后再出现」的场景；不传就不播入场。\n *\n *   <Announcement title=\"设计系统 2.0 已发布\" description=\"新增 12 个组件\" action-label=\"查看\" dismissible />\n */\nconst props = withDefaults(\n  defineProps<{\n    title: string;\n    description?: string;\n    /** 前置图标名，默认 QiMedal。 */\n    icon?: string;\n    /** 有值时渲染一条通栏 secondary 按钮。 */\n    actionLabel?: string;\n    /** 右上角显示关闭按钮。 */\n    dismissible?: boolean;\n    /** 关闭按钮的无障碍名。 */\n    closeLabel?: string;\n    /** 入场延迟（秒）。不传则不播入场，直接出现。 */\n    introDelay?: number;\n  }>(),\n  { icon: \"QiMedal\", dismissible: false, closeLabel: \"关闭公告\" },\n);\n\nconst emit = defineEmits<{ action: []; close: [] }>();\n\nconst dismissed = ref(false);\n\nconst hasIntro = computed(() => props.introDelay !== undefined);\nconst delayStyle = computed(() =>\n  hasIntro.value && props.introDelay ? { transitionDelay: `${props.introDelay}s`, animationDelay: `${props.introDelay}s` } : undefined,\n);\n\nfunction dismiss() {\n  dismissed.value = true;\n}\n</script>\n\n<template>\n  <!-- 同样显式给时长，别让移除依赖 transitionend。 -->\n  <Transition name=\"qg-announce\" :appear=\"hasIntro\" :duration=\"250\" @after-leave=\"emit('close')\">\n    <div\n      v-if=\"!dismissed\"\n      data-slot=\"announcement\"\n      class=\"relative flex w-full flex-col items-start gap-3 rounded-xl border border-border-button-default bg-background-primary-default p-3\"\n      :style=\"delayStyle\"\n    >\n      <div class=\"flex w-full flex-col items-start gap-1\">\n        <QiIcon :name=\"icon\" cls=\"size-5 shrink-0 text-foreground-icon-secondary\" />\n\n        <CloseButton\n          v-if=\"dismissible\"\n          size=\"xs\"\n          :label=\"closeLabel\"\n          class=\"absolute right-3 top-3\"\n          @click=\"dismiss\"\n        />\n\n        <div class=\"flex w-full flex-col items-start gap-0.5\">\n          <p class=\"w-full text-body-medium text-text-primary\">{{ title }}</p>\n          <p v-if=\"description\" class=\"w-full text-body-2-medium text-text-secondary\">{{ description }}</p>\n        </div>\n      </div>\n\n      <Button v-if=\"actionLabel\" variant=\"secondary\" size=\"small\" class=\"w-full\" @click=\"emit('action')\">\n        {{ actionLabel }}\n      </Button>\n    </div>\n  </Transition>\n</template>\n\n<style scoped>\n/* 退场：模糊 + 缩到 0.85，0.25s 缓入缓出。入场同理反向，只在给了 introDelay 时播。 */\n.qg-announce-enter-active {\n  transition:\n    opacity 0.25s ease-out,\n    transform 0.25s ease-out,\n    filter 0.25s ease-out;\n}\n\n.qg-announce-leave-active {\n  transition:\n    opacity 0.25s ease-in-out,\n    transform 0.25s ease-in-out,\n    filter 0.25s ease-in-out;\n}\n\n.qg-announce-enter-from,\n.qg-announce-leave-to {\n  opacity: 0;\n  transform: translateY(15px) scale(0.85);\n  filter: blur(6px);\n}\n\n/* 退场往上收一点，避免和下方内容一起移动时看着发飘。 */\n.qg-announce-leave-to {\n  transform: translateY(0) scale(0.85);\n}\n\n@media (prefers-reduced-motion: reduce) {\n  .qg-announce-enter-active,\n  .qg-announce-leave-active {\n    transition-duration: 0.01ms;\n  }\n}\n</style>\n"
+    }
+  ],
+  "meta": {
+    "dir": "announcement",
+    "icon": "QiMedal",
+    "components": [
+      "Announcement"
+    ],
+    "api": [
+      {
+        "component": "Announcement",
+        "file": "src/components/announcement/Announcement.vue",
+        "props": [
+          {
+            "name": "title",
+            "type": "string",
+            "required": true,
+            "default": null,
+            "description": ""
+          },
+          {
+            "name": "description",
+            "type": "string",
+            "required": false,
+            "default": null,
+            "description": ""
+          },
+          {
+            "name": "icon",
+            "type": "string",
+            "required": false,
+            "default": "\"QiMedal\"",
+            "description": "前置图标名，默认 QiMedal。"
+          },
+          {
+            "name": "actionLabel",
+            "type": "string",
+            "required": false,
+            "default": null,
+            "description": "有值时渲染一条通栏 secondary 按钮。"
+          },
+          {
+            "name": "dismissible",
+            "type": "boolean",
+            "required": false,
+            "default": "false",
+            "description": "右上角显示关闭按钮。"
+          },
+          {
+            "name": "closeLabel",
+            "type": "string",
+            "required": false,
+            "default": "\"关闭公告\"",
+            "description": "关闭按钮的无障碍名。"
+          },
+          {
+            "name": "introDelay",
+            "type": "number",
+            "required": false,
+            "default": null,
+            "description": "入场延迟（秒）。不传则不播入场，直接出现。"
+          }
+        ],
+        "types": {},
+        "emits": [
+          {
+            "name": "action",
+            "payload": "—"
+          },
+          {
+            "name": "close",
+            "payload": "—"
+          }
+        ],
+        "slots": [],
+        "vModel": false
+      }
+    ]
+  }
+}

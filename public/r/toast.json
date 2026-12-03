@@ -1,0 +1,132 @@
+{
+  "$schema": "https://shadcn-vue.com/schema/registry-item.json",
+  "name": "toast",
+  "type": "registry:ui",
+  "title": "轻提示",
+  "description": "短期出现后自动消失的操作反馈，支持多种状态与操作按钮。",
+  "dependencies": [],
+  "registryDependencies": [
+    "/r/styles.json",
+    "/r/cx.json",
+    "/r/qingicon.json",
+    "/r/button.json"
+  ],
+  "files": [
+    {
+      "path": "src/components/toast/ToastCard.vue",
+      "type": "registry:ui",
+      "target": "src/components/toast/ToastCard.vue",
+      "content": "<script setup lang=\"ts\">\nimport { computed, onBeforeUnmount, onMounted, ref, watch } from \"vue\";\nimport { cx } from \"@/lib/cx\";\nimport Button from \"@/components/button/Button.vue\";\nimport CloseButton from \"@/components/button/CloseButton.vue\";\nimport QiIcon from \"@/components/icon/QiIcon.vue\";\nimport { removeToast, type ToastAction, type ToastRecord, type ToastStatus } from \"./store\";\n\n/**\n * ToastCard —— 单条轻提示。\n *\n * 视觉规格取自 Notification 的卡片（React 版 Toast 就是把 Notification 塞进\n * 视口）：rounded-2xl、p-4 pr-11、描边、白底、shadow/dropdown，左侧 40px 的\n * 状态圆底，底部 3px accent-600 倒计时条。\n *\n * 倒计时用 Web Animations 跑（与 React 版同一招）：`paused` 时条和计时器\n * 一起停，移开接着走，而不是重新计时。\n */\nconst props = withDefaults(\n  defineProps<{\n    record: ToastRecord;\n    /** 鼠标或键盘焦点在这一摞里时暂停倒计时。 */\n    paused?: boolean;\n    closeLabel?: string;\n    /** Toaster 给的总时长，record 没写时用它。 */\n    duration?: number;\n  }>(),\n  { paused: false, closeLabel: \"关闭提示\", duration: 5000 },\n);\n\nconst emit = defineEmits<{ dismiss: [] }>();\n\nconst STATUS_ICON: Record<ToastStatus, string> = {\n  neutral: \"QiBell\",\n  information: \"QiInformation\",\n  success: \"QiCircleCheck\",\n  error: \"QiCircleWarning\",\n};\n\nconst STATUS_CLASS: Record<ToastStatus, string> = {\n  neutral: \"bg-background-tertiary-default text-text-secondary\",\n  information: \"bg-notification-information-background text-notification-information-foreground\",\n  success: \"bg-notification-success-background text-notification-success-foreground\",\n  error: \"bg-notification-error-background text-notification-error-foreground\",\n};\n\nconst status = computed(() => props.record.status ?? \"neutral\");\nconst total = computed(() => props.record.duration ?? props.duration);\nconst timed = computed(() => Number.isFinite(total.value) && total.value > 0);\n\nconst bar = ref<HTMLSpanElement | null>(null);\nlet animation: Animation | null = null;\nlet timer: number | undefined;\nlet remaining = 0;\nlet startedAt = 0;\n\nfunction run() {\n  if (!timed.value) return;\n  startedAt = performance.now();\n  timer = window.setTimeout(() => emit(\"dismiss\"), remaining);\n  animation?.play();\n}\n\nfunction hold() {\n  if (!timed.value) return;\n  window.clearTimeout(timer);\n  remaining = Math.max(0, remaining - (performance.now() - startedAt));\n  animation?.pause();\n}\n\nonMounted(() => {\n  remaining = total.value;\n\n  if (bar.value && timed.value) {\n    animation = bar.value.animate([{ transform: \"scaleX(1)\" }, { transform: \"scaleX(0)\" }], {\n      duration: total.value,\n      easing: \"linear\",\n      fill: \"forwards\",\n    });\n  }\n\n  if (props.paused) animation?.pause();\n  else run();\n});\n\nwatch(\n  () => props.paused,\n  (paused) => (paused ? hold() : run()),\n);\n\nonBeforeUnmount(() => {\n  window.clearTimeout(timer);\n  animation?.cancel();\n  // 卸载即意味着离场动画已经放完，可以从队列里真正删掉了。\n  // 放进微任务，避免在父组件的渲染周期里改它正在遍历的数组。\n  const id = props.record.id;\n  queueMicrotask(() => removeToast(id));\n});\n\nfunction runAction(action: ToastAction) {\n  action.onClick?.();\n  emit(\"dismiss\");\n}\n</script>\n\n<template>\n  <div\n    data-slot=\"toast\"\n    :role=\"status === 'error' ? 'alert' : 'status'\"\n    class=\"relative flex w-full items-start gap-3 overflow-hidden rounded-2xl border border-border-button-default bg-background-primary-default p-4 pr-11 shadow-dropdown\"\n  >\n    <span :class=\"cx('relative flex size-10 shrink-0 items-center justify-center rounded-full', STATUS_CLASS[status])\">\n      <QiIcon :name=\"record.icon ?? STATUS_ICON[status]\" cls=\"size-5\" />\n    </span>\n\n    <div class=\"flex min-w-0 flex-1 flex-col gap-1\">\n      <p class=\"text-body-medium text-text-primary\">{{ record.title }}</p>\n      <p v-if=\"record.description\" class=\"text-body-regular text-text-secondary\">{{ record.description }}</p>\n\n      <div v-if=\"record.actions?.length\" class=\"mt-1.5 flex flex-wrap items-center gap-2\">\n        <Button\n          v-for=\"(action, index) in record.actions\"\n          :key=\"index\"\n          size=\"small\"\n          :variant=\"action.variant ?? (index === 0 ? 'secondary' : 'primary')\"\n          @click=\"runAction(action)\"\n        >\n          {{ action.label }}\n        </Button>\n      </div>\n    </div>\n\n    <CloseButton\n      v-if=\"record.dismissible !== false\"\n      size=\"xs\"\n      :label=\"closeLabel\"\n      class=\"absolute right-3 top-3\"\n      @click=\"emit('dismiss')\"\n    />\n\n    <span\n      v-if=\"timed\"\n      ref=\"bar\"\n      aria-hidden\n      class=\"absolute inset-x-0 bottom-0 h-[3px] origin-left bg-accent-600\"\n    />\n  </div>\n</template>\n"
+    },
+    {
+      "path": "src/components/toast/Toaster.vue",
+      "type": "registry:ui",
+      "target": "src/components/toast/Toaster.vue",
+      "content": "<script setup lang=\"ts\">\nimport { computed, onBeforeUnmount, onMounted, ref, watch } from \"vue\";\nimport { cx } from \"@/lib/cx\";\nimport ToastCard from \"./ToastCard.vue\";\nimport { dismissToast, useToastQueue } from \"./store\";\n\n/**\n * Toaster —— Toast 的渲染器，放在应用根部一次就好。\n *\n * 多处同时挂载时只有第一个真正画东西，其余待命接手（和 React 版一致），\n * 所以嵌在子布局里的第二个 Toaster 不会把每条提示都画两遍。\n *\n * 指针或焦点进入这一摞时，全部倒计时暂停 —— 正在读、或正伸手点按钮的人\n * 不该被抢走提示。\n *\n *   <Toaster position=\"bottom-end\" />\n */\ntype Position =\n  | \"top-left\"\n  | \"top-center\"\n  | \"top-right\"\n  | \"bottom-left\"\n  | \"bottom-center\"\n  | \"bottom-right\"\n  | \"top-start\"\n  | \"top-end\"\n  | \"bottom-start\"\n  | \"bottom-end\";\n\nconst props = withDefaults(\n  defineProps<{\n    /** 停靠位置，默认右下（跟随书写方向用 bottom-end）。 */\n    position?: Position;\n    /** 同时最多显示几条，超出的最旧那条会让位。默认 3。 */\n    limit?: number;\n    /** 默认倒计时毫秒数，默认 5000。 */\n    duration?: number;\n    /** 区域的无障碍名。 */\n    label?: string;\n    /** 每条关闭按钮的无障碍名。 */\n    closeLabel?: string;\n  }>(),\n  { position: \"bottom-end\", limit: 3, duration: 5000, label: \"通知\", closeLabel: \"关闭提示\" },\n);\n\nconst POSITION: Record<Position, string> = {\n  \"top-left\": \"top-3 left-3 items-start sm:top-6 sm:left-6\",\n  \"top-center\": \"top-3 left-1/2 -translate-x-1/2 items-center sm:top-6\",\n  \"top-right\": \"top-3 right-3 items-end sm:top-6 sm:right-6\",\n  \"bottom-left\": \"bottom-3 left-3 items-start sm:bottom-6 sm:left-6\",\n  \"bottom-center\": \"bottom-3 left-1/2 -translate-x-1/2 items-center sm:bottom-6\",\n  \"bottom-right\": \"right-3 bottom-3 items-end sm:right-6 sm:bottom-6\",\n  \"top-start\": \"top-3 start-3 items-start sm:top-6 sm:start-6\",\n  \"top-end\": \"top-3 end-3 items-end sm:top-6 sm:end-6\",\n  \"bottom-start\": \"bottom-3 start-3 items-start sm:bottom-6 sm:start-6\",\n  \"bottom-end\": \"end-3 bottom-3 items-end sm:end-6 sm:bottom-6\",\n};\n\n/**\n * 只有第一个挂载的 Toaster 负责渲染。用模块级数组记录挂载顺序，\n * 顺序变化要触发重算，所以用 ref。\n */\nconst owners = ref<symbol[]>([]);\nconst myId = Symbol(\"toaster\");\n\nconst queue = useToastQueue();\nconst visible = computed(() => queue.items.filter((item) => !item.dismissed));\nconst isOwner = computed(() => owners.value[0] === myId);\n\nconst hovered = ref(false);\nconst focused = ref(false);\nconst paused = computed(() => hovered.value || focused.value);\n\nonMounted(() => {\n  owners.value = [...owners.value, myId];\n});\n\nonBeforeUnmount(() => {\n  owners.value = owners.value.filter((id) => id !== myId);\n});\n\n// 超过上限时，最旧的那几条先离场让位。\nwatch(\n  visible,\n  (list) => {\n    if (!isOwner.value || list.length <= props.limit) return;\n    for (const item of list.slice(0, list.length - props.limit)) dismissToast(item.id);\n  },\n  { immediate: true },\n);\n\nfunction onBlur(event: FocusEvent) {\n  const next = event.relatedTarget as Node | null;\n  if (!next || !(event.currentTarget as HTMLElement).contains(next)) focused.value = false;\n}\n</script>\n\n<template>\n  <Teleport to=\"body\">\n    <div\n      v-if=\"isOwner\"\n      data-slot=\"toast-viewport\"\n      role=\"region\"\n      :aria-label=\"label\"\n      aria-live=\"polite\"\n      aria-relevant=\"additions text\"\n      :class=\"\n        cx(\n          'pointer-events-none fixed z-[100] flex w-[min(400px,calc(100vw-24px))] flex-col gap-3',\n          POSITION[position],\n        )\n      \"\n      @pointerenter=\"hovered = true\"\n      @pointerleave=\"hovered = false\"\n      @focusin=\"focused = true\"\n      @focusout=\"onBlur\"\n    >\n      <!-- 显式给时长：headless / 关掉 GPU 时 transitionend 可能不来，靠它兜底移除。 -->\n      <TransitionGroup\n        name=\"qg-toast\"\n        :duration=\"{ enter: 250, leave: 180 }\"\n        tag=\"div\"\n        class=\"flex w-full flex-col gap-3\"\n      >\n        <ToastCard\n          v-for=\"item in visible\"\n          :key=\"item.id\"\n          :record=\"item\"\n          :paused=\"paused\"\n          :duration=\"duration\"\n          :close-label=\"closeLabel\"\n          class=\"pointer-events-auto\"\n          @dismiss=\"dismissToast(item.id)\"\n        />\n      </TransitionGroup>\n    </div>\n  </Teleport>\n</template>\n\n<style scoped>\n/* 进：淡入 + 上浮 12px + 从 0.97 放大 + 4px 模糊归零，0.25s。\n   出：反向但更快（0.18s），手感上「来慢去快」。 */\n.qg-toast-enter-active {\n  transition:\n    opacity 0.25s ease-out,\n    transform 0.25s ease-out,\n    filter 0.25s ease-out;\n}\n\n.qg-toast-leave-active {\n  transition:\n    opacity 0.18s ease-out,\n    transform 0.18s ease-out,\n    filter 0.18s ease-out;\n  position: absolute;\n  right: 0;\n  left: 0;\n}\n\n.qg-toast-enter-from {\n  opacity: 0;\n  transform: translateY(12px) scale(0.97);\n  filter: blur(4px);\n}\n\n.qg-toast-leave-to {\n  opacity: 0;\n  transform: translateY(8px) scale(0.96);\n  filter: blur(3px);\n}\n\n/* 一次来好几条时错开一点点，避免同一帧里叠成一坨。 */\n.qg-toast-move {\n  transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);\n}\n\n@media (prefers-reduced-motion: reduce) {\n  .qg-toast-enter-active,\n  .qg-toast-leave-active,\n  .qg-toast-move {\n    transition-duration: 0.01ms;\n  }\n}\n</style>\n"
+    },
+    {
+      "path": "src/components/toast/store.ts",
+      "type": "registry:ui",
+      "target": "src/components/toast/store.ts",
+      "content": "import { reactive } from \"vue\";\n\n/**\n * Toast 的通知队列。\n *\n * 与 React 版同一套语义：一个模块级的队列 + 一个渲染器（Toaster），\n * 所以在任何地方 `toast.success(\"已保存\")` 都能弹出来，不需要 prop 穿透。\n *\n * React 版用 useSyncExternalStore；Vue 这边用 reactive 数组，组件读它即自动\n * 追踪，省掉订阅层。\n *\n *   toast.success(\"已保存\");\n *   toast.error(\"上传失败\", { description: \"文件超过 20MB。\" });\n *   const id = toast(\"正在导出…\", { duration: Infinity });\n *   toast.update(id, { title: \"导出完成\", status: \"success\", duration: 4000 });\n *   toast.dismiss(id);\n */\n\nexport type ToastId = string | number;\nexport type ToastStatus = \"neutral\" | \"information\" | \"success\" | \"error\";\n\nexport interface ToastAction {\n  label: string;\n  onClick?: () => void;\n  variant?: \"primary\" | \"secondary\";\n}\n\nexport interface ToastOptions {\n  /** 复用同一个 id 会替换掉还在显示的那条。 */\n  id?: ToastId;\n  description?: string;\n  status?: ToastStatus;\n  /** 图标名，默认取状态图标。 */\n  icon?: string;\n  /** 消息下方的小按钮，点任意一个都会关掉这条。 */\n  actions?: ToastAction[];\n  /** 自动关闭的毫秒数；Infinity 表示一直留着。默认取 Toaster 的 5000。 */\n  duration?: number;\n  /** 是否显示关闭按钮，默认 true。 */\n  dismissible?: boolean;\n  /** 离场动画播完后调用。 */\n  onDismiss?: () => void;\n}\n\nexport interface ToastRecord extends ToastOptions {\n  id: ToastId;\n  title: string;\n  dismissed: boolean;\n}\n\nconst state = reactive<{ items: ToastRecord[] }>({ items: [] });\nlet nextId = 1;\n\n/** 给 Toaster 用的只读队列。 */\nexport function useToastQueue() {\n  return state;\n}\n\nfunction show(title: string, options: ToastOptions = {}): ToastId {\n  const id = options.id ?? nextId++;\n  const record: ToastRecord = { ...options, id, title, dismissed: false };\n  const index = state.items.findIndex((item) => item.id === id);\n\n  if (index >= 0) state.items[index] = record;\n  else state.items.push(record);\n\n  return id;\n}\n\n/** 真正把一条从队列里删掉（离场动画放完之后）。 */\nexport function removeToast(id: ToastId) {\n  const index = state.items.findIndex((item) => item.id === id);\n  if (index < 0) return;\n  const [record] = state.items.splice(index, 1);\n  record?.onDismiss?.();\n}\n\n/** 标记为离场：卡片消失由 TransitionGroup 播完，再走 removeToast。 */\nexport function dismissToast(id?: ToastId) {\n  for (const item of state.items) {\n    if (id === undefined || item.id === id) item.dismissed = true;\n  }\n}\n\nexport interface ToastFn {\n  (title: string, options?: ToastOptions): ToastId;\n  success: (title: string, options?: Omit<ToastOptions, \"status\">) => ToastId;\n  error: (title: string, options?: Omit<ToastOptions, \"status\">) => ToastId;\n  info: (title: string, options?: Omit<ToastOptions, \"status\">) => ToastId;\n  update: (id: ToastId, options: ToastOptions & { title?: string }) => void;\n  dismiss: (id?: ToastId) => void;\n}\n\nfunction showToast(title: string, options?: ToastOptions) {\n  return show(title, options);\n}\n\nexport const toast = showToast as ToastFn;\n\ntoast.success = (title, options) => show(title, { ...options, status: \"success\" });\ntoast.error = (title, options) => show(title, { ...options, status: \"error\" });\ntoast.info = (title, options) => show(title, { ...options, status: \"information\" });\n\n/** 改一条还在显示的 toast；给新的 duration 会重新开始倒计时。 */\ntoast.update = (id, options) => {\n  const current = state.items.find((item) => item.id === id && !item.dismissed);\n  if (!current) return;\n  const { title = current.title, ...rest } = options;\n  show(title, { ...current, ...rest, id });\n};\n\ntoast.dismiss = (id) => dismissToast(id);\n"
+    }
+  ],
+  "meta": {
+    "dir": "toast",
+    "icon": "QiBell",
+    "components": [
+      "ToastCard",
+      "Toaster"
+    ],
+    "api": [
+      {
+        "component": "ToastCard",
+        "file": "src/components/toast/ToastCard.vue",
+        "props": [
+          {
+            "name": "record",
+            "type": "ToastRecord",
+            "required": true,
+            "default": null,
+            "description": ""
+          },
+          {
+            "name": "paused",
+            "type": "boolean",
+            "required": false,
+            "default": "false",
+            "description": "鼠标或键盘焦点在这一摞里时暂停倒计时。"
+          },
+          {
+            "name": "closeLabel",
+            "type": "string",
+            "required": false,
+            "default": "\"关闭提示\"",
+            "description": ""
+          },
+          {
+            "name": "duration",
+            "type": "number",
+            "required": false,
+            "default": "5000",
+            "description": "Toaster 给的总时长，record 没写时用它。"
+          }
+        ],
+        "types": {},
+        "emits": [
+          {
+            "name": "dismiss",
+            "payload": "—"
+          }
+        ],
+        "slots": [],
+        "vModel": false
+      },
+      {
+        "component": "Toaster",
+        "file": "src/components/toast/Toaster.vue",
+        "props": [
+          {
+            "name": "position",
+            "type": "\"top-left\" | \"top-center\" | \"top-right\" | \"bottom-left\" | \"bottom-center\" | \"bottom-right\" | \"top-start\" | \"top-end\" | \"bottom-start\" | \"bottom-end\"",
+            "required": false,
+            "default": "\"bottom-end\"",
+            "description": "停靠位置，默认右下（跟随书写方向用 bottom-end）。"
+          },
+          {
+            "name": "limit",
+            "type": "number",
+            "required": false,
+            "default": "3",
+            "description": "同时最多显示几条，超出的最旧那条会让位。默认 3。"
+          },
+          {
+            "name": "duration",
+            "type": "number",
+            "required": false,
+            "default": "5000",
+            "description": "默认倒计时毫秒数，默认 5000。"
+          },
+          {
+            "name": "label",
+            "type": "string",
+            "required": false,
+            "default": "\"通知\"",
+            "description": "区域的无障碍名。"
+          },
+          {
+            "name": "closeLabel",
+            "type": "string",
+            "required": false,
+            "default": "\"关闭提示\"",
+            "description": "每条关闭按钮的无障碍名。"
+          }
+        ],
+        "types": {},
+        "emits": [],
+        "slots": [],
+        "vModel": false
+      }
+    ]
+  }
+}

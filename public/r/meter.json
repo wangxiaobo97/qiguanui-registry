@@ -1,0 +1,103 @@
+{
+  "$schema": "https://shadcn-vue.com/schema/registry-item.json",
+  "name": "meter",
+  "type": "registry:ui",
+  "title": "量表",
+  "description": "带阈值的用量表，用于容量、额度这类有上限的指标。",
+  "dependencies": [],
+  "registryDependencies": [
+    "/r/styles.json",
+    "/r/cx.json",
+    "/r/progress.json"
+  ],
+  "files": [
+    {
+      "path": "src/components/meter/Meter.vue",
+      "type": "registry:ui",
+      "target": "src/components/meter/Meter.vue",
+      "content": "<script setup lang=\"ts\">\nimport { computed } from \"vue\";\nimport { cx } from \"@/lib/cx\";\nimport ProgressTrack from \"@/components/progress/ProgressTrack.vue\";\n\n/**\n * Meter —— 对应 React 版 components/base/meter。\n *\n * 与 Progress 的区别不是画法而是语义：Meter 说的是「在已知范围里占了多少」\n * （容量、席位、密码强度），Progress 说的是「任务做到哪」。所以 Meter 会\n * 随值变色，Progress 不会。\n *\n *   <Meter label=\"存储空间\" :value=\"72\" value-label=\"7.2 / 10 GB\" />\n *   <Meter label=\"席位\" :value=\"19\" :max=\"20\" tone=\"warning\" />\n */\ntype Tone = \"accent\" | \"success\" | \"warning\" | \"error\";\ntype Size = \"sm\" | \"md\" | \"lg\";\n\nconst props = withDefaults(\n  defineProps<{\n    label?: string;\n    /** 0 到 max 之间的当前值。 */\n    value?: number;\n    max?: number;\n    min?: number;\n    /** 标签行右侧的值。不传则按百分比取整。 */\n    valueLabel?: string;\n    /** 是否显示值。默认有 label 时显示。 */\n    showValueLabel?: boolean;\n    description?: string;\n    tone?: Tone;\n    size?: Size;\n  }>(),\n  {\n    value: 0,\n    min: 0,\n    max: 100,\n    tone: \"accent\",\n    size: \"md\",\n    // 三态：不传就是「跟着 label 走」，所以默认值必须是 undefined 而不是 true。\n    showValueLabel: undefined,\n    valueLabel: undefined,\n  },\n);\n\nconst TONE: Record<Tone, string> = {\n  accent: \"text-accent-500\",\n  success: \"text-notification-success-foreground\",\n  warning: \"text-chart-8-active\",\n  error: \"text-notification-error-foreground\",\n};\n\nconst percentage = computed(() => {\n  const span = props.max - props.min;\n  if (span <= 0) return 0;\n  return Math.min(100, Math.max(0, ((props.value - props.min) / span) * 100));\n});\n\nconst showValue = computed(() => props.showValueLabel ?? Boolean(props.label));\nconst valueText = computed(() => props.valueLabel ?? `${Math.round(percentage.value)}%`);\n</script>\n\n<template>\n  <div data-slot=\"meter\" class=\"flex w-full flex-col gap-1.5\">\n    <div v-if=\"label || showValue\" class=\"flex items-baseline justify-between gap-3\">\n      <span v-if=\"label\" class=\"min-w-0 truncate text-body-medium text-text-primary\">{{ label }}</span>\n      <span v-else />\n      <span v-if=\"showValue\" class=\"shrink-0 text-body-medium text-text-secondary tabular-nums\">{{ valueText }}</span>\n    </div>\n\n    <ProgressTrack :percentage=\"percentage\" :size=\"size\" :class=\"cx(TONE[tone])\" />\n\n    <span v-if=\"description\" class=\"text-caption-1-medium text-text-secondary\">{{ description }}</span>\n  </div>\n</template>\n"
+    }
+  ],
+  "meta": {
+    "dir": "meter",
+    "icon": "QiChartColumn",
+    "components": [
+      "Meter"
+    ],
+    "api": [
+      {
+        "component": "Meter",
+        "file": "src/components/meter/Meter.vue",
+        "props": [
+          {
+            "name": "label",
+            "type": "string",
+            "required": false,
+            "default": null,
+            "description": ""
+          },
+          {
+            "name": "value",
+            "type": "number",
+            "required": false,
+            "default": "0",
+            "description": "0 到 max 之间的当前值。"
+          },
+          {
+            "name": "max",
+            "type": "number",
+            "required": false,
+            "default": "100",
+            "description": ""
+          },
+          {
+            "name": "min",
+            "type": "number",
+            "required": false,
+            "default": "0",
+            "description": ""
+          },
+          {
+            "name": "valueLabel",
+            "type": "string",
+            "required": false,
+            "default": "undefined",
+            "description": "标签行右侧的值。不传则按百分比取整。"
+          },
+          {
+            "name": "showValueLabel",
+            "type": "boolean",
+            "required": false,
+            "default": null,
+            "description": "是否显示值。默认有 label 时显示。"
+          },
+          {
+            "name": "description",
+            "type": "string",
+            "required": false,
+            "default": null,
+            "description": ""
+          },
+          {
+            "name": "tone",
+            "type": "\"accent\" | \"success\" | \"warning\" | \"error\"",
+            "required": false,
+            "default": "\"accent\"",
+            "description": ""
+          },
+          {
+            "name": "size",
+            "type": "\"sm\" | \"md\" | \"lg\"",
+            "required": false,
+            "default": "\"md\"",
+            "description": ""
+          }
+        ],
+        "types": {},
+        "emits": [],
+        "slots": [],
+        "vModel": false
+      }
+    ]
+  }
+}
