@@ -79,7 +79,7 @@ const columns: TableColumn[] = [
   { key: "updatedAt", label: "更新", width: "130px" },
   { key: "owner", label: "负责人", width: "110px" },
   { key: "enabled", label: "状态", width: "90px" },
-  { key: "actions", label: "", align: "right", width: "108px", sticky: true },
+  { key: "actions", label: "操作", align: "right", width: "96px", sticky: true },
 ];
 
 const creating = ref(false);
@@ -105,23 +105,15 @@ const newScene = ref("账号安全");
 
     <Panel flush>
       <div class="flex flex-wrap items-center gap-3 px-4 py-3">
-        <div class="flex w-[240px] items-center gap-2">
-          <Checkbox
-            :model-value="allChecked ? true : someChecked ? 'indeterminate' : false"
-            aria-label="全选"
-            @update:model-value="toggleAll"
-          />
-          <span class="text-caption-1-regular text-text-secondary">
-            {{ selected.length > 0 ? `已选 ${selected.length} 条` : "全选" }}
-          </span>
-        </div>
-
         <div class="flex flex-1 flex-wrap items-center gap-3">
           <Input v-model="keyword" placeholder="搜索规则名或编号" leading-icon="QiSearch" class="w-[260px]" />
           <Select v-model="scene" :items="sceneItems" class="w-[150px]" />
           <Select v-model="enabledOnly" :items="enabledItems" class="w-[150px]" />
         </div>
 
+        <span v-if="selected.length > 0" class="text-caption-1-regular text-text-secondary">
+          已选 {{ selected.length }} 条
+        </span>
         <div v-if="selected.length > 0" class="flex items-center gap-2">
           <Button size="small" variant="secondary" @click="bulkEnable(true)">批量启用</Button>
           <Button size="small" variant="secondary" @click="bulkEnable(false)">批量停用</Button>
@@ -132,6 +124,15 @@ const newScene = ref("账号安全");
       <!-- 桌面走表格，窄屏换成卡片：8 列表格在 390 宽下只能横滑，扫不了。 -->
       <div class="hidden border-t border-separator-border lg:block">
         <Table :columns="columns" :rows="filtered" row-key="id" hoverable empty-text="没有符合条件的规则">
+          <!-- 全选归位到表头：它选的是「这张表里的行」，站在工具栏里像在选筛选条件。 -->
+          <template #head-pick>
+            <Checkbox
+              :model-value="allChecked ? true : someChecked ? 'indeterminate' : false"
+              aria-label="全选"
+              @update:model-value="toggleAll"
+            />
+          </template>
+
           <template #cell-pick="{ row }">
             <Checkbox
               :model-value="selected.includes(String(row.id))"

@@ -16,10 +16,22 @@
 }
 
 .bui-table th {
-  @apply px-2.5 py-2.5 text-left align-middle text-body-medium text-text-tertiary whitespace-nowrap outline-none;
+  @apply px-2.5 py-2.5 align-middle text-body-medium text-text-tertiary whitespace-nowrap outline-none;
   background-color: var(--color-background-secondary-default);
   border-top: 1px solid var(--color-separator-border);
   border-bottom: 1px solid var(--color-separator-border);
+}
+
+/* 对齐必须让列配置说了算：`.bui-table th` 带 text-left 时特异性高于
+   Tailwind 的 .text-right，右对齐的数字列表头会跟数字错开一格。 */
+.bui-table th.text-right,
+.bui-table td.text-right {
+  text-align: right;
+}
+
+.bui-table th.text-center,
+.bui-table td.text-center {
+  text-align: center;
 }
 
 .bui-table td {

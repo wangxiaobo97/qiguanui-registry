@@ -14,6 +14,8 @@ import QiIcon from "@/components/icon/QiIcon.vue";
  *   <Table :columns="cols" :rows="rows" row-key="id">
  *     <template #cell-status="{ row }"><Chip>{{ row.status }}</Chip></template>
  *   </Table>
+ *
+ * 表头默认渲染 col.label，需要放控件（全选复选框）时用 #head-<key> 覆盖。
  */
 import type { TableColumn } from "./types";
 
@@ -50,14 +52,16 @@ const alignClass = (align?: string) =>
             :style="col.width ? { width: col.width } : undefined"
             @click="col.sortable && emit('sort', col.key)"
           >
-            <span class="inline-flex items-center gap-1">
-              {{ col.label }}
-              <QiIcon
-                v-if="col.sortable"
-                :name="sortKey === col.key ? (sortDirection === 'asc' ? 'QiArrowUp' : 'QiArrowDown') : 'QiArrowUpDown'"
-                cls="size-3.5 shrink-0 opacity-60"
-              />
-            </span>
+            <slot :name="`head-${col.key}`" :column="col">
+              <span class="inline-flex items-center gap-1">
+                {{ col.label }}
+                <QiIcon
+                  v-if="col.sortable"
+                  :name="sortKey === col.key ? (sortDirection === 'asc' ? 'QiArrowUp' : 'QiArrowDown') : 'QiArrowUpDown'"
+                  cls="size-3.5 shrink-0 opacity-60"
+                />
+              </span>
+            </slot>
           </th>
         </tr>
       </thead>

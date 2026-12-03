@@ -1,4 +1,4 @@
-"""模板缩略图：每个模板页按 1440×900 截一张，统一缩到 800×500 存 webp。
+"""模板缩略图：每个模板页按 1440×900 截一张（2 倍像素），落到 1280×800 存 webp。
 
 用法：
     python3 scripts/make-templates.py [slug ...]
@@ -61,10 +61,10 @@ for slug in wanted:
 
     shot = cdp.call("Page.captureScreenshot", {
         "format": "png",
-        "clip": {"x": 0, "y": 0, "width": 1440, "height": 900, "scale": 1},
+        "clip": {"x": 0, "y": 0, "width": 1440, "height": 900, "scale": 2},
     })
     page = Image.open(io.BytesIO(base64.b64decode(shot["data"]))).convert("RGB")
-    page.resize((800, 500), Image.LANCZOS).save(
+    page.resize((1280, 800), Image.LANCZOS).save(
         os.path.join(OUT, f"tpl-{slug}.webp"), "WEBP", quality=88, method=6
     )
-    print(f"{slug}: 1440×900 → 800×500")
+    print(f"{slug}: 1440×900@2x → 1280×800")

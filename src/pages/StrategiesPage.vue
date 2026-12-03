@@ -38,7 +38,7 @@ const columns: TableColumn[] = [
   { key: "coverage", label: "覆盖率", width: "180px" },
   { key: "status", label: "状态", width: "110px" },
   { key: "updatedAt", label: "更新", width: "130px" },
-  { key: "actions", label: "", align: "right", width: "64px", sticky: true },
+  { key: "actions", label: "操作", align: "right", width: "72px", sticky: true },
 ];
 
 const LEVEL_SEGMENTS = [

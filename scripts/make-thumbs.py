@@ -3,7 +3,10 @@
 用法（dev server 已起、Chrome 已开调试端口）：
     python3 scripts/make-thumbs.py http://localhost:5175 slug1 slug2 ...
 
-产出 `public/thumbs/<slug>.webp`（640×400，白底居中，quality 86）。
+产出 `public/thumbs/<slug>.webp`（1280×800，白底居中，quality 88）。
+
+2 倍尺寸：文档页卡片是两列（每列约 575 CSS px），Retina 下需要 1150 以上，
+640 的旧图在卡片里被放大 1.8 倍，边缘全是糊的。
 
 为什么不截整页：组件缩略图要的是「这个东西长什么样」，页面头部与侧栏只会
 在 200px 高的卡片里变成一片糊。也不截卡片边框 —— 卡片本身已经有边框了。
@@ -28,7 +31,7 @@ SLUGS = sys.argv[2:]
 OUT = os.path.join(os.path.dirname(here), "public", "thumbs")
 os.makedirs(OUT, exist_ok=True)
 
-W, H = 640, 400
+W, H = 1280, 800
 
 tab = mod.new_tab("about:blank")
 cdp = mod.Cdp(mod.ws_connect(tab["webSocketDebuggerUrl"]))
@@ -56,7 +59,7 @@ def trim(image):
 
 def compose(image):
     canvas = Image.new("RGB", (W, H), (255, 255, 255))
-    scale = min((W * 0.86) / image.width, (H * 0.82) / image.height, 1.6)
+    scale = min((W * 0.86) / image.width, (H * 0.82) / image.height, 2.6)
     size = (max(1, round(image.width * scale)), max(1, round(image.height * scale)))
     fitted = image.resize(size, Image.LANCZOS)
     canvas.paste(fitted, ((W - size[0]) // 2, (H - size[1]) // 2))
@@ -90,7 +93,7 @@ for index, slug in enumerate(SLUGS, 1):
         "captureBeyondViewport": True,
     })
     raw = Image.open(io.BytesIO(base64.b64decode(shot["data"])))
-    compose(trim(raw)).save(os.path.join(OUT, f"{slug}.webp"), "WEBP", quality=86, method=6)
+    compose(trim(raw)).save(os.path.join(OUT, f"{slug}.webp"), "WEBP", quality=88, method=6)
     print(f"[{index}/{len(SLUGS)}] {slug} {raw.width}×{raw.height}")
 
 print(f"完成 {len(SLUGS) - len(failures)} 张；缺预览区：{failures or '无'}")

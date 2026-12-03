@@ -47,7 +47,7 @@ const columns: TableColumn[] = [
   { key: "status", label: "状态", width: "110px" },
   { key: "occurredAt", label: "发生时间", width: "140px" },
   { key: "owner", label: "负责人", width: "120px" },
-  { key: "actions", label: "", align: "right", width: "100px", sticky: true },
+  { key: "actions", label: "操作", align: "right", width: "96px", sticky: true },
 ];
 
 const action = ref("block");
