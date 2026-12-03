@@ -9,33 +9,45 @@ Vue 3 组件库，45 个组件族 / 58 个组件类 / 53 个图标。组件源�
 
 ## 快速开始
 
-### 方式一：CLI（推荐）
+### 方式一：仓库里的 CLI
+
+在这个仓库里执行（CLI 零依赖，只要 node ≥ 18，不需要 `npm install` 也能跑）：
 
 ```bash
-npx @qiguan/qiguanui-vue add button table toast --src ./src
+node bin/qiguanui.mjs add button table toast --src ../my-app/src
 ```
 
 工具会按依赖闭包把文件写进去（装 `button` 会带 `cx`、图标、样式入口），写完自检三件事：
 `@` 别名、样式文件入口、缺的 npm 依赖，有问题直接非零退出。
 
 ```bash
-npx @qiguan/qiguanui-vue list                    # 45 个组件的名字与一句话
-npx @qiguan/qiguanui-vue info table              # 文件清单 + 依赖 + props 签名
-npx @qiguan/qiguanui-vue list-icons 搜索         # 图标名（53 个，Qi 前缀）
-npx @qiguan/qiguanui-vue outdated --src ./src    # 本地与 registry 的差异
-npx @qiguan/qiguanui-vue add table --dry-run     # 只看会写哪些文件
+node bin/qiguanui.mjs list                    # 45 个组件的名字与一句话
+node bin/qiguanui.mjs info table              # 文件清单 + 依赖 + props 签名
+node bin/qiguanui.mjs list-icons 搜索         # 图标名（53 个，Qi 前缀）
+node bin/qiguanui.mjs outdated --src ./src    # 本地与 registry 的差异
+node bin/qiguanui.mjs add table --dry-run     # 只看会写哪些文件
 ```
 
-> 包尚未发布到 npm 时，`npx` 不可用。此时在仓库里跑 `node bin/qiguanui.mjs <同样的参数>`，
-> 或把 `--registry` 指向线上：`--registry "https://qiguanui-docs.app.workbuddy.host/r?sharecode=KCOIDV5VFF"`。
-> 也可以用环境变量 `QIGUANUI_REGISTRY` 一次性设好。
+不改仓库也能用：`--registry` 可以指向线上（`"https://qiguanui-docs.app.workbuddy.host/r?sharecode=KCOIDV5VFF"`），
+或用环境变量 `QIGUANUI_REGISTRY` 设一次。
 
 **不会覆盖你改过的文件。** 默认跳过已存在的文件并列出，只有 `--overwrite` 才重写。
 这一点是刻意的：组件一旦落到你的仓库，就是你的代码。
 
-### 方式二：手动复制
+### 方式二：从 npm（`npm publish` 之后可用）
 
-`registry/` 目录里每个组件一份 JSON（`public/r/<组件名>.json`），含全部文件正文与依赖关系。
+包已经按可发布形态准备好（`files` 只带 CLI 与 registry，143 kB，不把 vue / reka-ui 塞进别人的依赖树）。
+发布后把上面的 `node bin/qiguanui.mjs` 换成：
+
+```bash
+npx @qiguan/qiguanui-vue add button table toast --src ./src
+```
+
+`npx` 走包内自带的 registry，不需要网络访问文档站，也没有分享码门槛。
+
+### 方式三：手动复制
+
+`public/r/` 里每个组件一份 JSON（`<组件名>.json`），含全部文件正文与依赖关系。
 文档站每个组件页的「安装」区也列了该装的公共文件清单，照着路径复制同样可以。
 
 ## 目录
