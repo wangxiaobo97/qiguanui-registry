@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-04T08:20:09.212Z",
+  "generatedAt": "2026-12-04T09:01:36.365Z",
   "items": [
     {
       "name": "app-shell",
@@ -84,7 +84,7 @@
               "name": "href",
               "type": "(name: string) => string",
               "required": false,
-              "default": "(name: string) => (name === \"home\" ? \"/\" : `/?view=tpl&t=${name}`)",
+              "default": "(name: string) => (name === \"home\" ? \"./\" : `?view=tpl&t=${name}`)",
               "description": "导航链接的生成规则；NavEntry.href 优先。"
             },
             {

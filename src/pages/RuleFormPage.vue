@@ -121,7 +121,7 @@ function submit() {
     <header class="flex flex-wrap items-start justify-between gap-3">
       <div class="flex flex-col gap-1.5">
         <a
-          href="/?view=tpl&t=rules"
+          href="?view=tpl&t=rules"
           class="inline-flex w-fit items-center gap-1 text-caption-1-regular text-text-tertiary transition-colors hover:text-text-primary"
         >
           <QiIcon name="QiChevronLeft" cls="size-3.5" />

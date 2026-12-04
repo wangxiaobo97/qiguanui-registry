@@ -107,14 +107,14 @@ function markAll() {
 
         <div class="flex flex-col gap-2 border-t border-separator-border pt-4">
           <span class="text-caption-1-medium text-text-secondary">相关</span>
-          <a href="/?view=tpl&t=events" class="flex items-center justify-between rounded-lg px-2 py-2 transition-colors hover:bg-background-tertiary-default">
+          <a href="?view=tpl&t=events" class="flex items-center justify-between rounded-lg px-2 py-2 transition-colors hover:bg-background-tertiary-default">
             <span class="flex items-center gap-2 text-body-2-regular text-text-primary">
               <QiIcon name="QiWarningAlert" cls="size-4 text-status-rose-text" />
               EV-8839 · 提现请求集中来自 3 个新设备
             </span>
             <QiIcon name="QiChevronRight" cls="size-4 text-text-tertiary" />
           </a>
-          <a href="/?view=tpl&t=strategies" class="flex items-center justify-between rounded-lg px-2 py-2 transition-colors hover:bg-background-tertiary-default">
+          <a href="?view=tpl&t=strategies" class="flex items-center justify-between rounded-lg px-2 py-2 transition-colors hover:bg-background-tertiary-default">
             <span class="flex items-center gap-2 text-body-2-regular text-text-primary">
               <QiIcon name="QiMedal" cls="size-4 text-text-tertiary" />
               S-198 · 提现前置二次校验

@@ -103,7 +103,7 @@ watch(collapsed, (value) => {
  * 所以台账页也不能再指回 "/"，否则点「客户台账」会跳去「开始使用」。
  */
 function href(name: string) {
-  return `/?view=tpl&t=${name}`;
+  return `?view=tpl&t=${name}`;
 }
 </script>
 

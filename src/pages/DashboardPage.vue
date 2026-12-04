@@ -141,7 +141,7 @@ const openEvents = EVENTS.filter((event) => event.status !== "已关闭");
 
       <Panel title="待办" description="跨模块汇总" class="lg:col-span-2" flush>
         <template #action>
-          <a href="/?view=tpl&t=workbench" class="text-caption-1-medium text-accent-600 hover:underline">去工作台</a>
+          <a href="?view=tpl&t=workbench" class="text-caption-1-medium text-accent-600 hover:underline">去工作台</a>
         </template>
 
         <Table :columns="columns" :rows="todoRows" row-key="id" hoverable>

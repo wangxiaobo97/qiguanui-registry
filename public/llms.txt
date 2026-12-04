@@ -135,7 +135,7 @@ node bin/qiguanui.mjs outdated             # 本地与 registry 的差异（可�
 - `search?: boolean` = true — 顶栏是否显示全局搜索框（md 以下自动隐藏）。
 - `searchPlaceholder?: string` = "搜索"
 - `notifications?: number` = 0 — 通知未读数，大于 0 时在铃铛上点一个红点。
-- `href?: (name: string) => string` = (name: string) => (name === "home" ? "/" : `/?view=tpl&t=${name}`) — 导航链接的生成规则；NavEntry.href 优先。
+- `href?: (name: string) => string` = (name: string) => (name === "home" ? "./" : `?view=tpl&t=${name}`) — 导航链接的生成规则；NavEntry.href 优先。
 - `contained?: boolean` = false — 外层已经给定高度时用（文档示例、预览框、iframe 内嵌）。 打开后不再撑满视口，侧栏跟着容器高度走。
 - `collapsible?: boolean` = false — 侧栏是否可收起（240 → 64，只留图标）。 默认关：收起状态归使用方所有，不给开关就不该出现一个没人维护的按钮。 按钮落在侧栏底部、用户块右侧；`#sidebar-actions` 排在它左边，用来放外观开关之类。
 - `collapsed?: boolean` = false — 是否已收起，配合 `v-model:collapsed`。

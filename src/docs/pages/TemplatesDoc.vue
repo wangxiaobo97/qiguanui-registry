@@ -1,4 +1,7 @@
 <script setup lang="ts">
+/** public 资源在子路径部署时也要能取到。 */
+const BASE = import.meta.env.BASE_URL;
+
 import GuidePage from "../GuidePage.vue";
 import DocSection from "../DocSection.vue";
 import QiIcon from "@/components/icon/QiIcon.vue";
@@ -10,24 +13,24 @@ import QiIcon from "@/components/icon/QiIcon.vue";
  * 这里不摆「即将上线」的空卡 —— 列表里出现点不开的条目，比少几条更糟。
  */
 const TEMPLATES = [
-  { slug: "customers", title: "客户台账", desc: "筛选条 + 可分页台账 + 窄屏卡片列表。", href: "/?view=tpl&t=customers" },
-  { slug: "opportunity", title: "商机详情", desc: "状态头卡 + 阶段进度 + 描述卡。", href: "/?view=tpl&t=opportunity" },
-  { slug: "dashboard", title: "概览看板", desc: "KPI 卡 + 图表 + 待办表格。", href: "/?view=tpl&t=dashboard" },
-  { slug: "workbench", title: "工作台", desc: "带 KPI 与待办的工作台首页。", href: "/?view=tpl&t=workbench" },
-  { slug: "rules", title: "规则台账", desc: "规则列表、启用开关与批量操作。", href: "/?view=tpl&t=rules" },
-  { slug: "strategies", title: "策略台账", desc: "策略清单与风险等级分布。", href: "/?view=tpl&t=strategies" },
-  { slug: "events", title: "风险事件", desc: "事件台账与处置状态追踪。", href: "/?view=tpl&t=events" },
-  { slug: "analytics", title: "分析页", desc: "多图表组合的分析视图。", href: "/?view=tpl&t=analytics" },
-  { slug: "inbox", title: "通知中心", desc: "左侧通知列表 + 右侧详情。", href: "/?view=tpl&t=inbox" },
-  { slug: "settings", title: "设置页", desc: "分组设置项与开关。", href: "/?view=tpl&t=settings" },
-  { slug: "agents", title: "多智能体", desc: "多智能体协作对话。", href: "/?view=tpl&t=agents" },
-  { slug: "market", title: "模板市场", desc: "卡片网格的模板市场。", href: "/?view=tpl&t=market" },
-  { slug: "kit", title: "模块演示", desc: "区块与表单组件的组合演示。", href: "/?view=kit" },
-  { slug: "icons", title: "图标库", desc: "QingIcon 图标检索与复制。", href: "/?view=tpl&t=icons" },
-  { slug: "form", title: "新建规则（整页表单）", desc: "分五段的长表单，右栏常驻校验与影响面，底部吸底保存。", href: "/?view=tpl&t=form" },
-  { slug: "empty", title: "空状态", desc: "首次无数据、搜不到、无权限三种空态。", href: "/?view=tpl&t=empty" },
-  { slug: "error", title: "错误页", desc: "404 / 403 / 网络失败，一页三态。", href: "/?view=tpl&t=error" },
-  { slug: "mobile", title: "移动端布局", desc: "底栏、卡片列表、整页详情三屏参照。", href: "/?view=tpl&t=mobile" },
+  { slug: "customers", title: "客户台账", desc: "筛选条 + 可分页台账 + 窄屏卡片列表。", href: "?view=tpl&t=customers" },
+  { slug: "opportunity", title: "商机详情", desc: "状态头卡 + 阶段进度 + 描述卡。", href: "?view=tpl&t=opportunity" },
+  { slug: "dashboard", title: "概览看板", desc: "KPI 卡 + 图表 + 待办表格。", href: "?view=tpl&t=dashboard" },
+  { slug: "workbench", title: "工作台", desc: "带 KPI 与待办的工作台首页。", href: "?view=tpl&t=workbench" },
+  { slug: "rules", title: "规则台账", desc: "规则列表、启用开关与批量操作。", href: "?view=tpl&t=rules" },
+  { slug: "strategies", title: "策略台账", desc: "策略清单与风险等级分布。", href: "?view=tpl&t=strategies" },
+  { slug: "events", title: "风险事件", desc: "事件台账与处置状态追踪。", href: "?view=tpl&t=events" },
+  { slug: "analytics", title: "分析页", desc: "多图表组合的分析视图。", href: "?view=tpl&t=analytics" },
+  { slug: "inbox", title: "通知中心", desc: "左侧通知列表 + 右侧详情。", href: "?view=tpl&t=inbox" },
+  { slug: "settings", title: "设置页", desc: "分组设置项与开关。", href: "?view=tpl&t=settings" },
+  { slug: "agents", title: "多智能体", desc: "多智能体协作对话。", href: "?view=tpl&t=agents" },
+  { slug: "market", title: "模板市场", desc: "卡片网格的模板市场。", href: "?view=tpl&t=market" },
+  { slug: "kit", title: "模块演示", desc: "区块与表单组件的组合演示。", href: "?view=kit" },
+  { slug: "icons", title: "图标库", desc: "QingIcon 图标检索与复制。", href: "?view=tpl&t=icons" },
+  { slug: "form", title: "新建规则（整页表单）", desc: "分五段的长表单，右栏常驻校验与影响面，底部吸底保存。", href: "?view=tpl&t=form" },
+  { slug: "empty", title: "空状态", desc: "首次无数据、搜不到、无权限三种空态。", href: "?view=tpl&t=empty" },
+  { slug: "error", title: "错误页", desc: "404 / 403 / 网络失败，一页三态。", href: "?view=tpl&t=error" },
+  { slug: "mobile", title: "移动端布局", desc: "底栏、卡片列表、整页详情三屏参照。", href: "?view=tpl&t=mobile" },
 ];
 
 const CHOICES = [
@@ -103,7 +106,7 @@ const MISSING = [
       >
         <div class="aspect-[16/10] overflow-hidden border-b border-border-button-default bg-background-secondary-default">
           <img
-            :src="`/previews/tpl-${item.slug}.webp`"
+            :src="`${BASE}previews/tpl-${item.slug}.webp`"
             :alt="item.title"
             loading="lazy"
             class="size-full object-cover object-top transition-transform duration-300 group-hover:scale-[1.02]"

@@ -143,7 +143,7 @@ const COMPARE = [
 
     <Panel title="命中 Top 规则" description="按命中次数排序" flush>
       <template #action>
-        <a href="/?view=tpl&t=rules" class="text-caption-1-medium text-accent-600 hover:underline">去规则台账</a>
+        <a href="?view=tpl&t=rules" class="text-caption-1-medium text-accent-600 hover:underline">去规则台账</a>
       </template>
 
       <Table :columns="columns" :rows="topRules" row-key="id" hoverable>

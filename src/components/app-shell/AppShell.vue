@@ -56,7 +56,7 @@ const props = withDefaults(
     search: true,
     searchPlaceholder: "搜索",
     notifications: 0,
-    href: (name: string) => (name === "home" ? "/" : `/?view=tpl&t=${name}`),
+    href: (name: string) => (name === "home" ? "./" : `?view=tpl&t=${name}`),
     contained: false,
     collapsible: false,
     collapsed: false,

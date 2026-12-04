@@ -42,7 +42,7 @@ const ready = computed(() => checks.value.every((check) => check.done));
 const CODE_BASIC = `<FormPage
   title="新建规则"
   description="规则决定哪些行为会被拦下来。"
-  back-href="/?view=tpl&t=rules"
+  back-href="?view=tpl&t=rules"
   back-label="规则台账"
   submit-label="创建并启用"
   :submit-disabled="!ready"

@@ -1,4 +1,7 @@
 <script setup lang="ts">
+/** public 资源在子路径部署时也要能取到。 */
+const BASE = import.meta.env.BASE_URL;
+
 import { computed, ref } from "vue";
 import AppShell from "./_shared/AppShell.vue";
 import Chip from "@/components/chip/Chip.vue";
@@ -50,7 +53,7 @@ const shown = computed(() => {
 });
 
 function href(slug: string) {
-  return slug === "kit" ? "/?view=kit" : `/?view=tpl&t=${slug}`;
+  return slug === "kit" ? "?view=kit" : `?view=tpl&t=${slug}`;
 }
 </script>
 
@@ -95,7 +98,7 @@ function href(slug: string) {
       >
         <div class="aspect-[16/10] overflow-hidden border-b border-border-button-default bg-background-secondary-default">
           <img
-            :src="`/previews/tpl-${item.slug}.webp`"
+            :src="`${BASE}previews/tpl-${item.slug}.webp`"
             :alt="item.title"
             loading="lazy"
             class="size-full object-cover object-top transition-transform duration-300 group-hover:scale-[1.02]"
@@ -135,7 +138,7 @@ function href(slug: string) {
         <span class="text-caption-1-regular text-text-tertiary">新建、编辑与空状态页还没做，按组件页组合即可。</span>
       </div>
       <a
-        href="/?view=docs&p=templates"
+        href="?view=docs&p=templates"
         class="inline-flex h-9 cursor-pointer items-center justify-center gap-1 rounded-2lg border border-border-button-default bg-background-primary-default px-2 text-body-medium text-text-primary shadow-xs transition-colors hover:border-border-button-hover hover:bg-background-primary-hover"
       >
         <span class="px-1">看选型表</span>

@@ -103,7 +103,7 @@ const hotDeals = OPPORTUNITIES.slice(0, 4);
     <div class="grid grid-cols-1 gap-5 lg:grid-cols-3">
       <Panel title="我的商机" description="按最近更新排序" class="lg:col-span-2" flush>
         <template #action>
-          <a href="/?view=tpl&t=opportunity" class="text-caption-1-medium text-accent-600 hover:underline">查看详情</a>
+          <a href="?view=tpl&t=opportunity" class="text-caption-1-medium text-accent-600 hover:underline">查看详情</a>
         </template>
 
         <ul>
@@ -127,7 +127,7 @@ const hotDeals = OPPORTUNITIES.slice(0, 4);
 
       <Panel title="待处置事件" description="高优先级优先">
         <template #action>
-          <a href="/?view=tpl&t=events" class="text-caption-1-medium text-accent-600 hover:underline">全部</a>
+          <a href="?view=tpl&t=events" class="text-caption-1-medium text-accent-600 hover:underline">全部</a>
         </template>
 
         <ul class="flex flex-col gap-3">

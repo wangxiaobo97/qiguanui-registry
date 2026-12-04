@@ -1,4 +1,7 @@
 <script setup lang="ts">
+/** public 资源在子路径部署时也要能取到。 */
+const BASE = import.meta.env.BASE_URL;
+
 import { APPLICATION, COMPONENTS } from "./data";
 
 /**
@@ -40,7 +43,7 @@ const appTotal = APPLICATION.length;
       >
         <div class="overflow-hidden border-b border-border-button-default bg-background-primary-default">
           <img
-            :src="`/thumbs/${item.name}.webp`"
+            :src="`${BASE}thumbs/${item.name}.webp`"
             :alt="`${item.title} 示例`"
             loading="lazy"
             class="aspect-[16/10] w-full object-cover object-center transition-transform duration-300 group-hover:scale-[1.03]"

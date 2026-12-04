@@ -30,7 +30,7 @@ const CODE_BASIC = `<DetailPage
   avatar-text="中"
   :badges="[{ label: '方案', color: 'blue' }, { label: '进行中' }]"
   :stats="stats"
-  back-href="/?view=tpl&t=customers"
+  back-href="?view=tpl&t=customers"
   back-label="客户台账"
 >
   <template #actions>
