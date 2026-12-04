@@ -83,8 +83,12 @@ const navOpen = ref(false);
 
         <DocNav :current="current" />
 
-        <!-- 外观开关：只留图标，文字版在 260 宽的侧栏里占了半行却只表达一件事 -->
-        <div class="flex w-full shrink-0 items-center justify-end border-t border-border-button-default pt-2.5">
+        <!--
+          外观开关：只留图标，文字版在 260 宽的侧栏里占了半行却只表达一件事。
+          靠左放，和上面搜索框的放大镜落在同一条竖线上（px-1 + size-8 内居中 = 24px），
+          靠右会孤零零贴在边缘，像漏排了一格。
+        -->
+        <div class="flex w-full shrink-0 items-center justify-start border-t border-border-button-default px-1 pt-2.5">
           <button
             type="button"
             :aria-label="isDark ? '切换到亮色' : '切换到暗色'"
