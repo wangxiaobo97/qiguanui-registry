@@ -10,3 +10,6 @@ dist
 *.tsbuildinfo
 .shots/
 .sheet-*.png
+
+# GitHub Pages 专用构建产物
+dist-gh

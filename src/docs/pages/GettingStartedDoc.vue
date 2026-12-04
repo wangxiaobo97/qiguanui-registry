@@ -73,10 +73,13 @@ const REASONS = [
   },
 ];
 
+/** 部署在子路径（GitHub Pages 的 /qiguanui-registry/）时也必须能找到 public 资源。 */
+const BASE = import.meta.env.BASE_URL;
+
 const SHOTS = [
-  { src: "/previews/tpl-customers.webp", alt: "客户台账页" },
-  { src: "/previews/tpl-kit.webp", alt: "组件自检页" },
-  { src: "/previews/tpl-docs.webp", alt: "组件文档页" },
+  { src: `${BASE}previews/tpl-customers.webp`, alt: "客户台账页" },
+  { src: `${BASE}previews/tpl-kit.webp`, alt: "组件自检页" },
+  { src: `${BASE}previews/tpl-docs.webp`, alt: "组件文档页" },
 ];
 
 const CODE_TOKENS = "cp src/styles/tokens.css src/styles/utilities.css 你的项目/src/styles/";
