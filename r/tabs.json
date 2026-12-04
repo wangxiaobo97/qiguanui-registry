@@ -1,0 +1,63 @@
+{
+  "$schema": "https://shadcn-vue.com/schema/registry-item.json",
+  "name": "tabs",
+  "type": "registry:ui",
+  "title": "标签页",
+  "description": "页内视图切换，含下划线式两种形态。",
+  "dependencies": [
+    "reka-ui@^2.12.0"
+  ],
+  "registryDependencies": [
+    "/r/styles.json",
+    "/r/cx.json"
+  ],
+  "files": [
+    {
+      "path": "src/components/tabs/Tabs.vue",
+      "type": "registry:ui",
+      "target": "src/components/tabs/Tabs.vue",
+      "content": "<script setup lang=\"ts\">\nimport { TabsContent, TabsList, TabsRoot, TabsTrigger } from \"reka-ui\";\nimport { cx } from \"@/lib/cx\";\n\n/**\n * Tabs —— 对应 React 版 components/base/tabs。\n *\n * 指示条：底部 2px（h-0.5）accent-600；选中标签文字 accent-600 + medium，\n * 未选中 text-primary + regular。计数胶囊用 caption-1-medium。\n */\ndefineProps<{ tabs: { value: string; label: string; count?: number }[]; modelValue?: string }>();\nconst emit = defineEmits<{ \"update:modelValue\": [string] }>();\n</script>\n\n<template>\n  <TabsRoot\n    :model-value=\"modelValue\"\n    @update:model-value=\"(v) => emit('update:modelValue', String(v))\"\n    class=\"flex flex-col gap-4\"\n  >\n    <TabsList class=\"flex items-center gap-6 border-b border-separator-border\">\n      <TabsTrigger\n        v-for=\"tab in tabs\"\n        :key=\"tab.value\"\n        :value=\"tab.value\"\n        :class=\"\n          cx(\n            'group relative -mb-px inline-flex cursor-pointer items-center gap-1.5 border-b-2 border-transparent pb-2.5 pt-1 outline-none transition-colors',\n            'data-[state=active]:border-accent-600',\n            'focus-visible:rounded-sm focus-visible:ring-2 focus-visible:ring-border-focus-ring',\n          )\n        \"\n      >\n        <span\n          :class=\"\n            cx(\n              'transition-colors',\n              'group-data-[state=active]:text-body-medium group-data-[state=active]:text-accent-600 group-data-[state=inactive]:text-body-regular group-data-[state=inactive]:text-text-primary',\n            )\n          \"\n        >\n          {{ tab.label }}\n        </span>\n        <span\n          v-if=\"tab.count !== undefined\"\n          :class=\"\n            cx(\n              'inline-flex items-center justify-center rounded-sm px-1 py-px text-caption-1-medium whitespace-nowrap transition-colors',\n              'group-data-[state=active]:bg-tab-count-selected-background group-data-[state=active]:text-accent-600',\n              'group-data-[state=inactive]:bg-black/10 group-data-[state=inactive]:text-text-primary group-data-[state=inactive]:opacity-50',\n            )\n          \"\n        >\n          {{ tab.count }}\n        </span>\n      </TabsTrigger>\n    </TabsList>\n\n    <TabsContent v-for=\"tab in tabs\" :key=\"tab.value\" :value=\"tab.value\" class=\"outline-none\">\n      <slot :name=\"tab.value\" />\n    </TabsContent>\n  </TabsRoot>\n</template>\n"
+    }
+  ],
+  "meta": {
+    "dir": "tabs",
+    "icon": "QiMenu",
+    "group": "基础组件",
+    "components": [
+      "Tabs"
+    ],
+    "api": [
+      {
+        "component": "Tabs",
+        "file": "src/components/tabs/Tabs.vue",
+        "props": [
+          {
+            "name": "tabs",
+            "type": "{ value: string; label: string; count?: number }[]",
+            "required": true,
+            "default": null,
+            "description": ""
+          },
+          {
+            "name": "modelValue",
+            "type": "string",
+            "required": false,
+            "default": null,
+            "description": ""
+          }
+        ],
+        "types": {},
+        "emits": [
+          {
+            "name": "update:modelValue",
+            "payload": "string"
+          }
+        ],
+        "slots": [
+          "tab.value"
+        ],
+        "vModel": true
+      }
+    ]
+  }
+}

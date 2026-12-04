@@ -1,0 +1,117 @@
+{
+  "$schema": "https://shadcn-vue.com/schema/registry-item.json",
+  "name": "radio",
+  "type": "registry:ui",
+  "title": "单选框",
+  "description": "一组互斥选项，支持横向与纵向排布以及禁用态。",
+  "dependencies": [
+    "reka-ui@^2.12.0"
+  ],
+  "registryDependencies": [
+    "/r/styles.json",
+    "/r/cx.json"
+  ],
+  "files": [
+    {
+      "path": "src/components/radio/Radio.vue",
+      "type": "registry:ui",
+      "target": "src/components/radio/Radio.vue",
+      "content": "<script setup lang=\"ts\">\nimport { computed } from \"vue\";\nimport { RadioGroupItem } from \"reka-ui\";\nimport { cx } from \"@/lib/cx\";\n\n/**\n * Radio —— 对应 React 版 components/base/radio\n * （Figma radio_default_sm / radio_selected_sm，node 4035:6925）。\n *\n *   md  16×16 圆点，内点 6px，标签 Body 1/Medium\n *   sm  14×14 圆点，内点 5px，标签 Body 2/Medium\n *\n * 三层叠画再交叉淡入淡出：渐变背景没法直接做 transition，所以默认态和选中态\n * 各是一层，选中时换透明度，内点同时 scale 出来。\n *\n * 单独使用时必须包在 RadioGroup 里。\n */\ntype Size = \"sm\" | \"md\";\n\nconst props = withDefaults(\n  defineProps<{ value: string; size?: Size; disabled?: boolean; label?: string }>(),\n  { size: \"md\", disabled: false },\n);\n\nconst dotStyles = {\n  sm: {\n    dot: \"size-3.5\",\n    inner: \"size-[5px]\",\n    selected:\n      \"bg-gradient-to-b from-accent-500 to-accent-600 shadow-[inset_0px_0px_0px_0.875px_var(--color-accent-500),inset_0px_1.75px_0px_0px_rgba(255,255,255,0.25)]\",\n    border: \"border-[0.875px]\",\n    gap: \"gap-2\",\n    label: \"text-body-2-medium\",\n  },\n  md: {\n    dot: \"size-4\",\n    inner: \"size-1.5\",\n    selected:\n      \"bg-gradient-to-b from-accent-500 to-accent-600 shadow-[inset_0px_0px_0px_1px_var(--color-accent-500),inset_0px_2px_0px_0px_rgba(255,255,255,0.25)]\",\n    border: \"border\",\n    gap: \"gap-2\",\n    label: \"text-body-medium\",\n  },\n} as const;\n\nconst s = computed(() => dotStyles[props.size]);\n</script>\n\n<template>\n  <RadioGroupItem\n    :value=\"value\"\n    :disabled=\"disabled\"\n    data-slot=\"radio\"\n    :class=\"\n      cx(\n        'group inline-flex select-none items-center outline-none',\n        s.gap,\n        disabled ? 'cursor-not-allowed opacity-50' : 'cursor-pointer',\n      )\n    \"\n  >\n    <span\n      data-slot=\"radio-dot\"\n      aria-hidden\n      :class=\"\n        cx(\n          'relative flex shrink-0 items-center justify-center rounded-full',\n          s.dot,\n          'group-focus-visible:ring-2 group-focus-visible:ring-border-focus-ring group-focus-visible:ring-offset-2',\n        )\n      \"\n    >\n      <!-- 默认底 -->\n      <span\n        :class=\"\n          cx(\n            'absolute inset-0 rounded-full border-border-checkbox-default bg-background-primary-default shadow-xs',\n            'transition-opacity duration-200 ease',\n            s.border,\n            'group-data-[state=checked]:opacity-0',\n          )\n        \"\n      />\n      <!-- 选中渐变 -->\n      <span\n        :class=\"\n          cx(\n            'absolute inset-0 rounded-full transition-opacity duration-200 ease',\n            s.selected,\n            'opacity-0 group-data-[state=checked]:opacity-100',\n          )\n        \"\n      />\n      <!-- 内点：绝对居中，避免分数尺寸落在亚像素上 -->\n      <span\n        :class=\"\n          cx(\n            'absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 rounded-full bg-control-indicator-background',\n            'transition-[scale,opacity] duration-200 ease',\n            s.inner,\n            'scale-0 opacity-0 group-data-[state=checked]:scale-100 group-data-[state=checked]:opacity-100',\n          )\n        \"\n      />\n    </span>\n\n    <span v-if=\"label || $slots.default\" :class=\"cx(s.label, 'text-text-primary')\">\n      <slot>{{ label }}</slot>\n    </span>\n  </RadioGroupItem>\n</template>\n"
+    },
+    {
+      "path": "src/components/radio/RadioGroup.vue",
+      "type": "registry:ui",
+      "target": "src/components/radio/RadioGroup.vue",
+      "content": "<script setup lang=\"ts\">\nimport { computed } from \"vue\";\nimport { RadioGroupRoot } from \"reka-ui\";\n\n/**\n * RadioGroup —— 一组 Radio 的容器：方向键切换、单选、表单取值。\n * 间距 gap-2，纵向。可选一行标签。\n */\nconst props = withDefaults(\n  defineProps<{ modelValue?: string; label?: string; disabled?: boolean }>(),\n  { modelValue: \"\", disabled: false },\n);\n\nconst emit = defineEmits<{ \"update:modelValue\": [string] }>();\n\nconst selected = computed({\n  get: () => props.modelValue,\n  set: (v: string) => emit(\"update:modelValue\", v),\n});\n</script>\n\n<template>\n  <RadioGroupRoot v-model=\"selected\" data-slot=\"radio-group\" :disabled=\"disabled\" class=\"flex flex-col gap-2\">\n    <span v-if=\"label\" class=\"text-body-medium text-text-primary\">{{ label }}</span>\n    <slot />\n  </RadioGroupRoot>\n</template>\n"
+    }
+  ],
+  "meta": {
+    "dir": "radio",
+    "icon": "QiCircleCheck",
+    "group": "基础组件",
+    "components": [
+      "Radio",
+      "RadioGroup"
+    ],
+    "api": [
+      {
+        "component": "Radio",
+        "file": "src/components/radio/Radio.vue",
+        "props": [
+          {
+            "name": "value",
+            "type": "string",
+            "required": true,
+            "default": null,
+            "description": ""
+          },
+          {
+            "name": "size",
+            "type": "\"sm\" | \"md\"",
+            "required": false,
+            "default": "\"md\"",
+            "description": ""
+          },
+          {
+            "name": "disabled",
+            "type": "boolean",
+            "required": false,
+            "default": "false",
+            "description": ""
+          },
+          {
+            "name": "label",
+            "type": "string",
+            "required": false,
+            "default": null,
+            "description": ""
+          }
+        ],
+        "types": {},
+        "emits": [],
+        "slots": [
+          "default"
+        ],
+        "vModel": false
+      },
+      {
+        "component": "RadioGroup",
+        "file": "src/components/radio/RadioGroup.vue",
+        "props": [
+          {
+            "name": "modelValue",
+            "type": "string",
+            "required": false,
+            "default": "\"\"",
+            "description": ""
+          },
+          {
+            "name": "label",
+            "type": "string",
+            "required": false,
+            "default": null,
+            "description": ""
+          },
+          {
+            "name": "disabled",
+            "type": "boolean",
+            "required": false,
+            "default": "false",
+            "description": ""
+          }
+        ],
+        "types": {},
+        "emits": [
+          {
+            "name": "update:modelValue",
+            "payload": "string"
+          }
+        ],
+        "slots": [
+          "default"
+        ],
+        "vModel": true
+      }
+    ]
+  }
+}

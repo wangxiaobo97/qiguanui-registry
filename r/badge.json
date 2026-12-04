@@ -1,0 +1,73 @@
+{
+  "$schema": "https://shadcn-vue.com/schema/registry-item.json",
+  "name": "badge",
+  "type": "registry:ui",
+  "title": "徽标",
+  "description": "状态徽标与标签，用于表达状态、分类与数量。",
+  "dependencies": [],
+  "registryDependencies": [
+    "/r/styles.json",
+    "/r/cx.json"
+  ],
+  "files": [
+    {
+      "path": "src/components/badge/Badge.vue",
+      "type": "registry:ui",
+      "target": "src/components/badge/Badge.vue",
+      "content": "<script setup lang=\"ts\">\nimport { cx } from \"@/lib/cx\";\n\n/**\n * Figma: dashboard 1 侧栏计数器（node 3731:2964）。\n * caption-1-semibold / px-4 / py-px / radius-sm，12×16 的小数字胶囊。\n */\nwithDefaults(defineProps<{ color?: \"primary\" | \"neutral\" }>(), { color: \"neutral\" });\n\nconst base =\n  \"inline-flex items-center justify-center rounded-sm px-1 py-px text-caption-1-semibold tracking-normal whitespace-nowrap\";\n</script>\n\n<template>\n  <span\n    :class=\"cx(base, color === 'primary' ? 'bg-accent-400 text-text-white' : 'bg-badge-neutral-background text-text-secondary')\"\n    data-slot=\"badge\"\n  >\n    <slot />\n  </span>\n</template>\n"
+    },
+    {
+      "path": "src/components/badge/StatusDot.vue",
+      "type": "registry:ui",
+      "target": "src/components/badge/StatusDot.vue",
+      "content": "<script setup lang=\"ts\">\nimport { cx } from \"@/lib/cx\";\n\n/**\n * Figma: Qiguan UI → dashboard 1 status dropdown dots（node 3731:3266）。\n *\n * 12×12 的点：6px 实心点居中在一块淡色光晕上。\n *   green  → 光晕 color/green/100，点 green/500\n *   yellow → 光晕 color/warning-border，点 yellow/500\n *   indigo → 光晕 color/indigo/100，点 indigo/500\n * 暗色只把光晕降到 40% 透明度（token 里已覆盖），中心点保持实心。\n *\n * 它不自带文字，必须与相邻文本一起出现 —— 单独放一个点，读屏用户拿不到任何信息，\n * 所以根节点固定 aria-hidden，语义交给旁边那行字。\n */\ntype Color = \"green\" | \"yellow\" | \"indigo\";\n\nwithDefaults(defineProps<{ color?: Color }>(), { color: \"green\" });\n\nconst HALO: Record<Color, string> = {\n  green: \"bg-status-dot-green-halo\",\n  yellow: \"bg-status-dot-yellow-halo\",\n  indigo: \"bg-status-dot-indigo-halo\",\n};\n\nconst DOT: Record<Color, string> = {\n  green: \"bg-green-500\",\n  yellow: \"bg-yellow-500\",\n  indigo: \"bg-indigo-500\",\n};\n</script>\n\n<template>\n  <span\n    aria-hidden=\"true\"\n    data-slot=\"status-dot\"\n    :class=\"cx('inline-flex size-3 shrink-0 items-center justify-center rounded-full', HALO[color])\"\n  >\n    <span :class=\"cx('size-1.5 rounded-full', DOT[color])\" />\n  </span>\n</template>\n"
+    }
+  ],
+  "meta": {
+    "dir": "badge",
+    "icon": "QiCircleWarning",
+    "group": "基础组件",
+    "components": [
+      "Badge",
+      "StatusDot"
+    ],
+    "api": [
+      {
+        "component": "Badge",
+        "file": "src/components/badge/Badge.vue",
+        "props": [
+          {
+            "name": "color",
+            "type": "\"primary\" | \"neutral\"",
+            "required": false,
+            "default": "\"neutral\"",
+            "description": ""
+          }
+        ],
+        "types": {},
+        "emits": [],
+        "slots": [
+          "default"
+        ],
+        "vModel": false
+      },
+      {
+        "component": "StatusDot",
+        "file": "src/components/badge/StatusDot.vue",
+        "props": [
+          {
+            "name": "color",
+            "type": "\"green\" | \"yellow\" | \"indigo\"",
+            "required": false,
+            "default": "\"green\"",
+            "description": ""
+          }
+        ],
+        "types": {},
+        "emits": [],
+        "slots": [],
+        "vModel": false
+      }
+    ]
+  }
+}

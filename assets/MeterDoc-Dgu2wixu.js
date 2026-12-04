@@ -1,0 +1,14 @@
+import{En as e,Hn as t,Ht as n,Ut as r,Yt as i,Zt as a,dn as o,p as s,u as c}from"./index-m5rK8Rz3.js";import{y as l}from"./Tooltip-DwpvtBUr.js";import{t as u}from"./DocSection-NBrrFZ79.js";import{_ as d,g as f,t as p,v as m}from"./InstallBlock-DoT71A8p.js";import{t as h}from"./CodeBlock-DHlt_VJT.js";var g={class:`flex w-[420px] flex-col gap-5`},_={class:`flex w-full flex-col gap-5`},v={class:`w-full`},y=`把 src/components/meter/Meter.vue、progress/ProgressTrack.vue 与公共文件按路径复制进项目。`,b=`<Meter label="存储空间" :value="72" value-label="7.2 / 10 GB" />
+<Meter label="席位" :value="19" :max="20" tone="warning" />`,x=`<!-- 默认 accent：还没到需要提醒的程度 -->
+<Meter label="线索转化" :value="42" tone="success" />
+
+<!-- 快到上限：warning -->
+<Meter label="席位" :value="19" :max="20" tone="warning" />
+
+<!-- 已经越线：error -->
+<Meter label="接口额度" :value="96" tone="error" />`,S=`<Meter
+  label="存储空间"
+  :value="72"
+  value-label="7.2 / 10 GB"
+  description="超出后需要清理归档"
+/>`,C=a({__name:`MeterDoc`,setup(a){let C=s(`meter`);return(a,s)=>(o(),r(c,{slug:`meter`,title:t(C).title,description:t(C).description},{default:e(()=>[i(d,{code:b,"install-command":y},{default:e(()=>[n(`div`,g,[i(l,{label:`存储空间`,value:72,"value-label":`7.2 / 10 GB`}),i(l,{label:`席位`,value:19,max:20,tone:`warning`})])]),_:1}),i(p,{slug:`meter`,deps:[]}),i(u,{title:`色调跟着用量走`,description:`accent 是常态，success 表示余量充足，warning 提醒快到上限，error 表示已经越线。颜色不是装饰 —— 它承担了「还够不够」这层信息。`},{default:e(()=>[i(m,null,{default:e(()=>[n(`div`,_,[i(l,{label:`线索转化`,value:42,tone:`success`}),i(l,{label:`席位`,value:19,max:20,tone:`warning`}),i(l,{label:`接口额度`,value:96,tone:`error`})])]),_:1}),i(h,{code:x})]),_:1}),i(u,{title:`自定义数值与说明`,description:`默认显示百分比；有具体单位时用 value-label 直接写成人能读懂的那句话。说明文字在轨道下方，用来交代越线之后会发生什么。`},{default:e(()=>[i(m,null,{default:e(()=>[n(`div`,v,[i(l,{label:`存储空间`,value:72,"value-label":`7.2 / 10 GB`,description:`超出后需要清理归档`})])]),_:1}),i(h,{code:S})]),_:1}),i(u,{title:`Meter`,description:`与 Progress 共用同一条轨道，区别在语义：Meter 说「占了多少」。`},{default:e(()=>[i(f,{slug:`meter`,component:`Meter`,rows:[{name:`value`,type:`number`,default:`0`,description:`当前值。`},{name:`min / max`,type:`number`,default:`0 / 100`,description:`区间。percentage 由它们算出，超出自动夹到 0–100。`},{name:`label`,type:`string`,description:`左上角的名称。`},{name:`valueLabel`,type:`string`,description:`右上角的值。不传则显示百分比。`},{name:`showValueLabel`,type:`boolean`,description:`是否显示值。默认有 label 就显示。`},{name:`description`,type:`string`,description:`轨道下方的说明。`},{name:`tone`,type:`"accent" | "success" | "warning" | "error"`,default:`"accent"`,description:`填充色。`},{name:`size`,type:`"sm" | "md" | "lg"`,default:`"md"`,description:`轨道厚度 4 / 6 / 8px。`}]})]),_:1})]),_:1},8,[`title`,`description`]))}});export{C as default};

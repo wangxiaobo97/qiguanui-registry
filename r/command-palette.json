@@ -1,0 +1,97 @@
+{
+  "$schema": "https://shadcn-vue.com/schema/registry-item.json",
+  "name": "command-palette",
+  "type": "registry:ui",
+  "title": "命令面板",
+  "description": "⌘K 唤出的动作清单，分组、搜索与键盘导航齐备。",
+  "dependencies": [
+    "reka-ui@^2.12.0"
+  ],
+  "registryDependencies": [
+    "/r/styles.json",
+    "/r/cx.json",
+    "/r/qingicon.json",
+    "/r/kbd.json"
+  ],
+  "files": [
+    {
+      "path": "src/components/command-palette/CommandPalette.vue",
+      "type": "registry:ui",
+      "target": "src/components/command-palette/CommandPalette.vue",
+      "content": "<script setup lang=\"ts\">\nimport { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from \"vue\";\nimport { DialogContent, DialogOverlay, DialogPortal, DialogRoot, DialogTitle } from \"reka-ui\";\nimport QiIcon from \"@/components/icon/QiIcon.vue\";\nimport Kbd from \"@/components/kbd/Kbd.vue\";\nimport { cx } from \"@/lib/cx\";\n\n/**\n * CommandPalette —— 可搜索的动作清单，⌘K / Ctrl+K 唤出：跳页、执行命令、找记录。\n *\n *   const groups = [{ title: \"导航\", items: [{ id: \"home\", label: \"工作台\", icon: \"QiArchive\" }] }];\n *   <CommandPalette v-model:open=\"open\" :groups=\"groups\" @select=\"run\" />\n *\n * 面板距顶部 12vh，黑色 20% 遮罩，进出场 200ms：淡入、上浮 10px、从 4px 模糊转清。\n * 焦点始终留在搜索框，方向键移动的是列表里的高亮行。\n */\ntype Item = {\n  id: string;\n  label: string;\n  icon?: string;\n  /** 行尾的浅色说明，比如分组名或路径。 */\n  description?: string;\n  /** 行尾的快捷键提示，比如 ⌘N。 */\n  shortcut?: string;\n  disabled?: boolean;\n};\ntype Group = { title?: string; items: Item[] };\n\nconst props = withDefaults(\n  defineProps<{\n    open?: boolean;\n    groups: Group[];\n    /** 打开与关闭的快捷键字母；false 关闭该功能。 */\n    shortcut?: string | false;\n    label?: string;\n    placeholder?: string;\n    emptyText?: string;\n  }>(),\n  {\n    open: false,\n    shortcut: \"k\",\n    label: \"命令面板\",\n    placeholder: \"输入命令或搜索…\",\n    emptyText: \"没有匹配项\",\n  },\n);\n\nconst emit = defineEmits<{ \"update:open\": [boolean]; select: [string] }>();\n\nconst isOpen = computed({\n  get: () => props.open,\n  set: (v: boolean) => emit(\"update:open\", v),\n});\n\nconst query = ref(\"\");\nconst activeIndex = ref(0);\nconst inputEl = ref<HTMLInputElement | null>(null);\nconst listEl = ref<HTMLElement | null>(null);\n\nconst normalize = (text: string) => text.toLowerCase().normalize(\"NFD\").replace(/\\p{Diacritic}/gu, \"\");\n\nconst filteredGroups = computed<Group[]>(() => {\n  const q = normalize(query.value.trim());\n  if (!q) return props.groups;\n  return props.groups\n    .map((group) => ({\n      ...group,\n      items: group.items.filter((item) => normalize(`${item.label} ${item.description ?? \"\"}`).includes(q)),\n    }))\n    .filter((group) => group.items.length > 0);\n});\n\nconst flatItems = computed(() => filteredGroups.value.flatMap((group) => group.items));\n\nwatch(query, () => (activeIndex.value = 0));\n\nwatch(isOpen, async (open) => {\n  if (!open) return;\n  // 每次打开都从空查询、列表顶部开始。\n  query.value = \"\";\n  activeIndex.value = 0;\n  await nextTick();\n  inputEl.value?.focus();\n});\n\nfunction run(item: Item) {\n  if (item.disabled) return;\n  isOpen.value = false;\n  emit(\"select\", item.id);\n}\n\nfunction move(delta: number) {\n  const total = flatItems.value.length;\n  if (total === 0) return;\n  activeIndex.value = (activeIndex.value + delta + total) % total;\n  const el = listEl.value?.querySelector<HTMLElement>(`[data-index=\"${activeIndex.value}\"]`);\n  el?.scrollIntoView({ block: \"nearest\" });\n}\n\nfunction onKeydown(event: KeyboardEvent) {\n  if (event.key === \"ArrowDown\") {\n    event.preventDefault();\n    move(1);\n  } else if (event.key === \"ArrowUp\") {\n    event.preventDefault();\n    move(-1);\n  } else if (event.key === \"Enter\") {\n    event.preventDefault();\n    const item = flatItems.value[activeIndex.value];\n    if (item) run(item);\n  } else if (event.key === \"Escape\") {\n    // 有查询时先清空，再按一次才关 —— 与 React 版一致。\n    if (query.value) {\n      event.preventDefault();\n      query.value = \"\";\n    }\n  }\n}\n\n/** 稳定索引：把分组拍平后的位置写进 data-index，键盘与鼠标共用一套。 */\nfunction indexOf(item: Item) {\n  return flatItems.value.findIndex((entry) => entry.id === item.id);\n}\n\nfunction onGlobalKeydown(event: KeyboardEvent) {\n  if (props.shortcut === false) return;\n  if (!(event.metaKey || event.ctrlKey) || event.key.toLowerCase() !== props.shortcut.toLowerCase()) return;\n  event.preventDefault();\n  isOpen.value = !isOpen.value;\n}\n\nonMounted(() => window.addEventListener(\"keydown\", onGlobalKeydown));\nonBeforeUnmount(() => window.removeEventListener(\"keydown\", onGlobalKeydown));\n</script>\n\n<template>\n  <DialogRoot v-model:open=\"isOpen\">\n    <DialogPortal>\n      <DialogOverlay\n        class=\"fixed inset-0 z-[100] bg-black/20 transition-opacity duration-150 ease-out data-[state=closed]:opacity-0\"\n      />\n\n      <DialogContent\n        class=\"fixed inset-x-0 top-0 z-[101] flex items-start justify-center bg-transparent px-4 pt-[12vh] outline-none\"\n        @keydown=\"onKeydown\"\n      >\n        <div\n          class=\"flex max-h-[min(560px,76vh)] w-full max-w-[560px] flex-col overflow-clip rounded-3xl border border-border-button-default bg-background-primary-default shadow-sidebar outline-none transition-[opacity,translate,scale,filter] duration-200 ease-out data-[state=closed]:opacity-0 motion-safe:data-[state=closed]:translate-y-2.5 motion-safe:data-[state=closed]:scale-[0.98]\"\n        >\n          <DialogTitle class=\"sr-only\">{{ label }}</DialogTitle>\n\n          <div class=\"flex shrink-0 items-center gap-2 border-b border-separator-border p-3\">\n            <QiIcon name=\"QiSearch\" cls=\"size-5 shrink-0 text-foreground-icon-secondary\" />\n            <input\n              ref=\"inputEl\"\n              v-model=\"query\"\n              type=\"text\"\n              :placeholder=\"placeholder\"\n              :aria-label=\"label\"\n              class=\"min-w-0 flex-1 border-0 bg-transparent p-0 font-sans text-body-medium text-text-primary outline-none placeholder:text-text-tertiary\"\n            />\n          </div>\n\n          <div ref=\"listEl\" class=\"flex min-h-0 flex-1 flex-col gap-0.5 overflow-y-auto overscroll-contain p-2 [scrollbar-width:thin]\">\n            <div\n              v-if=\"flatItems.length === 0\"\n              class=\"flex min-h-32 flex-col items-center justify-center gap-1 px-4 text-center text-body-medium text-text-tertiary\"\n            >\n              {{ emptyText }}\n            </div>\n\n            <template v-for=\"(group, gi) in filteredGroups\" :key=\"group.title ?? gi\">\n              <p v-if=\"group.title\" :class=\"cx('px-3 pt-1 pb-1 text-body-2-medium text-text-tertiary', gi > 0 && 'pt-3')\">\n                {{ group.title }}\n              </p>\n\n              <button\n                v-for=\"item in group.items\"\n                :key=\"item.id\"\n                type=\"button\"\n                :data-index=\"indexOf(item)\"\n                :disabled=\"item.disabled\"\n                :class=\"\n                  cx(\n                    'flex w-full items-center gap-2 rounded-xl px-3 py-2.5 text-start outline-none transition-colors duration-100 ease-out',\n                    indexOf(item) === activeIndex && 'bg-background-secondary-default',\n                    'disabled:cursor-not-allowed disabled:opacity-50',\n                  )\n                \"\n                @mouseenter=\"activeIndex = indexOf(item)\"\n                @click=\"run(item)\"\n              >\n                <span class=\"flex min-w-0 flex-1 items-center gap-2\">\n                  <QiIcon v-if=\"item.icon\" :name=\"item.icon\" cls=\"size-4 shrink-0 text-foreground-icon-secondary\" />\n                  <span class=\"min-w-0 truncate text-body-medium text-text-primary\">{{ item.label }}</span>\n                </span>\n                <span v-if=\"item.description\" class=\"shrink-0 text-body-regular text-text-tertiary\">{{ item.description }}</span>\n                <Kbd v-if=\"item.shortcut\">{{ item.shortcut }}</Kbd>\n              </button>\n            </template>\n          </div>\n\n          <div class=\"flex shrink-0 items-center justify-between border-t border-separator-border px-3 py-2 text-body-regular text-text-tertiary\">\n            <span>↑ ↓ 导航</span>\n            <span class=\"flex items-center gap-1.5\">选择 <Kbd aria-label=\"回车\">↵</Kbd></span>\n          </div>\n        </div>\n      </DialogContent>\n    </DialogPortal>\n  </DialogRoot>\n</template>\n"
+    }
+  ],
+  "meta": {
+    "dir": "command-palette",
+    "icon": "QiSearch",
+    "group": "基础组件",
+    "components": [
+      "CommandPalette"
+    ],
+    "api": [
+      {
+        "component": "CommandPalette",
+        "file": "src/components/command-palette/CommandPalette.vue",
+        "props": [
+          {
+            "name": "open",
+            "type": "boolean",
+            "required": false,
+            "default": "false",
+            "description": ""
+          },
+          {
+            "name": "groups",
+            "type": "Group[]",
+            "required": true,
+            "default": null,
+            "description": ""
+          },
+          {
+            "name": "shortcut",
+            "type": "string | false",
+            "required": false,
+            "default": "\"k\"",
+            "description": "打开与关闭的快捷键字母；false 关闭该功能。"
+          },
+          {
+            "name": "label",
+            "type": "string",
+            "required": false,
+            "default": "\"命令面板\"",
+            "description": ""
+          },
+          {
+            "name": "placeholder",
+            "type": "string",
+            "required": false,
+            "default": "\"输入命令或搜索…\"",
+            "description": ""
+          },
+          {
+            "name": "emptyText",
+            "type": "string",
+            "required": false,
+            "default": "\"没有匹配项\"",
+            "description": ""
+          }
+        ],
+        "types": {
+          "Group": "{ title?: string; items: Item[] }"
+        },
+        "emits": [
+          {
+            "name": "update:open",
+            "payload": "boolean"
+          },
+          {
+            "name": "select",
+            "payload": "string"
+          }
+        ],
+        "slots": [],
+        "vModel": false
+      }
+    ]
+  }
+}

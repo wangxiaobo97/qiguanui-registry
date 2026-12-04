@@ -1,0 +1,56 @@
+{
+  "$schema": "https://shadcn-vue.com/schema/registry-item.json",
+  "name": "divider",
+  "type": "registry:ui",
+  "title": "分隔线",
+  "description": "横向分隔线，三种表面并可带文字内容。",
+  "dependencies": [],
+  "registryDependencies": [
+    "/r/styles.json",
+    "/r/cx.json"
+  ],
+  "files": [
+    {
+      "path": "src/components/divider/Divider.vue",
+      "type": "registry:ui",
+      "target": "src/components/divider/Divider.vue",
+      "content": "<script setup lang=\"ts\">\nimport { computed } from \"vue\";\nimport { cx } from \"@/lib/cx\";\n\n/**\n * Divider —— 对应 React 版 components/base/divider。\n *\n * 三种表面：single 一条发丝线、double 上下两条框住内容、fill 用次级底色铺一条。\n * 有内容时线是可伸缩的 flex-1，所以文字永远居中在剩余空间里；没内容时\n * 直接画一条占满宽度的线。\n *\n *   <Divider />\n *   <Divider align=\"start\">今天</Divider>\n *   <Divider variant=\"fill\">已完成 12 条</Divider>\n */\ntype Variant = \"single\" | \"double\" | \"fill\";\ntype Align = \"start\" | \"center\" | \"end\";\n\nconst props = withDefaults(defineProps<{ variant?: Variant; align?: Align }>(), {\n  variant: \"single\",\n  align: \"center\",\n});\n\nconst slots = defineSlots<{ default?: () => unknown }>();\nconst hasContent = computed(() => Boolean(slots.default));\n\nconst ALIGN: Record<Align, string> = {\n  start: \"justify-start\",\n  center: \"justify-center\",\n  end: \"justify-end\",\n};\n\nconst WITH_CONTENT: Record<Variant, string> = {\n  single: \"flex items-center gap-3\",\n  double: \"flex items-center border-y border-separator-border py-2.5\",\n  fill: \"flex items-center rounded-2lg bg-background-secondary-default px-4 py-2.5\",\n};\n\nconst EMPTY: Record<Variant, string> = {\n  single: \"h-px bg-separator-border\",\n  double: \"h-2 border-y border-separator-border\",\n  fill: \"h-2 rounded-full bg-background-secondary-default\",\n};\n\n/** single 靠对齐方式决定哪一侧留线；start 只留右边，end 只留左边。 */\nconst showLeading = computed(() => props.variant === \"single\" && props.align !== \"start\");\nconst showTrailing = computed(() => props.variant === \"single\" && props.align !== \"end\");\n</script>\n\n<template>\n  <div\n    v-if=\"!hasContent\"\n    data-slot=\"divider\"\n    role=\"separator\"\n    aria-orientation=\"horizontal\"\n    :data-variant=\"variant\"\n    :class=\"cx('w-full', EMPTY[variant])\"\n  />\n\n  <div\n    v-else\n    data-slot=\"divider\"\n    :data-variant=\"variant\"\n    :data-align=\"align\"\n    :class=\"cx('w-full', WITH_CONTENT[variant], ALIGN[align])\"\n  >\n    <span v-if=\"showLeading\" aria-hidden class=\"h-px min-w-0 flex-1 bg-separator-border\" />\n    <div class=\"shrink-0 text-body-medium text-text-secondary\"><slot /></div>\n    <span v-if=\"showTrailing\" aria-hidden class=\"h-px min-w-0 flex-1 bg-separator-border\" />\n  </div>\n</template>\n"
+    }
+  ],
+  "meta": {
+    "dir": "divider",
+    "icon": "QiCharMinus",
+    "group": "基础组件",
+    "components": [
+      "Divider"
+    ],
+    "api": [
+      {
+        "component": "Divider",
+        "file": "src/components/divider/Divider.vue",
+        "props": [
+          {
+            "name": "variant",
+            "type": "\"single\" | \"double\" | \"fill\"",
+            "required": false,
+            "default": "\"single\"",
+            "description": ""
+          },
+          {
+            "name": "align",
+            "type": "\"start\" | \"center\" | \"end\"",
+            "required": false,
+            "default": "\"center\"",
+            "description": ""
+          }
+        ],
+        "types": {},
+        "emits": [],
+        "slots": [
+          "default"
+        ],
+        "vModel": false
+      }
+    ]
+  }
+}

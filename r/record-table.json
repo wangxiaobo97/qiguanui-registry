@@ -1,0 +1,146 @@
+{
+  "$schema": "https://shadcn-vue.com/schema/registry-item.json",
+  "name": "record-table",
+  "type": "registry:ui",
+  "title": "台账表",
+  "description": "表格套上卡片与工具栏，含多选、全选三态、分页与窄屏卡片列表。",
+  "dependencies": [],
+  "registryDependencies": [
+    "/r/styles.json",
+    "/r/cx.json",
+    "/r/checkbox.json",
+    "/r/pagination.json",
+    "/r/table.json",
+    "/r/panel.json"
+  ],
+  "files": [
+    {
+      "path": "src/components/record-table/RecordTable.vue",
+      "type": "registry:ui",
+      "target": "src/components/record-table/RecordTable.vue",
+      "content": "<script setup lang=\"ts\">\nimport { computed, useSlots, watch } from \"vue\";\nimport Checkbox from \"@/components/checkbox/Checkbox.vue\";\nimport Pagination from \"@/components/pagination/Pagination.vue\";\nimport Table from \"@/components/table/Table.vue\";\nimport type { TableColumn } from \"@/components/table/types\";\nimport Panel from \"@/components/panel/Panel.vue\";\nimport { cx } from \"@/lib/cx\";\n\n/**\n * 台账表：卡片 + 工具栏 + 表格 + 多选 + 分页 + 窄屏卡片列表。\n *\n * 为什么不直接用 Table：Table 只负责「列配置 + 行数据」，一个真实的台账页\n * 还要工具栏、全选、批量动作、分页、窄屏换卡，这五件事在 6 个页面里各写了\n * 一遍，行高和内边距已经开始分叉。这里把它们收成一处。\n *\n * 三个刻意的取舍：\n *\n * 1. **分页要显式开，但开了就一直在。** `pageSize` 不传就不分页；传了之后\n *    哪怕只有一页也画出分页器 —— 台账的页脚是「一共多少条、现在第几页」，\n *    不是「能不能翻」。一页时箭头置灰，位置不跳，翻页器不会忽隐忽现。\n * 2. **选中态是受控的。** 选中集合归页面所有（批量删除、导出都要读它），\n *    组件只发 `update:modelValue`。内部存一份会让「跨页选中」立刻失真。\n * 3. **窄屏卡片用插槽，不猜字段。** 8 列表格在 390 宽下只能横滑，但哪些\n *    字段值得留、怎么排，只有页面自己知道；给 `#card` 就渲染卡片列表，\n *    不给就保留横滑表格。\n */\nconst props = withDefaults(\n  defineProps<{\n    columns: TableColumn[];\n    rows: Record<string, unknown>[];\n    /** 行主键字段名。 */\n    rowKey?: string;\n    /** 是否显示多选列。 */\n    selectable?: boolean;\n    /** 选中的主键集合，配合 `v-model`。 */\n    modelValue?: string[];\n    /** 当前页（从 1 开始），配合 `v-model:page`。 */\n    page?: number;\n    /** 每页行数。传 0 或省略表示不分页。 */\n    pageSize?: number;\n    /** 行总数。服务端分页时传它（此时 rows 只放当前页，不再切片）。 */\n    total?: number;\n    /** 行悬停变色。只读表不要开，避免暗示可点。 */\n    hoverable?: boolean;\n    emptyText?: string;\n    sortKey?: string;\n    sortDirection?: \"asc\" | \"desc\";\n  }>(),\n  {\n    rowKey: \"id\",\n    selectable: false,\n    modelValue: () => [],\n    page: 1,\n    pageSize: 0,\n    total: 0,\n    hoverable: true,\n    emptyText: \"没有符合条件的数据\",\n    sortKey: \"\",\n    sortDirection: \"asc\",\n  },\n);\n\nconst emit = defineEmits<{\n  \"update:modelValue\": [string[]];\n  \"update:page\": [number];\n  sort: [key: string];\n}>();\n\nconst slots = useSlots();\n\nconst rowCount = computed(() => (props.total > 0 ? props.total : props.rows.length));\nconst totalPages = computed(() =>\n  props.pageSize > 0 ? Math.max(1, Math.ceil(rowCount.value / props.pageSize)) : 1,\n);\nconst currentPage = computed(() => Math.min(Math.max(props.page, 1), totalPages.value));\n\n/** 本地分页时才切片；给了 total 说明 rows 已经是当前页。 */\nconst viewRows = computed(() => {\n  if (props.pageSize <= 0 || props.total > 0) return props.rows;\n  const start = (currentPage.value - 1) * props.pageSize;\n  return props.rows.slice(start, start + props.pageSize);\n});\n\nconst viewIds = computed(() => viewRows.value.map((row) => String(row[props.rowKey])));\nconst allChecked = computed(\n  () => viewIds.value.length > 0 && viewIds.value.every((id) => props.modelValue.includes(id)),\n);\nconst someChecked = computed(\n  () => !allChecked.value && viewIds.value.some((id) => props.modelValue.includes(id)),\n);\n\nfunction toggleAll(value: boolean | \"indeterminate\") {\n  if (value === true) {\n    emit(\"update:modelValue\", [...new Set([...props.modelValue, ...viewIds.value])]);\n  } else {\n    const drop = new Set(viewIds.value);\n    emit(\n      \"update:modelValue\",\n      props.modelValue.filter((id) => !drop.has(id)),\n    );\n  }\n}\n\nfunction toggleOne(id: string, value: boolean | \"indeterminate\") {\n  emit(\n    \"update:modelValue\",\n    value === true ? [...new Set([...props.modelValue, id])] : props.modelValue.filter((item) => item !== id),\n  );\n}\n\n/** 数据变少后停在空页上，是分页最常见的一种「页面看起来坏了」。 */\nwatch(totalPages, (next) => {\n  if (props.page > next) emit(\"update:page\", next);\n});\n\nconst pageProxy = computed({\n  get: () => currentPage.value,\n  set: (value: number) => emit(\"update:page\", value),\n});\n\n/** 多选列插在最前；消费方传进来的列不动。 */\nconst tableColumns = computed<TableColumn[]>(() =>\n  props.selectable\n    ? [{ key: \"__select\", label: \"\", width: \"44px\" }, ...props.columns]\n    : props.columns,\n);\n\nconst rangeStart = computed(() =>\n  rowCount.value === 0 ? 0 : (currentPage.value - 1) * (props.pageSize || rowCount.value) + 1,\n);\nconst rangeEnd = computed(() =>\n  props.pageSize > 0 ? Math.min(currentPage.value * props.pageSize, rowCount.value) : rowCount.value,\n);\n\n/** `#card` / `#toolbar` / `#footer` 由本组件消费，其余透传给 Table。 */\nconst passthrough = computed(() =>\n  Object.keys(slots).filter((name) => ![\"card\", \"toolbar\", \"footer\"].includes(name)),\n);\n</script>\n\n<template>\n  <Panel flush>\n    <div v-if=\"$slots.toolbar\" class=\"border-b border-separator-border px-4 py-3\">\n      <slot name=\"toolbar\" />\n    </div>\n\n    <div :class=\"cx($slots.card && 'hidden lg:block')\">\n      <Table\n        :columns=\"tableColumns\"\n        :rows=\"viewRows\"\n        :row-key=\"rowKey\"\n        :hoverable=\"hoverable\"\n        :empty-text=\"emptyText\"\n        :sort-key=\"sortKey\"\n        :sort-direction=\"sortDirection\"\n        @sort=\"emit('sort', $event)\"\n      >\n        <template v-if=\"selectable\" #head-__select>\n          <Checkbox\n            :model-value=\"allChecked ? true : someChecked ? 'indeterminate' : false\"\n            aria-label=\"全选\"\n            @update:model-value=\"toggleAll\"\n          />\n        </template>\n\n        <template v-if=\"selectable\" #cell-__select=\"{ row }\">\n          <Checkbox\n            :model-value=\"modelValue.includes(String(row[rowKey]))\"\n            :aria-label=\"`选择第 ${viewRows.indexOf(row) + 1} 行`\"\n            @update:model-value=\"(value) => toggleOne(String(row[rowKey]), value)\"\n          />\n        </template>\n\n        <!-- 其余 #head-* / #cell-* 原样转给 Table -->\n        <template v-for=\"name in passthrough\" :key=\"name\" #[name]=\"scope\">\n          <slot :name=\"name\" v-bind=\"scope ?? {}\" />\n        </template>\n      </Table>\n    </div>\n\n    <ul\n      v-if=\"$slots.card\"\n      class=\"flex flex-col divide-y divide-separator-border border-t border-separator-border lg:hidden\"\n    >\n      <li v-for=\"row in viewRows\" :key=\"String(row[rowKey])\">\n        <slot\n          name=\"card\"\n          :row=\"row\"\n          :selected=\"modelValue.includes(String(row[rowKey]))\"\n          :toggle=\"(value: boolean | 'indeterminate') => toggleOne(String(row[rowKey]), value)\"\n        />\n      </li>\n      <li v-if=\"viewRows.length === 0\" class=\"px-4 py-10 text-center\">\n        <span class=\"text-body-2-regular text-text-tertiary\">{{ emptyText }}</span>\n      </li>\n    </ul>\n\n    <footer\n      v-if=\"$slots.footer || pageSize > 0\"\n      class=\"flex flex-wrap items-center justify-between gap-3 border-t border-separator-border px-4 py-3\"\n    >\n      <slot name=\"footer\">\n        <span class=\"whitespace-nowrap text-caption-1-regular text-text-tertiary\">\n          显示 {{ rangeStart }}–{{ rangeEnd }} / {{ rowCount }} 条\n        </span>\n      </slot>\n      <!--\n        外层包一个 shrink-0 的 w-auto：Pagination 自己是 w-full（内部要靠\n        justify-between 把「上一页 / 页码 / 下一页」撑开）。直接把 w-full 的\n        子元素塞进 justify-between 的页脚，它会占满剩余宽度，上一页就贴到\n        「显示 1–4 / 6 条」右边了。\n\n        副作用是分页容器只剩内容宽（约 110），会落到 Pagination 的紧凑档\n        （只剩箭头）。这是想要的：页脚里已经有「显示 x–y / z 条」，\n        再摆两个带文字的按钮，一行就放不下了。\n      -->\n      <div v-if=\"pageSize > 0\" class=\"shrink-0\">\n        <Pagination v-model:page=\"pageProxy\" :total-pages=\"totalPages\" />\n      </div>\n    </footer>\n  </Panel>\n</template>\n"
+    }
+  ],
+  "meta": {
+    "dir": "record-table",
+    "icon": "QiAlignLeft",
+    "group": "应用组件",
+    "components": [
+      "RecordTable"
+    ],
+    "api": [
+      {
+        "component": "RecordTable",
+        "file": "src/components/record-table/RecordTable.vue",
+        "props": [
+          {
+            "name": "columns",
+            "type": "TableColumn[]",
+            "required": true,
+            "default": null,
+            "description": ""
+          },
+          {
+            "name": "rows",
+            "type": "Record<string, unknown>[]",
+            "required": true,
+            "default": null,
+            "description": ""
+          },
+          {
+            "name": "rowKey",
+            "type": "string",
+            "required": false,
+            "default": "\"id\"",
+            "description": "行主键字段名。"
+          },
+          {
+            "name": "selectable",
+            "type": "boolean",
+            "required": false,
+            "default": "false",
+            "description": "是否显示多选列。"
+          },
+          {
+            "name": "modelValue",
+            "type": "string[]",
+            "required": false,
+            "default": "() => []",
+            "description": "选中的主键集合，配合 `v-model`。"
+          },
+          {
+            "name": "page",
+            "type": "number",
+            "required": false,
+            "default": "1",
+            "description": "当前页（从 1 开始），配合 `v-model:page`。"
+          },
+          {
+            "name": "pageSize",
+            "type": "number",
+            "required": false,
+            "default": "0",
+            "description": "每页行数。传 0 或省略表示不分页。"
+          },
+          {
+            "name": "total",
+            "type": "number",
+            "required": false,
+            "default": "0",
+            "description": "行总数。服务端分页时传它（此时 rows 只放当前页，不再切片）。"
+          },
+          {
+            "name": "hoverable",
+            "type": "boolean",
+            "required": false,
+            "default": "true",
+            "description": "行悬停变色。只读表不要开，避免暗示可点。"
+          },
+          {
+            "name": "emptyText",
+            "type": "string",
+            "required": false,
+            "default": "\"没有符合条件的数据\"",
+            "description": ""
+          },
+          {
+            "name": "sortKey",
+            "type": "string",
+            "required": false,
+            "default": "\"\"",
+            "description": ""
+          },
+          {
+            "name": "sortDirection",
+            "type": "\"asc\" | \"desc\"",
+            "required": false,
+            "default": "\"asc\"",
+            "description": ""
+          }
+        ],
+        "types": {},
+        "emits": [
+          {
+            "name": "update:modelValue",
+            "payload": "string[]"
+          },
+          {
+            "name": "update:page",
+            "payload": "number"
+          },
+          {
+            "name": "sort",
+            "payload": "key: string"
+          }
+        ],
+        "slots": [
+          "toolbar",
+          "name",
+          "card",
+          "footer"
+        ],
+        "vModel": true
+      }
+    ]
+  }
+}

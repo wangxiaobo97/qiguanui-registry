@@ -1,0 +1,61 @@
+{
+  "$schema": "https://shadcn-vue.com/schema/registry-item.json",
+  "name": "spinner",
+  "type": "registry:ui",
+  "title": "加载指示",
+  "description": "旋转的加载标识，用于按钮内或区块加载。",
+  "dependencies": [],
+  "registryDependencies": [
+    "/r/styles.json",
+    "/r/cx.json"
+  ],
+  "files": [
+    {
+      "path": "src/components/spinner/Spinner.vue",
+      "type": "registry:ui",
+      "target": "src/components/spinner/Spinner.vue",
+      "content": "<script setup lang=\"ts\">\nimport { computed, useAttrs } from \"vue\";\nimport { cx } from \"@/lib/cx\";\n\n/**\n * Spinner —— 对应 React 版 components/base/spinner。\n *\n * 轨道上跑一束光：三段同形圆弧叠三倍模糊，后面两层弧更短、略落后几度，\n * 于是锐利的头总在最前，光晕像彗尾拖在身后，外面再补一圈淡轨道。\n * 全部用 currentColor 画，所以给文字色就能换色。\n *\n * 无障碍：默认包一层 role=\"progressbar\" 的不确定进度语义，名字 \"Loading\"；\n * 外层已经说明了「正在忙」时传 aria-hidden，避免重复朗读。\n *\n *   <Spinner />\n *   <Spinner size=\"sm\" class=\"text-white\" aria-hidden />\n */\ntype Size = \"xs\" | \"sm\" | \"md\" | \"lg\" | \"xl\";\n\nconst props = withDefaults(defineProps<{ size?: Size; track?: boolean; label?: string }>(), {\n  size: \"md\",\n  track: true,\n  label: \"Loading\",\n});\n\ndefineOptions({ inheritAttrs: false });\n\nconst attrs = useAttrs();\n\n/** class 给图形本身（换色靠它），其余属性留给外层语义容器。 */\nconst wrapperAttrs = computed(() => {\n  const { class: _class, ...rest } = attrs as Record<string, unknown>;\n  return rest;\n});\n\nconst hidden = computed(() => Boolean((attrs as Record<string, unknown>)[\"aria-hidden\"]));\n\n/** 盒子尺寸与线宽（px）。 */\nconst SIZES: Record<Size, { box: number; line: number }> = {\n  xs: { box: 12, line: 1.5 },\n  sm: { box: 16, line: 2 },\n  md: { box: 20, line: 2 },\n  lg: { box: 24, line: 2.5 },\n  xl: { box: 32, line: 3 },\n};\n\nconst dims = computed(() => SIZES[props.size]);\n\n/** 三层：外圈柔光 → 中圈过渡 → 内圈锐利弧。arc 是弧长，lag 是落后角。 */\nconst LAYERS = [\n  { widthRatio: 4, blurRatio: 1.6, opacity: 0.32, arc: 110, lag: 22 },\n  { widthRatio: 2, blurRatio: 0.6, opacity: 0.6, arc: 200, lag: 9 },\n  { widthRatio: 1, blurRatio: 0, opacity: 1, arc: 290, lag: 0 },\n] as const;\n\n/** 每层的位置、模糊与旋转：环的半径由线宽推出，bleed 撑开容器避免裁掉光晕。 */\nconst layerStyles = computed(() =>\n  LAYERS.map((layer) => {\n    const { box, line } = dims.value;\n    const width = line * layer.widthRatio;\n    const blur = line * layer.blurRatio;\n    const center = box / 2 - line / 2;\n    const inner = center - width / 2;\n    const outer = center + width / 2;\n    const bleed = Math.max(0, outer + blur * 2 - box / 2);\n    const ring = `radial-gradient(circle, transparent ${inner}px, #000 ${inner + 0.5}px, #000 ${outer - 0.5}px, transparent ${outer}px)`;\n    const arc = `conic-gradient(transparent ${360 - layer.arc}deg, currentColor 360deg)`;\n\n    return {\n      wrapper: {\n        inset: `${-bleed}px`,\n        filter: blur > 0 ? `blur(${blur}px)` : undefined,\n        opacity: layer.opacity,\n        rotate: `${-layer.lag}deg`,\n      },\n      arc: { background: arc, maskImage: ring, WebkitMaskImage: ring },\n    };\n  }),\n);\n</script>\n\n<template>\n  <span\n    v-bind=\"wrapperAttrs\"\n    data-slot=\"spinner\"\n    :role=\"hidden ? undefined : 'progressbar'\"\n    :aria-label=\"hidden ? undefined : label\"\n    class=\"inline-flex shrink-0\"\n  >\n    <span\n      data-slot=\"spinner-glyph\"\n      aria-hidden\n      :class=\"cx('relative inline-flex shrink-0 text-accent-500', attrs.class as string)\"\n      :style=\"{ width: `${dims.box}px`, height: `${dims.box}px` }\"\n    >\n      <span\n        v-if=\"track\"\n        class=\"absolute inset-0 rounded-full border-current opacity-15\"\n        :style=\"{ borderWidth: `${dims.line}px` }\"\n      />\n\n      <span class=\"absolute inset-0 animate-spin [animation-duration:900ms] motion-reduce:[animation-duration:2400ms]\">\n        <span v-for=\"(layer, i) in layerStyles\" :key=\"i\" aria-hidden class=\"absolute\" :style=\"layer.wrapper\">\n          <span class=\"absolute inset-0\" :style=\"layer.arc\" />\n        </span>\n\n        <!-- 锐利弧的圆头，落在弧的起点（12 点）。 -->\n        <span\n          class=\"absolute left-1/2 top-0 rounded-full bg-current\"\n          :style=\"{ width: `${dims.line}px`, height: `${dims.line}px`, translate: '-50% 0' }\"\n        />\n      </span>\n    </span>\n  </span>\n</template>\n"
+    }
+  ],
+  "meta": {
+    "dir": "spinner",
+    "icon": "QiLoader",
+    "group": "基础组件",
+    "components": [
+      "Spinner"
+    ],
+    "api": [
+      {
+        "component": "Spinner",
+        "file": "src/components/spinner/Spinner.vue",
+        "props": [
+          {
+            "name": "size",
+            "type": "\"xs\" | \"sm\" | \"md\" | \"lg\" | \"xl\"",
+            "required": false,
+            "default": "\"md\"",
+            "description": ""
+          },
+          {
+            "name": "track",
+            "type": "boolean",
+            "required": false,
+            "default": "true",
+            "description": ""
+          },
+          {
+            "name": "label",
+            "type": "string",
+            "required": false,
+            "default": "\"Loading\"",
+            "description": ""
+          }
+        ],
+        "types": {},
+        "emits": [],
+        "slots": [],
+        "vModel": false
+      }
+    ]
+  }
+}

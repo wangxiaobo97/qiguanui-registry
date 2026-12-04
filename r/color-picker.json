@@ -1,0 +1,102 @@
+{
+  "$schema": "https://shadcn-vue.com/schema/registry-item.json",
+  "name": "color-picker",
+  "type": "registry:ui",
+  "title": "取色器",
+  "description": "色板点选加自定义取值，值统一为 6 位 hex。",
+  "dependencies": [],
+  "registryDependencies": [
+    "/r/styles.json",
+    "/r/cx.json",
+    "/r/qingicon.json"
+  ],
+  "files": [
+    {
+      "path": "src/components/color-picker/ColorPicker.vue",
+      "type": "registry:ui",
+      "target": "src/components/color-picker/ColorPicker.vue",
+      "content": "<script setup lang=\"ts\">\nimport { computed, onBeforeUnmount, onMounted, ref } from \"vue\";\nimport QiIcon from \"@/components/icon/QiIcon.vue\";\nimport { cx } from \"@/lib/cx\";\n\n/**\n * ColorPicker —— 取一个颜色：色板点选，或自己填。\n *\n *   <ColorPicker v-model=\"brand\" :swatches=\"['#2563eb', '#16a34a']\" />\n *   <ColorWell v-model=\"brand\" />     <!-- 只有一个色块，点开同一个面板 -->\n *\n * 值统一用 hex（#RRGGBB）。色板是一组常用值；自定义输入接受 #RGB / #RRGGBB，\n * 也接受 3 位简写，失焦时回正成 6 位。\n */\nconst props = withDefaults(\n  defineProps<{\n    modelValue?: string;\n    label?: string;\n    hint?: string;\n    /** 常用色，点一下就选中。 */\n    swatches?: string[];\n    /** 允许自己填色值。 */\n    allowCustom?: boolean;\n    disabled?: boolean;\n    placeholder?: string;\n    /** 只显示一个色块（ColorWell 形态），不显示色值与箭头。 */\n    well?: boolean;\n  }>(),\n  {\n    modelValue: \"#2563eb\",\n    allowCustom: true,\n    disabled: false,\n    well: false,\n    placeholder: \"输入色值\",\n    swatches: () => [\n      \"#2563eb\",\n      \"#0ea5e9\",\n      \"#16a34a\",\n      \"#eab308\",\n      \"#f97316\",\n      \"#ef4444\",\n      \"#a855f7\",\n      \"#64748b\",\n    ],\n  },\n);\n\nconst emit = defineEmits<{ \"update:modelValue\": [string] }>();\n\nconst open = ref(false);\n\nconst normalize = (raw: string) => {\n  const text = raw.trim();\n  if (!text) return \"\";\n  const short = /^#?([0-9a-f])([0-9a-f])([0-9a-f])$/i.exec(text);\n  if (short) return `#${short[1]}${short[1]}${short[2]}${short[2]}${short[3]}${short[3]}`.toLowerCase();\n  const full = /^#?([0-9a-f]{6})$/i.exec(text);\n  if (full) return `#${full[1]}`.toLowerCase();\n  return null;\n};\n\nconst custom = ref(props.modelValue ?? \"\");\n\nconst isValid = computed(() => normalize(custom.value) !== null && normalize(custom.value) !== \"\");\n\nfunction commit(raw: string) {\n  const next = normalize(raw);\n  if (!next) return;\n  emit(\"update:modelValue\", next);\n}\n\nfunction pick(color: string) {\n  custom.value = color;\n  emit(\"update:modelValue\", color);\n}\n\nfunction onCustomInput(event: Event) {\n  const value = (event.target as HTMLInputElement).value;\n  custom.value = value;\n  const next = normalize(value);\n  if (next) emit(\"update:modelValue\", next);\n}\n\nfunction onCustomBlur() {\n  const next = normalize(custom.value);\n  if (next) {\n    custom.value = next;\n    emit(\"update:modelValue\", next);\n  } else {\n    custom.value = props.modelValue ?? \"\";\n  }\n}\n\nconst display = computed(() => (props.modelValue ?? \"\").toUpperCase());\n\n/** 面板贴触发器下方展开，点外面收起。用 document 监听而不是 Popover：\n *  这里只有一个面板、没有焦点陷阱，少一层依赖更好维护。 */\nconst wrap = ref<HTMLElement | null>(null);\n\nfunction onDocPointer(event: PointerEvent) {\n  if (!open.value) return;\n  if (wrap.value?.contains(event.target as Node)) return;\n  open.value = false;\n}\n\nonMounted(() => window.addEventListener(\"pointerdown\", onDocPointer));\nonBeforeUnmount(() => window.removeEventListener(\"pointerdown\", onDocPointer));\n</script>\n\n<template>\n  <div ref=\"wrap\" data-slot=\"color-picker\" class=\"relative flex w-full flex-col gap-1\">\n    <label v-if=\"label\" class=\"text-body-medium text-text-primary\">{{ label }}</label>\n\n    <button\n      v-if=\"well\"\n      type=\"button\"\n      :disabled=\"disabled\"\n      aria-label=\"选择颜色\"\n      class=\"size-9 cursor-pointer rounded-2lg border border-border-button-default shadow-xs outline-none transition-transform hover:scale-105 focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-border-focus-ring\"\n      :style=\"{ backgroundColor: modelValue }\"\n      @click=\"open = !open\"\n    />\n\n    <button\n      v-else\n      type=\"button\"\n      :disabled=\"disabled\"\n      :class=\"\n        cx(\n          'flex w-full cursor-pointer items-center gap-2 rounded-2lg border border-border-button-default bg-background-primary-default p-2 text-left shadow-xs outline-none',\n          'transition-[background-color,border-color,box-shadow] duration-150 ease',\n          'hover:bg-background-primary-hover hover:border-border-button-hover',\n          'focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-border-focus-ring',\n          'disabled:cursor-not-allowed disabled:bg-background-primary-disabled disabled:shadow-none',\n        )\n      \"\n      @click=\"open = !open\"\n    >\n      <span\n        class=\"size-5 shrink-0 rounded-md border border-black/10\"\n        :style=\"{ backgroundColor: modelValue }\"\n        aria-hidden=\"true\"\n      />\n      <span class=\"flex-1 font-sans text-body-medium text-text-primary tabular-nums\">{{ display }}</span>\n      <QiIcon\n        name=\"QiChevronDown\"\n        :cls=\"cx('size-4 shrink-0 text-text-secondary transition-transform duration-200', open && 'rotate-180')\"\n      />\n    </button>\n\n    <div\n      v-if=\"open\"\n      :class=\"\n        cx(\n          'absolute left-0 top-[calc(100%_+_4px)] z-50 min-w-[240px] rounded-2xl border border-border-button-default bg-background-primary-default p-3 shadow-dropdown',\n          !well && 'w-full',\n        )\n      \"\n    >\n      <div class=\"grid grid-cols-8 gap-1.5\">\n        <button\n          v-for=\"color in swatches\"\n          :key=\"color\"\n          type=\"button\"\n          :aria-label=\"color\"\n          :class=\"\n            cx(\n              'size-6 cursor-pointer rounded-md border outline-none transition-transform hover:scale-110',\n              modelValue?.toLowerCase() === color.toLowerCase()\n                ? 'border-border-focus-ring ring-2 ring-border-focus-ring'\n                : 'border-black/10',\n            )\n          \"\n          :style=\"{ backgroundColor: color }\"\n          @click=\"pick(color)\"\n        />\n      </div>\n\n      <div v-if=\"allowCustom\" class=\"mt-3 flex items-center gap-2\">\n        <span class=\"text-body-2-regular text-text-tertiary\">自定义</span>\n        <input\n          :value=\"custom\"\n          type=\"text\"\n          :placeholder=\"placeholder\"\n          :class=\"\n            cx(\n              'min-w-0 flex-1 rounded-lg bg-background-tertiary-default px-2 py-1.5 font-sans text-body-2-regular text-text-primary outline-none ring-2 ring-inset ring-transparent',\n              'transition-[box-shadow] duration-150 focus:ring-border-button-active',\n              !isValid && custom && 'ring-border-error-primary',\n            )\n          \"\n          @input=\"onCustomInput\"\n          @blur=\"onCustomBlur\"\n        />\n      </div>\n    </div>\n\n    <span v-if=\"hint\" class=\"pt-px text-caption-1-medium text-text-secondary\">{{ hint }}</span>\n  </div>\n</template>\n"
+    }
+  ],
+  "meta": {
+    "dir": "color-picker",
+    "icon": "QiTagVert",
+    "group": "基础组件",
+    "components": [
+      "ColorPicker"
+    ],
+    "api": [
+      {
+        "component": "ColorPicker",
+        "file": "src/components/color-picker/ColorPicker.vue",
+        "props": [
+          {
+            "name": "modelValue",
+            "type": "string",
+            "required": false,
+            "default": "\"#2563eb\"",
+            "description": ""
+          },
+          {
+            "name": "label",
+            "type": "string",
+            "required": false,
+            "default": null,
+            "description": ""
+          },
+          {
+            "name": "hint",
+            "type": "string",
+            "required": false,
+            "default": null,
+            "description": ""
+          },
+          {
+            "name": "swatches",
+            "type": "string[]",
+            "required": false,
+            "default": "() => [ \"#2563eb\", \"#0ea5e9\", \"#16a34a\", \"#eab308\", \"#f97316\", \"#ef4444\", \"#a855f7\", \"#64748b\", ]",
+            "description": "常用色，点一下就选中。"
+          },
+          {
+            "name": "allowCustom",
+            "type": "boolean",
+            "required": false,
+            "default": "true",
+            "description": "允许自己填色值。"
+          },
+          {
+            "name": "disabled",
+            "type": "boolean",
+            "required": false,
+            "default": "false",
+            "description": ""
+          },
+          {
+            "name": "placeholder",
+            "type": "string",
+            "required": false,
+            "default": "\"输入色值\"",
+            "description": ""
+          },
+          {
+            "name": "well",
+            "type": "boolean",
+            "required": false,
+            "default": "false",
+            "description": "只显示一个色块（ColorWell 形态），不显示色值与箭头。"
+          }
+        ],
+        "types": {},
+        "emits": [
+          {
+            "name": "update:modelValue",
+            "payload": "string"
+          }
+        ],
+        "slots": [],
+        "vModel": true
+      }
+    ]
+  }
+}

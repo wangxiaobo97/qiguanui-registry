@@ -1,0 +1,96 @@
+{
+  "$schema": "https://shadcn-vue.com/schema/registry-item.json",
+  "name": "slider",
+  "type": "registry:ui",
+  "title": "滑块",
+  "description": "在连续或分段区间内取值，可单值也可双端区间。",
+  "dependencies": [
+    "reka-ui@^2.12.0"
+  ],
+  "registryDependencies": [
+    "/r/styles.json",
+    "/r/cx.json"
+  ],
+  "files": [
+    {
+      "path": "src/components/slider/Slider.vue",
+      "type": "registry:ui",
+      "target": "src/components/slider/Slider.vue",
+      "content": "<script setup lang=\"ts\">\nimport { computed } from \"vue\";\nimport { SliderRange, SliderRoot, SliderThumb, SliderTrack } from \"reka-ui\";\nimport { cx } from \"@/lib/cx\";\n\n/**\n * Slider —— 对应 React 版 components/base/slider。\n *\n * 轨道 6px，未选部分 background/tertiary + 内阴影，选中段 accent 渐变；\n * 滑块 20px 白底，悬停放大 5%、拖动放大 10% 并换成 accent 边框；\n * 上方常驻数值气泡（拖动或聚焦时上浮 2px、阴影加深）。\n *\n *   <Slider v-model=\"volume\" :min=\"0\" :max=\"100\" label=\"音量\" />\n *   <Slider v-model=\"range\" :min=\"0\" :max=\"1000\" />   // 数组 = 双滑块\n */\ntype ModelValue = number | number[];\n\nconst props = withDefaults(\n  defineProps<{\n    modelValue?: ModelValue;\n    min?: number;\n    max?: number;\n    step?: number;\n    label?: string;\n    /** 是否显示数值气泡，默认显示。 */\n    showTooltip?: boolean;\n    disabled?: boolean;\n  }>(),\n  { modelValue: 0, min: 0, max: 100, step: 1, showTooltip: true, disabled: false },\n);\n\nconst emit = defineEmits<{ \"update:modelValue\": [ModelValue] }>();\n\nconst values = computed<number[]>(() =>\n  Array.isArray(props.modelValue) ? props.modelValue : [props.modelValue],\n);\n\nconst percentOf = (v: number) => {\n  const span = props.max - props.min || 1;\n  return Math.min(100, Math.max(0, ((v - props.min) / span) * 100));\n};\n\nconst startPercent = computed(() => (values.value.length > 1 ? percentOf(values.value[0]) : 0));\nconst endPercent = computed(() => percentOf(values.value[values.value.length - 1]));\n\n/**\n * Reka 的 SliderRoot 始终按数组收值（多滑块是它的原生形态）。\n * 外部传的是单值时，取回第一个元素还原成单值，调用方不用关心这层。\n */\nfunction onUpdate(next: number[] | undefined) {\n  const list = next ?? [];\n  emit(\"update:modelValue\", Array.isArray(props.modelValue) ? list : (list[0] ?? props.min));\n}\n</script>\n\n<template>\n  <SliderRoot\n    data-slot=\"slider\"\n    :model-value=\"values\"\n    :min=\"min\"\n    :max=\"max\"\n    :step=\"step\"\n    :disabled=\"disabled\"\n    orientation=\"horizontal\"\n    :class=\"cx('group flex w-full min-w-0 flex-col gap-2', disabled && 'cursor-not-allowed opacity-50')\"\n    @update:model-value=\"onUpdate\"\n  >\n    <span v-if=\"label\" class=\"text-body-medium text-text-primary\">{{ label }}</span>\n\n    <SliderTrack\n      :class=\"cx('group/track relative h-8 w-full touch-none', showTooltip && 'mt-8')\"\n    >\n      <span\n        aria-hidden\n        class=\"absolute left-0 right-0 top-1/2 h-1.5 -translate-y-1/2 rounded-full bg-background-tertiary-default shadow-[inset_0_1px_1px_rgb(0_0_0/0.06)] transition-colors duration-150 ease group-hover/track:bg-background-tertiary-hover\"\n      />\n      <span\n        aria-hidden\n        class=\"absolute top-1/2 h-1.5 -translate-y-1/2 rounded-full bg-linear-to-r from-accent-500 to-accent-600 shadow-[inset_0_1px_0_rgb(255_255_255/0.24),0_1px_2px_rgb(4_80_226/0.16)]\"\n        :style=\"{ left: `${startPercent}%`, right: `${100 - endPercent}%` }\"\n      />\n\n      <SliderThumb\n        v-for=\"(value, index) in values\"\n        :key=\"index\"\n        :index=\"index\"\n        :aria-label=\"values.length > 1 ? (index === 0 ? '最小值' : '最大值') : '数值'\"\n        :class=\"\n          cx(\n            'group/thumb top-1/2 flex size-5 cursor-grab items-center justify-center rounded-full border border-border-button-default bg-control-indicator-background outline-none active:cursor-grabbing',\n            'shadow-[0_2px_4px_rgb(0_0_0/0.10),inset_0_1px_0_rgb(255_255_255/0.8)]',\n            'transition-[scale,box-shadow,border-color] duration-150 ease',\n            'hover:scale-105 hover:border-border-button-hover',\n            'focus-visible:ring-2 focus-visible:ring-border-focus-ring focus-visible:ring-offset-2',\n            'data-[state=active]:z-20 data-[state=active]:scale-110 data-[state=active]:border-accent-500',\n            'data-[state=active]:shadow-[0_3px_8px_color-mix(in_srgb,var(--color-accent-600)_22%,transparent)]',\n          )\n        \"\n      >\n        <span\n          v-if=\"showTooltip\"\n          aria-hidden\n          class=\"pointer-events-none absolute bottom-[calc(100%+9px)] left-1/2 flex h-7 min-w-8 -translate-x-1/2 items-center justify-center whitespace-nowrap rounded-lg border border-border-button-default bg-background-primary-default px-2 text-caption-1-medium text-text-primary shadow-xs transition-[translate,box-shadow] duration-150 ease group-hover/thumb:-translate-y-0.5 group-hover/thumb:shadow-dropdown\"\n        >\n          {{ value }}\n          <span\n            aria-hidden\n            class=\"absolute -bottom-[4.5px] left-1/2 size-2 -translate-x-1/2 rotate-45 border-b border-r border-border-button-default bg-background-primary-default\"\n          />\n        </span>\n\n        <span\n          aria-hidden\n          class=\"size-2 rounded-full bg-linear-to-b from-accent-500 to-accent-600 shadow-[inset_0_1px_0_rgb(255_255_255/0.24)] transition-[filter] duration-150 ease group-hover/thumb:brightness-110\"\n        />\n      </SliderThumb>\n    </SliderTrack>\n  </SliderRoot>\n</template>\n"
+    }
+  ],
+  "meta": {
+    "dir": "slider",
+    "icon": "QiArrowLeft",
+    "group": "基础组件",
+    "components": [
+      "Slider"
+    ],
+    "api": [
+      {
+        "component": "Slider",
+        "file": "src/components/slider/Slider.vue",
+        "props": [
+          {
+            "name": "modelValue",
+            "type": "number | number[]",
+            "required": false,
+            "default": "0",
+            "description": ""
+          },
+          {
+            "name": "min",
+            "type": "number",
+            "required": false,
+            "default": "0",
+            "description": ""
+          },
+          {
+            "name": "max",
+            "type": "number",
+            "required": false,
+            "default": "100",
+            "description": ""
+          },
+          {
+            "name": "step",
+            "type": "number",
+            "required": false,
+            "default": "1",
+            "description": ""
+          },
+          {
+            "name": "label",
+            "type": "string",
+            "required": false,
+            "default": null,
+            "description": ""
+          },
+          {
+            "name": "showTooltip",
+            "type": "boolean",
+            "required": false,
+            "default": "true",
+            "description": "是否显示数值气泡，默认显示。"
+          },
+          {
+            "name": "disabled",
+            "type": "boolean",
+            "required": false,
+            "default": "false",
+            "description": ""
+          }
+        ],
+        "types": {},
+        "emits": [
+          {
+            "name": "update:modelValue",
+            "payload": "ModelValue"
+          }
+        ],
+        "slots": [],
+        "vModel": true
+      }
+    ]
+  }
+}

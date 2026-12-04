@@ -1,0 +1,134 @@
+{
+  "$schema": "https://shadcn-vue.com/schema/registry-item.json",
+  "name": "combobox",
+  "type": "registry:ui",
+  "title": "组合框",
+  "description": "边打字边筛的下拉选择，列表贴整框宽度展开。",
+  "dependencies": [
+    "reka-ui@^2.12.0"
+  ],
+  "registryDependencies": [
+    "/r/styles.json",
+    "/r/cx.json",
+    "/r/qingicon.json"
+  ],
+  "files": [
+    {
+      "path": "src/components/combobox/Combobox.vue",
+      "type": "registry:ui",
+      "target": "src/components/combobox/Combobox.vue",
+      "content": "<script setup lang=\"ts\">\nimport { computed } from \"vue\";\nimport {\n  ComboboxAnchor,\n  ComboboxContent,\n  ComboboxEmpty,\n  ComboboxInput,\n  ComboboxItem,\n  ComboboxItemIndicator,\n  ComboboxPortal,\n  ComboboxRoot,\n  ComboboxTrigger,\n  ComboboxViewport,\n} from \"reka-ui\";\nimport QiIcon from \"@/components/icon/QiIcon.vue\";\nimport { cx } from \"@/lib/cx\";\n\n/**\n * Combobox —— 边打字边筛的输入框：选负责人、选城市、选时区。\n *\n *   <Combobox v-model=\"owner\" :items=\"people\" label=\"负责人\" placeholder=\"搜索姓名\" />\n *\n * 外壳与 Input 同一套（同样悬停与聚焦的 ring、错误态、两档高度），\n * 列表用 Select 的那张菜单面：radius/2lg 行、悬停底色、选中打勾。\n * 列表贴整个输入框的宽度展开，不贴裸 input。\n */\ntype Item = { value: string; label: string; hint?: string };\n\nconst props = withDefaults(\n  defineProps<{\n    modelValue?: string;\n    items: Item[];\n    label?: string;\n    hint?: string;\n    placeholder?: string;\n    /** 没有匹配项时的一句提示。 */\n    emptyText?: string;\n    leadingIcon?: string;\n    size?: \"medium\" | \"small\";\n    disabled?: boolean;\n    invalid?: boolean;\n    required?: boolean;\n    /** 打字时按 label 过滤；关掉就只能点选。 */\n    filterable?: boolean;\n  }>(),\n  {\n    size: \"medium\",\n    emptyText: \"没有匹配项\",\n    disabled: false,\n    invalid: false,\n    required: false,\n    filterable: true,\n  },\n);\n\nconst emit = defineEmits<{ \"update:modelValue\": [string] }>();\n\nconst value = computed({\n  get: () => props.modelValue,\n  set: (v: string) => emit(\"update:modelValue\", v),\n});\n\nconst shell = computed(() =>\n  cx(\n    \"relative flex w-full items-center gap-2 rounded-2lg\",\n    \"border border-border-button-default bg-background-primary-default shadow-xs text-foreground-icon-tertiary\",\n    \"transition-[background-color,border-color,box-shadow,color] duration-200 ease\",\n    props.size === \"medium\" ? \"h-9 px-2\" : \"h-8 px-1.5\",\n    props.disabled\n      ? \"cursor-not-allowed bg-background-primary-disabled text-text-tertiary shadow-none\"\n      : \"hover:border-border-button-hover hover:bg-background-primary-hover\",\n    props.invalid && \"border-border-error-default bg-background-tertiary-error text-foreground-icon-error\",\n    !props.disabled && !props.invalid && \"focus-within:ring-2 focus-within:ring-border-focus-ring\",\n  ),\n);\n\nconst inputClass = computed(() =>\n  cx(\n    \"min-w-0 flex-1 border-0 bg-transparent p-0 font-sans text-body-medium text-text-primary outline-none placeholder:text-text-tertiary\",\n    \"disabled:cursor-not-allowed disabled:text-input-disabled-text\",\n    props.leadingIcon ? \"pl-0\" : \"pl-1\",\n  ),\n);\n</script>\n\n<template>\n  <ComboboxRoot\n    v-model=\"value\"\n    data-slot=\"combobox\"\n    :disabled=\"disabled\"\n    :ignore-filter=\"!filterable\"\n    :reset-search-term-on-blur=\"false\"\n    class=\"group flex w-full flex-col gap-1\"\n  >\n    <label v-if=\"label\" class=\"text-body-medium text-text-primary\">\n      {{ label }}\n      <span v-if=\"required\" class=\"text-body-medium text-text-error-primary\">*</span>\n    </label>\n\n    <ComboboxAnchor>\n      <div :class=\"shell\">\n        <QiIcon v-if=\"leadingIcon\" :name=\"leadingIcon\" cls=\"size-5 shrink-0\" />\n\n        <!-- 选中后框里回显的是 label，不是 value；Reka 默认会直接把 value 当文本显示。 -->\n        <ComboboxInput\n          :class=\"inputClass\"\n          :display-value=\"(v: string) => items.find((item) => item.value === v)?.label ?? v\"\n          :placeholder=\"placeholder\"\n          :aria-invalid=\"invalid || undefined\"\n        />\n\n        <ComboboxTrigger\n          class=\"-m-1 flex shrink-0 cursor-pointer items-center justify-center rounded-md p-1 text-text-secondary outline-none focus-visible:ring-2 focus-visible:ring-border-focus-ring\"\n          aria-label=\"展开列表\"\n        >\n          <QiIcon name=\"QiChevronDown\" cls=\"size-4 transition-transform duration-200 ease group-data-[state=open]:rotate-180\" />\n        </ComboboxTrigger>\n      </div>\n    </ComboboxAnchor>\n\n    <ComboboxPortal>\n      <ComboboxContent\n        position=\"popper\"\n        :side-offset=\"4\"\n        class=\"z-50 max-h-[240px] w-[var(--reka-combobox-trigger-width)] max-w-[calc(100vw_-_32px)] overflow-hidden rounded-2xl border border-border-button-default bg-background-primary-default p-2 shadow-dropdown outline-none\"\n      >\n        <ComboboxViewport class=\"flex max-h-[224px] flex-col gap-1 overflow-y-auto overscroll-contain outline-none\">\n          <ComboboxEmpty class=\"px-2 py-2 text-body-medium text-text-tertiary\">{{ emptyText }}</ComboboxEmpty>\n\n          <ComboboxItem\n            v-for=\"item in items\"\n            :key=\"item.value\"\n            :value=\"item.value\"\n            class=\"flex w-full cursor-pointer items-center justify-between gap-2 rounded-2lg p-2 text-left text-body-medium text-text-primary outline-none transition-colors data-[highlighted]:bg-dropdown-item-hover-background data-[state=checked]:bg-dropdown-item-hover-background\"\n          >\n            <span class=\"flex min-w-0 flex-1 items-center gap-2\">\n              <span class=\"truncate\">{{ item.label }}</span>\n              <span v-if=\"item.hint\" class=\"shrink-0 text-caption-1-medium text-text-tertiary\">{{ item.hint }}</span>\n            </span>\n            <ComboboxItemIndicator>\n              <QiIcon name=\"QiCharCheck\" cls=\"size-4 shrink-0 text-accent-500\" />\n            </ComboboxItemIndicator>\n          </ComboboxItem>\n        </ComboboxViewport>\n      </ComboboxContent>\n    </ComboboxPortal>\n\n    <span v-if=\"hint\" :class=\"cx('pt-px text-caption-1-medium', invalid ? 'text-text-error-primary' : 'text-text-secondary')\">\n      {{ hint }}\n    </span>\n  </ComboboxRoot>\n</template>\n"
+    }
+  ],
+  "meta": {
+    "dir": "combobox",
+    "icon": "QiChevronDown",
+    "group": "基础组件",
+    "components": [
+      "Combobox"
+    ],
+    "api": [
+      {
+        "component": "Combobox",
+        "file": "src/components/combobox/Combobox.vue",
+        "props": [
+          {
+            "name": "modelValue",
+            "type": "string",
+            "required": false,
+            "default": null,
+            "description": ""
+          },
+          {
+            "name": "items",
+            "type": "Item[]",
+            "required": true,
+            "default": null,
+            "description": ""
+          },
+          {
+            "name": "label",
+            "type": "string",
+            "required": false,
+            "default": null,
+            "description": ""
+          },
+          {
+            "name": "hint",
+            "type": "string",
+            "required": false,
+            "default": null,
+            "description": ""
+          },
+          {
+            "name": "placeholder",
+            "type": "string",
+            "required": false,
+            "default": null,
+            "description": ""
+          },
+          {
+            "name": "emptyText",
+            "type": "string",
+            "required": false,
+            "default": "\"没有匹配项\"",
+            "description": "没有匹配项时的一句提示。"
+          },
+          {
+            "name": "leadingIcon",
+            "type": "string",
+            "required": false,
+            "default": null,
+            "description": ""
+          },
+          {
+            "name": "size",
+            "type": "\"medium\" | \"small\"",
+            "required": false,
+            "default": "\"medium\"",
+            "description": ""
+          },
+          {
+            "name": "disabled",
+            "type": "boolean",
+            "required": false,
+            "default": "false",
+            "description": ""
+          },
+          {
+            "name": "invalid",
+            "type": "boolean",
+            "required": false,
+            "default": "false",
+            "description": ""
+          },
+          {
+            "name": "required",
+            "type": "boolean",
+            "required": false,
+            "default": "false",
+            "description": ""
+          },
+          {
+            "name": "filterable",
+            "type": "boolean",
+            "required": false,
+            "default": "true",
+            "description": "打字时按 label 过滤；关掉就只能点选。"
+          }
+        ],
+        "types": {
+          "Item": "{ value: string; label: string; hint?: string }"
+        },
+        "emits": [
+          {
+            "name": "update:modelValue",
+            "payload": "string"
+          }
+        ],
+        "slots": [],
+        "vModel": true
+      }
+    ]
+  }
+}

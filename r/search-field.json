@@ -1,0 +1,118 @@
+{
+  "$schema": "https://shadcn-vue.com/schema/registry-item.json",
+  "name": "search-field",
+  "type": "registry:ui",
+  "title": "搜索框",
+  "description": "带搜索图标与清除按钮的查询输入，用于列表页顶部筛选。",
+  "dependencies": [],
+  "registryDependencies": [
+    "/r/styles.json",
+    "/r/cx.json",
+    "/r/qingicon.json",
+    "/r/button.json"
+  ],
+  "files": [
+    {
+      "path": "src/components/search-field/SearchField.vue",
+      "type": "registry:ui",
+      "target": "src/components/search-field/SearchField.vue",
+      "content": "<script setup lang=\"ts\">\nimport { computed, ref, useTemplateRef } from \"vue\";\nimport { cx } from \"@/lib/cx\";\nimport QiIcon from \"@/components/icon/QiIcon.vue\";\nimport CloseButton from \"@/components/button/CloseButton.vue\";\n\n/**\n * SearchField —— 对应 React 版 components/base/search-field。\n *\n * 外壳沿用 Input（同一套 hover / focus / invalid / disabled 状态与两种尺寸），\n * 左侧搜索图标，有字时右侧淡入小圆清除按钮。默认是胶囊形（表格上方、文档\n * 侧栏那个搜索框都是），表单里用 shape=\"rounded\" 跟 Input 保持一致。\n *\n * Esc 清空，回车触发 submit。\n */\nconst props = withDefaults(\n  defineProps<{\n    modelValue?: string;\n    label?: string;\n    hint?: string;\n    placeholder?: string;\n    size?: \"medium\" | \"small\";\n    shape?: \"pill\" | \"rounded\";\n    disabled?: boolean;\n    invalid?: boolean;\n    clearLabel?: string;\n  }>(),\n  { modelValue: \"\", size: \"medium\", shape: \"pill\", disabled: false, invalid: false, clearLabel: \"清除\" },\n);\n\nconst emit = defineEmits<{\n  \"update:modelValue\": [string];\n  submit: [string];\n  clear: [];\n}>();\n\nconst inputRef = useTemplateRef<HTMLInputElement>(\"inputRef\");\n\nconst value = computed({\n  get: () => props.modelValue,\n  set: (v: string) => emit(\"update:modelValue\", v),\n});\n\nconst isEmpty = computed(() => value.value.length === 0);\n\nconst shell = computed(() =>\n  cx(\n    \"relative flex w-full items-center rounded-2lg\",\n    \"border border-border-button-default bg-background-primary-default shadow-xs text-foreground-icon-tertiary\",\n    \"transition-[background-color,border-color,box-shadow,color] duration-200 ease\",\n    props.size === \"medium\" ? \"h-9 px-2\" : \"h-8 px-1.5\",\n    props.shape === \"pill\" && \"rounded-full\",\n    props.disabled\n      ? \"cursor-not-allowed bg-background-primary-disabled text-text-tertiary shadow-none\"\n      : \"hover:border-border-button-hover hover:bg-background-primary-hover\",\n    props.invalid && \"border-border-error-default bg-background-tertiary-error text-foreground-icon-error\",\n    !props.disabled && !props.invalid && \"focus-within:ring-2 focus-within:ring-border-focus-ring\",\n  ),\n);\n\nfunction clear() {\n  value.value = \"\";\n  emit(\"clear\");\n  inputRef.value?.focus();\n}\n</script>\n\n<template>\n  <div data-slot=\"search-field\" class=\"group flex w-full flex-col items-start gap-1\">\n    <label v-if=\"label\" class=\"text-body-medium text-text-primary\">{{ label }}</label>\n\n    <div :class=\"shell\">\n      <div class=\"flex w-full min-w-0 items-center gap-2\">\n        <div class=\"flex min-w-0 flex-1 items-center gap-0.5\">\n          <QiIcon name=\"QiSearch\" cls=\"ms-1 size-5 shrink-0\" />\n\n          <input\n            ref=\"inputRef\"\n            v-model=\"value\"\n            type=\"search\"\n            :placeholder=\"placeholder\"\n            :disabled=\"disabled\"\n            :aria-invalid=\"invalid || undefined\"\n            :aria-label=\"!label ? placeholder : undefined\"\n            class=\"min-w-0 flex-1 border-0 bg-transparent p-0 pl-1 font-sans text-body-medium text-text-primary outline-none placeholder:text-text-tertiary focus:placeholder:text-text-primary disabled:cursor-not-allowed disabled:text-input-disabled-text [&::-webkit-search-cancel-button]:hidden\"\n            @keydown.enter=\"emit('submit', value)\"\n            @keydown.esc=\"clear\"\n          />\n        </div>\n\n        <CloseButton\n          size=\"2xs\"\n          :label=\"clearLabel\"\n          :tabindex=\"-1\"\n          :disabled=\"disabled\"\n          :class=\"\n            cx(\n              'me-0.5 bg-background-tertiary-hover transition-[opacity,scale,color] duration-150 ease-out',\n              isEmpty || disabled ? 'pointer-events-none scale-50 opacity-0' : 'scale-100 opacity-100',\n            )\n          \"\n          @mousedown.prevent\n          @click=\"clear\"\n        />\n      </div>\n    </div>\n\n    <span\n      v-if=\"hint\"\n      :class=\"cx('pt-px text-caption-1-medium', invalid ? 'text-text-error-primary' : 'text-text-secondary')\"\n    >\n      {{ hint }}\n    </span>\n  </div>\n</template>\n"
+    }
+  ],
+  "meta": {
+    "dir": "search-field",
+    "icon": "QiSearch",
+    "group": "基础组件",
+    "components": [
+      "SearchField"
+    ],
+    "api": [
+      {
+        "component": "SearchField",
+        "file": "src/components/search-field/SearchField.vue",
+        "props": [
+          {
+            "name": "modelValue",
+            "type": "string",
+            "required": false,
+            "default": "\"\"",
+            "description": ""
+          },
+          {
+            "name": "label",
+            "type": "string",
+            "required": false,
+            "default": null,
+            "description": ""
+          },
+          {
+            "name": "hint",
+            "type": "string",
+            "required": false,
+            "default": null,
+            "description": ""
+          },
+          {
+            "name": "placeholder",
+            "type": "string",
+            "required": false,
+            "default": null,
+            "description": ""
+          },
+          {
+            "name": "size",
+            "type": "\"medium\" | \"small\"",
+            "required": false,
+            "default": "\"medium\"",
+            "description": ""
+          },
+          {
+            "name": "shape",
+            "type": "\"pill\" | \"rounded\"",
+            "required": false,
+            "default": "\"pill\"",
+            "description": ""
+          },
+          {
+            "name": "disabled",
+            "type": "boolean",
+            "required": false,
+            "default": "false",
+            "description": ""
+          },
+          {
+            "name": "invalid",
+            "type": "boolean",
+            "required": false,
+            "default": "false",
+            "description": ""
+          },
+          {
+            "name": "clearLabel",
+            "type": "string",
+            "required": false,
+            "default": "\"清除\"",
+            "description": ""
+          }
+        ],
+        "types": {},
+        "emits": [
+          {
+            "name": "update:modelValue",
+            "payload": "string"
+          },
+          {
+            "name": "submit",
+            "payload": "string"
+          },
+          {
+            "name": "clear",
+            "payload": "—"
+          }
+        ],
+        "slots": [],
+        "vModel": true
+      }
+    ]
+  }
+}

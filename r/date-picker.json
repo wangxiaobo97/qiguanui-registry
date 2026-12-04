@@ -1,0 +1,106 @@
+{
+  "$schema": "https://shadcn-vue.com/schema/registry-item.json",
+  "name": "date-picker",
+  "type": "registry:ui",
+  "title": "日期选择",
+  "description": "单月日历选一天，先选后应用，值按 YYYY-MM-DD 存。",
+  "dependencies": [
+    "reka-ui@^2.12.0",
+    "@internationalized/date"
+  ],
+  "registryDependencies": [
+    "/r/styles.json",
+    "/r/cx.json",
+    "/r/qingicon.json",
+    "/r/button.json"
+  ],
+  "files": [
+    {
+      "path": "src/components/date-picker/DatePicker.vue",
+      "type": "registry:ui",
+      "target": "src/components/date-picker/DatePicker.vue",
+      "content": "<script setup lang=\"ts\">\nimport { computed, ref, watch } from \"vue\";\nimport {\n  CalendarCell,\n  CalendarCellTrigger,\n  CalendarHeading,\n  CalendarNext,\n  CalendarPrev,\n  CalendarRoot,\n  PopoverContent,\n  PopoverPortal,\n  PopoverRoot,\n  PopoverTrigger,\n} from \"reka-ui\";\nimport { CalendarDate, getLocalTimeZone, parseDate, today } from \"@internationalized/date\";\nimport QiIcon from \"@/components/icon/QiIcon.vue\";\nimport Button from \"@/components/button/Button.vue\";\nimport { cx } from \"@/lib/cx\";\n\n/**\n * DatePicker —— 选一天：触发器上显示日期，点开是单月日历。\n *\n *   <DatePicker v-model=\"due\" label=\"交付日期\" />\n *\n * 值与 v-model 都是 \"YYYY-MM-DD\" 字符串，和其他表单字段一致；内部换成\n * CalendarDate 交给日历。选择先落在待定值上，点「应用」才写回，点「取消」\n * 或点外面就丢弃 —— 与参考站同一套提交语义。\n */\nconst props = withDefaults(\n  defineProps<{\n    modelValue?: string;\n    label?: string;\n    hint?: string;\n    placeholder?: string;\n    size?: \"medium\" | \"small\";\n    disabled?: boolean;\n    /** 最早 / 最晚可选，含端点。 */\n    min?: string;\n    max?: string;\n  }>(),\n  { modelValue: \"\", placeholder: \"选择日期\", size: \"medium\", disabled: false },\n);\n\nconst emit = defineEmits<{ \"update:modelValue\": [string] }>();\n\nconst open = ref(false);\n// reka 的 DateValue 联合类型对 CalendarDate 与 ZonedDateTime 的私有字段互不兼容，\n// 这里按 CalendarDate 用，类型上放宽一层，避免每个绑定都要断言一次。\nconst pending = ref<any>(null);\nconst view = ref<any>(today(getLocalTimeZone()));\n\nconst WEEKDAYS = [\"一\", \"二\", \"三\", \"四\", \"五\", \"六\", \"日\"];\n\n/** 当月 6×7 = 42 格，周一起始；跨月的格子渲染成空白，保持行高一致。 */\nconst flatDays = computed<any[]>(() => {\n  const first = view.value.set({ day: 1 });\n  const offset = (first.toDate(getLocalTimeZone()).getDay() + 6) % 7;\n  const start = first.subtract({ days: offset });\n  return Array.from({ length: 42 }, (_, i) => start.add({ days: i }));\n});\n\nconst display = computed(() => (props.modelValue ? props.modelValue.replaceAll(\"-\", \"/\") : \"\"));\n\nwatch(open, (next) => {\n  if (!next) return;\n  // 每次打开都回到当前值所在的月份，而不是上次翻到的那一屏。\n  const current = props.modelValue ? parseDate(props.modelValue) : null;\n  pending.value = current;\n  view.value = current ?? today(getLocalTimeZone());\n});\n\nfunction apply() {\n  emit(\"update:modelValue\", pending.value ? pending.value.toString() : \"\");\n  open.value = false;\n}\n\nfunction cancel() {\n  open.value = false;\n}\n\nconst toDate = (value?: string) => (value ? parseDate(value) : undefined);\n\nconst isDisabledDate = (date: any) => {\n  const min = toDate(props.min);\n  const max = toDate(props.max);\n  if (min && date.compare(min) < 0) return true;\n  if (max && date.compare(max) > 0) return true;\n  return false;\n};\n\nconst triggerClass = computed(() =>\n  cx(\n    \"inline-flex w-full cursor-pointer items-center gap-0.5 rounded-2lg border border-border-button-default bg-background-primary-default shadow-xs outline-none\",\n    \"transition-[background-color,border-color,box-shadow] duration-150 ease\",\n    \"hover:bg-background-primary-hover hover:border-border-button-hover\",\n    \"focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-border-focus-ring\",\n    \"disabled:cursor-not-allowed disabled:bg-background-primary-disabled disabled:text-text-tertiary disabled:shadow-none\",\n    props.size === \"small\" ? \"h-8 px-1.5\" : \"h-9 px-2\",\n  ),\n);\n\nconst cellClass = computed(() =>\n  cx(\n    \"relative flex size-8 items-center justify-center rounded-lg text-body-medium text-text-primary outline-none transition-colors\",\n    \"hover:bg-background-secondary-hover\",\n    \"data-[disabled]:cursor-not-allowed data-[disabled]:text-text-tertiary\",\n    \"data-[unavailable]:text-text-tertiary data-[unavailable]:line-through\",\n    \"data-[selected]:bg-accent-500 data-[selected]:text-white data-[selected]:hover:bg-accent-500\",\n    \"data-[focused]:ring-2 data-[focused]:ring-inset data-[focused]:ring-border-focus-ring\",\n    \"data-[today]:after:absolute data-[today]:after:bottom-1 data-[today]:after:left-1/2 data-[today]:after:size-1 data-[today]:after:-translate-x-1/2 data-[today]:after:rounded-full data-[today]:after:bg-accent-500 data-[selected]:after:bg-white\",\n  ),\n);\n</script>\n\n<template>\n  <div class=\"flex w-full flex-col gap-1\">\n    <label v-if=\"label\" class=\"text-body-medium text-text-primary\">{{ label }}</label>\n\n    <PopoverRoot v-model:open=\"open\">\n      <PopoverTrigger as-child :disabled=\"disabled\">\n        <button type=\"button\" :class=\"triggerClass\">\n          <QiIcon name=\"QiCalendar\" cls=\"size-5 shrink-0 text-text-secondary\" />\n          <span\n            :class=\"\n              cx(\n                'flex-1 whitespace-nowrap px-1 text-left',\n                size === 'small' ? 'text-body-2-medium' : 'text-body-medium',\n                display ? 'text-text-primary' : 'text-text-tertiary',\n              )\n            \"\n          >\n            {{ display || placeholder }}\n          </span>\n        </button>\n      </PopoverTrigger>\n\n      <PopoverPortal>\n        <PopoverContent\n          :side-offset=\"4\"\n          align=\"end\"\n          :class=\"\n            cx(\n              'z-50 origin-top rounded-3xl bg-background-secondary-default shadow-dropdown outline-none',\n              'transition duration-150 ease-out data-[state=closed]:opacity-0 motion-safe:data-[state=closed]:scale-95',\n            )\n          \"\n        >\n          <CalendarRoot\n            v-model=\"pending\"\n            v-model:placeholder=\"view\"\n            locale=\"zh-CN\"\n            weekday-format=\"short\"\n            :is-date-disabled=\"isDisabledDate\"\n            class=\"flex flex-col p-2\"\n          >\n            <div class=\"w-[326px] shrink-0 rounded-2xl bg-background-primary-default p-[15px] shadow-xs\">\n              <div class=\"flex flex-col gap-5\">\n                <div class=\"flex items-center justify-between\">\n                  <CalendarPrev\n                    class=\"flex size-4 cursor-pointer items-center justify-center rounded-[3px] text-text-secondary outline-none transition-colors duration-150 ease hover:bg-background-secondary-hover disabled:pointer-events-none disabled:opacity-40\"\n                  >\n                    <QiIcon name=\"QiChevronLeft\" cls=\"size-4\" />\n                  </CalendarPrev>\n                  <CalendarHeading class=\"flex-1 text-center text-body-medium text-text-primary\" />\n                  <CalendarNext\n                    class=\"flex size-4 cursor-pointer items-center justify-center rounded-[3px] text-text-secondary outline-none transition-colors duration-150 ease hover:bg-background-secondary-hover disabled:pointer-events-none disabled:opacity-40\"\n                  >\n                    <QiIcon name=\"QiChevronRight\" cls=\"size-4\" />\n                  </CalendarNext>\n                </div>\n\n                <!-- 7×32 + 6×12 = 296，正好等于白卡内宽；用 grid 而不是 table，\n                     省得 border-spacing 的外缘间距把「六」「日」挤出卡片。 -->\n                <div class=\"grid grid-cols-7 gap-3\">\n                  <div\n                    v-for=\"day in WEEKDAYS\"\n                    :key=\"`w-${day}`\"\n                    class=\"flex h-6 w-8 items-center justify-center text-body-medium text-text-secondary\"\n                  >\n                    {{ day }}\n                  </div>\n\n                  <template v-for=\"date in flatDays\" :key=\"date.toString()\">\n                    <CalendarCell v-if=\"date.month === view.month && date.year === view.year\" :date=\"date\" class=\"justify-self-start\">\n                      <CalendarCellTrigger :day=\"date\" :month=\"view\" :class=\"cellClass\">\n                        {{ date.day }}\n                      </CalendarCellTrigger>\n                    </CalendarCell>\n                    <div v-else class=\"size-8\" />\n                  </template>\n                </div>\n              </div>\n\n              <div class=\"flex items-center justify-between pt-3 pr-4 pl-4\">\n                <span class=\"text-body-medium text-text-secondary tabular-nums\">\n                  {{ pending ? pending.toString().replaceAll(\"-\", \"/\") : \"未选择\" }}\n                </span>\n                <div class=\"flex items-center gap-2.5\">\n                  <Button variant=\"secondary\" @click=\"cancel\">取消</Button>\n                  <Button :disabled=\"!pending\" @click=\"apply\">应用</Button>\n                </div>\n              </div>\n            </div>\n          </CalendarRoot>\n        </PopoverContent>\n      </PopoverPortal>\n    </PopoverRoot>\n\n    <span v-if=\"hint\" class=\"pt-px text-caption-1-medium text-text-secondary\">{{ hint }}</span>\n  </div>\n</template>\n"
+    }
+  ],
+  "meta": {
+    "dir": "date-picker",
+    "icon": "QiCalendar",
+    "group": "基础组件",
+    "components": [
+      "DatePicker"
+    ],
+    "api": [
+      {
+        "component": "DatePicker",
+        "file": "src/components/date-picker/DatePicker.vue",
+        "props": [
+          {
+            "name": "modelValue",
+            "type": "string",
+            "required": false,
+            "default": "\"\"",
+            "description": ""
+          },
+          {
+            "name": "label",
+            "type": "string",
+            "required": false,
+            "default": null,
+            "description": ""
+          },
+          {
+            "name": "hint",
+            "type": "string",
+            "required": false,
+            "default": null,
+            "description": ""
+          },
+          {
+            "name": "placeholder",
+            "type": "string",
+            "required": false,
+            "default": "\"选择日期\"",
+            "description": ""
+          },
+          {
+            "name": "size",
+            "type": "\"medium\" | \"small\"",
+            "required": false,
+            "default": "\"medium\"",
+            "description": ""
+          },
+          {
+            "name": "disabled",
+            "type": "boolean",
+            "required": false,
+            "default": "false",
+            "description": ""
+          },
+          {
+            "name": "min",
+            "type": "string",
+            "required": false,
+            "default": null,
+            "description": "最早 / 最晚可选，含端点。"
+          },
+          {
+            "name": "max",
+            "type": "string",
+            "required": false,
+            "default": null,
+            "description": ""
+          }
+        ],
+        "types": {},
+        "emits": [
+          {
+            "name": "update:modelValue",
+            "payload": "string"
+          }
+        ],
+        "slots": [],
+        "vModel": true
+      }
+    ]
+  }
+}

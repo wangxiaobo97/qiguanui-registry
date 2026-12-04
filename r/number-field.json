@@ -1,0 +1,131 @@
+{
+  "$schema": "https://shadcn-vue.com/schema/registry-item.json",
+  "name": "number-field",
+  "type": "registry:ui",
+  "title": "数字输入",
+  "description": "带加减步进的数字输入，到边界自动禁用。",
+  "dependencies": [],
+  "registryDependencies": [
+    "/r/styles.json",
+    "/r/cx.json",
+    "/r/qingicon.json",
+    "/r/input.json"
+  ],
+  "files": [
+    {
+      "path": "src/components/number-field/NumberField.vue",
+      "type": "registry:ui",
+      "target": "src/components/number-field/NumberField.vue",
+      "content": "<script setup lang=\"ts\">\nimport { computed, onBeforeUnmount, ref, watch } from \"vue\";\nimport Input from \"@/components/input/Input.vue\";\nimport QiIcon from \"@/components/icon/QiIcon.vue\";\nimport { cx } from \"@/lib/cx\";\n\n/**\n * NumberField —— 对应 React 版 components/base/number-field。\n *\n * 外壳与 Input 完全共用（hover / focus / invalid / disabled 四态、两档高度），\n * 只在尾部多一对步进按钮：按住不放会连续步进，到边界那一侧自动禁用。\n *\n *   <NumberField v-model=\"seats\" label=\"席位数\" :min=\"1\" :max=\"50\" />\n */\nconst props = withDefaults(\n  defineProps<{\n    modelValue?: number;\n    min?: number;\n    max?: number;\n    step?: number;\n    label?: string;\n    hint?: string;\n    placeholder?: string;\n    size?: \"medium\" | \"small\";\n    leadingIcon?: string;\n    /** 隐藏加减按钮；方向键仍可步进。 */\n    hideSteppers?: boolean;\n    disabled?: boolean;\n    invalid?: boolean;\n  }>(),\n  { modelValue: 0, min: 0, max: 9999, step: 1, size: \"medium\", hideSteppers: false, disabled: false, invalid: false },\n);\n\nconst emit = defineEmits<{ \"update:modelValue\": [number] }>();\n\nconst clamp = (v: number) => Math.min(props.max, Math.max(props.min, v));\n\n/** 输入中的文本单独存一份：允许用户敲出 \"-\" 或空串这类中间态。 */\nconst text = ref(String(props.modelValue));\n\nwatch(\n  () => props.modelValue,\n  (v) => {\n    if (Number(text.value) !== v) text.value = String(v);\n  },\n);\n\nfunction commit(raw: string) {\n  const parsed = Number(raw);\n  // 空串或非数字：不当场改成 min，等失焦再回正，否则输入过程会被打断。\n  if (raw.trim() === \"\" || Number.isNaN(parsed)) return;\n  emit(\"update:modelValue\", clamp(parsed));\n}\n\nfunction onInput(v: string) {\n  text.value = v;\n  commit(v);\n}\n\nfunction onBlur() {\n  const parsed = Number(text.value);\n  const next = text.value.trim() === \"\" || Number.isNaN(parsed) ? props.min : clamp(parsed);\n  text.value = String(next);\n  emit(\"update:modelValue\", next);\n}\n\nfunction stepBy(delta: number) {\n  const next = clamp(Number(text.value || props.min) + delta);\n  if (next === Number(text.value)) return;\n  text.value = String(next);\n  emit(\"update:modelValue\", next);\n}\n\nconst atMin = computed(() => Number(text.value || props.min) <= props.min);\nconst atMax = computed(() => Number(text.value || props.min) >= props.max);\n\n/* ——— 按住连续步进：先等 400ms，再每 60ms 走一步（与 React Aria 的手感一致）。 */\n\nlet delayTimer: number | undefined;\nlet repeatTimer: number | undefined;\n\nfunction startRepeat(delta: number) {\n  if (props.disabled) return;\n  stepBy(delta);\n  delayTimer = window.setTimeout(() => {\n    repeatTimer = window.setInterval(() => stepBy(delta), 60);\n  }, 400);\n}\n\nfunction stopRepeat() {\n  window.clearTimeout(delayTimer);\n  window.clearInterval(repeatTimer);\n  delayTimer = undefined;\n  repeatTimer = undefined;\n}\n\nonBeforeUnmount(stopRepeat);\n\nfunction onKeydown(event: KeyboardEvent) {\n  if (props.disabled) return;\n  const map: Record<string, number> = {\n    ArrowUp: props.step,\n    ArrowDown: -props.step,\n  };\n  if (event.key in map) {\n    event.preventDefault();\n    stepBy(map[event.key]);\n    return;\n  }\n  if (event.key === \"Home\") {\n    event.preventDefault();\n    stepBy(props.min - Number(text.value || 0));\n  } else if (event.key === \"End\") {\n    event.preventDefault();\n    stepBy(props.max - Number(text.value || 0));\n  }\n}\n\nconst stepperClass = computed(() =>\n  cx(\n    \"flex shrink-0 items-center justify-center rounded-md text-foreground-icon-secondary outline-none\",\n    \"transition-colors duration-150 ease-out hover:bg-background-tertiary-hover hover:text-text-primary\",\n    \"active:bg-background-tertiary-hover focus-visible:ring-2 focus-visible:ring-border-focus-ring\",\n    // 到边界那一侧的按钮会 disabled，但浏览器不会自动变淡，得自己给。\n    \"disabled:cursor-not-allowed disabled:text-input-disabled-text disabled:hover:bg-transparent disabled:hover:text-input-disabled-text\",\n    props.size === \"small\" ? \"size-5\" : \"size-6\",\n    props.disabled && \"pointer-events-none text-input-disabled-text\",\n  ),\n);\n</script>\n\n<template>\n  <div data-slot=\"number-field\" class=\"flex w-full flex-col items-start\">\n    <Input\n      :model-value=\"text\"\n      :label=\"label\"\n      :hint=\"hint\"\n      :placeholder=\"placeholder\"\n      :size=\"size\"\n      :leading-icon=\"leadingIcon\"\n      :disabled=\"disabled\"\n      :invalid=\"invalid\"\n      @update:model-value=\"onInput\"\n      @blur=\"onBlur\"\n      @keydown=\"onKeydown\"\n    >\n      <template v-if=\"!hideSteppers\" #trailing>\n        <span class=\"-my-1 -me-1 flex shrink-0 items-center gap-0.5\">\n          <button\n            type=\"button\"\n            tabindex=\"-1\"\n            aria-label=\"减少\"\n            :class=\"stepperClass\"\n            :disabled=\"disabled || atMin\"\n            @pointerdown=\"startRepeat(-step)\"\n            @pointerup=\"stopRepeat\"\n            @pointerleave=\"stopRepeat\"\n            @pointercancel=\"stopRepeat\"\n          >\n            <QiIcon name=\"QiCharMinus\" cls=\"size-4\" />\n          </button>\n          <button\n            type=\"button\"\n            tabindex=\"-1\"\n            aria-label=\"增加\"\n            :class=\"stepperClass\"\n            :disabled=\"disabled || atMax\"\n            @pointerdown=\"startRepeat(step)\"\n            @pointerup=\"stopRepeat\"\n            @pointerleave=\"stopRepeat\"\n            @pointercancel=\"stopRepeat\"\n          >\n            <QiIcon name=\"QiPlus\" cls=\"size-4\" />\n          </button>\n        </span>\n      </template>\n    </Input>\n  </div>\n</template>\n"
+    }
+  ],
+  "meta": {
+    "dir": "number-field",
+    "icon": "QiArrowUpDown",
+    "group": "基础组件",
+    "components": [
+      "NumberField"
+    ],
+    "api": [
+      {
+        "component": "NumberField",
+        "file": "src/components/number-field/NumberField.vue",
+        "props": [
+          {
+            "name": "modelValue",
+            "type": "number",
+            "required": false,
+            "default": "0",
+            "description": ""
+          },
+          {
+            "name": "min",
+            "type": "number",
+            "required": false,
+            "default": "0",
+            "description": ""
+          },
+          {
+            "name": "max",
+            "type": "number",
+            "required": false,
+            "default": "9999",
+            "description": ""
+          },
+          {
+            "name": "step",
+            "type": "number",
+            "required": false,
+            "default": "1",
+            "description": ""
+          },
+          {
+            "name": "label",
+            "type": "string",
+            "required": false,
+            "default": null,
+            "description": ""
+          },
+          {
+            "name": "hint",
+            "type": "string",
+            "required": false,
+            "default": null,
+            "description": ""
+          },
+          {
+            "name": "placeholder",
+            "type": "string",
+            "required": false,
+            "default": null,
+            "description": ""
+          },
+          {
+            "name": "size",
+            "type": "\"medium\" | \"small\"",
+            "required": false,
+            "default": "\"medium\"",
+            "description": ""
+          },
+          {
+            "name": "leadingIcon",
+            "type": "string",
+            "required": false,
+            "default": null,
+            "description": ""
+          },
+          {
+            "name": "hideSteppers",
+            "type": "boolean",
+            "required": false,
+            "default": "false",
+            "description": "隐藏加减按钮；方向键仍可步进。"
+          },
+          {
+            "name": "disabled",
+            "type": "boolean",
+            "required": false,
+            "default": "false",
+            "description": ""
+          },
+          {
+            "name": "invalid",
+            "type": "boolean",
+            "required": false,
+            "default": "false",
+            "description": ""
+          }
+        ],
+        "types": {},
+        "emits": [
+          {
+            "name": "update:modelValue",
+            "payload": "number"
+          }
+        ],
+        "slots": [],
+        "vModel": true
+      }
+    ]
+  }
+}

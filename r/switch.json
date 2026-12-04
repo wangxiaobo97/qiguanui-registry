@@ -1,0 +1,84 @@
+{
+  "$schema": "https://shadcn-vue.com/schema/registry-item.json",
+  "name": "switch",
+  "type": "registry:ui",
+  "title": "开关",
+  "description": "二元状态的即时切换控件，用于设置项的开启与关闭。",
+  "dependencies": [
+    "reka-ui@^2.12.0"
+  ],
+  "registryDependencies": [
+    "/r/styles.json",
+    "/r/cx.json"
+  ],
+  "files": [
+    {
+      "path": "src/components/switch/Switch.vue",
+      "type": "registry:ui",
+      "target": "src/components/switch/Switch.vue",
+      "content": "<script setup lang=\"ts\">\nimport { computed } from \"vue\";\nimport { SwitchRoot, SwitchThumb } from \"reka-ui\";\nimport { cx } from \"@/lib/cx\";\n\n/**\n * Switch —— 对应 React 版 components/base/switch\n * （Figma \"Toogles\"，node 3856:3807）。\n *\n * 形状 × 尺寸：\n *   形状  pill（全圆）/ rectangle（轨道 radius/md，滑块 radius/xs）\n *   尺寸  sm 28×16 · md 42×24 · lg 56×32（轨道宽×高，滑块 = 高 − 2×内边距）\n *\n * 轨道关：background/tertiary（无边框）；开：Button/Primary 渐变 + 内描边 +\n * 顶部高光（lg 正好是共用的 --shadow-checkbox-selected）。滑块是白色渐变 +\n * 接地阴影，中间还有一颗浮雕小片：关是白→灰，开是 accent 渐变。\n */\ntype Size = \"sm\" | \"md\" | \"lg\";\ntype Shape = \"pill\" | \"rectangle\";\n\nconst props = withDefaults(\n  defineProps<{\n    modelValue?: boolean;\n    size?: Size;\n    shape?: Shape;\n    disabled?: boolean;\n    label?: string;\n  }>(),\n  { modelValue: false, size: \"md\", shape: \"pill\", disabled: false },\n);\n\nconst emit = defineEmits<{ \"update:modelValue\": [boolean] }>();\n\nconst checked = computed({\n  get: () => props.modelValue,\n  set: (v: boolean) => emit(\"update:modelValue\", v),\n});\n\nconst sizes = {\n  sm: {\n    track: \"h-4 w-7\",\n    trackRadius: { pill: \"rounded-full\", rectangle: \"rounded-[3px]\" },\n    onShadow:\n      \"shadow-[inset_0_1px_0_0_rgb(255_255_255/0.25),inset_0_0_0_0.5px_var(--color-accent-500)]\",\n    thumb: \"size-3\",\n    thumbRadius: { pill: \"rounded-full\", rectangle: \"rounded-[1px]\" },\n    offset: \"left-0.5 top-0.5\",\n    travel: \"translate-x-3\",\n    chip: \"size-[5px] border-[0.25px] shadow-[0_2px_2px_0_rgb(0_0_0/0.03)]\",\n    chipRadius: { pill: \"rounded-full\", rectangle: \"rounded-[0.5px]\" },\n  },\n  md: {\n    track: \"h-6 w-[42px]\",\n    trackRadius: { pill: \"rounded-full\", rectangle: \"rounded-[4.5px]\" },\n    onShadow:\n      \"shadow-[inset_0_1.5px_0_0_rgb(255_255_255/0.25),inset_0_0_0_0.75px_var(--color-accent-500)]\",\n    thumb: \"size-[18px]\",\n    thumbRadius: { pill: \"rounded-full\", rectangle: \"rounded-[1.5px]\" },\n    offset: \"left-[3px] top-[3px]\",\n    travel: \"translate-x-[18px]\",\n    chip: \"size-[7.5px] border-[0.375px] shadow-[0_3px_3px_0_rgb(0_0_0/0.03)]\",\n    chipRadius: { pill: \"rounded-full\", rectangle: \"rounded-[0.75px]\" },\n  },\n  lg: {\n    track: \"h-8 w-14\",\n    trackRadius: { pill: \"rounded-full\", rectangle: \"rounded-md\" },\n    onShadow: \"shadow-checkbox-selected\",\n    thumb: \"size-6\",\n    thumbRadius: { pill: \"rounded-full\", rectangle: \"rounded-xs\" },\n    offset: \"left-1 top-1\",\n    travel: \"translate-x-6\",\n    chip: \"size-[10px] border-[0.5px] shadow-[0_4px_4px_0_rgb(0_0_0/0.03)]\",\n    chipRadius: { pill: \"rounded-full\", rectangle: \"rounded-[1px]\" },\n  },\n} as const;\n\nconst s = computed(() => sizes[props.size]);\n</script>\n\n<template>\n  <SwitchRoot\n    v-model=\"checked\"\n    data-slot=\"switch\"\n    :disabled=\"disabled\"\n    :class=\"\n      cx(\n        'group inline-flex select-none items-center gap-2 outline-none',\n        disabled ? 'cursor-not-allowed' : 'cursor-pointer',\n      )\n    \"\n  >\n    <span\n      data-slot=\"switch-track\"\n      aria-hidden\n      :class=\"\n        cx(\n          'relative shrink-0 transition-colors duration-200 ease',\n          s.track,\n          s.trackRadius[shape],\n          checked ? cx('bg-linear-to-b from-accent-500 to-accent-600', s.onShadow) : 'bg-background-tertiary-default',\n          disabled && 'opacity-50',\n          'group-focus-visible:ring-2 group-focus-visible:ring-border-focus-ring group-focus-visible:ring-offset-2',\n        )\n      \"\n    >\n      <span\n        :class=\"\n          cx(\n            'absolute flex items-center justify-center',\n            'bg-linear-to-b from-control-indicator-background from-[43.837%] to-control-indicator-background-subtle',\n            'shadow-[0_3px_3px_0_rgb(0_0_0/0.03),0_0.75px_0_0_rgb(0_0_0/0.05)]',\n            'transition-transform duration-200 ease',\n            s.thumb,\n            s.thumbRadius[shape],\n            s.offset,\n            checked && s.travel,\n          )\n        \"\n      >\n        <!-- 浮雕小片。渐变从下往上（to-t），不加 transform，\n             否则亚像素尺寸会糊 1px。 -->\n        <span\n          :class=\"\n            cx(\n              'border-solid bg-linear-to-t from-[43.837%]',\n              s.chip,\n              s.chipRadius[shape],\n              checked\n                ? 'border-accent-600 from-switch-on-chip-start to-switch-on-chip-end'\n                : 'border-border-button-default/50 from-switch-off-chip-start to-switch-off-chip-end',\n            )\n          \"\n        />\n      </span>\n    </span>\n\n    <span v-if=\"label || $slots.default\" class=\"text-body-medium text-text-primary\">\n      <slot>{{ label }}</slot>\n    </span>\n  </SwitchRoot>\n</template>\n"
+    }
+  ],
+  "meta": {
+    "dir": "switch",
+    "icon": "QiWarningAlert",
+    "group": "基础组件",
+    "components": [
+      "Switch"
+    ],
+    "api": [
+      {
+        "component": "Switch",
+        "file": "src/components/switch/Switch.vue",
+        "props": [
+          {
+            "name": "modelValue",
+            "type": "boolean",
+            "required": false,
+            "default": "false",
+            "description": ""
+          },
+          {
+            "name": "size",
+            "type": "\"sm\" | \"md\" | \"lg\"",
+            "required": false,
+            "default": "\"md\"",
+            "description": ""
+          },
+          {
+            "name": "shape",
+            "type": "\"pill\" | \"rectangle\"",
+            "required": false,
+            "default": "\"pill\"",
+            "description": ""
+          },
+          {
+            "name": "disabled",
+            "type": "boolean",
+            "required": false,
+            "default": "false",
+            "description": ""
+          },
+          {
+            "name": "label",
+            "type": "string",
+            "required": false,
+            "default": null,
+            "description": ""
+          }
+        ],
+        "types": {},
+        "emits": [
+          {
+            "name": "update:modelValue",
+            "payload": "boolean"
+          }
+        ],
+        "slots": [
+          "default"
+        ],
+        "vModel": true
+      }
+    ]
+  }
+}

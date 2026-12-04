@@ -1,0 +1,87 @@
+{
+  "$schema": "https://shadcn-vue.com/schema/registry-item.json",
+  "name": "skeleton",
+  "type": "registry:ui",
+  "title": "骨架屏",
+  "description": "内容加载前的占位块，保持布局不跳动。",
+  "dependencies": [],
+  "registryDependencies": [
+    "/r/styles.json",
+    "/r/cx.json"
+  ],
+  "files": [
+    {
+      "path": "src/components/skeleton/Skeleton.vue",
+      "type": "registry:ui",
+      "target": "src/components/skeleton/Skeleton.vue",
+      "content": "<script setup lang=\"ts\">\nimport { computed, useSlots } from \"vue\";\nimport { cx } from \"@/lib/cx\";\n\n/**\n * Skeleton —— 对应 React 版 components/base/skeleton。\n *\n * 占位块用正文色的 8% 做底（写死灰色在深色卡片上会消失），叠加 `bui-skeleton`\n * 的扫光。有两种用法：\n *\n *   <Skeleton shape=\"circle\" class=\"size-10\" />\n *   <Skeleton :is-loaded=\"loaded\"><Avatar /></Skeleton>\n *\n * 带子元素时先按真实内容撑出尺寸，加载完成后占位块淡出、内容从 4px 模糊里\n * 清晰起来。组件只有一个根节点，外部写的 class 由 Vue 自动合并。\n */\ntype Shape = \"rect\" | \"text\" | \"circle\";\n\nconst props = withDefaults(defineProps<{ shape?: Shape; isLoaded?: boolean }>(), {\n  shape: \"rect\",\n  isLoaded: false,\n});\n\nconst slots = useSlots();\n\nconst shapeClass: Record<Shape, string> = {\n  rect: \"rounded-xl\",\n  text: \"rounded-md\",\n  circle: \"rounded-full\",\n};\n\nconst blockClass = computed(() => cx(\"bui-skeleton block bg-text-primary/8\", shapeClass[props.shape]));\n\nconst FADE = \"transition-[opacity,filter] duration-300 ease-out motion-reduce:transition-none\";\n</script>\n\n<template>\n  <span v-if=\"!slots.default\" data-slot=\"skeleton\" aria-hidden :class=\"cx(blockClass, 'relative')\" />\n\n  <span v-else data-slot=\"skeleton\" class=\"relative block\">\n    <span\n      :aria-hidden=\"!isLoaded || undefined\"\n      :inert=\"!isLoaded || undefined\"\n      :class=\"cx('block', FADE, isLoaded ? 'opacity-100 blur-[0px]' : 'opacity-0 motion-safe:blur-[4px]')\"\n    >\n      <slot />\n    </span>\n    <span\n      aria-hidden\n      :class=\"cx(blockClass, 'pointer-events-none absolute inset-0', FADE, isLoaded && 'opacity-0')\"\n    />\n  </span>\n</template>\n"
+    },
+    {
+      "path": "src/components/skeleton/SkeletonText.vue",
+      "type": "registry:ui",
+      "target": "src/components/skeleton/SkeletonText.vue",
+      "content": "<script setup lang=\"ts\">\nimport { computed } from \"vue\";\nimport { cx } from \"@/lib/cx\";\nimport Skeleton from \"./Skeleton.vue\";\n\n/**\n * 多行文字的骨架。最后一行的宽度是 60%，读起来更像一段话而不是一排等长的条。\n */\nconst props = withDefaults(\n  defineProps<{\n    lines?: number;\n    /** 行高，跟它所替代的文字对齐。默认 h-3.5（正文 14/20）。 */\n    lineClassName?: string;\n  }>(),\n  { lines: 3, lineClassName: \"h-3.5\" },\n);\n\nconst list = computed(() => Array.from({ length: props.lines }, (_, i) => i));\n</script>\n\n<template>\n  <span data-slot=\"skeleton-text\" aria-hidden class=\"flex w-full flex-col gap-2.5\">\n    <Skeleton\n      v-for=\"index in list\"\n      :key=\"index\"\n      shape=\"text\"\n      :class=\"cx(lineClassName, index === lines - 1 && lines > 1 ? 'w-3/5' : 'w-full')\"\n    />\n  </span>\n</template>\n"
+    }
+  ],
+  "meta": {
+    "dir": "skeleton",
+    "icon": "QiCopy",
+    "group": "基础组件",
+    "components": [
+      "Skeleton",
+      "SkeletonText"
+    ],
+    "api": [
+      {
+        "component": "Skeleton",
+        "file": "src/components/skeleton/Skeleton.vue",
+        "props": [
+          {
+            "name": "shape",
+            "type": "\"rect\" | \"text\" | \"circle\"",
+            "required": false,
+            "default": "\"rect\"",
+            "description": ""
+          },
+          {
+            "name": "isLoaded",
+            "type": "boolean",
+            "required": false,
+            "default": "false",
+            "description": ""
+          }
+        ],
+        "types": {},
+        "emits": [],
+        "slots": [
+          "default"
+        ],
+        "vModel": false
+      },
+      {
+        "component": "SkeletonText",
+        "file": "src/components/skeleton/SkeletonText.vue",
+        "props": [
+          {
+            "name": "lines",
+            "type": "number",
+            "required": false,
+            "default": "3",
+            "description": ""
+          },
+          {
+            "name": "lineClassName",
+            "type": "string",
+            "required": false,
+            "default": "\"h-3.5\"",
+            "description": "行高，跟它所替代的文字对齐。默认 h-3.5（正文 14/20）。"
+          }
+        ],
+        "types": {},
+        "emits": [],
+        "slots": [],
+        "vModel": false
+      }
+    ]
+  }
+}

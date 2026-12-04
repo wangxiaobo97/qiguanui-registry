@@ -1,0 +1,1044 @@
+# QiguanUI Vue
+
+> 内部后台管理系统的设计系统（Vue 版）。Vue 3.5 + Tailwind v4 + Reka UI。
+> 它是源码资产，不是 npm 包：组件以 .vue 文件复制进项目，装完可改。
+> 本文件是给 AI 的紧凑索引。每页完整文档在 src/docs/pages/，源码在 src/components/。
+
+## 1. 装
+
+一条命令，依赖闭包（styles / cx / icon）会自动带上：
+
+```bash
+node bin/qiguanui.mjs add record-table app-shell --src 你的项目/src
+node bin/qiguanui.mjs add button table toast --src 你的项目/src
+node bin/qiguanui.mjs list                 # 54 个组件的名字与一句话
+node bin/qiguanui.mjs info table           # 文件清单 + 依赖 + 每个 props 的类型与默认值
+node bin/qiguanui.mjs list-icons 搜索       # 图标名（55 个，Qi 前缀）
+node bin/qiguanui.mjs outdated             # 本地与 registry 的差异（可更新/已改/缺失）
+```
+
+应用层（`record-table` 等 9 个）优先装：它们会把依赖的基础组件一起带下来，不用手写 registryDependencies。
+
+它会：拉齐依赖闭包 → 跳过你已改过的文件（加 `--overwrite` 才覆盖）→ 生成 `styles/main.css` →
+检查 `@` 别名与 npm 依赖。装完在入口 `import "./styles/main.css"`。
+
+样式入口的 `@import` 顺序不能换（tokens 必须早于 utilities）：
+
+```css
+@import "tailwindcss";
+@import "./styles/tokens.css";
+@import "./styles/utilities.css";
+@import "./styles/table.css";
+@import "./styles/motion.css";
+```
+
+## 2. 铁律
+
+1. `@/` 就是 `src/`。**没有桶文件**，必须指到具体文件：`import Button from "@/components/button/Button.vue"`。目录导入会在构建期报错。
+2. SFC 默认导出，组件名 = 文件名。`import Button from ...` 不加花括号。
+3. 图标传**名字字符串**，不是组件引用。名字只有 icons.json 里那 55 个（Qi 前缀）。拼错会渲染成虚线空框，开发态控制台会打「[QiIcon] 缺图标」。不要靠猜，先跑 list-icons。
+4. `QiCancel` 是「方框加叉」。要纯 × 用 `QiCharMultiply`。不确定名字时先 `list-icons` 查，查不到就只写文字。
+5. `Table` 不是集合组件：给 `columns` 与 `rows`，单元格用 `#cell-<key>` 插槽。表头要放控件用 `#head-<key>`。
+   **没有 `selectable` / `selection` / 分页 / 筛选 props，不要编。** 多选就是一列：`{ key: "select", label: "", width: "44px" }`，表头用 `#head-select` 放 Checkbox（`all` / `'indeterminate'` / `false` 三态），行用 `#cell-select` 放 Checkbox，选中态自己用 Set 存；翻页用 `Pagination`，切片在 computed 里做。
+6. `Button variant="ghost"` 是**浅蓝底 + 主色字**，不是无底色文字按钮。需要无底色用 `secondary`。
+7. 表单控件（Input / Select / Combobox / DatePicker / Textarea …）已经是白底 + 1px 描边 + `h-9`。外面不要再套边框，否则会出现双框。
+8. `bg-background-tertiary-default`（#E5E7EB）是**控件底**，不能当内容容器；卡内嵌面用 `bg-background-inner-default`；整页底色用 `bg-background-page`。
+9. 纯图标按钮有两种，无障碍名写法不同：`<IconButton icon="QiSearch" label="搜索" />` 用 **`label`**；`<Button icon-only leading-icon="QiSearch" aria-label="搜索" />` 用 **`aria-label`**。把 `aria-label` 写到 IconButton 上不报错，但读屏读不到 —— 这类错上线后才被发现。
+10. `Tooltip` 依赖根上的 `TooltipProvider`（管延迟与互斥）。漏了不是样式问题，是 inject 阶段直接抛错 —— 在 App.vue 或布局根上包一次即可，不要每个 Tooltip 各包一层，那样会丢掉相邻提示之间的延迟共享。
+
+## 3. 组件清单（54：应用层 9 + 基础 45）
+
+格式：`name` 标题 — 一句话 — 目录
+
+分两层。**应用层**是拼好的页面构件：装 `record-table` 这一条，工具栏、多选、分页、窄屏卡片就都有了，它依赖的基础组件会自动带上。**基础组件**是零件，需要自己拼。没有「必须用应用层」的规定，但页面里重复写第三遍工具栏时，就该换成应用层了。
+
+### 3.1 应用层（9）
+
+- `app-shell` 应用外壳 — 侧栏、顶栏与底部标签栏三处导航读同一份数组，1024 以下自动换底栏；侧栏可收到 64 只留图标。 — src/components/app-shell
+- `detail-page` 详情页 — 头部身份卡：标题、状态徽标、关键数字与主操作，正文用插槽往下排。 — src/components/detail-page
+- `empty-state` 空状态 — 没有数据时说清是没建过还是筛选没命中，并留一个能点的下一步。 — src/components/empty-state
+- `filter-bar` 筛选栏 — 搜索、筛选、选中后的批量动作与页面级动作排成一行，选中计数与批量按钮同源。 — src/components/filter-bar
+- `form-page` 表单页 — 整页表单的骨架：带序号的表单分组、可选的右栏与吸底保存条。 — src/components/form-page
+- `notification-center` 通知中心 — 搜索、全部/未读筛选与列表，已读状态受控，详情交给插槽。 — src/components/notification-center
+- `panel` 内容卡 — 白底 + 描边的内容容器，标题行可带分隔线与右侧动作，表格类内容可贴边。 — src/components/panel
+- `record-table` 台账表 — 表格套上卡片与工具栏，含多选、全选三态、分页与窄屏卡片列表。 — src/components/record-table
+- `stat-card` 指标卡 — 一个数字、一条变化量，涨跌色按中文语境（涨红跌绿），缺省不给假方向。 — src/components/stat-card
+
+### 3.2 基础组件（45）
+
+- `accordion` 折叠面板 — 可展开收起的若干区块，支持单开与多开模式。 — src/components/accordion
+- `announcement` 公告 — 带图标与关闭按钮的公告条，用于版本更新与重要提示。 — src/components/announcement
+- `avatar` 头像 — 有图显示图片、无图显示首字母，四档尺寸与四种底色。 — src/components/avatar
+- `badge` 徽标 — 状态徽标与标签，用于表达状态、分类与数量。 — src/components/badge
+- `breadcrumb` 面包屑 — 层级路径导航，支持链接、按钮与当前页三种形态。 — src/components/breadcrumb
+- `button` 按钮 — 三种尺寸的主要、次要、幽灵与危险变体，支持前后图标槽、仅图标方形模式，以及原生的悬停、按下与禁用状态。 — src/components/button
+- `carousel` 轮播 — 横向滑动的卡片序列，原生滚动吸附，带箭头与位置圆点。 — src/components/carousel
+- `checkbox` 复选框 — 支持单选、多选与半选状态，含独立的分组用法。 — src/components/checkbox
+- `chip` 标签 — 短标签，用于分类、筛选项与选中态标记。 — src/components/chip
+- `color-picker` 取色器 — 色板点选加自定义取值，值统一为 6 位 hex。 — src/components/color-picker
+- `combobox` 组合框 — 边打字边筛的下拉选择，列表贴整框宽度展开。 — src/components/combobox
+- `command-palette` 命令面板 — ⌘K 唤出的动作清单，分组、搜索与键盘导航齐备。 — src/components/command-palette
+- `context-menu` 右键菜单 — 右键、长按与 Shift+F10 打开的上下文动作，支持子菜单。 — src/components/context-menu
+- `date-picker` 日期选择 — 单月日历选一天，先选后应用，值按 YYYY-MM-DD 存。 — src/components/date-picker
+- `divider` 分隔线 — 横向分隔线，三种表面并可带文字内容。 — src/components/divider
+- `drawer` 抽屉 — 从屏幕边缘滑入的面板，与弹窗共用焦点与关闭行为。 — src/components/drawer
+- `dropdown` 下拉菜单 — 带分组、分隔线与图标槽的动作菜单，支持危险项。 — src/components/dropdown
+- `file-upload` 文件上传 — 拖拽或点选上传，校验格式与体积，四边描边走进度。 — src/components/file-upload
+- `input` 输入框 — 带标签与提示文本的单行输入，覆盖默认、聚焦、错误、禁用四态。 — src/components/input
+- `input-otp` 验证码输入 — 一位一格的验证码输入，支持粘贴与系统自动填充。 — src/components/input-otp
+- `kbd` 快捷键 — 键帽样式的快捷键提示，用于命令面板与提示文案。 — src/components/kbd
+- `meter` 量表 — 带阈值的用量表，用于容量、额度这类有上限的指标。 — src/components/meter
+- `modal` 模态框 — 居中弹窗，含标题、描述与操作区，支持尺寸档位与关闭方式控制。 — src/components/modal
+- `notification` 通知 — 常驻的消息卡片，带状态、时间、动作与关闭。 — src/components/notification
+- `number-field` 数字输入 — 带加减步进的数字输入，到边界自动禁用。 — src/components/number-field
+- `pagination` 分页 — 页码、上一页与下一页，窄容器自动切紧凑版。 — src/components/pagination
+- `popover` 气泡层 — 锚定在触发元素旁的浮层容器，是下拉、菜单与提示的底座。 — src/components/popover
+- `progress` 进度条 — 线形进度与不确定态，可显示百分比。 — src/components/progress
+- `radio` 单选框 — 一组互斥选项，支持横向与纵向排布以及禁用态。 — src/components/radio
+- `search-field` 搜索框 — 带搜索图标与清除按钮的查询输入，用于列表页顶部筛选。 — src/components/search-field
+- `segmented` 分段控件 — 多个互斥视图的切换开关，带滑动指示块。 — src/components/segmented
+- `select` 下拉选择 — 单选下拉，支持分组与键盘交互。 — src/components/select
+- `skeleton` 骨架屏 — 内容加载前的占位块，保持布局不跳动。 — src/components/skeleton
+- `slider` 滑块 — 在连续或分段区间内取值，可单值也可双端区间。 — src/components/slider
+- `social-button` 第三方登录 — 24 家品牌的登录按钮，品牌色、正版标与无障碍名一次带齐。 — src/components/social-button
+- `spinner` 加载指示 — 旋转的加载标识，用于按钮内或区块加载。 — src/components/spinner
+- `switch` 开关 — 二元状态的即时切换控件，用于设置项的开启与关闭。 — src/components/switch
+- `table` 表格 — 基础表格与排序、选择、空状态配合使用。 — src/components/table
+- `tabs` 标签页 — 页内视图切换，含下划线式两种形态。 — src/components/tabs
+- `tag` 标签组 — 可选、可删的标签集合，颜色与 Chip 共用一套。 — src/components/tag
+- `textarea` 多行输入 — 可自适应高度的多行文本域，沿用输入框的标签与错误态。 — src/components/textarea
+- `time-field` 时间输入 — 逐段输入时刻，支持 12 小时制与秒，值按 24 小时制存储。 — src/components/time-field
+- `toast` 轻提示 — 短期出现后自动消失的操作反馈，支持多种状态与操作按钮。 — src/components/toast
+- `tooltip` 文字提示 — 悬停或聚焦时出现的简短说明，不承载交互元素。 — src/components/tooltip
+- `tree-view` 树形视图 — 嵌套目录的展开、选中与键盘导航，可画连接线。 — src/components/tree-view
+
+## 4. 每个组件的 API
+
+`props` 行格式：`名字?: 类型 = 默认值 — 说明`（`?` 表示可选）。源码里抽的，与文件一致。
+一个目录里可能有多个组件，**props 不通用**，按组件分开看。
+
+### 4.1 应用层（9）
+
+#### app-shell · 应用外壳
+
+文件：`src/components/app-shell/AppShell.vue`、`src/components/app-shell/types.ts`
+内部依赖：avatar
+
+**AppShell** `src/components/app-shell/AppShell.vue`
+- `nav: NavGroup[]` — 侧栏分组。整个产品的信息架构就是这一个数组。
+- `bottom?: NavEntry[]` = () => [] — 底部标签栏，最多 5 条；不传则小屏没有底栏。
+- `active?: string` = "" — 当前条目，对应 NavEntry.name；只影响高亮。
+- `title: string` — 顶栏标题，也用于移动端。
+- `crumb?: string` — 面包屑第一级；不传时取 active 所在分组的 label。
+- `brand?: ShellBrand` = () => ({ mark: "Q", name: "Qiguan UI", sub: "控制台" })
+- `user?: ShellUser`
+- `search?: boolean` = true — 顶栏是否显示全局搜索框（md 以下自动隐藏）。
+- `searchPlaceholder?: string` = "搜索"
+- `notifications?: number` = 0 — 通知未读数，大于 0 时在铃铛上点一个红点。
+- `href?: (name: string) => string` = (name: string) => (name === "home" ? "./" : `?view=tpl&t=${name}`) — 导航链接的生成规则；NavEntry.href 优先。
+- `contained?: boolean` = false — 外层已经给定高度时用（文档示例、预览框、iframe 内嵌）。 打开后不再撑满视口，侧栏跟着容器高度走。
+- `collapsible?: boolean` = false — 侧栏是否可收起（240 → 64，只留图标）。 默认关：收起状态归使用方所有，不给开关就不该出现一个没人维护的按钮。 按钮落在侧栏底部、用户块右侧；`#sidebar-actions` 排在它左边，用来放外观开关之类。
+- `collapsed?: boolean` = false — 是否已收起，配合 `v-model:collapsed`。
+- 类型：`NavGroup` = { label: string; items: NavEntry[]; }；`NavEntry` = { name: string; label: string; icon: string; badge?: number; href?: string; }；`ShellBrand` = { mark: string; name: string; sub?: string; href?: string; }；`ShellUser` = { name: string; role?: string; initials?: string; }
+- emits：`update:collapsed`(boolean)
+- slots：`brand`、`sidebar-footer`、`sidebar-actions`、`search`、`actions`、`default`
+
+#### detail-page · 详情页
+
+文件：`src/components/detail-page/DetailPage.vue`、`src/components/detail-page/types.ts`
+内部依赖：chip
+
+**DetailPage** `src/components/detail-page/DetailPage.vue`
+- `title: string`
+- `subtitle?: string` — 标题下一行，通常拼「客户 · 编号 · 更新时间」。
+- `avatarText?: string` — 左侧方形标识里的字，取名称首字。
+- `badges?: DetailBadge[]` = () => []
+- `stats?: DetailStat[]` = () => [] — 头卡底部的数字行，2 个或 4 个最好看。
+- `backHref?: string` — 返回上一级的链接；不传则不画返回行。
+- `backLabel?: string` = "返回"
+- 类型：`DetailBadge` = { label: string; color?: "lime" | "rose" | "yellow" | "cyan" | "blue" | "purple" | "neutral" | "gray" | "soft"; }；`DetailStat` = { label: string; value: string; icon?: string; }
+- slots：`badges`、`actions`、`stats`、`tabs`、`default`
+
+#### empty-state · 空状态
+
+文件：`src/components/empty-state/EmptyState.vue`
+
+**EmptyState** `src/components/empty-state/EmptyState.vue`
+- `icon?: string` = "QiArchive" — 图标名，见 components/icon/icons.json。
+- `title: string`
+- `description?: string` — 一句话说明：是没建过，还是筛选没命中。
+- `compact?: boolean` = false — 紧凑版：放在卡片或列表内部时用，上下留白减半。
+- slots：`default`
+
+#### filter-bar · 筛选栏
+
+文件：`src/components/filter-bar/FilterBar.vue`
+
+**FilterBar** `src/components/filter-bar/FilterBar.vue`
+- `selectedCount?: number` = 0 — 已选行数；大于 0 时才显示「已选 N 条」和 `#bulk` 插槽。
+- `unit?: string` = "条" — 选中计数的单位，如「条」「行」「项」。
+- slots：`default`、`bulk`、`actions`
+
+#### form-page · 表单页
+
+文件：`src/components/form-page/FormPage.vue`、`src/components/form-page/FormSection.vue`
+内部依赖：button
+
+**FormPage** `src/components/form-page/FormPage.vue`
+- `title: string`
+- `description?: string`
+- `backHref?: string`
+- `backLabel?: string` = "返回"
+- `submitLabel?: string` = "保存" — 主按钮文案。
+- `cancelLabel?: string` = "取消" — 次按钮文案；传空字符串可以只留一个按钮。
+- `submitDisabled?: boolean` = false — 主按钮是否禁用（校验未通过时用）。
+- emits：`submit`、`cancel`
+- slots：`actions`、`default`、`aside`、`note`
+
+**FormSection** `src/components/form-page/FormSection.vue`
+- `title: string`
+- `description?: string`
+- `index?: number` = 0 — 序号，从 1 开始；不传则不画。
+- slots：`action`、`default`
+
+#### notification-center · 通知中心
+
+文件：`src/components/notification-center/NotificationCenter.vue`、`src/components/notification-center/types.ts`
+内部依赖：button, chip, input
+
+**NotificationCenter** `src/components/notification-center/NotificationCenter.vue`
+- `items: NotificationItem[]`
+- `modelValue?: string` = "" — 当前打开的条目 id，配合 `v-model`。
+- `searchPlaceholder?: string` = "搜索通知"
+- `maxHeight?: string` = "560px" — 列表最大高度，超出滚动。
+- `markAll?: boolean` = true — 是否显示「全部已读」按钮。
+- 类型：`NotificationItem` = { id: string; title: string; body?: string; time: string; unread?: boolean; tag?: string; tagColor?: "lime" | "rose" | "yellow" | "cyan" | "blue" | "purple" | "neutral" | "gray" | "soft"; }
+- emits：`update:modelValue`(string)、`mark-all`
+- v-model：`modelValue` / `update:modelValue`
+
+#### panel · 内容卡
+
+文件：`src/components/panel/Panel.vue`
+
+**Panel** `src/components/panel/Panel.vue`
+- `title?: string`
+- `description?: string`
+- `divided?: boolean` = true — 标题行下方是否画分隔线；带表格的卡片需要，纯图表卡不需要。
+- `flush?: boolean` = false — 关掉内边距，让表格或列表自己贴着卡片边缘。
+- slots：`title`、`action`、`default`、`footer`
+
+#### record-table · 台账表
+
+文件：`src/components/record-table/RecordTable.vue`
+内部依赖：checkbox, pagination, table, panel
+
+**RecordTable** `src/components/record-table/RecordTable.vue`
+- `columns: TableColumn[]`
+- `rows: Record<string, unknown>[]`
+- `rowKey?: string` = "id" — 行主键字段名。
+- `selectable?: boolean` = false — 是否显示多选列。
+- `modelValue?: string[]` = () => [] — 选中的主键集合，配合 `v-model`。
+- `page?: number` = 1 — 当前页（从 1 开始），配合 `v-model:page`。
+- `pageSize?: number` = 0 — 每页行数。传 0 或省略表示不分页。
+- `total?: number` = 0 — 行总数。服务端分页时传它（此时 rows 只放当前页，不再切片）。
+- `hoverable?: boolean` = true — 行悬停变色。只读表不要开，避免暗示可点。
+- `emptyText?: string` = "没有符合条件的数据"
+- `sortKey?: string` = ""
+- `sortDirection?: "asc" | "desc"` = "asc"
+- emits：`update:modelValue`(string[])、`update:page`(number)、`sort`(key: string)
+- slots：`toolbar`、`name`、`card`、`footer`
+- v-model：`modelValue` / `update:modelValue`
+
+#### stat-card · 指标卡
+
+文件：`src/components/stat-card/StatCard.vue`
+
+**StatCard** `src/components/stat-card/StatCard.vue`
+- `label: string`
+- `value: string` — 已经格式化好的值。卡不认识业务单位，别在这里传数字。
+- `delta?: string` — 变化量文案，如「+12.4%」；不传就不画这一行。
+- `trend?: "up" | "down" | "flat"` = "flat"
+- `hint?: string`
+- `icon?: string` — 图标名，见 components/icon/icons.json。
+
+### 4.2 基础组件（45）
+
+#### accordion · 折叠面板
+
+文件：`src/components/accordion/Accordion.vue`、`src/components/accordion/AccordionItem.vue`、`src/components/accordion/types.ts`
+依赖：reka-ui@^2.12.0
+
+**Accordion** `src/components/accordion/Accordion.vue`
+- `modelValue?: string` = ""
+- `variant?: "divided" | "contained" | "separated"` = "divided"
+- `indicator?: "chevron" | "plus"` = "chevron"
+- `collapsible?: boolean` = true — 是否允许把展开的那一项再收起，默认允许。
+- emits：`update:modelValue`(string)
+- slots：`default`
+- v-model：`modelValue` / `update:modelValue`
+
+**AccordionItem** `src/components/accordion/AccordionItem.vue`
+- `value: string`
+- `title: string`
+- `description?: string` — 标题下方的补充说明，比如「已开启 3 项」。
+- `icon?: string` — 标题前的图标名，见 components/icon/icons.json。
+- `headingLevel?: 2 | 3 | 4 | 5 | 6` = 3 — 标题的标题层级，默认 h3。
+- `disabled?: boolean` = false
+- slots：`default`
+
+#### announcement · 公告
+
+文件：`src/components/announcement/Announcement.vue`
+内部依赖：button
+
+**Announcement** `src/components/announcement/Announcement.vue`
+- `title: string`
+- `description?: string`
+- `icon?: string` = "QiMedal" — 前置图标名，默认 QiMedal。
+- `actionLabel?: string` — 有值时渲染一条通栏 secondary 按钮。
+- `dismissible?: boolean` = false — 右上角显示关闭按钮。
+- `closeLabel?: string` = "关闭公告" — 关闭按钮的无障碍名。
+- `introDelay?: number` — 入场延迟（秒）。不传则不播入场，直接出现。
+- emits：`action`、`close`
+
+#### avatar · 头像
+
+文件：`src/components/avatar/Avatar.vue`
+
+**Avatar** `src/components/avatar/Avatar.vue`
+- `size?: "xs" | "sm" | "md" | "lg"` = "md"
+- `color?: "neutral" | "blue" | "lime" | "pink"` = "neutral"
+- `src?: string` — 图片地址。给了就优先于首字母。
+- `alt?: string`
+- `initials?: string` — 回落到首字母时可省。
+- slots：`default`
+
+#### badge · 徽标
+
+文件：`src/components/badge/Badge.vue`、`src/components/badge/StatusDot.vue`
+
+**Badge** `src/components/badge/Badge.vue`
+- `color?: "primary" | "neutral"` = "neutral"
+- slots：`default`
+
+**StatusDot** `src/components/badge/StatusDot.vue`
+- `color?: "green" | "yellow" | "indigo"` = "green"
+
+#### breadcrumb · 面包屑
+
+文件：`src/components/breadcrumb/Breadcrumb.vue`、`src/components/breadcrumb/BreadcrumbItem.vue`
+
+**Breadcrumb** `src/components/breadcrumb/Breadcrumb.vue`
+- `label?: string` = "Breadcrumb"
+- slots：`default`
+
+**BreadcrumbItem** `src/components/breadcrumb/BreadcrumbItem.vue`
+- `href?: string`
+- `current?: boolean` = false — 当前页：不交互，颜色用 text/secondary。
+- `icon?: string` — 前置图标名，16px，跟随本级颜色。
+- emits：`click`(MouseEvent)
+- slots：`default`
+
+#### button · 按钮
+
+文件：`src/components/button/Button.vue`、`src/components/button/CloseButton.vue`、`src/components/button/IconButton.vue`
+
+**Button** `src/components/button/Button.vue`
+- `variant?: "primary" | "secondary" | "ghost" | "danger"` = "primary"
+- `size?: "medium" | "small" | "xs"` = "medium"
+- `iconOnly?: boolean` = false
+- `leadingIcon?: string` — 图标名，见 components/icon/icons.json。
+- `trailingIcon?: string`
+- `disabled?: boolean` = false
+- `type?: "button" | "submit" | "reset"` = "button"
+- slots：`default`
+
+**CloseButton** `src/components/button/CloseButton.vue`
+- `size?: "2xs" | "xs" | "sm" | "md"` = "xs"
+- `label?: string` = "关闭"
+- `disabled?: boolean` = false
+
+**IconButton** `src/components/button/IconButton.vue`
+- `icon: string` — 图标名，见 components/icon/icons.json。
+- `size?: "medium" | "small"` = "medium"
+- `label: string` — 无障碍名称，纯图标按钮必填。
+- `disabled?: boolean` = false
+- `type?: "button" | "submit" | "reset"` = "button"
+
+#### carousel · 轮播
+
+文件：`src/components/carousel/Carousel.vue`、`src/components/carousel/CarouselItem.vue`
+内部依赖：button
+
+**Carousel** `src/components/carousel/Carousel.vue`
+- `label?: string` = "轮播" — 给读屏用，说明这组是什么。
+- `showArrows?: boolean` = true
+- `showDots?: boolean` = true
+- `align?: "start" | "center"` = "start"
+- `gap?: number` = 16
+- slots：`default`
+
+**CarouselItem** `src/components/carousel/CarouselItem.vue`
+- `label?: string` = ""
+- slots：`default`
+
+#### checkbox · 复选框
+
+文件：`src/components/checkbox/Checkbox.vue`
+依赖：reka-ui@^2.12.0
+
+**Checkbox** `src/components/checkbox/Checkbox.vue`
+- `modelValue?: boolean | "indeterminate"` = false
+- `size?: "md" | "sm"` = "md"
+- `disabled?: boolean` = false
+- emits：`update:modelValue`(boolean | "indeterminate")
+- slots：`default`
+- v-model：`modelValue` / `update:modelValue`
+
+#### chip · 标签
+
+文件：`src/components/chip/Chip.vue`
+
+**Chip** `src/components/chip/Chip.vue`
+- `variant?: "bold" | "subtle" | "caption"` = "bold"
+- `color?: "lime" | "rose" | "yellow" | "cyan" | "blue" | "purple" | "neutral" | "gray" | "soft"` = "neutral"
+- slots：`default`
+
+#### color-picker · 取色器
+
+文件：`src/components/color-picker/ColorPicker.vue`
+
+**ColorPicker** `src/components/color-picker/ColorPicker.vue`
+- `modelValue?: string` = "#2563eb"
+- `label?: string`
+- `hint?: string`
+- `swatches?: string[]` = () => [ "#2563eb", "#0ea5e9", "#16a34a", "#eab308", "#f97316", "#ef4444", "#a855f7", "#64748b", ] — 常用色，点一下就选中。
+- `allowCustom?: boolean` = true — 允许自己填色值。
+- `disabled?: boolean` = false
+- `placeholder?: string` = "输入色值"
+- `well?: boolean` = false — 只显示一个色块（ColorWell 形态），不显示色值与箭头。
+- emits：`update:modelValue`(string)
+- v-model：`modelValue` / `update:modelValue`
+
+#### combobox · 组合框
+
+文件：`src/components/combobox/Combobox.vue`
+依赖：reka-ui@^2.12.0
+
+**Combobox** `src/components/combobox/Combobox.vue`
+- `modelValue?: string`
+- `items: Item[]`
+- `label?: string`
+- `hint?: string`
+- `placeholder?: string`
+- `emptyText?: string` = "没有匹配项" — 没有匹配项时的一句提示。
+- `leadingIcon?: string`
+- `size?: "medium" | "small"` = "medium"
+- `disabled?: boolean` = false
+- `invalid?: boolean` = false
+- `required?: boolean` = false
+- `filterable?: boolean` = true — 打字时按 label 过滤；关掉就只能点选。
+- 类型：`Item` = { value: string; label: string; hint?: string }
+- emits：`update:modelValue`(string)
+- v-model：`modelValue` / `update:modelValue`
+
+#### command-palette · 命令面板
+
+文件：`src/components/command-palette/CommandPalette.vue`
+依赖：reka-ui@^2.12.0
+内部依赖：kbd
+
+**CommandPalette** `src/components/command-palette/CommandPalette.vue`
+- `open?: boolean` = false
+- `groups: Group[]`
+- `shortcut?: string | false` = "k" — 打开与关闭的快捷键字母；false 关闭该功能。
+- `label?: string` = "命令面板"
+- `placeholder?: string` = "输入命令或搜索…"
+- `emptyText?: string` = "没有匹配项"
+- 类型：`Group` = { title?: string; items: Item[] }
+- emits：`update:open`(boolean)、`select`(string)
+
+#### context-menu · 右键菜单
+
+文件：`src/components/context-menu/ContextMenu.vue`、`src/components/context-menu/ContextMenuList.vue`、`src/components/context-menu/types.ts`
+依赖：reka-ui@^2.12.0
+
+**ContextMenu** `src/components/context-menu/ContextMenu.vue`
+- `items: MenuNode[]`
+- `label?: string` = "操作"
+- 类型：`MenuNode` = { id?: string; label?: string; icon?: string; shortcut?: string; variant?: "default" | "danger"; disabled?: boolean; separator?: boolean; type?: "item" | "separator" | "label"; children?: MenuNode[]; }
+- emits：`select`(string)
+- slots：`default`
+
+**ContextMenuList** `src/components/context-menu/ContextMenuList.vue`
+- `items: MenuNode[]`
+- 类型：`MenuNode` = { id?: string; label?: string; icon?: string; shortcut?: string; variant?: "default" | "danger"; disabled?: boolean; separator?: boolean; type?: "item" | "separator" | "label"; children?: MenuNode[]; }
+- emits：`select`(string)
+
+#### date-picker · 日期选择
+
+文件：`src/components/date-picker/DatePicker.vue`
+依赖：reka-ui@^2.12.0, @internationalized/date
+内部依赖：button
+
+**DatePicker** `src/components/date-picker/DatePicker.vue`
+- `modelValue?: string` = ""
+- `label?: string`
+- `hint?: string`
+- `placeholder?: string` = "选择日期"
+- `size?: "medium" | "small"` = "medium"
+- `disabled?: boolean` = false
+- `min?: string` — 最早 / 最晚可选，含端点。
+- `max?: string`
+- emits：`update:modelValue`(string)
+- v-model：`modelValue` / `update:modelValue`
+
+#### divider · 分隔线
+
+文件：`src/components/divider/Divider.vue`
+
+**Divider** `src/components/divider/Divider.vue`
+- `variant?: "single" | "double" | "fill"` = "single"
+- `align?: "start" | "center" | "end"` = "center"
+- slots：`default`
+
+#### drawer · 抽屉
+
+文件：`src/components/drawer/Drawer.vue`
+依赖：reka-ui@^2.12.0
+
+**Drawer** `src/components/drawer/Drawer.vue`
+- `open?: boolean` = false
+- `title?: string`
+- `placement?: "start" | "end" | "top" | "bottom"` = "end" — 从哪条边进来。
+- `size?: "sm" | "md" | "lg"` = "md" — 侧边抽屉的宽度：320 / 400 / 600。
+- `ariaLabel?: string` = "抽屉" — 没有 title 时的可访问名。
+- emits：`update:open`(boolean)
+- slots：`default`、`footer`
+
+#### dropdown · 下拉菜单
+
+文件：`src/components/dropdown/Dropdown.vue`、`src/components/dropdown/DropdownItem.vue`
+依赖：reka-ui@^2.12.0
+
+**Dropdown** `src/components/dropdown/Dropdown.vue`
+- `width?: string` = "w-[200px]"
+- `align?: "start" | "center" | "end"` = "end"
+- slots：`trigger`、`default`
+
+**DropdownItem** `src/components/dropdown/DropdownItem.vue`
+- `icon?: string`
+- `danger?: boolean` = false
+- `disabled?: boolean` = false
+- slots：`default`
+
+#### file-upload · 文件上传
+
+文件：`src/components/file-upload/FileUpload.vue`
+
+**FileUpload** `src/components/file-upload/FileUpload.vue`
+- `allowedExtensions?: readonly string[]` = () => ["pdf", "jpg", "jpeg", "png", "xlsx"] — 允许的扩展名，不带点。
+- `maxBytes?: number` = 8 * 1024 * 1024 — 单个文件上限，字节。
+- emits：`uploadComplete`(File)
+
+#### input · 输入框
+
+文件：`src/components/input/Input.vue`
+
+**Input** `src/components/input/Input.vue`
+- `modelValue?: string`
+- `label?: string`
+- `hint?: string`
+- `placeholder?: string`
+- `size?: "medium" | "small"` = "medium"
+- `leadingIcon?: string`
+- `type?: string` = "text" — 原生 input 类型，NumberField 这类要在同一层外壳里换形态时会用到。
+- `disabled?: boolean` = false
+- `invalid?: boolean` = false
+- `required?: boolean` = false
+- emits：`update:modelValue`(string)、`focus`(FocusEvent)、`keydown`(KeyboardEvent)
+- slots：`trailing`
+- v-model：`modelValue` / `update:modelValue`
+
+#### input-otp · 验证码输入
+
+文件：`src/components/input-otp/InputOtp.vue`
+
+**InputOtp** `src/components/input-otp/InputOtp.vue`
+- `modelValue?: string` = undefined
+- `length?: number` = 6
+- `disabled?: boolean` = false
+- `invalid?: boolean` = false
+- `groupEvery?: number` — 每多少位插一个空隙，比如 3 → 000 000。
+- `ariaLabel?: string` = "验证码"
+- emits：`update:modelValue`(string)、`complete`(string)
+- v-model：`modelValue` / `update:modelValue`
+
+#### kbd · 快捷键
+
+文件：`src/components/kbd/Kbd.vue`
+
+**Kbd** `src/components/kbd/Kbd.vue`
+- props：无（内容走插槽）
+- slots：`default`
+
+#### meter · 量表
+
+文件：`src/components/meter/Meter.vue`
+内部依赖：progress
+
+**Meter** `src/components/meter/Meter.vue`
+- `label?: string`
+- `value?: number` = 0 — 0 到 max 之间的当前值。
+- `max?: number` = 100
+- `min?: number` = 0
+- `valueLabel?: string` = undefined — 标签行右侧的值。不传则按百分比取整。
+- `showValueLabel?: boolean` — 是否显示值。默认有 label 时显示。
+- `description?: string`
+- `tone?: "accent" | "success" | "warning" | "error"` = "accent"
+- `size?: "sm" | "md" | "lg"` = "md"
+
+#### modal · 模态框
+
+文件：`src/components/modal/Modal.vue`
+依赖：reka-ui@^2.12.0
+
+**Modal** `src/components/modal/Modal.vue`
+- `open?: boolean` = false
+- `title?: string`
+- `size?: "sm" | "md" | "lg" | "xl"` = "md"
+- emits：`update:open`(boolean)
+- slots：`title`、`default`、`footer`
+
+#### notification · 通知
+
+文件：`src/components/notification/Notification.vue`
+内部依赖：avatar, button
+
+**Notification** `src/components/notification/Notification.vue`
+- `title: string`
+- `description?: string`
+- `timestamp?: string` — 右侧/标题下方的时间戳，如「3 分钟前」。
+- `status?: "neutral" | "information" | "success" | "error"` = "neutral"
+- `avatar?: { src?: string; initials?: string; color?: "neutral" | "blue" | "lime" | "pink" }` — 传了头像就顶掉状态图标。
+- `actions?: Array<{ label: string; variant?: "primary" | "secondary" | "ghost" | "danger" }>`
+- `dismissible?: boolean` = true
+- `closeLabel?: string` = "关闭通知"
+- `icon?: string` — 自定义状态图标名，默认按 status 取。
+- `reopenable?: boolean` = false — 关掉后是否留一个「重新显示」入口。 业务里通常由调用方 v-if 控制显隐，保持 false；文档示例靠它演示关闭效果。
+- emits：`close`、`action`(number)
+- slots：`reopen`
+
+#### number-field · 数字输入
+
+文件：`src/components/number-field/NumberField.vue`
+内部依赖：input
+
+**NumberField** `src/components/number-field/NumberField.vue`
+- `modelValue?: number` = 0
+- `min?: number` = 0
+- `max?: number` = 9999
+- `step?: number` = 1
+- `label?: string`
+- `hint?: string`
+- `placeholder?: string`
+- `size?: "medium" | "small"` = "medium"
+- `leadingIcon?: string`
+- `hideSteppers?: boolean` = false — 隐藏加减按钮；方向键仍可步进。
+- `disabled?: boolean` = false
+- `invalid?: boolean` = false
+- emits：`update:modelValue`(number)
+- v-model：`modelValue` / `update:modelValue`
+
+#### pagination · 分页
+
+文件：`src/components/pagination/Pagination.vue`
+内部依赖：button
+
+**Pagination** `src/components/pagination/Pagination.vue`
+- `page: number`
+- `totalPages: number`
+- `siblingCount?: number` = 1 — 当前页两侧各显示几个页码。默认 1。
+- emits：`update:page`(number)、`change`(number)
+
+#### popover · 气泡层
+
+文件：`src/components/popover/Popover.vue`
+依赖：reka-ui@^2.12.0
+
+**Popover** `src/components/popover/Popover.vue`
+- `open?: boolean` = false
+- `title?: string`
+- `description?: string`
+- `width?: string` = "w-80" — 表面宽度类，默认 w-80。
+- `showArrow?: boolean` = false
+- `side?: "top" | "bottom" | "left" | "right"` = "bottom"
+- `align?: "start" | "center" | "end"` = "center"
+- `closeOnOutside?: boolean` = true — 点外部是否关闭。默认关 —— 但「点确定才关」这类表单浮层要传 false， 否则用户点一下输入框外面填的内容就丢了。
+- emits：`update:open`(boolean)
+- slots：`trigger`、`default`、`footer`
+
+#### progress · 进度条
+
+文件：`src/components/progress/Progress.vue`、`src/components/progress/ProgressTrack.vue`
+
+**Progress** `src/components/progress/Progress.vue`
+- `value?: number` = 0 — 0–100。不传且没有 isIndeterminate 时按 0 处理。
+- `max?: number` = 100
+- `label?: string`
+- `description?: string`
+- `showValueLabel?: boolean` = undefined — 是否在标签行右侧显示百分比。默认有 label 且不是不确定态时显示。
+- `isIndeterminate?: boolean` = false
+- `size?: "sm" | "md" | "lg"` = "md"
+
+**ProgressTrack** `src/components/progress/ProgressTrack.vue`
+- `percentage?: number` = 0 — 0–100。
+- `size?: "sm" | "md" | "lg"` = "md"
+- `indeterminate?: boolean` = false — 不确定进度：光带扫过，不画填充。
+
+#### radio · 单选框
+
+文件：`src/components/radio/Radio.vue`、`src/components/radio/RadioGroup.vue`
+依赖：reka-ui@^2.12.0
+
+**Radio** `src/components/radio/Radio.vue`
+- `value: string`
+- `size?: "sm" | "md"` = "md"
+- `disabled?: boolean` = false
+- `label?: string`
+- slots：`default`
+
+**RadioGroup** `src/components/radio/RadioGroup.vue`
+- `modelValue?: string` = ""
+- `label?: string`
+- `disabled?: boolean` = false
+- emits：`update:modelValue`(string)
+- slots：`default`
+- v-model：`modelValue` / `update:modelValue`
+
+#### search-field · 搜索框
+
+文件：`src/components/search-field/SearchField.vue`
+内部依赖：button
+
+**SearchField** `src/components/search-field/SearchField.vue`
+- `modelValue?: string` = ""
+- `label?: string`
+- `hint?: string`
+- `placeholder?: string`
+- `size?: "medium" | "small"` = "medium"
+- `shape?: "pill" | "rounded"` = "pill"
+- `disabled?: boolean` = false
+- `invalid?: boolean` = false
+- `clearLabel?: string` = "清除"
+- emits：`update:modelValue`(string)、`submit`(string)、`clear`
+- v-model：`modelValue` / `update:modelValue`
+
+#### segmented · 分段控件
+
+文件：`src/components/segmented/Segmented.vue`
+依赖：reka-ui@^2.12.0
+
+**Segmented** `src/components/segmented/Segmented.vue`
+- `modelValue?: string`
+- `items?: { value: string; label: string; disabled?: boolean }[]` = () => []
+- `variant?: "solid" | "plain"` = "solid"
+- emits：`update:modelValue`(string)
+- v-model：`modelValue` / `update:modelValue`
+
+#### select · 下拉选择
+
+文件：`src/components/select/Select.vue`
+依赖：reka-ui@^2.12.0
+
+**Select** `src/components/select/Select.vue`
+- `modelValue?: string`
+- `items: Item[]`
+- `label?: string`
+- `hint?: string`
+- `placeholder?: string`
+- `size?: "medium" | "small"` = "medium"
+- `disabled?: boolean` = false
+- `invalid?: boolean` = false
+- `required?: boolean` = false
+- 类型：`Item` = { value: string; label: string }
+- emits：`update:modelValue`(string)
+- v-model：`modelValue` / `update:modelValue`
+
+#### skeleton · 骨架屏
+
+文件：`src/components/skeleton/Skeleton.vue`、`src/components/skeleton/SkeletonText.vue`
+
+**Skeleton** `src/components/skeleton/Skeleton.vue`
+- `shape?: "rect" | "text" | "circle"` = "rect"
+- `isLoaded?: boolean` = false
+- slots：`default`
+
+**SkeletonText** `src/components/skeleton/SkeletonText.vue`
+- `lines?: number` = 3
+- `lineClassName?: string` = "h-3.5" — 行高，跟它所替代的文字对齐。默认 h-3.5（正文 14/20）。
+
+#### slider · 滑块
+
+文件：`src/components/slider/Slider.vue`
+依赖：reka-ui@^2.12.0
+
+**Slider** `src/components/slider/Slider.vue`
+- `modelValue?: number | number[]` = 0
+- `min?: number` = 0
+- `max?: number` = 100
+- `step?: number` = 1
+- `label?: string`
+- `showTooltip?: boolean` = true — 是否显示数值气泡，默认显示。
+- `disabled?: boolean` = false
+- emits：`update:modelValue`(ModelValue)
+- v-model：`modelValue` / `update:modelValue`
+
+#### social-button · 第三方登录
+
+文件：`src/components/social-button/SocialButton.vue`、`src/components/social-button/social.json`
+
+**SocialButton** `src/components/social-button/SocialButton.vue`
+- `brand: string`
+- `size?: "medium" | "small"` = "medium"
+- `appearance?: "colorful" | "black" | "white"` = "colorful"
+- `iconOnly?: boolean` = false — 只显示 logo 的方形按钮，文案转为 aria-label。
+- `fullWidth?: boolean` = false — 撑满容器，不再固定 300px。
+- `href?: string` — 给则渲染 a 标签（OAuth 跳转）。
+- `label?: string` — brand="custom" 时的名字。
+- `color?: string` — brand="custom" 时的填充色。
+- `disabled?: boolean` = false
+- slots：`icon`、`default`
+
+#### spinner · 加载指示
+
+文件：`src/components/spinner/Spinner.vue`
+
+**Spinner** `src/components/spinner/Spinner.vue`
+- `size?: "xs" | "sm" | "md" | "lg" | "xl"` = "md"
+- `track?: boolean` = true
+- `label?: string` = "Loading"
+
+#### switch · 开关
+
+文件：`src/components/switch/Switch.vue`
+依赖：reka-ui@^2.12.0
+
+**Switch** `src/components/switch/Switch.vue`
+- `modelValue?: boolean` = false
+- `size?: "sm" | "md" | "lg"` = "md"
+- `shape?: "pill" | "rectangle"` = "pill"
+- `disabled?: boolean` = false
+- `label?: string`
+- emits：`update:modelValue`(boolean)
+- slots：`default`
+- v-model：`modelValue` / `update:modelValue`
+
+#### table · 表格
+
+文件：`src/components/table/Table.vue`、`src/components/table/types.ts`
+
+**Table** `src/components/table/Table.vue`
+- `columns: TableColumn[]`
+- `rows: Record<string, unknown>[]`
+- `rowKey?: string` = "id"
+- `size?: "sm" | "md"` = "md"
+- `hoverable?: boolean` = false — 行悬停变色（只读表不要开，避免暗示可点）。
+- `emptyText?: string` = "暂无数据"
+- `sortKey?: string` = ""
+- `sortDirection?: "asc" | "desc"` = "asc"
+- 类型：`TableColumn` = { key: string; label: string; width?: string; align?: "left" | "right" | "center"; sortable?: boolean; sticky?: boolean; }
+- emits：`sort`(key: string)
+- slots：``head-${col.key}``、``cell-${col.key}``
+
+#### tabs · 标签页
+
+文件：`src/components/tabs/Tabs.vue`
+依赖：reka-ui@^2.12.0
+
+**Tabs** `src/components/tabs/Tabs.vue`
+- `tabs: { value: string; label: string; count?: number }[]`
+- `modelValue?: string`
+- emits：`update:modelValue`(string)
+- slots：`tab.value`
+- v-model：`modelValue` / `update:modelValue`
+
+#### tag · 标签组
+
+文件：`src/components/tag/Tag.vue`、`src/components/tag/TagGroup.vue`、`src/components/tag/types.ts`
+
+**Tag** `src/components/tag/Tag.vue`
+- `id: string` — 选择与删除要靠它识别，必填。
+- `color?: "lime" | "rose" | "yellow" | "cyan" | "blue" | "purple" | "neutral" | "gray" | "soft"` = "neutral"
+- `icon?: string` — 图标名，见 components/icon/icons.json。
+- `disabled?: boolean` = false
+- slots：`default`
+
+**TagGroup** `src/components/tag/TagGroup.vue`
+- `modelValue?: string[]` = () => [] — 已选中的标签 id。
+- `label?: string`
+- `hint?: string`
+- `emptyState?: string` — 没有标签时显示的文案。
+- `size?: "medium" | "small"` = "medium"
+- `selectionMode?: "none" | "single" | "multiple"` = "none"
+- `removable?: boolean` = false — 每个标签带一个删除按钮。
+- emits：`update:modelValue`(string[])、`remove`(string)
+- slots：`default`
+- v-model：`modelValue` / `update:modelValue`
+
+#### textarea · 多行输入
+
+文件：`src/components/textarea/Textarea.vue`
+
+**Textarea** `src/components/textarea/Textarea.vue`
+- `modelValue?: string` = ""
+- `label?: string`
+- `hint?: string`
+- `placeholder?: string`
+- `size?: "medium" | "small"`
+- `rows?: number` = 3
+- `autoResize?: boolean` = false
+- `maxRows?: number`
+- `resize?: "none" | "vertical"` = "vertical"
+- `maxLength?: number`
+- `showCount?: boolean` = false
+- `disabled?: boolean` = false
+- `invalid?: boolean` = false
+- `required?: boolean` = false
+- emits：`update:modelValue`(string)
+- v-model：`modelValue` / `update:modelValue`
+
+#### time-field · 时间输入
+
+文件：`src/components/time-field/TimeField.vue`
+
+**TimeField** `src/components/time-field/TimeField.vue`
+- `modelValue?: string` = ""
+- `label?: string`
+- `hint?: string`
+- `size?: "medium" | "small"` = "medium"
+- `hourCycle?: 12 | 24` = 24 — 12 或 24。
+- `granularity?: "minute" | "second"` = "minute"
+- `withIcon?: boolean` = true — 显示左侧时钟；false 隐藏。
+- `disabled?: boolean` = false
+- `invalid?: boolean` = false
+- emits：`update:modelValue`(string)
+- v-model：`modelValue` / `update:modelValue`
+
+#### toast · 轻提示
+
+文件：`src/components/toast/ToastCard.vue`、`src/components/toast/Toaster.vue`、`src/components/toast/store.ts`
+内部依赖：button
+
+**ToastCard** `src/components/toast/ToastCard.vue`
+- `record: ToastRecord`
+- `paused?: boolean` = false — 鼠标或键盘焦点在这一摞里时暂停倒计时。
+- `closeLabel?: string` = "关闭提示"
+- `duration?: number` = 5000 — Toaster 给的总时长，record 没写时用它。
+- emits：`dismiss`
+
+**Toaster** `src/components/toast/Toaster.vue`
+- `position?: "top-left" | "top-center" | "top-right" | "bottom-left" | "bottom-center" | "bottom-right" | "top-start" | "top-end" | "bottom-start" | "bottom-end"` = "bottom-end" — 停靠位置，默认右下（跟随书写方向用 bottom-end）。
+- `limit?: number` = 3 — 同时最多显示几条，超出的最旧那条会让位。默认 3。
+- `duration?: number` = 5000 — 默认倒计时毫秒数，默认 5000。
+- `label?: string` = "通知" — 区域的无障碍名。
+- `closeLabel?: string` = "关闭提示" — 每条关闭按钮的无障碍名。
+
+#### tooltip · 文字提示
+
+文件：`src/components/tooltip/Tooltip.vue`
+依赖：reka-ui@^2.12.0
+
+**Tooltip** `src/components/tooltip/Tooltip.vue`
+- `content?: string`
+- `size?: "sm" | "md"` = "sm"
+- `showArrow?: boolean` = true — 显示指向触发器的小三角，默认显示。
+- `side?: "top" | "bottom" | "left" | "right"` = "top"
+- `disabled?: boolean` = false
+- slots：`trigger`、`default`
+
+#### tree-view · 树形视图
+
+文件：`src/components/tree-view/TreeView.vue`、`src/components/tree-view/types.ts`
+
+**TreeView** `src/components/tree-view/TreeView.vue`
+- `items: TreeNode[]`
+- `size?: "sm" | "md"` = "md"
+- `showGuides?: boolean` = true — 连接父子行的竖线与弯钩。
+- `defaultExpanded?: string[]` = () => [] — 默认展开的节点 id。
+- `label?: string` = "目录"
+- `multiple?: boolean` = false — 多选：点一行是加上或去掉。
+- `modelValue?: string | string[]` — 受控选中值。单选给字符串，多选给数组；不传时组件自己管。 类型放宽成联合是因为多选只能是数组、单选只能是字符串， 分成两个 prop 会让「切 multiple」变成一次 API 迁移。
+- 类型：`TreeNode` = { id: string; label: string; icon?: string | null; expandedIcon?: string; trailing?: string; disabled?: boolean; children?: TreeNode[]; }
+- emits：`select`(string)、`toggle`(string, boolean)、`update:modelValue`(string | string[])
+- v-model：`modelValue` / `update:modelValue`
+
+## 5. 完整源码
+
+每个组件族的全部文件正文（含 props、默认值、内部依赖）在 registry 里，可直接整段读：
+
+- app-shell: `/r/app-shell.json`
+- detail-page: `/r/detail-page.json`
+- empty-state: `/r/empty-state.json`
+- filter-bar: `/r/filter-bar.json`
+- form-page: `/r/form-page.json`
+- notification-center: `/r/notification-center.json`
+- panel: `/r/panel.json`
+- record-table: `/r/record-table.json`
+- stat-card: `/r/stat-card.json`
+- accordion: `/r/accordion.json`
+- announcement: `/r/announcement.json`
+- avatar: `/r/avatar.json`
+- badge: `/r/badge.json`
+- breadcrumb: `/r/breadcrumb.json`
+- button: `/r/button.json`
+- carousel: `/r/carousel.json`
+- checkbox: `/r/checkbox.json`
+- chip: `/r/chip.json`
+- color-picker: `/r/color-picker.json`
+- combobox: `/r/combobox.json`
+- command-palette: `/r/command-palette.json`
+- context-menu: `/r/context-menu.json`
+- date-picker: `/r/date-picker.json`
+- divider: `/r/divider.json`
+- drawer: `/r/drawer.json`
+- dropdown: `/r/dropdown.json`
+- file-upload: `/r/file-upload.json`
+- input: `/r/input.json`
+- input-otp: `/r/input-otp.json`
+- kbd: `/r/kbd.json`
+- meter: `/r/meter.json`
+- modal: `/r/modal.json`
+- notification: `/r/notification.json`
+- number-field: `/r/number-field.json`
+- pagination: `/r/pagination.json`
+- popover: `/r/popover.json`
+- progress: `/r/progress.json`
+- radio: `/r/radio.json`
+- search-field: `/r/search-field.json`
+- segmented: `/r/segmented.json`
+- select: `/r/select.json`
+- skeleton: `/r/skeleton.json`
+- slider: `/r/slider.json`
+- social-button: `/r/social-button.json`
+- spinner: `/r/spinner.json`
+- switch: `/r/switch.json`
+- table: `/r/table.json`
+- tabs: `/r/tabs.json`
+- tag: `/r/tag.json`
+- textarea: `/r/textarea.json`
+- time-field: `/r/time-field.json`
+- toast: `/r/toast.json`
+- tooltip: `/r/tooltip.json`
+- tree-view: `/r/tree-view.json`
+
+索引：`/r/registry.json`。本地开发时前缀是 `http://localhost:5175`。
+
+## 6. 常见错误
+
+- 目录导入：`from "@/components/table"` → 没有 index，必须 `@/components/table/Table.vue`。
+- 图标写成组件：`<QiPlus />` 不存在，是 `<Button leading-icon="QiPlus" />`。
+- 忘引样式：症状是所有颜色和字号失效、页面变浏览器默认样式；不会报错。
+- 漏 `cx.ts`：运行时抛错，不是编译期 —— `cx` 是每个组件合并类名的入口。
+- Select / DatePicker 需要 `reka-ui`，版本敏感（本仓库锁定 2.12.x）。
+- 卡片描边用 `border-border-card`（#D1D5DB），输入框用 `border-border-button-default`（#E5E7EB）。混用会让 KPI 卡糊成一片。

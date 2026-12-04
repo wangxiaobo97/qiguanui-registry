@@ -1,0 +1,58 @@
+{
+  "$schema": "https://shadcn-vue.com/schema/registry-item.json",
+  "name": "filter-bar",
+  "type": "registry:ui",
+  "title": "筛选栏",
+  "description": "搜索、筛选、选中后的批量动作与页面级动作排成一行，选中计数与批量按钮同源。",
+  "dependencies": [],
+  "registryDependencies": [
+    "/r/styles.json",
+    "/r/cx.json"
+  ],
+  "files": [
+    {
+      "path": "src/components/filter-bar/FilterBar.vue",
+      "type": "registry:ui",
+      "target": "src/components/filter-bar/FilterBar.vue",
+      "content": "<script setup lang=\"ts\">\n/**\n * 筛选栏：一行放搜索、筛选控件、选中后的批量动作，以及右侧的页面级动作。\n *\n * 它只是一行布局，不带边框和底色 —— 放进 RecordTable 的 `#toolbar`、或者\n * 放进 flush 的 Panel 顶部，都由容器决定分隔线在哪里。自己画一条边，\n * 嵌进卡片时就会和卡片的边线差 1px，看起来像没对齐。\n *\n * 「已选 N 条」写在这里而不是页面里：它和批量按钮是同一件事的两半，\n * 分开写必然有一边忘了更新。传 `selected-count` 就出现，为 0 时整段消失。\n */\nwithDefaults(\n  defineProps<{\n    /** 已选行数；大于 0 时才显示「已选 N 条」和 `#bulk` 插槽。 */\n    selectedCount?: number;\n    /** 选中计数的单位，如「条」「行」「项」。 */\n    unit?: string;\n  }>(),\n  { selectedCount: 0, unit: \"条\" },\n);\n</script>\n\n<template>\n  <div class=\"flex flex-wrap items-center gap-3\">\n    <div class=\"flex min-w-0 flex-1 flex-wrap items-center gap-3\">\n      <slot />\n    </div>\n\n    <template v-if=\"selectedCount > 0\">\n      <span class=\"whitespace-nowrap text-caption-1-regular text-text-secondary\">\n        已选 {{ selectedCount }} {{ unit }}\n      </span>\n      <div class=\"flex flex-wrap items-center gap-2\">\n        <slot name=\"bulk\" :count=\"selectedCount\" />\n      </div>\n    </template>\n\n    <div v-if=\"$slots.actions\" class=\"flex items-center gap-2\">\n      <slot name=\"actions\" />\n    </div>\n  </div>\n</template>\n"
+    }
+  ],
+  "meta": {
+    "dir": "filter-bar",
+    "icon": "QiFilterFunnel",
+    "group": "应用组件",
+    "components": [
+      "FilterBar"
+    ],
+    "api": [
+      {
+        "component": "FilterBar",
+        "file": "src/components/filter-bar/FilterBar.vue",
+        "props": [
+          {
+            "name": "selectedCount",
+            "type": "number",
+            "required": false,
+            "default": "0",
+            "description": "已选行数；大于 0 时才显示「已选 N 条」和 `#bulk` 插槽。"
+          },
+          {
+            "name": "unit",
+            "type": "string",
+            "required": false,
+            "default": "\"条\"",
+            "description": "选中计数的单位，如「条」「行」「项」。"
+          }
+        ],
+        "types": {},
+        "emits": [],
+        "slots": [
+          "default",
+          "bulk",
+          "actions"
+        ],
+        "vModel": false
+      }
+    ]
+  }
+}
