@@ -1,10 +1,11 @@
 <script setup lang="ts">
-import { defineAsyncComponent } from "vue";
+import { computed, defineAsyncComponent, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import type { Component } from "vue";
 import DocsShell from "./DocsShell.vue";
 import DocsIndex from "./DocsIndex.vue";
 import AppIndex from "./AppIndex.vue";
 import PlaceholderDoc from "./PlaceholderDoc.vue";
+import { PAGE_LOADERS } from "./page-loaders";
 
 /**
  * 文档站入口。
@@ -12,81 +13,54 @@ import PlaceholderDoc from "./PlaceholderDoc.vue";
  * 路由用查询参数（?view=docs&p=button）而不是 vue-router：这一版是 Vite 单页
  * 验证工程，组件库本身不该把路由选型塞给使用方。等文档站真的要独立部署时，
  * 换路由只影响这一个文件。
+ *
+ * 站内切页走 pushState 而不是整页跳转：原来的 `?p=xxx` 链接每次都会重新下载
+ * HTML、重新挂载整个应用，在跨境带宽下就是「点一下卡一下」。现在只换内容区，
+ * 侧栏滚动位置、分组展开状态、搜索关键词都留在原地。
  */
 const props = defineProps<{ slug: string }>();
 
-/** slug → 页面组件。加一页只需在这里补一行。 */
-const PAGES: Record<string, Component> = {
-  "accordion": defineAsyncComponent(() => import("./pages/AccordionDoc.vue")),
-  "ai": defineAsyncComponent(() => import("./pages/AiDoc.vue")),
-  "colors": defineAsyncComponent(() => import("./pages/ColorsDoc.vue")),
-  "getting-started": defineAsyncComponent(() => import("./pages/GettingStartedDoc.vue")),
-  "install": defineAsyncComponent(() => import("./pages/InstallDoc.vue")),
-  "templates": defineAsyncComponent(() => import("./pages/TemplatesDoc.vue")),
-  "typography": defineAsyncComponent(() => import("./pages/TypographyDoc.vue")),
-  "announcement": defineAsyncComponent(() => import("./pages/AnnouncementDoc.vue")),
-  "avatar": defineAsyncComponent(() => import("./pages/AvatarDoc.vue")),
-  "badge": defineAsyncComponent(() => import("./pages/BadgeDoc.vue")),
-  "breadcrumb": defineAsyncComponent(() => import("./pages/BreadcrumbDoc.vue")),
-  "button": defineAsyncComponent(() => import("./pages/ButtonDoc.vue")),
-  "carousel": defineAsyncComponent(() => import("./pages/CarouselDoc.vue")),
-  "checkbox": defineAsyncComponent(() => import("./pages/CheckboxDoc.vue")),
-  "chip": defineAsyncComponent(() => import("./pages/ChipDoc.vue")),
-  "combobox": defineAsyncComponent(() => import("./pages/ComboboxDoc.vue")),
-  "command-palette": defineAsyncComponent(() => import("./pages/CommandPaletteDoc.vue")),
-  "context-menu": defineAsyncComponent(() => import("./pages/ContextMenuDoc.vue")),
-  "date-picker": defineAsyncComponent(() => import("./pages/DatePickerDoc.vue")),
-  "color-picker": defineAsyncComponent(() => import("./pages/ColorPickerDoc.vue")),
-  "divider": defineAsyncComponent(() => import("./pages/DividerDoc.vue")),
-  "drawer": defineAsyncComponent(() => import("./pages/DrawerDoc.vue")),
-  "dropdown": defineAsyncComponent(() => import("./pages/DropdownDoc.vue")),
-  "file-upload": defineAsyncComponent(() => import("./pages/FileUploadDoc.vue")),
-  "input": defineAsyncComponent(() => import("./pages/InputDoc.vue")),
-  "input-otp": defineAsyncComponent(() => import("./pages/InputOtpDoc.vue")),
-  "kbd": defineAsyncComponent(() => import("./pages/KbdDoc.vue")),
-  "meter": defineAsyncComponent(() => import("./pages/MeterDoc.vue")),
-  "modal": defineAsyncComponent(() => import("./pages/ModalDoc.vue")),
-  "notification": defineAsyncComponent(() => import("./pages/NotificationDoc.vue")),
-  "number-field": defineAsyncComponent(() => import("./pages/NumberFieldDoc.vue")),
-  "pagination": defineAsyncComponent(() => import("./pages/PaginationDoc.vue")),
-  "popover": defineAsyncComponent(() => import("./pages/PopoverDoc.vue")),
-  "progress": defineAsyncComponent(() => import("./pages/ProgressDoc.vue")),
-  "radio": defineAsyncComponent(() => import("./pages/RadioDoc.vue")),
-  "search-field": defineAsyncComponent(() => import("./pages/SearchFieldDoc.vue")),
-  "segmented": defineAsyncComponent(() => import("./pages/SegmentedDoc.vue")),
-  "select": defineAsyncComponent(() => import("./pages/SelectDoc.vue")),
-  "skeleton": defineAsyncComponent(() => import("./pages/SkeletonDoc.vue")),
-  "slider": defineAsyncComponent(() => import("./pages/SliderDoc.vue")),
-  "social-button": defineAsyncComponent(() => import("./pages/SocialButtonDoc.vue")),
-  "spinner": defineAsyncComponent(() => import("./pages/SpinnerDoc.vue")),
-  "switch": defineAsyncComponent(() => import("./pages/SwitchDoc.vue")),
-  "table": defineAsyncComponent(() => import("./pages/TableDoc.vue")),
-  "tabs": defineAsyncComponent(() => import("./pages/TabsDoc.vue")),
-  "tag": defineAsyncComponent(() => import("./pages/TagDoc.vue")),
-  "textarea": defineAsyncComponent(() => import("./pages/TextareaDoc.vue")),
-  "time-field": defineAsyncComponent(() => import("./pages/TimeFieldDoc.vue")),
-  "toast": defineAsyncComponent(() => import("./pages/ToastDoc.vue")),
-  "tree-view": defineAsyncComponent(() => import("./pages/TreeViewDoc.vue")),
-  "tooltip": defineAsyncComponent(() => import("./pages/TooltipDoc.vue")),
-  "app-index": AppIndex,
-  "app-shell": defineAsyncComponent(() => import("./pages/AppShellDoc.vue")),
-  "detail-page": defineAsyncComponent(() => import("./pages/DetailPageDoc.vue")),
-  "empty-state": defineAsyncComponent(() => import("./pages/EmptyStateDoc.vue")),
-  "filter-bar": defineAsyncComponent(() => import("./pages/FilterBarDoc.vue")),
-  "form-page": defineAsyncComponent(() => import("./pages/FormPageDoc.vue")),
-  "notification-center": defineAsyncComponent(() => import("./pages/NotificationCenterDoc.vue")),
-  "panel": defineAsyncComponent(() => import("./pages/PanelDoc.vue")),
-  "record-table": defineAsyncComponent(() => import("./pages/RecordTableDoc.vue")),
-  "stat-card": defineAsyncComponent(() => import("./pages/StatCardDoc.vue")),
-};
+/** slug → 页面组件。加一页只需在 page-loaders.ts 补一行。 */
+const PAGES: Record<string, Component> = Object.fromEntries(
+  Object.entries(PAGE_LOADERS).map(([slug, loader]) => [slug, defineAsyncComponent(loader)]),
+);
+PAGES["app-index"] = AppIndex;
 
-const page = PAGES[props.slug];
+const current = ref(props.slug);
+
+watch(
+  () => props.slug,
+  (next) => {
+    current.value = next;
+  },
+);
+
+/** 站内切页：只更新 query 与内容区，不整页重载。 */
+function go(slug: string) {
+  if (slug === current.value) return;
+  current.value = slug;
+  const url = new URL(window.location.href);
+  url.searchParams.set("view", "docs");
+  url.searchParams.set("p", slug);
+  window.history.pushState({ p: slug }, "", url);
+  window.scrollTo({ top: 0 });
+}
+
+/** 前进/后退要把内容区同步回去，否则地址变了页面不动。 */
+function onPop() {
+  current.value = new URLSearchParams(window.location.search).get("p") ?? "getting-started";
+}
+
+onMounted(() => window.addEventListener("popstate", onPop));
+onBeforeUnmount(() => window.removeEventListener("popstate", onPop));
+
+const page = computed(() => PAGES[current.value]);
 </script>
 
 <template>
-  <DocsShell :current="slug">
-    <DocsIndex v-if="slug === 'index'" />
+  <DocsShell :current="current" @navigate="go">
+    <DocsIndex v-if="current === 'index'" />
     <component :is="page" v-else-if="page" />
-    <PlaceholderDoc v-else :slug="slug" />
+    <PlaceholderDoc v-else :slug="current" />
   </DocsShell>
 </template>

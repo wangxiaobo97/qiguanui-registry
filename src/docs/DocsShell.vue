@@ -29,12 +29,34 @@ import DocToc from "./DocToc.vue";
  */
 defineProps<{ current: string }>();
 
+/** 站内切页由 DocsView 接管，这里只把点击透传上去。 */
+const emit = defineEmits<{ navigate: [name: string] }>();
+
+/**
+ * 统一接管站内文档链接（侧栏、总览卡片、正文里的交叉引用）。
+ * 只处理同路径下的 `?view=docs&p=…`；带修饰键或指向模板页的链接仍走浏览器。
+ */
+function onShellClick(event: MouseEvent) {
+  if (event.defaultPrevented) return;
+  if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+  const anchor = (event.target as HTMLElement | null)?.closest("a");
+  const href = anchor?.getAttribute("href");
+  if (!href) return;
+  const url = new URL(href, window.location.href);
+  if (url.pathname !== window.location.pathname) return;
+  if (url.searchParams.get("view") !== "docs") return;
+  const p = url.searchParams.get("p");
+  if (!p) return;
+  event.preventDefault();
+  emit("navigate", p);
+}
+
 /** 窄屏目录抽屉。导航项是普通 <a>，点了整页重载，抽屉跟着卸载，不用手动关。 */
 const navOpen = ref(false);
 </script>
 
 <template>
-  <div class="min-h-screen w-full bg-background-full">
+  <div class="min-h-screen w-full bg-background-full" @click="onShellClick">
     <!--
       窄屏顶栏。高 52px，和侧栏 logo 行等高，切到宽屏时不会跳一下。
       主题开关这里也放一份：窄屏没有侧栏底部，不放在这儿就没有切暗色的入口。
@@ -81,7 +103,7 @@ const navOpen = ref(false);
           </a>
         </div>
 
-        <DocNav :current="current" />
+        <DocNav :current="current" @navigate="emit('navigate', $event)" />
 
         <!--
           外观开关：只留图标，文字版在 260 宽的侧栏里占了半行却只表达一件事。
@@ -118,7 +140,7 @@ const navOpen = ref(false);
     <!-- 抽屉里装同一份 DocNav：搜索、分组折叠、当前页高亮都不用再实现一遍 -->
     <Drawer v-model:open="navOpen" placement="start" size="sm" title="目录">
       <div class="flex h-full min-h-0 flex-col pb-2">
-        <DocNav :current="current" />
+        <DocNav :current="current" @navigate="emit('navigate', $event)" />
       </div>
     </Drawer>
   </div>

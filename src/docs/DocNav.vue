@@ -3,6 +3,7 @@ import { computed, nextTick, onBeforeUnmount, onMounted, ref } from "vue";
 import QiIcon from "@/components/icon/QiIcon.vue";
 import { cx } from "@/lib/cx";
 import { NAV_GROUPS, type NavItem } from "./data";
+import { preloadPage } from "./page-loaders";
 
 /**
  * 侧栏导航 —— 结构照参考站：分组头（右侧 chevron）+ 带 L 形引导线的条目。
@@ -18,7 +19,7 @@ import { NAV_GROUPS, type NavItem } from "./data";
  */
 const props = defineProps<{ current: string; compact?: boolean }>();
 
-const emit = defineEmits<{ expand: [] }>();
+const emit = defineEmits<{ expand: []; navigate: [name: string] }>();
 
 const STORAGE_KEY = "qiguanui-vue:docs:collapsed";
 const collapsed = ref<Set<string>>(new Set());
@@ -77,6 +78,21 @@ function isOpen(group: string, items: NavItem[]) {
   if (query.value.trim()) return true; // 搜索时强制展开，否则命中项藏在收起的组里
   if (items.some((item) => item.name === props.current)) return true;
   return !collapsed.value.has(group);
+}
+
+/**
+ * 左键单击交给站内切页（不整页重载）；中键/⌘/Ctrl/Shift 仍走浏览器，
+ * 保留「在新标签打开」的习惯。
+ */
+function onNav(event: MouseEvent, item: NavItem) {
+  if (!item.name) return;
+  if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+  event.preventDefault();
+  emit("navigate", item.name);
+}
+
+function preloadItem(item: NavItem) {
+  if (item.name) preloadPage(item.name);
 }
 </script>
 
@@ -169,6 +185,9 @@ function isOpen(group: string, items: NavItem[]) {
                 :href="item.href"
                 :aria-current="item.name === current ? 'page' : undefined"
                 :title="compact ? item.title : undefined"
+                @click="onNav($event, item)"
+                @mouseenter="preloadItem(item)"
+                @focus="preloadItem(item)"
                 :class="[
                   'relative flex items-center rounded-md transition-colors duration-150 ease focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus-ring',
                   compact ? 'h-8 justify-center' : 'gap-2 py-1.5 pe-2.5 ps-8',
