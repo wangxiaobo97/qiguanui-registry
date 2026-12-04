@@ -72,7 +72,7 @@ public/llms.txt             给 AI 的紧凑索引：10 条铁律 + 组件清单
 scripts/build-registry.mjs  从源码重新抽取 props 与文件，生成上面两份产物
 bin/qiguanui.mjs            零依赖 CLI（只用 node 内置模块）
 src/docs/                   文档站（本站）；src/pages/ 是整页模板
-tests/                      vitest + jsdom，114 条
+tests/                      vitest + jsdom，116 条
 ```
 
 ## 本地开发
@@ -81,7 +81,7 @@ tests/                      vitest + jsdom，114 条
 npm install
 npm run dev      # 先构建 registry，再起 vite（http://localhost:5175）
 npm run build    # registry + vue-tsc + vite build，产物在 dist/
-npm test         # 114 条：冒烟 69（组件逐个挂载）+ 交互 45
+npm test         # 116 条：冒烟 69（组件逐个挂载）+ 交互 47
 ```
 
 改组件后必须重新 `npm run build`：`api.json` / `llms.txt` / `public/r/*.json` 都从源码抽出来，

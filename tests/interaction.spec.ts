@@ -449,6 +449,33 @@ describe("AppShell", () => {
     const shutBar = shut.find("aside").element.lastElementChild as HTMLElement;
     expect(shutBar.querySelector('[data-test="theme"]')).not.toBeNull();
   });
+
+  it("收起后工具区竖排，外观开关不跟收起箭头挤成一行", () => {
+    const slot = { "sidebar-actions": `<button data-test="theme">主题</button>` };
+
+    const shut = mount(AppShell, {
+      props: { nav, title: "A", collapsible: true, collapsed: true },
+      slots: slot,
+    });
+    const tools = shut.find('[data-test="theme"]').element.parentElement as HTMLElement;
+    expect(tools.className).toContain("flex-col");
+    expect(tools.className).not.toContain("ms-auto");
+
+    const open = mount(AppShell, {
+      props: { nav, title: "A", collapsible: true },
+      slots: slot,
+    });
+    const openTools = open.find('[data-test="theme"]').element.parentElement as HTMLElement;
+    expect(openTools.className).toContain("items-center");
+    expect(openTools.className).not.toContain("flex-col");
+  });
+
+  it("内容区不被 1200 锁死：收起后能用满腾出来的宽度", () => {
+    const w = mount(AppShell, { props: { nav, title: "A", collapsible: true } });
+    const inner = w.find("main").element.firstElementChild as HTMLElement;
+    expect(inner.className).toContain("max-w-[1600px]");
+    expect(inner.className).not.toContain("max-w-[1200px]");
+  });
 });
 
 describe("EmptyState", () => {

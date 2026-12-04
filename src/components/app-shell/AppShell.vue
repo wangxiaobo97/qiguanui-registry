@@ -189,9 +189,14 @@ function linkOf(item: NavEntry) {
           </span>
         </slot>
 
+        <!--
+          收起态竖排：头像、外观、收起各占一行。
+          64 宽里横排两个 24 的图标只剩 4px 间隙，会被读成「一个复合按钮」，
+          暗色开关就等于没露出来 —— 拆成竖排才看得出是两件事。
+        -->
         <div
           v-if="collapsible || $slots['sidebar-actions']"
-          :class="cx('flex items-center', isCollapsed ? 'gap-1' : 'ms-auto gap-1.5')"
+          :class="cx(isCollapsed ? 'flex flex-col items-center gap-1.5' : 'ms-auto flex items-center gap-1.5')"
         >
           <slot name="sidebar-actions" :collapsed="isCollapsed" />
 
@@ -266,7 +271,12 @@ function linkOf(item: NavEntry) {
       </header>
 
       <main class="min-w-0 flex-1 p-4 pb-20 lg:p-6">
-        <div class="mx-auto flex w-full max-w-[1200px] flex-col gap-5">
+        <!--
+          上限给到 1600 而不是 1200：1440 的屏幕上收起侧栏后可用宽 1376，
+          1200 的帽子会让腾出来的 176 全变成两侧空白 —— 收起就白收了。
+          1600 在 1440 及以下完全不触发，只有超宽屏才用来挡一挡行长。
+        -->
+        <div class="mx-auto flex w-full max-w-[1600px] flex-col gap-5">
           <slot />
         </div>
       </main>
