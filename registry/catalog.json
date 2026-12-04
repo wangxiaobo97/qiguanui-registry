@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-04T01:51:43.880Z",
+  "generatedAt": "2026-12-04T02:11:05.917Z",
   "base": "",
   "total": 54,
   "items": [
@@ -111,7 +111,7 @@
               "type": "boolean",
               "required": false,
               "default": "false",
-              "description": "侧栏是否可收起（240 → 64，只留图标）。 默认关：收起状态归使用方所有，不给开关就不该出现一个没人维护的按钮。"
+              "description": "侧栏是否可收起（240 → 64，只留图标）。 默认关：收起状态归使用方所有，不给开关就不该出现一个没人维护的按钮。 按钮落在侧栏底部、用户块右侧；`#sidebar-actions` 排在它左边，用来放外观开关之类。"
             },
             {
               "name": "collapsed",
@@ -136,6 +136,7 @@
           "slots": [
             "brand",
             "sidebar-footer",
+            "sidebar-actions",
             "search",
             "actions",
             "default"

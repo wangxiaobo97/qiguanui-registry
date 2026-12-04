@@ -1,7 +1,7 @@
 {
   "$schema": "https://shadcn-vue.com/schema/registry.json",
   "name": "qiguanui-vue",
-  "version": "0.4.1",
+  "version": "0.4.2",
   "homepage": "/",
   "items": [
     {
@@ -14,7 +14,7 @@
       "name": "qingicon",
       "type": "registry:lib",
       "title": "图标出口",
-      "description": "QiIcon.vue + icons.json。图形为 24 网格、线宽 2 的 SVG 字符串，共 53 个。"
+      "description": "QiIcon.vue + icons.json。图形为 24 网格、线宽 2 的 SVG 字符串，共 55 个。"
     },
     {
       "name": "styles",

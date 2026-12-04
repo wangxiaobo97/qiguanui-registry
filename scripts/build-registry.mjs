@@ -658,7 +658,7 @@ function buildLlms(catalog) {
   p("node bin/qiguanui.mjs add button table toast --src 你的项目/src");
   p(`node bin/qiguanui.mjs list                 # ${catalog.total} 个组件的名字与一句话`);
   p("node bin/qiguanui.mjs info table           # 文件清单 + 依赖 + 每个 props 的类型与默认值");
-  p("node bin/qiguanui.mjs list-icons 搜索       # 图标名（53 个，Qi 前缀）");
+  p("node bin/qiguanui.mjs list-icons 搜索       # 图标名（55 个，Qi 前缀）");
   p("node bin/qiguanui.mjs outdated             # 本地与 registry 的差异（可更新/已改/缺失）");
   p("```");
   p();

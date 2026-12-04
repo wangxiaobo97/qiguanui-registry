@@ -3,6 +3,9 @@ import { ref } from "vue";
 import AppShell from "@/components/app-shell/AppShell.vue";
 import type { NavGroup } from "@/components/app-shell/types";
 import Panel from "@/components/panel/Panel.vue";
+import QiIcon from "@/components/icon/QiIcon.vue";
+import { isDark, toggleTheme } from "@/lib/theme";
+import { cx } from "@/lib/cx";
 import DocPage from "../DocPage.vue";
 import DocSection from "../DocSection.vue";
 import Preview from "../Preview.vue";
@@ -78,6 +81,23 @@ const CODE_CONTAINED = `<!-- 外层已给定高度时（预览框、iframe 内�
           :user="USER"
           :notifications="6"
         >
+          <template #sidebar-actions="{ collapsed: shut }">
+            <button
+              type="button"
+              :aria-label="isDark ? '切换到亮色' : '切换到暗色'"
+              :title="isDark ? '切换到亮色' : '切换到暗色'"
+              :class="
+                cx(
+                  'flex shrink-0 cursor-pointer items-center justify-center rounded-lg text-foreground-icon-secondary transition-colors hover:bg-background-secondary-default hover:text-text-primary',
+                  shut ? 'size-6' : 'size-8',
+                )
+              "
+              @click="toggleTheme"
+            >
+              <QiIcon :name="isDark ? 'QiSun' : 'QiMoonWaningCrescent'" :cls="shut ? 'size-3.5' : 'size-4'" />
+            </button>
+          </template>
+
           <h1 class="text-title-1-semibold text-text-primary">规则台账</h1>
           <Panel title="命中分布" description="近 30 天，按场景">
             <p class="text-body-2-regular text-text-secondary">页面内容从默认插槽进来，宽度上限 1200。</p>
@@ -134,9 +154,10 @@ const CODE_CONTAINED = `<!-- 外层已给定高度时（预览框、iframe 内�
       description="顶栏上的「内容区」千差万别，侧栏却经常要让人腾地方看宽表。传 collapsible 才出现收起按钮 —— 收起状态归使用方（v-model:collapsed），组件不碰 localStorage，也不自己记。"
     >
       <p class="text-body-2-regular text-text-secondary">
+        收起按钮在侧栏底部左侧、用户块的右边 —— 顶部品牌行留给标识，底部这行本来就是工具区。
         收起后：品牌只留标记，分组标题隐去改用分隔线，条目居中并带 title 提示，未读数退化成红点，
-        底部只剩头像。上面那个预览里点侧栏头部的箭头就能看到。
-        自己接管 `#brand` / `#sidebar-footer` 时，插槽会多给一个 `collapsed`，
+        底部变成「头像 + 一列图标」。上面那个预览里点底部的箭头就能看到。
+        自己接管 `#brand` / `#sidebar-footer` / `#sidebar-actions` 时，插槽会多给一个 `collapsed`，
         文字与图标按它自己决定留不留 —— 组件不替你的内容猜宽度。
       </p>
       <CodeBlock
@@ -144,7 +165,10 @@ const CODE_CONTAINED = `<!-- 外层已给定高度时（预览框、iframe 内�
       />
     </DocSection>
 
-    <DocSection title="AppShell" description="导航是数据，外观插槽只留了 brand / sidebar-footer / search / actions。">
+    <DocSection
+      title="AppShell"
+      description="导航是数据，外观插槽只留了 brand / sidebar-footer / sidebar-actions / search / actions。"
+    >
       <PropsTable slug="app-shell" component="AppShell" />
     </DocSection>
   </DocPage>

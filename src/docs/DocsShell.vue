@@ -1,11 +1,12 @@
 <script setup lang="ts">
-import { onMounted, onUnmounted, ref } from "vue";
-import Button from "@/components/button/Button.vue";
-import Drawer from "@/components/drawer/Drawer.vue";
+import { onMounted, ref } from "vue";
 import IconButton from "@/components/button/IconButton.vue";
+import Drawer from "@/components/drawer/Drawer.vue";
+import QiIcon from "@/components/icon/QiIcon.vue";
+import { cx } from "@/lib/cx";
+import { isDark, toggleTheme } from "@/lib/theme";
 import DocNav from "./DocNav.vue";
 import DocToc from "./DocToc.vue";
-import { applyTheme, clearTheme, initTheme, isDark, toggleTheme } from "./theme";
 
 /**
  * 文档站外壳 —— 尺寸逐项对齐参考站：
@@ -28,12 +29,33 @@ defineProps<{ current: string }>();
 /** 窄屏目录抽屉。导航项是普通 <a>，点了整页重载，抽屉跟着卸载，不用手动关。 */
 const navOpen = ref(false);
 
-// 暗色只在文档站生效，离开就撤掉 —— 模板页要留亮色基准给截图对照
+/**
+ * 侧栏收起（260 → 72，只留图标）。
+ *
+ * 收起按钮放品牌行右侧 —— 底部那条已经给了外观开关，两个都在底部会挤成一对
+ * 无关的图标；顶部这个位置和「这块是导航区」是同一个语义。
+ *
+ * 状态存 localStorage：文档站是整页跳转，不记的话每点一次条目侧栏就自己弹回来。
+ */
+const NAV_KEY = "qiguanui.docs.nav-collapsed";
+const navShut = ref(false);
+
 onMounted(() => {
-  initTheme();
-  applyTheme();
+  try {
+    navShut.value = window.localStorage.getItem(NAV_KEY) === "1";
+  } catch {
+    /* 隐私模式下读不了，保持展开 */
+  }
 });
-onUnmounted(clearTheme);
+
+function toggleNav() {
+  navShut.value = !navShut.value;
+  try {
+    window.localStorage.setItem(NAV_KEY, navShut.value ? "1" : "0");
+  } catch {
+    /* 存不了不影响本次交互 */
+  }
+}
 </script>
 
 <template>
@@ -50,41 +72,94 @@ onUnmounted(clearTheme);
         class="flex min-w-0 items-center gap-2 rounded-md outline-none focus-visible:ring-2 focus-visible:ring-border-focus-ring"
       >
         <span class="text-title-3-semibold text-text-primary">Qiguan UI</span>
-        <span class="shrink-0 rounded-md bg-accent-50 px-1.5 py-0.5 text-[11px] leading-4 font-medium text-accent-600 dark:bg-accent-950 dark:text-accent-400 dark:bg-accent-950 dark:text-accent-400"
+        <span class="shrink-0 rounded-md bg-accent-50 px-1.5 py-0.5 text-[11px] leading-4 font-medium text-accent-600 dark:bg-accent-950 dark:text-accent-400"
           >Vue</span
         >
       </a>
       <div class="flex shrink-0 items-center gap-1.5">
-        <Button variant="secondary" size="small" @click="toggleTheme">
-          {{ isDark ? "亮色" : "暗色" }}
-        </Button>
+        <IconButton
+          :icon="isDark ? 'QiSun' : 'QiMoonWaningCrescent'"
+          :label="isDark ? '切换到亮色' : '切换到暗色'"
+          size="small"
+          @click="toggleTheme"
+        />
         <IconButton icon="QiMenu" label="打开目录" size="small" @click="navOpen = true" />
       </div>
     </header>
 
     <div class="flex w-full">
       <aside
-        class="sticky top-3 m-3 hidden h-[calc(100vh-24px)] w-[260px] shrink-0 flex-col gap-3 overflow-hidden rounded-3xl border border-border-button-white bg-background-secondary-default p-3 shadow-sidebar lg:flex"
+        :class="
+          cx(
+            'sticky top-3 m-3 hidden h-[calc(100vh-24px)] shrink-0 flex-col overflow-hidden rounded-3xl border border-border-button-white bg-background-secondary-default shadow-sidebar transition-[width] duration-200 lg:flex',
+            navShut ? 'w-[72px] gap-2 p-2' : 'w-[260px] gap-3 p-3',
+          )
+        "
       >
-        <a
-          href="?view=docs&p=index"
-          class="flex w-full items-center gap-2 rounded-md px-1 outline-none focus-visible:ring-2 focus-visible:ring-border-focus-ring"
-        >
-          <span class="text-title-3-semibold text-text-primary">Qiguan UI</span>
-          <!-- 版本标用 accent-50 底：实底会被读成「可点的按钮」，它只是一条状态标注 -->
-          <span class="rounded-md bg-accent-50 px-1.5 py-0.5 text-[11px] leading-4 font-medium text-accent-600 dark:bg-accent-950 dark:text-accent-400 dark:bg-accent-950 dark:text-accent-400"
-            >Vue</span
+        <!-- 品牌行：收起后缩成 Q 标，收起按钮一直贴在右侧 -->
+        <div :class="cx('flex w-full shrink-0 items-center', navShut ? 'justify-center gap-1' : 'gap-2')">
+          <a
+            href="?view=docs&p=index"
+            :class="
+              cx(
+                'flex min-w-0 items-center rounded-md outline-none focus-visible:ring-2 focus-visible:ring-border-focus-ring',
+                navShut ? '' : 'flex-1 gap-2 px-1',
+              )
+            "
+            :aria-label="navShut ? 'Qiguan UI' : undefined"
           >
-        </a>
+            <template v-if="navShut">
+              <span
+                class="flex size-7 shrink-0 items-center justify-center rounded-lg bg-accent-500 text-body-semibold text-text-white"
+                >Q</span
+              >
+            </template>
+            <template v-else>
+              <span class="text-title-3-semibold text-text-primary">Qiguan UI</span>
+              <!-- 版本标用 accent-50 底：实底会被读成「可点的按钮」，它只是一条状态标注 -->
+              <span
+                class="rounded-md bg-accent-50 px-1.5 py-0.5 text-[11px] leading-4 font-medium text-accent-600 dark:bg-accent-950 dark:text-accent-400"
+                >Vue</span
+              >
+            </template>
+          </a>
 
-        <DocNav :current="current" />
+          <button
+            type="button"
+            :aria-label="navShut ? '展开目录' : '收起目录'"
+            :aria-expanded="!navShut"
+            :class="
+              cx(
+                'flex shrink-0 cursor-pointer items-center justify-center rounded-lg text-foreground-icon-secondary transition-colors hover:bg-background-secondary-hover hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus-ring',
+                navShut ? 'size-6' : 'size-7',
+              )
+            "
+            @click="toggleNav"
+          >
+            <QiIcon :name="navShut ? 'QiArrowRight' : 'QiArrowLeft'" cls="size-4" />
+          </button>
+        </div>
 
-        <!-- 外观开关放侧栏底部：贴着导航最后一项会让人以为又多了一个入口 -->
-        <div class="mt-auto flex items-center justify-between gap-2 border-t border-border-button-default pt-2.5">
-          <span class="text-caption-1-regular text-text-tertiary">外观</span>
-          <Button variant="secondary" size="small" @click="toggleTheme">
-            {{ isDark ? "亮色" : "暗色" }}
-          </Button>
+        <DocNav :current="current" :compact="navShut" @expand="navShut = false" />
+
+        <!-- 外观开关：只留图标，文字版在 260 宽的侧栏里占了半行却只表达一件事 -->
+        <div
+          :class="
+            cx(
+              'flex shrink-0 items-center border-t border-border-button-default pt-2.5',
+              navShut ? 'justify-center' : 'justify-end',
+            )
+          "
+        >
+          <button
+            type="button"
+            :aria-label="isDark ? '切换到亮色' : '切换到暗色'"
+            :title="isDark ? '切换到亮色' : '切换到暗色'"
+            class="flex size-8 cursor-pointer items-center justify-center rounded-lg text-foreground-icon-secondary transition-colors hover:bg-background-secondary-hover hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus-ring"
+            @click="toggleTheme"
+          >
+            <QiIcon :name="isDark ? 'QiSun' : 'QiMoonWaningCrescent'" cls="size-4" />
+          </button>
         </div>
       </aside>
 

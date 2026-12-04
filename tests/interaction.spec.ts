@@ -409,19 +409,45 @@ describe("AppShell", () => {
     expect(w.find("aside").classes()).toContain("w-60");
   });
 
-  it("收起按钮只发 update:collapsed，展开态由 v-model 决定", async () => {
+  it("收起按钮只发 update:collapsed，宽度由 v-model 决定", async () => {
     const w = mount(AppShell, { props: { nav, title: "A", collapsible: true, collapsed: false } });
     expect(w.find("aside").classes()).toContain("w-60");
 
     await w.find('[aria-label="收起侧栏"]').trigger("click");
     expect(w.emitted("update:collapsed")?.[0]).toEqual([true]);
+  });
 
+  it("收起后只剩图标：label 进 title，不再占位", async () => {
     const shut = mount(AppShell, { props: { nav, title: "A", collapsible: true, collapsed: true } });
     expect(shut.find("aside").classes()).toContain("w-16");
-    // 收起后只剩图标：label 进 title，不再占位
-    expect(shut.find("nav a").attributes("title")).toBe("规则台账");
+    expect(shut.find('nav a').attributes("title")).toBe("规则台账");
     expect(shut.find("nav").text()).not.toContain("规则台账");
     expect(shut.find('[aria-label="展开侧栏"]').exists()).toBe(true);
+  });
+
+  it("收起按钮在侧栏底部，品牌行不再挂按钮", () => {
+    const w = mount(AppShell, { props: { nav, title: "A", collapsible: true } });
+    const aside = w.find("aside").element as HTMLElement;
+    const brandRow = aside.firstElementChild as HTMLElement;
+    const btn = w.find('[aria-label="收起侧栏"]').element as HTMLElement;
+
+    expect(brandRow.contains(btn)).toBe(false);
+    expect((aside.lastElementChild as HTMLElement).contains(btn)).toBe(true);
+  });
+
+  it("sidebar-actions 插槽落在底部工具区，收起后仍在", () => {
+    const slot = { "sidebar-actions": `<button data-test="theme">主题</button>` };
+
+    const open = mount(AppShell, { props: { nav, title: "A", collapsible: true }, slots: slot });
+    const openBar = open.find("aside").element.lastElementChild as HTMLElement;
+    expect(openBar.querySelector('[data-test="theme"]')).not.toBeNull();
+
+    const shut = mount(AppShell, {
+      props: { nav, title: "A", collapsible: true, collapsed: true },
+      slots: slot,
+    });
+    const shutBar = shut.find("aside").element.lastElementChild as HTMLElement;
+    expect(shutBar.querySelector('[data-test="theme"]')).not.toBeNull();
   });
 });
 

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, ref } from "vue";
+import { computed, nextTick, onBeforeUnmount, onMounted, ref } from "vue";
 import QiIcon from "@/components/icon/QiIcon.vue";
 import { cx } from "@/lib/cx";
 import { NAV_GROUPS, type NavItem } from "./data";
@@ -11,8 +11,14 @@ import { NAV_GROUPS, type NavItem } from "./data";
  *   1. 分组头可折叠，状态存 localStorage，切页面不重置；
  *   2. 当前页所在分组即使被收起也强制展开，否则用户找不到自己在哪；
  *   3. 竖线贯穿整组，最后一项只画到中点 —— 收尾才不拖尾。
+ *
+ * 紧凑态（`compact`，侧栏收成 72 宽时）只留图标：搜索框藏起来、分组标题换成
+ * 一条分隔线、条目居中并用 `title` 兜住名字。搜索框藏了但 ⌘K 还得能用 ——
+ * 按下去先请外壳展开，再把焦点交给刚出现的输入框。
  */
-const props = defineProps<{ current: string }>();
+const props = defineProps<{ current: string; compact?: boolean }>();
+
+const emit = defineEmits<{ expand: [] }>();
 
 const STORAGE_KEY = "qiguanui-vue:docs:collapsed";
 const collapsed = ref<Set<string>>(new Set());
@@ -31,10 +37,14 @@ onMounted(() => {
 
 onBeforeUnmount(() => window.removeEventListener("keydown", onKey));
 
-/** ⌘K / Ctrl+K 聚焦搜索框。 */
-function onKey(event: KeyboardEvent) {
+/** ⌘K / Ctrl+K 聚焦搜索框；紧凑态先展开侧栏，否则焦点落到一个看不见的输入框上。 */
+async function onKey(event: KeyboardEvent) {
   if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
     event.preventDefault();
+    if (props.compact) {
+      emit("expand");
+      await nextTick();
+    }
     inputRef.value?.focus();
     inputRef.value?.select();
   }
@@ -63,6 +73,7 @@ const groups = computed(() => {
 });
 
 function isOpen(group: string, items: NavItem[]) {
+  if (props.compact) return true; // 紧凑态没有分组标题可点，所有分组都要摊开
   if (query.value.trim()) return true; // 搜索时强制展开，否则命中项藏在收起的组里
   if (items.some((item) => item.name === props.current)) return true;
   return !collapsed.value.has(group);
@@ -70,9 +81,9 @@ function isOpen(group: string, items: NavItem[]) {
 </script>
 
 <template>
-  <div class="flex min-h-0 flex-1 flex-col gap-3">
-    <!-- 搜索框：圆角胶囊、灰底，右侧 ⌘K 提示 -->
-    <div class="flex w-full shrink-0 items-center gap-2 rounded-full bg-background-tertiary-default px-3 py-1.5">
+  <div :class="cx('flex min-h-0 flex-1 flex-col', compact ? 'gap-0' : 'gap-3')">
+    <!-- 搜索框：圆角胶囊、灰底，右侧 ⌘K 提示。紧凑态隐藏，⌘K 仍可唤回 -->
+    <div v-if="!compact" class="flex w-full shrink-0 items-center gap-2 rounded-full bg-background-tertiary-default px-3 py-1.5">
       <QiIcon name="QiSearch" cls="size-4 shrink-0 text-text-tertiary" />
       <input
         ref="inputRef"
@@ -97,11 +108,29 @@ function isOpen(group: string, items: NavItem[]) {
       </button>
     </div>
 
-    <nav class="-mr-1 flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto pe-1 [scrollbar-width:thin]">
+    <nav
+      :class="
+        cx(
+          '-mr-1 flex min-h-0 flex-1 flex-col overflow-y-auto pe-1 [scrollbar-width:thin]',
+          compact ? 'gap-0.5' : 'gap-1',
+        )
+      "
+      aria-label="文档目录"
+    >
       <p v-if="!groups.length" class="px-2.5 py-3 text-body-regular text-text-tertiary">没有匹配项</p>
 
-      <div v-for="group in groups" :key="group.group" class="flex flex-col">
+      <div
+        v-for="(group, groupIndex) in groups"
+        :key="group.group"
+        :class="
+          cx(
+            'flex flex-col',
+            compact && groupIndex > 0 && 'mt-1.5 border-t border-border-button-default pt-1.5',
+          )
+        "
+      >
         <button
+          v-if="!compact"
           type="button"
           :aria-expanded="isOpen(group.group, group.items)"
           class="flex w-full cursor-pointer items-center justify-between rounded-md px-2.5 pt-2 pb-1 text-caption-1-semibold tracking-wide text-text-tertiary uppercase transition-colors duration-150 ease outline-none hover:bg-background-secondary-hover hover:text-text-secondary focus-visible:ring-2 focus-visible:ring-border-focus-ring"
@@ -133,21 +162,24 @@ function isOpen(group: string, items: NavItem[]) {
           ]"
         >
           <div class="overflow-hidden">
-            <div class="relative flex flex-col">
+            <div :class="cx('relative flex flex-col', compact && 'gap-0.5')">
               <a
                 v-for="(item, index) in group.items"
                 :key="item.href"
                 :href="item.href"
                 :aria-current="item.name === current ? 'page' : undefined"
+                :title="compact ? item.title : undefined"
                 :class="[
-                  'relative flex items-center gap-2 rounded-md py-1.5 pe-2.5 ps-8 transition-colors duration-150 ease focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus-ring',
+                  'relative flex items-center rounded-md transition-colors duration-150 ease focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus-ring',
+                  compact ? 'h-8 justify-center' : 'gap-2 py-1.5 pe-2.5 ps-8',
                   item.name === current
                     ? 'bg-accent-50 font-medium text-accent-700 dark:bg-accent-950 dark:text-accent-300'
                     : 'text-text-secondary hover:bg-background-secondary-hover hover:text-text-primary',
                 ]"
               >
-                <!-- L 形引导线：竖线贯穿整组，每项伸一小段横线指向图标 -->
+                <!-- L 形引导线：竖线贯穿整组，每项伸一小段横线指向图标。紧凑态没有缩进可引，省掉 -->
                 <span
+                  v-if="!compact"
                   aria-hidden="true"
                   class="pointer-events-none absolute inset-y-0 start-[12.5px] w-4 text-foreground-icon-quaternary"
                 >
@@ -162,13 +194,23 @@ function isOpen(group: string, items: NavItem[]) {
 
                 <QiIcon
                   :name="item.icon"
-                  :cls="cx('size-4 shrink-0', item.name === current ? 'text-accent-600 dark:text-accent-400' : 'text-foreground-icon-tertiary')"
+                  :cls="
+                    cx('size-4 shrink-0', item.name === current ? 'text-accent-600 dark:text-accent-400' : 'text-foreground-icon-tertiary')
+                  "
                 />
-                <span class="truncate">{{ item.title }}</span>
+                <template v-if="!compact">
+                  <span class="truncate">{{ item.title }}</span>
+                  <span
+                    v-if="item.demo"
+                    aria-hidden="true"
+                    class="ms-auto size-1.5 shrink-0 rounded-full bg-accent-500"
+                  />
+                </template>
+                <!-- 紧凑态只剩图标，demo 角标退化成右上角一个小点，否则这条信息就丢了 -->
                 <span
-                  v-if="item.demo"
+                  v-else-if="item.demo"
                   aria-hidden="true"
-                  class="ms-auto size-1.5 shrink-0 rounded-full bg-accent-500"
+                  class="absolute top-1.5 right-1.5 size-1.5 rounded-full bg-accent-500"
                 />
               </a>
             </div>

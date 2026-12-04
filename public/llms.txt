@@ -13,7 +13,7 @@ node bin/qiguanui.mjs add record-table app-shell --src 你的项目/src
 node bin/qiguanui.mjs add button table toast --src 你的项目/src
 node bin/qiguanui.mjs list                 # 54 个组件的名字与一句话
 node bin/qiguanui.mjs info table           # 文件清单 + 依赖 + 每个 props 的类型与默认值
-node bin/qiguanui.mjs list-icons 搜索       # 图标名（53 个，Qi 前缀）
+node bin/qiguanui.mjs list-icons 搜索       # 图标名（55 个，Qi 前缀）
 node bin/qiguanui.mjs outdated             # 本地与 registry 的差异（可更新/已改/缺失）
 ```
 
@@ -36,7 +36,7 @@ node bin/qiguanui.mjs outdated             # 本地与 registry 的差异（可�
 
 1. `@/` 就是 `src/`。**没有桶文件**，必须指到具体文件：`import Button from "@/components/button/Button.vue"`。目录导入会在构建期报错。
 2. SFC 默认导出，组件名 = 文件名。`import Button from ...` 不加花括号。
-3. 图标传**名字字符串**，不是组件引用。名字只有 icons.json 里那 53 个（Qi 前缀）。拼错会渲染成虚线空框，开发态控制台会打「[QiIcon] 缺图标」。不要靠猜，先跑 list-icons。
+3. 图标传**名字字符串**，不是组件引用。名字只有 icons.json 里那 55 个（Qi 前缀）。拼错会渲染成虚线空框，开发态控制台会打「[QiIcon] 缺图标」。不要靠猜，先跑 list-icons。
 4. `QiCancel` 是「方框加叉」。要纯 × 用 `QiCharMultiply`。不确定名字时先 `list-icons` 查，查不到就只写文字。
 5. `Table` 不是集合组件：给 `columns` 与 `rows`，单元格用 `#cell-<key>` 插槽。表头要放控件用 `#head-<key>`。
    **没有 `selectable` / `selection` / 分页 / 筛选 props，不要编。** 多选就是一列：`{ key: "select", label: "", width: "44px" }`，表头用 `#head-select` 放 Checkbox（`all` / `'indeterminate'` / `false` 三态），行用 `#cell-select` 放 Checkbox，选中态自己用 Set 存；翻页用 `Pagination`，切片在 computed 里做。
@@ -137,11 +137,11 @@ node bin/qiguanui.mjs outdated             # 本地与 registry 的差异（可�
 - `notifications?: number` = 0 — 通知未读数，大于 0 时在铃铛上点一个红点。
 - `href?: (name: string) => string` = (name: string) => (name === "home" ? "/" : `/?view=tpl&t=${name}`) — 导航链接的生成规则；NavEntry.href 优先。
 - `contained?: boolean` = false — 外层已经给定高度时用（文档示例、预览框、iframe 内嵌）。 打开后不再撑满视口，侧栏跟着容器高度走。
-- `collapsible?: boolean` = false — 侧栏是否可收起（240 → 64，只留图标）。 默认关：收起状态归使用方所有，不给开关就不该出现一个没人维护的按钮。
+- `collapsible?: boolean` = false — 侧栏是否可收起（240 → 64，只留图标）。 默认关：收起状态归使用方所有，不给开关就不该出现一个没人维护的按钮。 按钮落在侧栏底部、用户块右侧；`#sidebar-actions` 排在它左边，用来放外观开关之类。
 - `collapsed?: boolean` = false — 是否已收起，配合 `v-model:collapsed`。
 - 类型：`NavGroup` = { label: string; items: NavEntry[]; }；`NavEntry` = { name: string; label: string; icon: string; badge?: number; href?: string; }；`ShellBrand` = { mark: string; name: string; sub?: string; href?: string; }；`ShellUser` = { name: string; role?: string; initials?: string; }
 - emits：`update:collapsed`(boolean)
-- slots：`brand`、`sidebar-footer`、`search`、`actions`、`default`
+- slots：`brand`、`sidebar-footer`、`sidebar-actions`、`search`、`actions`、`default`
 
 #### detail-page · 详情页
 

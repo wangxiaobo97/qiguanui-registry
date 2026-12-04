@@ -43,6 +43,7 @@ const props = withDefaults(
     /**
      * 侧栏是否可收起（240 → 64，只留图标）。
      * 默认关：收起状态归使用方所有，不给开关就不该出现一个没人维护的按钮。
+     * 按钮落在侧栏底部、用户块右侧；`#sidebar-actions` 排在它左边，用来放外观开关之类。
      */
     collapsible?: boolean;
     /** 是否已收起，配合 `v-model:collapsed`。 */
@@ -91,7 +92,7 @@ function linkOf(item: NavEntry) {
         )
       "
     >
-      <div :class="cx('flex h-16 shrink-0 items-center', isCollapsed ? 'justify-center px-2' : 'gap-1 px-4')">
+      <div :class="cx('flex h-16 shrink-0 items-center', isCollapsed ? 'justify-center px-2' : 'px-4')">
         <a :href="brand.href ?? '/'" :class="cx('flex min-w-0 items-center gap-2.5', !isCollapsed && 'flex-1')">
           <slot name="brand" :brand="brand" :collapsed="isCollapsed">
             <span
@@ -104,30 +105,7 @@ function linkOf(item: NavEntry) {
             </span>
           </slot>
         </a>
-
-        <!-- 收起按钮跟着头部走：展开时在右侧，收起后单独一行居中，位置不跳 -->
-        <button
-          v-if="collapsible && !isCollapsed"
-          type="button"
-          aria-label="收起侧栏"
-          aria-expanded="true"
-          class="flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-lg text-foreground-icon-secondary transition-colors hover:bg-background-secondary-default hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus-ring"
-          @click="toggleCollapsed"
-        >
-          <QiIcon name="QiArrowLeft" cls="size-4" />
-        </button>
       </div>
-
-      <button
-        v-if="collapsible && isCollapsed"
-        type="button"
-        aria-label="展开侧栏"
-        aria-expanded="false"
-        class="mx-2 mb-1 flex h-8 shrink-0 cursor-pointer items-center justify-center rounded-lg text-foreground-icon-secondary transition-colors hover:bg-background-secondary-default hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus-ring"
-        @click="toggleCollapsed"
-      >
-        <QiIcon name="QiArrowLeft" cls="size-4 rotate-180" />
-      </button>
 
       <nav
         :class="cx('flex min-h-0 flex-1 flex-col overflow-y-auto pb-4', isCollapsed ? 'px-2' : 'px-3')"
@@ -187,11 +165,19 @@ function linkOf(item: NavEntry) {
         </div>
       </nav>
 
+      <!--
+        底部条：左半边是使用方的用户块，右半边是工具（`#sidebar-actions` 由使用方
+        塞，比如外观开关）+ 收起按钮。
+
+        收起按钮放这儿而不是品牌行：240 宽时品牌行右侧是唯一「空着」的位置，但
+        收起到 64 之后，品牌行只剩一个标，按钮挤在标旁边会把标挤歪；底部这行本来
+        就是工具区，收起后正好变成一列图标。
+      -->
       <div
         :class="
           cx(
-            'flex shrink-0 items-center gap-2 border-t border-separator-border py-3',
-            isCollapsed ? 'justify-center px-2' : 'px-3',
+            'flex shrink-0 border-t border-separator-border py-3',
+            isCollapsed ? 'flex-col items-center gap-2 px-1.5' : 'items-center gap-2 px-3',
           )
         "
       >
@@ -202,6 +188,29 @@ function linkOf(item: NavEntry) {
             <span v-if="user.role" class="truncate text-caption-1-regular text-text-tertiary">{{ user.role }}</span>
           </span>
         </slot>
+
+        <div
+          v-if="collapsible || $slots['sidebar-actions']"
+          :class="cx('flex items-center', isCollapsed ? 'gap-1' : 'ms-auto gap-1.5')"
+        >
+          <slot name="sidebar-actions" :collapsed="isCollapsed" />
+
+          <button
+            v-if="collapsible"
+            type="button"
+            :aria-label="isCollapsed ? '展开侧栏' : '收起侧栏'"
+            :aria-expanded="!isCollapsed"
+            :class="
+              cx(
+                'flex shrink-0 cursor-pointer items-center justify-center rounded-lg text-foreground-icon-secondary transition-colors hover:bg-background-secondary-default hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus-ring',
+                isCollapsed ? 'size-6' : 'size-8',
+              )
+            "
+            @click="toggleCollapsed"
+          >
+            <QiIcon :name="isCollapsed ? 'QiArrowRight' : 'QiArrowLeft'" :cls="isCollapsed ? 'size-3.5' : 'size-4'" />
+          </button>
+        </div>
       </div>
     </aside>
 

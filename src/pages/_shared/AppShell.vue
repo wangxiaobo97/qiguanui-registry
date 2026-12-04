@@ -3,6 +3,8 @@ import { ref, watch } from "vue";
 import AppShell from "@/components/app-shell/AppShell.vue";
 import Avatar from "@/components/avatar/Avatar.vue";
 import QiIcon from "@/components/icon/QiIcon.vue";
+import { isDark, toggleTheme } from "@/lib/theme";
+import { cx } from "@/lib/cx";
 import type { NavGroup } from "@/components/app-shell/types";
 
 /**
@@ -120,6 +122,16 @@ function href(name: string) {
     search-placeholder="搜索客户、商机或事件"
   >
     <template #actions>
+      <!-- 窄屏没有侧栏，底部那个外观开关也就不存在了，这里补一份（宽屏隐藏，避免同一页两个入口） -->
+      <button
+        type="button"
+        :aria-label="isDark ? '切换到亮色' : '切换到暗色'"
+        class="flex size-8 items-center justify-center rounded-lg text-foreground-icon-secondary transition-colors hover:bg-background-secondary-default lg:hidden"
+        @click="toggleTheme"
+      >
+        <QiIcon :name="isDark ? 'QiSun' : 'QiMoonWaningCrescent'" cls="size-4" />
+      </button>
+
       <a
         :href="href('inbox')"
         aria-label="通知"
@@ -138,20 +150,30 @@ function href(name: string) {
       </a>
     </template>
 
+    <!-- 用户块只留人，工具（外观、收起）统一在底部右侧，操作区不跟身份信息混排 -->
     <template #sidebar-footer="{ collapsed: isCollapsed }">
       <Avatar size="md" color="blue" :initials="USER.initials" />
       <span v-if="!isCollapsed" class="flex min-w-0 flex-col">
         <span class="truncate text-body-2-medium text-text-primary">{{ USER.name }}</span>
         <span class="truncate text-caption-1-regular text-text-tertiary">{{ USER.role }}</span>
       </span>
-      <a
-        v-if="!isCollapsed"
-        :href="href('settings')"
-        aria-label="设置"
-        class="ms-auto flex size-8 items-center justify-center rounded-lg text-foreground-icon-secondary transition-colors hover:bg-background-secondary-default"
+    </template>
+
+    <template #sidebar-actions="{ collapsed: isCollapsed }">
+      <button
+        type="button"
+        :aria-label="isDark ? '切换到亮色' : '切换到暗色'"
+        :title="isDark ? '切换到亮色' : '切换到暗色'"
+        :class="
+          cx(
+            'flex shrink-0 cursor-pointer items-center justify-center rounded-lg text-foreground-icon-secondary transition-colors hover:bg-background-secondary-default hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus-ring',
+            isCollapsed ? 'size-6' : 'size-8',
+          )
+        "
+        @click="toggleTheme"
       >
-        <QiIcon name="QiPencil" cls="size-4" />
-      </a>
+        <QiIcon :name="isDark ? 'QiSun' : 'QiMoonWaningCrescent'" :cls="isCollapsed ? 'size-3.5' : 'size-4'" />
+      </button>
     </template>
 
     <slot />

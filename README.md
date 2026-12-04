@@ -1,6 +1,6 @@
 # Qiguan UI Vue
 
-Vue 3 组件库，54 个组件族（45 个基础组件 + 9 个应用层构件）/ 68 个组件类 / 53 个图标。组件源码是**复制进项目**的，不是装成依赖：
+Vue 3 组件库，54 个组件族（45 个基础组件 + 9 个应用层构件）/ 68 个组件类 / 55 个图标。组件源码是**复制进项目**的，不是装成依赖：
 你拿到的是可以改的 `.vue` 文件，不是一个只能换主题的黑盒。
 
 - 文档站：`https://qiguanui-docs.app.workbuddy.host/?sharecode=KCOIDV5VFF`（必须带分享码，裸域名会 403）
@@ -24,7 +24,7 @@ node bin/qiguanui.mjs add record-table app-shell --src ../my-app/src   # 应用�
 ```bash
 node bin/qiguanui.mjs list                    # 54 个组件的名字与一句话
 node bin/qiguanui.mjs info table              # 文件清单 + 依赖 + props 签名
-node bin/qiguanui.mjs list-icons 搜索         # 图标名（53 个，Qi 前缀）
+node bin/qiguanui.mjs list-icons 搜索         # 图标名（55 个，Qi 前缀）
 node bin/qiguanui.mjs outdated --src ./src    # 本地与 registry 的差异
 node bin/qiguanui.mjs add table --dry-run     # 只看会写哪些文件
 ```
@@ -72,7 +72,7 @@ public/llms.txt             给 AI 的紧凑索引：10 条铁律 + 组件清单
 scripts/build-registry.mjs  从源码重新抽取 props 与文件，生成上面两份产物
 bin/qiguanui.mjs            零依赖 CLI（只用 node 内置模块）
 src/docs/                   文档站（本站）；src/pages/ 是整页模板
-tests/                      vitest + jsdom，111 条
+tests/                      vitest + jsdom，114 条
 ```
 
 ## 本地开发
@@ -81,7 +81,7 @@ tests/                      vitest + jsdom，111 条
 npm install
 npm run dev      # 先构建 registry，再起 vite（http://localhost:5175）
 npm run build    # registry + vue-tsc + vite build，产物在 dist/
-npm test         # 111 条：冒烟 69（组件逐个挂载）+ 交互 42
+npm test         # 114 条：冒烟 69（组件逐个挂载）+ 交互 45
 ```
 
 改组件后必须重新 `npm run build`：`api.json` / `llms.txt` / `public/r/*.json` 都从源码抽出来，

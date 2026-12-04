@@ -51,6 +51,17 @@ cdp.call("Emulation.setDeviceMetricsOverride", {
     "width": 1440, "height": 900, "deviceScaleFactor": 1, "mobile": False,
 })
 
+# 缩略图必须有一致的基准：先把外观与侧栏收起状态重置成默认，否则上一次在页面上
+# 点过暗色 / 收起，这一批图就会跟着变，和设计稿对不上。
+cdp.call("Page.navigate", {"url": BASE})
+time.sleep(1.0)
+cdp.call("Runtime.evaluate", {"expression": (
+    "localStorage.setItem('qiguanui-theme','light');"
+    "localStorage.setItem('qiguanui.shell.collapsed','0');"
+    "localStorage.removeItem('qiguanui.docs.nav-collapsed');"
+    "document.documentElement.classList.remove('dark');"
+)})
+
 for slug in wanted:
     url = PAGES[slug]
     cdp.call("Page.navigate", {"url": url})
