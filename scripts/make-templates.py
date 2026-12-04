@@ -58,7 +58,6 @@ time.sleep(1.0)
 cdp.call("Runtime.evaluate", {"expression": (
     "localStorage.setItem('qiguanui-theme','light');"
     "localStorage.setItem('qiguanui.shell.collapsed','0');"
-    "localStorage.removeItem('qiguanui.docs.nav-collapsed');"
     "document.documentElement.classList.remove('dark');"
 )})
 
