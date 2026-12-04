@@ -21,6 +21,7 @@
   "meta": {
     "dir": "input",
     "icon": "QiPencil",
+    "group": "基础组件",
     "components": [
       "Input"
     ],

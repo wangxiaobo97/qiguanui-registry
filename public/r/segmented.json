@@ -22,6 +22,7 @@
   "meta": {
     "dir": "segmented",
     "icon": "QiFilterFunnel",
+    "group": "基础组件",
     "components": [
       "Segmented"
     ],

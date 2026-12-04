@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from "vue";
 import AppShell from "./_shared/AppShell.vue";
-import Panel from "./_shared/Panel.vue";
+import Panel from "@/components/panel/Panel.vue";
 import Tabs from "@/components/tabs/Tabs.vue";
 import Table from "@/components/table/Table.vue";
 import type { TableColumn } from "@/components/table/types";

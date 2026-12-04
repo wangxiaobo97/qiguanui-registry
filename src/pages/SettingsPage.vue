@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from "vue";
 import AppShell from "./_shared/AppShell.vue";
-import Panel from "./_shared/Panel.vue";
+import Panel from "@/components/panel/Panel.vue";
 import Button from "@/components/button/Button.vue";
 import Switch from "@/components/switch/Switch.vue";
 import Input from "@/components/input/Input.vue";

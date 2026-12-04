@@ -35,6 +35,7 @@
   "meta": {
     "dir": "accordion",
     "icon": "QiChevronDown",
+    "group": "基础组件",
     "components": [
       "Accordion",
       "AccordionItem"

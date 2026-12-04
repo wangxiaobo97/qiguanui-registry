@@ -28,6 +28,7 @@
   "meta": {
     "dir": "radio",
     "icon": "QiCircleCheck",
+    "group": "基础组件",
     "components": [
       "Radio",
       "RadioGroup"

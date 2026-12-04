@@ -25,6 +25,7 @@
   "meta": {
     "dir": "date-picker",
     "icon": "QiCalendar",
+    "group": "基础组件",
     "components": [
       "DatePicker"
     ],

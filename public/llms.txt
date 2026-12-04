@@ -9,12 +9,15 @@
 一条命令，依赖闭包（styles / cx / icon）会自动带上：
 
 ```bash
+node bin/qiguanui.mjs add record-table app-shell --src 你的项目/src
 node bin/qiguanui.mjs add button table toast --src 你的项目/src
-node bin/qiguanui.mjs list                 # 45 个组件的名字与一句话
+node bin/qiguanui.mjs list                 # 54 个组件的名字与一句话
 node bin/qiguanui.mjs info table           # 文件清单 + 依赖 + 每个 props 的类型与默认值
 node bin/qiguanui.mjs list-icons 搜索       # 图标名（53 个，Qi 前缀）
 node bin/qiguanui.mjs outdated             # 本地与 registry 的差异（可更新/已改/缺失）
 ```
+
+应用层（`record-table` 等 9 个）优先装：它们会把依赖的基础组件一起带下来，不用手写 registryDependencies。
 
 它会：拉齐依赖闭包 → 跳过你已改过的文件（加 `--overwrite` 才覆盖）→ 生成 `styles/main.css` →
 检查 `@` 别名与 npm 依赖。装完在入口 `import "./styles/main.css"`。
@@ -43,9 +46,25 @@ node bin/qiguanui.mjs outdated             # 本地与 registry 的差异（可�
 9. 纯图标按钮有两种，无障碍名写法不同：`<IconButton icon="QiSearch" label="搜索" />` 用 **`label`**；`<Button icon-only leading-icon="QiSearch" aria-label="搜索" />` 用 **`aria-label`**。把 `aria-label` 写到 IconButton 上不报错，但读屏读不到 —— 这类错上线后才被发现。
 10. `Tooltip` 依赖根上的 `TooltipProvider`（管延迟与互斥）。漏了不是样式问题，是 inject 阶段直接抛错 —— 在 App.vue 或布局根上包一次即可，不要每个 Tooltip 各包一层，那样会丢掉相邻提示之间的延迟共享。
 
-## 3. 组件清单（45）
+## 3. 组件清单（54：应用层 9 + 基础 45）
 
 格式：`name` 标题 — 一句话 — 目录
+
+分两层。**应用层**是拼好的页面构件：装 `record-table` 这一条，工具栏、多选、分页、窄屏卡片就都有了，它依赖的基础组件会自动带上。**基础组件**是零件，需要自己拼。没有「必须用应用层」的规定，但页面里重复写第三遍工具栏时，就该换成应用层了。
+
+### 3.1 应用层（9）
+
+- `app-shell` 应用外壳 — 侧栏、顶栏与底部标签栏三处导航读同一份数组，1024 以下自动换底栏。 — src/components/app-shell
+- `detail-page` 详情页 — 头部身份卡：标题、状态徽标、关键数字与主操作，正文用插槽往下排。 — src/components/detail-page
+- `empty-state` 空状态 — 没有数据时说清是没建过还是筛选没命中，并留一个能点的下一步。 — src/components/empty-state
+- `filter-bar` 筛选栏 — 搜索、筛选、选中后的批量动作与页面级动作排成一行，选中计数与批量按钮同源。 — src/components/filter-bar
+- `form-page` 表单页 — 整页表单的骨架：带序号的表单分组、可选的右栏与吸底保存条。 — src/components/form-page
+- `notification-center` 通知中心 — 搜索、全部/未读筛选与列表，已读状态受控，详情交给插槽。 — src/components/notification-center
+- `panel` 内容卡 — 白底 + 描边的内容容器，标题行可带分隔线与右侧动作，表格类内容可贴边。 — src/components/panel
+- `record-table` 台账表 — 表格套上卡片与工具栏，含多选、全选三态、分页与窄屏卡片列表。 — src/components/record-table
+- `stat-card` 指标卡 — 一个数字、一条变化量，涨跌色按中文语境（涨红跌绿），缺省不给假方向。 — src/components/stat-card
+
+### 3.2 基础组件（45）
 
 - `accordion` 折叠面板 — 可展开收起的若干区块，支持单开与多开模式。 — src/components/accordion
 - `announcement` 公告 — 带图标与关闭按钮的公告条，用于版本更新与重要提示。 — src/components/announcement
@@ -98,7 +117,150 @@ node bin/qiguanui.mjs outdated             # 本地与 registry 的差异（可�
 `props` 行格式：`名字?: 类型 = 默认值 — 说明`（`?` 表示可选）。源码里抽的，与文件一致。
 一个目录里可能有多个组件，**props 不通用**，按组件分开看。
 
-### accordion · 折叠面板
+### 4.1 应用层（9）
+
+#### app-shell · 应用外壳
+
+文件：`src/components/app-shell/AppShell.vue`、`src/components/app-shell/types.ts`
+内部依赖：avatar
+
+**AppShell** `src/components/app-shell/AppShell.vue`
+- `nav: NavGroup[]` — 侧栏分组。整个产品的信息架构就是这一个数组。
+- `bottom?: NavEntry[]` = () => [] — 底部标签栏，最多 5 条；不传则小屏没有底栏。
+- `active?: string` = "" — 当前条目，对应 NavEntry.name；只影响高亮。
+- `title: string` — 顶栏标题，也用于移动端。
+- `crumb?: string` — 面包屑第一级；不传时取 active 所在分组的 label。
+- `brand?: ShellBrand` = () => ({ mark: "Q", name: "QiguanUI", sub: "控制台" })
+- `user?: ShellUser`
+- `search?: boolean` = true — 顶栏是否显示全局搜索框（md 以下自动隐藏）。
+- `searchPlaceholder?: string` = "搜索"
+- `notifications?: number` = 0 — 通知未读数，大于 0 时在铃铛上点一个红点。
+- `href?: (name: string) => string` = (name: string) => (name === "home" ? "/" : `/?view=tpl&t=${name}`) — 导航链接的生成规则；NavEntry.href 优先。
+- `contained?: boolean` = false — 外层已经给定高度时用（文档示例、预览框、iframe 内嵌）。 打开后不再撑满视口，侧栏跟着容器高度走。
+- 类型：`NavGroup` = { label: string; items: NavEntry[]; }；`NavEntry` = { name: string; label: string; icon: string; badge?: number; href?: string; }；`ShellBrand` = { mark: string; name: string; sub?: string; href?: string; }；`ShellUser` = { name: string; role?: string; initials?: string; }
+- slots：`brand`、`sidebar-footer`、`search`、`actions`、`default`
+
+#### detail-page · 详情页
+
+文件：`src/components/detail-page/DetailPage.vue`、`src/components/detail-page/types.ts`
+内部依赖：chip
+
+**DetailPage** `src/components/detail-page/DetailPage.vue`
+- `title: string`
+- `subtitle?: string` — 标题下一行，通常拼「客户 · 编号 · 更新时间」。
+- `avatarText?: string` — 左侧方形标识里的字，取名称首字。
+- `badges?: DetailBadge[]` = () => []
+- `stats?: DetailStat[]` = () => [] — 头卡底部的数字行，2 个或 4 个最好看。
+- `backHref?: string` — 返回上一级的链接；不传则不画返回行。
+- `backLabel?: string` = "返回"
+- 类型：`DetailBadge` = { label: string; color?: "lime" | "rose" | "yellow" | "cyan" | "blue" | "purple" | "neutral" | "gray" | "soft"; }；`DetailStat` = { label: string; value: string; icon?: string; }
+- slots：`badges`、`actions`、`stats`、`tabs`、`default`
+
+#### empty-state · 空状态
+
+文件：`src/components/empty-state/EmptyState.vue`
+
+**EmptyState** `src/components/empty-state/EmptyState.vue`
+- `icon?: string` = "QiArchive" — 图标名，见 components/icon/icons.json。
+- `title: string`
+- `description?: string` — 一句话说明：是没建过，还是筛选没命中。
+- `compact?: boolean` = false — 紧凑版：放在卡片或列表内部时用，上下留白减半。
+- slots：`default`
+
+#### filter-bar · 筛选栏
+
+文件：`src/components/filter-bar/FilterBar.vue`
+
+**FilterBar** `src/components/filter-bar/FilterBar.vue`
+- `selectedCount?: number` = 0 — 已选行数；大于 0 时才显示「已选 N 条」和 `#bulk` 插槽。
+- `unit?: string` = "条" — 选中计数的单位，如「条」「行」「项」。
+- slots：`default`、`bulk`、`actions`
+
+#### form-page · 表单页
+
+文件：`src/components/form-page/FormPage.vue`、`src/components/form-page/FormSection.vue`
+内部依赖：button
+
+**FormPage** `src/components/form-page/FormPage.vue`
+- `title: string`
+- `description?: string`
+- `backHref?: string`
+- `backLabel?: string` = "返回"
+- `submitLabel?: string` = "保存" — 主按钮文案。
+- `cancelLabel?: string` = "取消" — 次按钮文案；传空字符串可以只留一个按钮。
+- `submitDisabled?: boolean` = false — 主按钮是否禁用（校验未通过时用）。
+- emits：`submit`、`cancel`
+- slots：`actions`、`default`、`aside`、`note`
+
+**FormSection** `src/components/form-page/FormSection.vue`
+- `title: string`
+- `description?: string`
+- `index?: number` = 0 — 序号，从 1 开始；不传则不画。
+- slots：`action`、`default`
+
+#### notification-center · 通知中心
+
+文件：`src/components/notification-center/NotificationCenter.vue`、`src/components/notification-center/types.ts`
+内部依赖：button, chip, input
+
+**NotificationCenter** `src/components/notification-center/NotificationCenter.vue`
+- `items: NotificationItem[]`
+- `modelValue?: string` = "" — 当前打开的条目 id，配合 `v-model`。
+- `searchPlaceholder?: string` = "搜索通知"
+- `maxHeight?: string` = "560px" — 列表最大高度，超出滚动。
+- `markAll?: boolean` = true — 是否显示「全部已读」按钮。
+- 类型：`NotificationItem` = { id: string; title: string; body?: string; time: string; unread?: boolean; tag?: string; tagColor?: "lime" | "rose" | "yellow" | "cyan" | "blue" | "purple" | "neutral" | "gray" | "soft"; }
+- emits：`update:modelValue`(string)、`mark-all`
+- v-model：`modelValue` / `update:modelValue`
+
+#### panel · 内容卡
+
+文件：`src/components/panel/Panel.vue`
+
+**Panel** `src/components/panel/Panel.vue`
+- `title?: string`
+- `description?: string`
+- `divided?: boolean` = true — 标题行下方是否画分隔线；带表格的卡片需要，纯图表卡不需要。
+- `flush?: boolean` = false — 关掉内边距，让表格或列表自己贴着卡片边缘。
+- slots：`title`、`action`、`default`、`footer`
+
+#### record-table · 台账表
+
+文件：`src/components/record-table/RecordTable.vue`
+内部依赖：checkbox, pagination, table, panel
+
+**RecordTable** `src/components/record-table/RecordTable.vue`
+- `columns: TableColumn[]`
+- `rows: Record<string, unknown>[]`
+- `rowKey?: string` = "id" — 行主键字段名。
+- `selectable?: boolean` = false — 是否显示多选列。
+- `modelValue?: string[]` = () => [] — 选中的主键集合，配合 `v-model`。
+- `page?: number` = 1 — 当前页（从 1 开始），配合 `v-model:page`。
+- `pageSize?: number` = 0 — 每页行数。传 0 或省略表示不分页。
+- `total?: number` = 0 — 行总数。服务端分页时传它（此时 rows 只放当前页，不再切片）。
+- `hoverable?: boolean` = true — 行悬停变色。只读表不要开，避免暗示可点。
+- `emptyText?: string` = "没有符合条件的数据"
+- `sortKey?: string` = ""
+- `sortDirection?: "asc" | "desc"` = "asc"
+- emits：`update:modelValue`(string[])、`update:page`(number)、`sort`(key: string)
+- slots：`toolbar`、`name`、`card`、`footer`
+- v-model：`modelValue` / `update:modelValue`
+
+#### stat-card · 指标卡
+
+文件：`src/components/stat-card/StatCard.vue`
+
+**StatCard** `src/components/stat-card/StatCard.vue`
+- `label: string`
+- `value: string` — 已经格式化好的值。卡不认识业务单位，别在这里传数字。
+- `delta?: string` — 变化量文案，如「+12.4%」；不传就不画这一行。
+- `trend?: "up" | "down" | "flat"` = "flat"
+- `hint?: string`
+- `icon?: string` — 图标名，见 components/icon/icons.json。
+
+### 4.2 基础组件（45）
+
+#### accordion · 折叠面板
 
 文件：`src/components/accordion/Accordion.vue`、`src/components/accordion/AccordionItem.vue`、`src/components/accordion/types.ts`
 依赖：reka-ui@^2.12.0
@@ -121,7 +283,7 @@ node bin/qiguanui.mjs outdated             # 本地与 registry 的差异（可�
 - `disabled?: boolean` = false
 - slots：`default`
 
-### announcement · 公告
+#### announcement · 公告
 
 文件：`src/components/announcement/Announcement.vue`
 内部依赖：button
@@ -136,7 +298,7 @@ node bin/qiguanui.mjs outdated             # 本地与 registry 的差异（可�
 - `introDelay?: number` — 入场延迟（秒）。不传则不播入场，直接出现。
 - emits：`action`、`close`
 
-### avatar · 头像
+#### avatar · 头像
 
 文件：`src/components/avatar/Avatar.vue`
 
@@ -148,7 +310,7 @@ node bin/qiguanui.mjs outdated             # 本地与 registry 的差异（可�
 - `initials?: string` — 回落到首字母时可省。
 - slots：`default`
 
-### badge · 徽标
+#### badge · 徽标
 
 文件：`src/components/badge/Badge.vue`、`src/components/badge/StatusDot.vue`
 
@@ -159,7 +321,7 @@ node bin/qiguanui.mjs outdated             # 本地与 registry 的差异（可�
 **StatusDot** `src/components/badge/StatusDot.vue`
 - `color?: "green" | "yellow" | "indigo"` = "green"
 
-### breadcrumb · 面包屑
+#### breadcrumb · 面包屑
 
 文件：`src/components/breadcrumb/Breadcrumb.vue`、`src/components/breadcrumb/BreadcrumbItem.vue`
 
@@ -174,7 +336,7 @@ node bin/qiguanui.mjs outdated             # 本地与 registry 的差异（可�
 - emits：`click`(MouseEvent)
 - slots：`default`
 
-### button · 按钮
+#### button · 按钮
 
 文件：`src/components/button/Button.vue`、`src/components/button/CloseButton.vue`、`src/components/button/IconButton.vue`
 
@@ -200,7 +362,7 @@ node bin/qiguanui.mjs outdated             # 本地与 registry 的差异（可�
 - `disabled?: boolean` = false
 - `type?: "button" | "submit" | "reset"` = "button"
 
-### carousel · 轮播
+#### carousel · 轮播
 
 文件：`src/components/carousel/Carousel.vue`、`src/components/carousel/CarouselItem.vue`
 内部依赖：button
@@ -217,7 +379,7 @@ node bin/qiguanui.mjs outdated             # 本地与 registry 的差异（可�
 - `label?: string` = ""
 - slots：`default`
 
-### checkbox · 复选框
+#### checkbox · 复选框
 
 文件：`src/components/checkbox/Checkbox.vue`
 依赖：reka-ui@^2.12.0
@@ -230,7 +392,7 @@ node bin/qiguanui.mjs outdated             # 本地与 registry 的差异（可�
 - slots：`default`
 - v-model：`modelValue` / `update:modelValue`
 
-### chip · 标签
+#### chip · 标签
 
 文件：`src/components/chip/Chip.vue`
 
@@ -239,7 +401,7 @@ node bin/qiguanui.mjs outdated             # 本地与 registry 的差异（可�
 - `color?: "lime" | "rose" | "yellow" | "cyan" | "blue" | "purple" | "neutral" | "gray" | "soft"` = "neutral"
 - slots：`default`
 
-### color-picker · 取色器
+#### color-picker · 取色器
 
 文件：`src/components/color-picker/ColorPicker.vue`
 
@@ -255,7 +417,7 @@ node bin/qiguanui.mjs outdated             # 本地与 registry 的差异（可�
 - emits：`update:modelValue`(string)
 - v-model：`modelValue` / `update:modelValue`
 
-### combobox · 组合框
+#### combobox · 组合框
 
 文件：`src/components/combobox/Combobox.vue`
 依赖：reka-ui@^2.12.0
@@ -277,7 +439,7 @@ node bin/qiguanui.mjs outdated             # 本地与 registry 的差异（可�
 - emits：`update:modelValue`(string)
 - v-model：`modelValue` / `update:modelValue`
 
-### command-palette · 命令面板
+#### command-palette · 命令面板
 
 文件：`src/components/command-palette/CommandPalette.vue`
 依赖：reka-ui@^2.12.0
@@ -293,7 +455,7 @@ node bin/qiguanui.mjs outdated             # 本地与 registry 的差异（可�
 - 类型：`Group` = { title?: string; items: Item[] }
 - emits：`update:open`(boolean)、`select`(string)
 
-### context-menu · 右键菜单
+#### context-menu · 右键菜单
 
 文件：`src/components/context-menu/ContextMenu.vue`、`src/components/context-menu/ContextMenuList.vue`、`src/components/context-menu/types.ts`
 依赖：reka-ui@^2.12.0
@@ -310,7 +472,7 @@ node bin/qiguanui.mjs outdated             # 本地与 registry 的差异（可�
 - 类型：`MenuNode` = { id?: string; label?: string; icon?: string; shortcut?: string; variant?: "default" | "danger"; disabled?: boolean; separator?: boolean; type?: "item" | "separator" | "label"; children?: MenuNode[]; }
 - emits：`select`(string)
 
-### date-picker · 日期选择
+#### date-picker · 日期选择
 
 文件：`src/components/date-picker/DatePicker.vue`
 依赖：reka-ui@^2.12.0, @internationalized/date
@@ -328,7 +490,7 @@ node bin/qiguanui.mjs outdated             # 本地与 registry 的差异（可�
 - emits：`update:modelValue`(string)
 - v-model：`modelValue` / `update:modelValue`
 
-### divider · 分隔线
+#### divider · 分隔线
 
 文件：`src/components/divider/Divider.vue`
 
@@ -337,7 +499,7 @@ node bin/qiguanui.mjs outdated             # 本地与 registry 的差异（可�
 - `align?: "start" | "center" | "end"` = "center"
 - slots：`default`
 
-### drawer · 抽屉
+#### drawer · 抽屉
 
 文件：`src/components/drawer/Drawer.vue`
 依赖：reka-ui@^2.12.0
@@ -351,7 +513,7 @@ node bin/qiguanui.mjs outdated             # 本地与 registry 的差异（可�
 - emits：`update:open`(boolean)
 - slots：`default`、`footer`
 
-### dropdown · 下拉菜单
+#### dropdown · 下拉菜单
 
 文件：`src/components/dropdown/Dropdown.vue`、`src/components/dropdown/DropdownItem.vue`
 依赖：reka-ui@^2.12.0
@@ -367,7 +529,7 @@ node bin/qiguanui.mjs outdated             # 本地与 registry 的差异（可�
 - `disabled?: boolean` = false
 - slots：`default`
 
-### file-upload · 文件上传
+#### file-upload · 文件上传
 
 文件：`src/components/file-upload/FileUpload.vue`
 
@@ -376,7 +538,7 @@ node bin/qiguanui.mjs outdated             # 本地与 registry 的差异（可�
 - `maxBytes?: number` = 8 * 1024 * 1024 — 单个文件上限，字节。
 - emits：`uploadComplete`(File)
 
-### input · 输入框
+#### input · 输入框
 
 文件：`src/components/input/Input.vue`
 
@@ -395,7 +557,7 @@ node bin/qiguanui.mjs outdated             # 本地与 registry 的差异（可�
 - slots：`trailing`
 - v-model：`modelValue` / `update:modelValue`
 
-### input-otp · 验证码输入
+#### input-otp · 验证码输入
 
 文件：`src/components/input-otp/InputOtp.vue`
 
@@ -409,7 +571,7 @@ node bin/qiguanui.mjs outdated             # 本地与 registry 的差异（可�
 - emits：`update:modelValue`(string)、`complete`(string)
 - v-model：`modelValue` / `update:modelValue`
 
-### kbd · 快捷键
+#### kbd · 快捷键
 
 文件：`src/components/kbd/Kbd.vue`
 
@@ -417,7 +579,7 @@ node bin/qiguanui.mjs outdated             # 本地与 registry 的差异（可�
 - props：无（内容走插槽）
 - slots：`default`
 
-### meter · 量表
+#### meter · 量表
 
 文件：`src/components/meter/Meter.vue`
 内部依赖：progress
@@ -433,7 +595,7 @@ node bin/qiguanui.mjs outdated             # 本地与 registry 的差异（可�
 - `tone?: "accent" | "success" | "warning" | "error"` = "accent"
 - `size?: "sm" | "md" | "lg"` = "md"
 
-### modal · 模态框
+#### modal · 模态框
 
 文件：`src/components/modal/Modal.vue`
 依赖：reka-ui@^2.12.0
@@ -445,7 +607,7 @@ node bin/qiguanui.mjs outdated             # 本地与 registry 的差异（可�
 - emits：`update:open`(boolean)
 - slots：`title`、`default`、`footer`
 
-### notification · 通知
+#### notification · 通知
 
 文件：`src/components/notification/Notification.vue`
 内部依赖：avatar, button
@@ -464,7 +626,7 @@ node bin/qiguanui.mjs outdated             # 本地与 registry 的差异（可�
 - emits：`close`、`action`(number)
 - slots：`reopen`
 
-### number-field · 数字输入
+#### number-field · 数字输入
 
 文件：`src/components/number-field/NumberField.vue`
 内部依赖：input
@@ -485,7 +647,7 @@ node bin/qiguanui.mjs outdated             # 本地与 registry 的差异（可�
 - emits：`update:modelValue`(number)
 - v-model：`modelValue` / `update:modelValue`
 
-### pagination · 分页
+#### pagination · 分页
 
 文件：`src/components/pagination/Pagination.vue`
 内部依赖：button
@@ -496,7 +658,7 @@ node bin/qiguanui.mjs outdated             # 本地与 registry 的差异（可�
 - `siblingCount?: number` = 1 — 当前页两侧各显示几个页码。默认 1。
 - emits：`update:page`(number)、`change`(number)
 
-### popover · 气泡层
+#### popover · 气泡层
 
 文件：`src/components/popover/Popover.vue`
 依赖：reka-ui@^2.12.0
@@ -513,7 +675,7 @@ node bin/qiguanui.mjs outdated             # 本地与 registry 的差异（可�
 - emits：`update:open`(boolean)
 - slots：`trigger`、`default`、`footer`
 
-### progress · 进度条
+#### progress · 进度条
 
 文件：`src/components/progress/Progress.vue`、`src/components/progress/ProgressTrack.vue`
 
@@ -531,7 +693,7 @@ node bin/qiguanui.mjs outdated             # 本地与 registry 的差异（可�
 - `size?: "sm" | "md" | "lg"` = "md"
 - `indeterminate?: boolean` = false — 不确定进度：光带扫过，不画填充。
 
-### radio · 单选框
+#### radio · 单选框
 
 文件：`src/components/radio/Radio.vue`、`src/components/radio/RadioGroup.vue`
 依赖：reka-ui@^2.12.0
@@ -551,7 +713,7 @@ node bin/qiguanui.mjs outdated             # 本地与 registry 的差异（可�
 - slots：`default`
 - v-model：`modelValue` / `update:modelValue`
 
-### search-field · 搜索框
+#### search-field · 搜索框
 
 文件：`src/components/search-field/SearchField.vue`
 内部依赖：button
@@ -569,7 +731,7 @@ node bin/qiguanui.mjs outdated             # 本地与 registry 的差异（可�
 - emits：`update:modelValue`(string)、`submit`(string)、`clear`
 - v-model：`modelValue` / `update:modelValue`
 
-### segmented · 分段控件
+#### segmented · 分段控件
 
 文件：`src/components/segmented/Segmented.vue`
 依赖：reka-ui@^2.12.0
@@ -581,7 +743,7 @@ node bin/qiguanui.mjs outdated             # 本地与 registry 的差异（可�
 - emits：`update:modelValue`(string)
 - v-model：`modelValue` / `update:modelValue`
 
-### select · 下拉选择
+#### select · 下拉选择
 
 文件：`src/components/select/Select.vue`
 依赖：reka-ui@^2.12.0
@@ -600,7 +762,7 @@ node bin/qiguanui.mjs outdated             # 本地与 registry 的差异（可�
 - emits：`update:modelValue`(string)
 - v-model：`modelValue` / `update:modelValue`
 
-### skeleton · 骨架屏
+#### skeleton · 骨架屏
 
 文件：`src/components/skeleton/Skeleton.vue`、`src/components/skeleton/SkeletonText.vue`
 
@@ -613,7 +775,7 @@ node bin/qiguanui.mjs outdated             # 本地与 registry 的差异（可�
 - `lines?: number` = 3
 - `lineClassName?: string` = "h-3.5" — 行高，跟它所替代的文字对齐。默认 h-3.5（正文 14/20）。
 
-### slider · 滑块
+#### slider · 滑块
 
 文件：`src/components/slider/Slider.vue`
 依赖：reka-ui@^2.12.0
@@ -629,7 +791,7 @@ node bin/qiguanui.mjs outdated             # 本地与 registry 的差异（可�
 - emits：`update:modelValue`(ModelValue)
 - v-model：`modelValue` / `update:modelValue`
 
-### social-button · 第三方登录
+#### social-button · 第三方登录
 
 文件：`src/components/social-button/SocialButton.vue`、`src/components/social-button/social.json`
 
@@ -645,7 +807,7 @@ node bin/qiguanui.mjs outdated             # 本地与 registry 的差异（可�
 - `disabled?: boolean` = false
 - slots：`icon`、`default`
 
-### spinner · 加载指示
+#### spinner · 加载指示
 
 文件：`src/components/spinner/Spinner.vue`
 
@@ -654,7 +816,7 @@ node bin/qiguanui.mjs outdated             # 本地与 registry 的差异（可�
 - `track?: boolean` = true
 - `label?: string` = "Loading"
 
-### switch · 开关
+#### switch · 开关
 
 文件：`src/components/switch/Switch.vue`
 依赖：reka-ui@^2.12.0
@@ -669,7 +831,7 @@ node bin/qiguanui.mjs outdated             # 本地与 registry 的差异（可�
 - slots：`default`
 - v-model：`modelValue` / `update:modelValue`
 
-### table · 表格
+#### table · 表格
 
 文件：`src/components/table/Table.vue`、`src/components/table/types.ts`
 
@@ -686,7 +848,7 @@ node bin/qiguanui.mjs outdated             # 本地与 registry 的差异（可�
 - emits：`sort`(key: string)
 - slots：``head-${col.key}``、``cell-${col.key}``
 
-### tabs · 标签页
+#### tabs · 标签页
 
 文件：`src/components/tabs/Tabs.vue`
 依赖：reka-ui@^2.12.0
@@ -698,7 +860,7 @@ node bin/qiguanui.mjs outdated             # 本地与 registry 的差异（可�
 - slots：`tab.value`
 - v-model：`modelValue` / `update:modelValue`
 
-### tag · 标签组
+#### tag · 标签组
 
 文件：`src/components/tag/Tag.vue`、`src/components/tag/TagGroup.vue`、`src/components/tag/types.ts`
 
@@ -721,7 +883,7 @@ node bin/qiguanui.mjs outdated             # 本地与 registry 的差异（可�
 - slots：`default`
 - v-model：`modelValue` / `update:modelValue`
 
-### textarea · 多行输入
+#### textarea · 多行输入
 
 文件：`src/components/textarea/Textarea.vue`
 
@@ -743,7 +905,7 @@ node bin/qiguanui.mjs outdated             # 本地与 registry 的差异（可�
 - emits：`update:modelValue`(string)
 - v-model：`modelValue` / `update:modelValue`
 
-### time-field · 时间输入
+#### time-field · 时间输入
 
 文件：`src/components/time-field/TimeField.vue`
 
@@ -760,7 +922,7 @@ node bin/qiguanui.mjs outdated             # 本地与 registry 的差异（可�
 - emits：`update:modelValue`(string)
 - v-model：`modelValue` / `update:modelValue`
 
-### toast · 轻提示
+#### toast · 轻提示
 
 文件：`src/components/toast/ToastCard.vue`、`src/components/toast/Toaster.vue`、`src/components/toast/store.ts`
 内部依赖：button
@@ -779,7 +941,7 @@ node bin/qiguanui.mjs outdated             # 本地与 registry 的差异（可�
 - `label?: string` = "通知" — 区域的无障碍名。
 - `closeLabel?: string` = "关闭提示" — 每条关闭按钮的无障碍名。
 
-### tooltip · 文字提示
+#### tooltip · 文字提示
 
 文件：`src/components/tooltip/Tooltip.vue`
 依赖：reka-ui@^2.12.0
@@ -792,7 +954,7 @@ node bin/qiguanui.mjs outdated             # 本地与 registry 的差异（可�
 - `disabled?: boolean` = false
 - slots：`trigger`、`default`
 
-### tree-view · 树形视图
+#### tree-view · 树形视图
 
 文件：`src/components/tree-view/TreeView.vue`、`src/components/tree-view/types.ts`
 
@@ -812,6 +974,15 @@ node bin/qiguanui.mjs outdated             # 本地与 registry 的差异（可�
 
 每个组件族的全部文件正文（含 props、默认值、内部依赖）在 registry 里，可直接整段读：
 
+- app-shell: `/r/app-shell.json`
+- detail-page: `/r/detail-page.json`
+- empty-state: `/r/empty-state.json`
+- filter-bar: `/r/filter-bar.json`
+- form-page: `/r/form-page.json`
+- notification-center: `/r/notification-center.json`
+- panel: `/r/panel.json`
+- record-table: `/r/record-table.json`
+- stat-card: `/r/stat-card.json`
 - accordion: `/r/accordion.json`
 - announcement: `/r/announcement.json`
 - avatar: `/r/avatar.json`

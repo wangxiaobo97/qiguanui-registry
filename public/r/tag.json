@@ -33,6 +33,7 @@
   "meta": {
     "dir": "tag",
     "icon": "QiTagVert",
+    "group": "基础组件",
     "components": [
       "Tag",
       "TagGroup"

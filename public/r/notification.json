@@ -23,6 +23,7 @@
   "meta": {
     "dir": "notification",
     "icon": "QiBell",
+    "group": "基础组件",
     "components": [
       "Notification"
     ],

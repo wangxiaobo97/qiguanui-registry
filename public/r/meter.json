@@ -21,6 +21,7 @@
   "meta": {
     "dir": "meter",
     "icon": "QiChartColumn",
+    "group": "基础组件",
     "components": [
       "Meter"
     ],

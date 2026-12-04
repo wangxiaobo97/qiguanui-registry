@@ -26,6 +26,7 @@
   "meta": {
     "dir": "skeleton",
     "icon": "QiCopy",
+    "group": "基础组件",
     "components": [
       "Skeleton",
       "SkeletonText"

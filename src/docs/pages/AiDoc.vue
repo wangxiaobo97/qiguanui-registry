@@ -2,17 +2,19 @@
 import GuidePage from "../GuidePage.vue";
 import DocSection from "../DocSection.vue";
 import CodeBlock from "../CodeBlock.vue";
+import { APPLICATION, COMPONENTS } from "../data";
 
 /**
  * 智能体接入。
  *
- * 两个产物给 AI 用：`public/llms.txt`（铁律 + 45 个组件的 API 摘要）与
+ * 两个产物给 AI 用：`public/llms.txt`（铁律 + 每个组件的 API 摘要）与
  * `public/r/*.json`（每个组件族的全部源码正文）。都由
  * `scripts/build-registry.mjs` 从源码生成，不手写，所以不会和组件对不上。
  *
  * 地址写成根相对路径，本地开发时就是 localhost:5175/llms.txt —— 不摆一个
  * 当前打不开的公网 URL。
  */
+const TOTAL = COMPONENTS.length + APPLICATION.length;
 const TOTAL_HINT = "/llms.txt —— 铁律、组件清单与每个组件的 props（源码抽取）";
 const PROPS_HINT = "/r/registry.json —— 组件索引；/r/<name>.json 是该组件的全部源码";
 
@@ -61,7 +63,7 @@ const AFTER = [
           <p class="text-body-medium text-text-primary">规则与签名</p>
           <CodeBlock :code="TOTAL_HINT" variant="inline" :prompt="false" label="/llms.txt" />
           <p class="text-body-2-regular text-text-tertiary">
-            一份文件装完：十条铁律、45 个组件的一句话说明、每个组件的 props / emits / slots。props 由构建脚本从 defineProps 抽取，与源码同源。
+            一份文件装完：十条铁律、{{ TOTAL }} 个组件的一句话说明、每个组件的 props / emits / slots。props 由构建脚本从 defineProps 抽取，与源码同源。
           </p>
         </div>
 

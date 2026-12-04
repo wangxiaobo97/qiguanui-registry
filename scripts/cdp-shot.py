@@ -117,7 +117,7 @@ def main():
     cdp = Cdp(ws_connect(tab["webSocketDebuggerUrl"]))
     cdp.call("Page.enable")
     cdp.call("Emulation.setDeviceMetricsOverride", {
-        "width": 1440, "height": 1000, "deviceScaleFactor": 1, "mobile": False,
+        "width": int(os.environ.get("SHOT_WIDTH", "1440")), "height": int(os.environ.get("SHOT_HEIGHT", "1000")), "deviceScaleFactor": 1, "mobile": False,
     })
     time.sleep(wait)
 

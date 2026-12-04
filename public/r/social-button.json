@@ -26,6 +26,7 @@
   "meta": {
     "dir": "social-button",
     "icon": "QiUser",
+    "group": "基础组件",
     "components": [
       "SocialButton"
     ],

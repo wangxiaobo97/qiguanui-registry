@@ -9,6 +9,13 @@ import Table from "../src/components/table/Table.vue";
 import Toaster from "../src/components/toast/Toaster.vue";
 import StatusDot from "../src/components/badge/StatusDot.vue";
 import TreeView from "../src/components/tree-view/TreeView.vue";
+import AppShell from "../src/components/app-shell/AppShell.vue";
+import DetailPage from "../src/components/detail-page/DetailPage.vue";
+import EmptyState from "../src/components/empty-state/EmptyState.vue";
+import FilterBar from "../src/components/filter-bar/FilterBar.vue";
+import FormPage from "../src/components/form-page/FormPage.vue";
+import NotificationCenter from "../src/components/notification-center/NotificationCenter.vue";
+import RecordTable from "../src/components/record-table/RecordTable.vue";
 import { toast } from "../src/components/toast/store";
 
 /**
@@ -204,5 +211,191 @@ describe("StatusDot", () => {
     const w = mount(StatusDot);
     expect(w.classes().join(" ")).toContain("bg-status-dot-green-halo");
     expect(w.attributes("aria-hidden")).toBe("true");
+  });
+});
+
+/* ------------------------------------------------------- 应用层（0.4.0） */
+
+const APP_COLUMNS = [
+  { key: "name", label: "名称", sortable: true },
+  { key: "amount", label: "金额", align: "right" as const, width: "100px" },
+];
+
+const appRows = (n: number) =>
+  Array.from({ length: n }, (_, i) => ({ id: String(i + 1), name: `规则 ${i + 1}`, amount: i * 10 }));
+
+describe("RecordTable", () => {
+  it("全选只覆盖当前页，不把未加载的行也塞进选中集合", async () => {
+    const w = mount(RecordTable, {
+      props: { columns: APP_COLUMNS, rows: appRows(5), pageSize: 2, selectable: true, modelValue: [] },
+    });
+    await w.find('[aria-label="全选"] [role="checkbox"]').trigger("click");
+    expect(w.emitted("update:modelValue")?.[0]).toEqual([["1", "2"]]);
+  });
+
+  it("页内行数按 pageSize 切，翻页只发 update:page", async () => {
+    const w = mount(RecordTable, {
+      props: { columns: APP_COLUMNS, rows: appRows(5), pageSize: 2, selectable: true, modelValue: [] },
+    });
+    expect(w.findAll("tbody tr")).toHaveLength(2);
+
+    const page2 = w.findAll("nav[aria-label='Pagination'] button").find((b) => b.text() === "2");
+    await page2!.trigger("click");
+    expect(w.emitted("update:page")?.[0]).toEqual([2]);
+  });
+
+  it("传了 total 就把 rows 当当前页，不再切片", () => {
+    const w = mount(RecordTable, {
+      props: { columns: APP_COLUMNS, rows: appRows(2), total: 9, pageSize: 2 },
+    });
+    expect(w.findAll("tbody tr")).toHaveLength(2);
+    expect(w.text()).toContain("显示 1–2 / 9 条");
+  });
+
+  it("可排序列的点击原样转发成 sort", async () => {
+    const w = mount(RecordTable, { props: { columns: APP_COLUMNS, rows: appRows(3) } });
+    await w.findAll("th")[0].trigger("click");
+    expect(w.emitted("sort")?.[0]).toEqual(["name"]);
+  });
+
+  it("不开 selectable 就不插多选列", () => {
+    const w = mount(RecordTable, { props: { columns: APP_COLUMNS, rows: appRows(2) } });
+    expect(w.find('[aria-label="全选"]').exists()).toBe(false);
+    expect(w.findAll("th")).toHaveLength(2);
+  });
+});
+
+describe("FilterBar", () => {
+  it("selectedCount 为 0 时不出现「已选」与批量动作", () => {
+    const w = mount(FilterBar, {
+      props: { selectedCount: 0 },
+      slots: { bulk: "<button>删除</button>" },
+    });
+    expect(w.text()).not.toContain("已选");
+    expect(w.find("button").exists()).toBe(false);
+  });
+
+  it("有选中时计数与批量动作一起出现", () => {
+    const w = mount(FilterBar, {
+      props: { selectedCount: 3 },
+      slots: { bulk: "<button>删除</button>" },
+    });
+    expect(w.text()).toContain("已选 3 条");
+    expect(w.find("button").text()).toBe("删除");
+  });
+});
+
+describe("NotificationCenter", () => {
+  const items = [
+    { id: "n1", title: "未读一条", body: "正文", time: "2 分钟前", unread: true, tag: "事件" },
+    { id: "n2", title: "已读一条", body: "正文", time: "1 小时前", unread: false, tag: "规则" },
+  ];
+
+  it("点未读项同时发选中与已读两个事件", async () => {
+    const w = mount(NotificationCenter, { props: { items, modelValue: "n2" } });
+    await w.findAll("ul li button")[0].trigger("click");
+    expect(w.emitted("update:modelValue")?.[0]).toEqual(["n1"]);
+    expect(w.emitted("read")?.[0]).toEqual(["n1"]);
+  });
+
+  it("点已读项不重复发 read", async () => {
+    const w = mount(NotificationCenter, { props: { items, modelValue: "n1" } });
+    await w.findAll("ul li button")[1].trigger("click");
+    expect(w.emitted("update:modelValue")?.[0]).toEqual(["n2"]);
+    expect(w.emitted("read")).toBeUndefined();
+  });
+
+  it("未读筛选只留未读，且「全部已读」只在有未读时出现", async () => {
+    const w = mount(NotificationCenter, { props: { items } });
+    expect(w.findAll("ul li")).toHaveLength(2);
+
+    const unreadTab = w.findAll("button").find((b) => b.text().startsWith("未读"));
+    await unreadTab!.trigger("click");
+    expect(w.findAll("ul li")).toHaveLength(1);
+
+    const markAll = w.findAll("button").find((b) => b.text() === "全部已读");
+    await markAll!.trigger("click");
+    expect(w.emitted("mark-all")).toHaveLength(1);
+  });
+});
+
+describe("DetailPage", () => {
+  it("头卡渲染标题、描述、徽标与数字行", () => {
+    const w = mount(DetailPage, {
+      props: {
+        title: "中电鸿信 · 风控中台",
+        subtitle: "OP-2026-0417",
+        badges: [{ label: "方案", color: "blue" as const }, { label: "进行中" }],
+        stats: [{ label: "预计金额", value: "¥980,000" }],
+      },
+      slots: { actions: "<button>编辑</button>" },
+    });
+    expect(w.find("h1").text()).toContain("中电鸿信");
+    expect(w.text()).toContain("OP-2026-0417");
+    expect(w.text()).toContain("方案");
+    expect(w.text()).toContain("¥980,000");
+    expect(w.find("button").text()).toBe("编辑");
+  });
+
+  it("不传 back-href 就不画返回行", () => {
+    const w = mount(DetailPage, { props: { title: "标题" } });
+    expect(w.find("a").exists()).toBe(false);
+  });
+});
+
+describe("FormPage", () => {
+  it("吸底条的主次按钮分别发 submit / cancel", async () => {
+    const w = mount(FormPage, { props: { title: "新建规则" } });
+    const buttons = w.findAll("button");
+    await buttons.find((b) => b.text() === "保存")!.trigger("click");
+    await buttons.find((b) => b.text() === "取消")!.trigger("click");
+    expect(w.emitted("submit")).toHaveLength(1);
+    expect(w.emitted("cancel")).toHaveLength(1);
+  });
+
+  it("submitDisabled 时主按钮带原生 disabled", () => {
+    const w = mount(FormPage, { props: { title: "新建规则", submitDisabled: true } });
+    const primary = w.findAll("button").find((b) => b.text() === "保存")!;
+    expect(primary.attributes("disabled")).toBeDefined();
+  });
+
+  it("有 #aside 才变成两栏", () => {
+    const one = mount(FormPage, { props: { title: "A" }, slots: { default: "<div/>" } });
+    expect(one.find("aside").exists()).toBe(false);
+
+    const two = mount(FormPage, {
+      props: { title: "A" },
+      slots: { default: "<div/>", aside: "<div>右栏</div>" },
+    });
+    expect(two.find("aside").exists()).toBe(true);
+  });
+});
+
+describe("AppShell", () => {
+  const nav = [
+    { label: "风控", items: [{ name: "rules", label: "规则台账", icon: "QiFilterFunnel" }] },
+  ];
+
+  it("当前项带 aria-current=page，其余没有", () => {
+    const w = mount(AppShell, { props: { nav, active: "rules", title: "规则台账" } });
+    const links = w.findAll("nav a");
+    expect(links.filter((a) => a.attributes("aria-current") === "page")).toHaveLength(1);
+  });
+
+  it("contained 时不撑满视口（预览框、内嵌用）", () => {
+    const full = mount(AppShell, { props: { nav, title: "A" } });
+    expect(full.classes()).toContain("min-h-screen");
+
+    const boxed = mount(AppShell, { props: { nav, title: "A", contained: true } });
+    expect(boxed.classes()).not.toContain("min-h-screen");
+    expect(boxed.classes()).toContain("h-full");
+  });
+});
+
+describe("EmptyState", () => {
+  it("只给标题时不渲染说明行", () => {
+    const w = mount(EmptyState, { props: { title: "没有数据" } });
+    expect(w.findAll("p")).toHaveLength(1);
+    expect(w.text()).toContain("没有数据");
   });
 });

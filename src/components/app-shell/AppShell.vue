@@ -1,0 +1,215 @@
+<script setup lang="ts">
+import Avatar from "@/components/avatar/Avatar.vue";
+import QiIcon from "@/components/icon/QiIcon.vue";
+import { cx } from "@/lib/cx";
+import type { NavEntry, NavGroup, ShellBrand, ShellUser } from "./types";
+
+/**
+ * 应用外壳：左侧 240 的产品导航 + 顶部 64 的工具条 + 1024 以下的底部标签栏。
+ *
+ * 三处导航读同一份 `nav`。这不是为了省代码，而是因为「侧栏有条目、底栏没有」
+ * 这种不一致，在小屏上就是死路 —— 用户看得到入口，点不进去。
+ *
+ * 底栏只放 5 格：再多手指就点不准。没进底栏的条目要么从页面内的宫格入口进，
+ * 要么干脆不进底栏，`bottom` 由使用方显式给。
+ */
+const props = withDefaults(
+  defineProps<{
+    /** 侧栏分组。整个产品的信息架构就是这一个数组。 */
+    nav: NavGroup[];
+    /** 底部标签栏，最多 5 条；不传则小屏没有底栏。 */
+    bottom?: NavEntry[];
+    /** 当前条目，对应 NavEntry.name；只影响高亮。 */
+    active?: string;
+    /** 顶栏标题，也用于移动端。 */
+    title: string;
+    /** 面包屑第一级；不传时取 active 所在分组的 label。 */
+    crumb?: string;
+    brand?: ShellBrand;
+    user?: ShellUser;
+    /** 顶栏是否显示全局搜索框（md 以下自动隐藏）。 */
+    search?: boolean;
+    searchPlaceholder?: string;
+    /** 通知未读数，大于 0 时在铃铛上点一个红点。 */
+    notifications?: number;
+    /** 导航链接的生成规则；NavEntry.href 优先。 */
+    href?: (name: string) => string;
+    /**
+     * 外层已经给定高度时用（文档示例、预览框、iframe 内嵌）。
+     * 打开后不再撑满视口，侧栏跟着容器高度走。
+     */
+    contained?: boolean;
+  }>(),
+  {
+    bottom: () => [],
+    active: "",
+    brand: () => ({ mark: "Q", name: "QiguanUI", sub: "控制台" }),
+    search: true,
+    searchPlaceholder: "搜索",
+    notifications: 0,
+    href: (name: string) => (name === "home" ? "/" : `/?view=tpl&t=${name}`),
+    contained: false,
+  },
+);
+
+const GROUP_OF = Object.fromEntries(
+  props.nav.flatMap((group) => group.items.map((item) => [item.name, group.label])),
+);
+
+function linkOf(item: NavEntry) {
+  return item.href ?? props.href(item.name);
+}
+</script>
+
+<template>
+  <div :class="contained ? 'flex h-full min-h-0 bg-background-page' : 'flex min-h-screen bg-background-page'">
+    <aside
+      :class="
+        cx(
+          'sticky top-0 hidden w-60 shrink-0 flex-col border-r border-separator-border bg-background-primary-default lg:flex',
+          contained ? 'h-full min-h-0' : 'h-screen',
+        )
+      "
+    >
+      <a :href="brand.href ?? '/'" class="flex h-16 shrink-0 items-center gap-2.5 px-4">
+        <slot name="brand" :brand="brand">
+          <span
+            class="flex size-7 shrink-0 items-center justify-center rounded-lg bg-accent-500 text-body-semibold text-text-white"
+            >{{ brand.mark }}</span
+          >
+          <span class="flex min-w-0 flex-col">
+            <span class="truncate text-body-medium text-text-primary">{{ brand.name }}</span>
+            <span v-if="brand.sub" class="truncate text-caption-1-regular text-text-tertiary">{{ brand.sub }}</span>
+          </span>
+        </slot>
+      </a>
+
+      <nav class="flex min-h-0 flex-1 flex-col overflow-y-auto px-3 pb-4" aria-label="主导航">
+        <div v-for="group in nav" :key="group.label" class="flex flex-col gap-0.5">
+          <p class="px-2 pb-1 pt-4 text-caption-1-medium text-text-tertiary">{{ group.label }}</p>
+          <a
+            v-for="item in group.items"
+            :key="item.name"
+            :href="linkOf(item)"
+            :aria-current="item.name === active ? 'page' : undefined"
+            :class="
+              cx(
+                'relative flex h-8 items-center gap-2 rounded-lg px-2 text-body-2-regular transition-colors duration-150',
+                item.name === active
+                  ? 'bg-background-secondary-default font-medium text-text-primary'
+                  : 'text-text-secondary hover:bg-background-secondary-default hover:text-text-primary',
+              )
+            "
+          >
+            <span
+              v-if="item.name === active"
+              class="absolute left-0 h-3.5 w-[3px] rounded-r-full bg-accent-500"
+            />
+            <QiIcon
+              :name="item.icon"
+              :cls="
+                cx('size-4 shrink-0', item.name === active ? 'text-accent-600' : 'text-foreground-icon-secondary')
+              "
+            />
+            <span class="truncate">{{ item.label }}</span>
+            <span
+              v-if="item.badge"
+              class="ms-auto rounded-sm bg-status-rose-background px-1 py-px text-caption-1-semibold text-status-rose-text"
+              >{{ item.badge }}</span
+            >
+          </a>
+        </div>
+      </nav>
+
+      <div class="flex shrink-0 items-center gap-2 border-t border-separator-border px-3 py-3">
+        <slot name="sidebar-footer" :user="user">
+          <Avatar v-if="user" size="md" color="blue" :initials="user.initials ?? user.name.slice(0, 1)" />
+          <span v-if="user" class="flex min-w-0 flex-col">
+            <span class="truncate text-body-2-medium text-text-primary">{{ user.name }}</span>
+            <span v-if="user.role" class="truncate text-caption-1-regular text-text-tertiary">{{ user.role }}</span>
+          </span>
+        </slot>
+      </div>
+    </aside>
+
+    <div class="flex min-w-0 flex-1 flex-col">
+      <header
+        class="sticky top-0 z-30 flex h-16 shrink-0 items-center gap-3 border-b border-separator-border bg-background-primary-default px-4 lg:px-6"
+      >
+        <!-- 侧栏收起后，顶栏要自己带品牌标，否则小屏上没有「我在哪个产品里」 -->
+        <a :href="brand.href ?? '/'" :aria-label="brand.name" class="flex shrink-0 items-center gap-2 lg:hidden">
+          <span
+            class="flex size-7 items-center justify-center rounded-lg bg-accent-500 text-body-semibold text-text-white"
+            >{{ brand.mark }}</span
+          >
+        </a>
+
+        <div class="flex min-w-0 items-center gap-1.5">
+          <span class="hidden text-body-2-regular text-text-tertiary sm:inline">{{ crumb ?? GROUP_OF[active] }}</span>
+          <QiIcon name="QiChevronRight" cls="hidden size-3.5 shrink-0 text-text-tertiary sm:block" />
+          <span class="truncate text-body-2-medium text-text-primary">{{ title }}</span>
+        </div>
+
+        <div class="ms-auto flex items-center gap-2">
+          <slot name="search">
+            <label
+              v-if="search"
+              class="hidden h-9 w-56 items-center gap-2 rounded-full border border-border-button-default bg-background-primary-default px-3 shadow-xs transition-colors duration-200 focus-within:border-border-button-active md:flex"
+            >
+              <QiIcon name="QiSearch" cls="size-4 shrink-0 text-text-tertiary" />
+              <input
+                :placeholder="searchPlaceholder"
+                aria-label="全局搜索"
+                class="min-w-0 flex-1 bg-transparent text-body-2-regular text-text-primary outline-none placeholder:text-text-tertiary"
+              />
+              <kbd class="shrink-0 font-mono text-[11px] leading-4 text-text-tertiary">⌘K</kbd>
+            </label>
+          </slot>
+
+          <slot name="actions" />
+
+          <button
+            v-if="notifications > 0"
+            type="button"
+            aria-label="通知"
+            class="relative flex size-8 cursor-pointer items-center justify-center rounded-lg text-foreground-icon-secondary transition-colors hover:bg-background-secondary-default"
+          >
+            <QiIcon name="QiBell" cls="size-4" />
+            <span class="absolute right-1.5 top-1.5 size-1.5 rounded-full bg-status-rose-text" />
+          </button>
+
+          <span class="mx-1 hidden h-5 w-px bg-separator-border sm:block" />
+          <Avatar v-if="user" size="md" color="blue" :initials="user.initials ?? user.name.slice(0, 1)" />
+        </div>
+      </header>
+
+      <main class="min-w-0 flex-1 p-4 pb-20 lg:p-6">
+        <div class="mx-auto flex w-full max-w-[1200px] flex-col gap-5">
+          <slot />
+        </div>
+      </main>
+    </div>
+
+    <nav
+      v-if="bottom.length"
+      class="fixed inset-x-0 bottom-0 z-40 flex h-16 items-stretch border-t border-separator-border bg-background-primary-default pb-[env(safe-area-inset-bottom)] lg:hidden"
+      aria-label="主导航"
+    >
+      <a
+        v-for="item in bottom"
+        :key="item.name"
+        :href="linkOf(item)"
+        :aria-current="item.name === active ? 'page' : undefined"
+        :class="
+          cx(
+            'flex flex-1 flex-col items-center justify-center gap-0.5 transition-colors',
+            item.name === active ? 'text-accent-600' : 'text-text-tertiary',
+          )
+        "
+      >
+        <QiIcon :name="item.icon" cls="size-5" />
+        <span class="text-[10px] leading-3" :class="item.name === active ? 'font-medium' : ''">{{ item.label }}</span>
+      </a>
+    </nav>
+  </div>
+</template>

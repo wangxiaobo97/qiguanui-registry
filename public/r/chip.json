@@ -20,6 +20,7 @@
   "meta": {
     "dir": "chip",
     "icon": "QiCharMultiply",
+    "group": "基础组件",
     "components": [
       "Chip"
     ],

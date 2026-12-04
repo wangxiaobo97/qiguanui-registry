@@ -23,7 +23,7 @@ cdp = mod.Cdp(mod.ws_connect(tab["webSocketDebuggerUrl"]))
 cdp.call("Page.enable")
 cdp.call("Runtime.enable")
 cdp.call("Emulation.setDeviceMetricsOverride", {
-    "width": 1440, "height": 1000, "deviceScaleFactor": 1, "mobile": False,
+    "width": int(os.environ.get("CHECK_WIDTH", "1440")), "height": 1000, "deviceScaleFactor": 1, "mobile": False,
 })
 
 bad = []

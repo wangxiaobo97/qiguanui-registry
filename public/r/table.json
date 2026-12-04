@@ -27,6 +27,7 @@
   "meta": {
     "dir": "table",
     "icon": "QiArchive",
+    "group": "基础组件",
     "components": [
       "Table"
     ],

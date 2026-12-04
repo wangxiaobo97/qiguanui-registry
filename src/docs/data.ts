@@ -335,6 +335,83 @@ export const COMPONENTS: DocEntry[] = [
   },
 ];
 
+/**
+ * 应用层：由基础组件拼成的页面级构件。
+ *
+ * 与基础组件的区别不是「复杂」，而是**有没有 props 契约**。这些组件各自
+ * 收编了 6 个模板页里重复的同一段结构（工具栏、全选、吸底保存条），使用方
+ * 装的是「一整块行为」，不是几个 class。装它们会自动带上依赖的基础组件。
+ */
+export const APPLICATION: DocEntry[] = [
+  {
+    name: "app-shell",
+    title: "应用外壳",
+    description:
+      "侧栏、顶栏与底部标签栏三处导航读同一份数组，1024 以下自动换底栏。",
+    icon: "QiRectangleKeyboard",
+  },
+  {
+    name: "panel",
+    title: "内容卡",
+    description:
+      "白底 + 描边的内容容器，标题行可带分隔线与右侧动作，表格类内容可贴边。",
+    icon: "QiArchive",
+  },
+  {
+    name: "stat-card",
+    title: "指标卡",
+    description:
+      "一个数字、一条变化量，涨跌色按中文语境（涨红跌绿），缺省不给假方向。",
+    icon: "QiChartColumn",
+  },
+  {
+    name: "filter-bar",
+    title: "筛选栏",
+    description:
+      "搜索、筛选、选中后的批量动作与页面级动作排成一行，选中计数与批量按钮同源。",
+    icon: "QiFilterFunnel",
+  },
+  {
+    name: "record-table",
+    title: "台账表",
+    description:
+      "表格套上卡片与工具栏，含多选、全选三态、分页与窄屏卡片列表。",
+    icon: "QiAlignLeft",
+  },
+  {
+    name: "detail-page",
+    title: "详情页",
+    description:
+      "头部身份卡：标题、状态徽标、关键数字与主操作，正文用插槽往下排。",
+    icon: "QiTagVert",
+  },
+  {
+    name: "form-page",
+    title: "表单页",
+    description:
+      "整页表单的骨架：带序号的表单分组、可选的右栏与吸底保存条。",
+    icon: "QiPencil",
+  },
+  {
+    name: "notification-center",
+    title: "通知中心",
+    description:
+      "搜索、全部/未读筛选与列表，已读状态受控，详情交给插槽。",
+    icon: "QiBell",
+  },
+  {
+    name: "empty-state",
+    title: "空状态",
+    description:
+      "没有数据时说清是没建过还是筛选没命中，并留一个能点的下一步。",
+    icon: "QiFile",
+  },
+];
+
+/** 基础组件 + 应用层。文档站的上下页、检索都按这个顺序走。 */
+export const ALL_ENTRIES: DocEntry[] = [...COMPONENTS, ...APPLICATION];
+
+
 export interface NavItem {
   href: string;
   title: string;
@@ -369,6 +446,16 @@ export const NAV_GROUPS: NavGroup[] = [
     ],
   },
   {
+    group: "应用组件",
+    items: APPLICATION.map((item) => ({
+      href: `?view=docs&p=${item.name}`,
+      title: item.title,
+      icon: item.icon,
+      demo: false,
+      name: item.name,
+    })),
+  },
+  {
     group: "基础组件",
     items: COMPONENTS.map((item) => ({
       href: `?view=docs&p=${item.name}`,
@@ -383,5 +470,5 @@ export const NAV_GROUPS: NavGroup[] = [
 
 
 export function getEntry(slug: string): DocEntry | undefined {
-  return COMPONENTS.find((item) => item.name === slug);
+  return ALL_ENTRIES.find((item) => item.name === slug);
 }

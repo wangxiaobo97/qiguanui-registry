@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { computed, ref } from "vue";
 import AppShell from "./_shared/AppShell.vue";
-import Panel from "./_shared/Panel.vue";
-import StatCard from "./_shared/StatCard.vue";
+import Panel from "@/components/panel/Panel.vue";
+import StatCard from "@/components/stat-card/StatCard.vue";
 import ChartArea from "./_shared/ChartArea.vue";
 import ChartBars from "./_shared/ChartBars.vue";
 import ChartDonut from "./_shared/ChartDonut.vue";

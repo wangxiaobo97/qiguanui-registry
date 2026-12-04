@@ -1,6 +1,680 @@
 {
-  "generatedAt": "2026-12-03T09:23:07.170Z",
+  "generatedAt": "2026-12-04T01:05:23.591Z",
   "items": [
+    {
+      "name": "app-shell",
+      "title": "应用外壳",
+      "dir": "src/components/app-shell",
+      "components": [
+        {
+          "component": "AppShell",
+          "file": "src/components/app-shell/AppShell.vue",
+          "props": [
+            {
+              "name": "nav",
+              "type": "NavGroup[]",
+              "required": true,
+              "default": null,
+              "description": "侧栏分组。整个产品的信息架构就是这一个数组。"
+            },
+            {
+              "name": "bottom",
+              "type": "NavEntry[]",
+              "required": false,
+              "default": "() => []",
+              "description": "底部标签栏，最多 5 条；不传则小屏没有底栏。"
+            },
+            {
+              "name": "active",
+              "type": "string",
+              "required": false,
+              "default": "\"\"",
+              "description": "当前条目，对应 NavEntry.name；只影响高亮。"
+            },
+            {
+              "name": "title",
+              "type": "string",
+              "required": true,
+              "default": null,
+              "description": "顶栏标题，也用于移动端。"
+            },
+            {
+              "name": "crumb",
+              "type": "string",
+              "required": false,
+              "default": null,
+              "description": "面包屑第一级；不传时取 active 所在分组的 label。"
+            },
+            {
+              "name": "brand",
+              "type": "ShellBrand",
+              "required": false,
+              "default": "() => ({ mark: \"Q\", name: \"QiguanUI\", sub: \"控制台\" })",
+              "description": ""
+            },
+            {
+              "name": "user",
+              "type": "ShellUser",
+              "required": false,
+              "default": null,
+              "description": ""
+            },
+            {
+              "name": "search",
+              "type": "boolean",
+              "required": false,
+              "default": "true",
+              "description": "顶栏是否显示全局搜索框（md 以下自动隐藏）。"
+            },
+            {
+              "name": "searchPlaceholder",
+              "type": "string",
+              "required": false,
+              "default": "\"搜索\"",
+              "description": ""
+            },
+            {
+              "name": "notifications",
+              "type": "number",
+              "required": false,
+              "default": "0",
+              "description": "通知未读数，大于 0 时在铃铛上点一个红点。"
+            },
+            {
+              "name": "href",
+              "type": "(name: string) => string",
+              "required": false,
+              "default": "(name: string) => (name === \"home\" ? \"/\" : `/?view=tpl&t=${name}`)",
+              "description": "导航链接的生成规则；NavEntry.href 优先。"
+            },
+            {
+              "name": "contained",
+              "type": "boolean",
+              "required": false,
+              "default": "false",
+              "description": "外层已经给定高度时用（文档示例、预览框、iframe 内嵌）。 打开后不再撑满视口，侧栏跟着容器高度走。"
+            }
+          ],
+          "types": {
+            "NavGroup": "{ label: string; items: NavEntry[]; }",
+            "NavEntry": "{ name: string; label: string; icon: string; badge?: number; href?: string; }",
+            "ShellBrand": "{ mark: string; name: string; sub?: string; href?: string; }",
+            "ShellUser": "{ name: string; role?: string; initials?: string; }"
+          },
+          "emits": [],
+          "slots": [
+            "brand",
+            "sidebar-footer",
+            "search",
+            "actions",
+            "default"
+          ],
+          "vModel": false
+        }
+      ]
+    },
+    {
+      "name": "detail-page",
+      "title": "详情页",
+      "dir": "src/components/detail-page",
+      "components": [
+        {
+          "component": "DetailPage",
+          "file": "src/components/detail-page/DetailPage.vue",
+          "props": [
+            {
+              "name": "title",
+              "type": "string",
+              "required": true,
+              "default": null,
+              "description": ""
+            },
+            {
+              "name": "subtitle",
+              "type": "string",
+              "required": false,
+              "default": null,
+              "description": "标题下一行，通常拼「客户 · 编号 · 更新时间」。"
+            },
+            {
+              "name": "avatarText",
+              "type": "string",
+              "required": false,
+              "default": null,
+              "description": "左侧方形标识里的字，取名称首字。"
+            },
+            {
+              "name": "badges",
+              "type": "DetailBadge[]",
+              "required": false,
+              "default": "() => []",
+              "description": ""
+            },
+            {
+              "name": "stats",
+              "type": "DetailStat[]",
+              "required": false,
+              "default": "() => []",
+              "description": "头卡底部的数字行，2 个或 4 个最好看。"
+            },
+            {
+              "name": "backHref",
+              "type": "string",
+              "required": false,
+              "default": null,
+              "description": "返回上一级的链接；不传则不画返回行。"
+            },
+            {
+              "name": "backLabel",
+              "type": "string",
+              "required": false,
+              "default": "\"返回\"",
+              "description": ""
+            }
+          ],
+          "types": {
+            "DetailBadge": "{ label: string; color?: \"lime\" | \"rose\" | \"yellow\" | \"cyan\" | \"blue\" | \"purple\" | \"neutral\" | \"gray\" | \"soft\"; }",
+            "DetailStat": "{ label: string; value: string; icon?: string; }"
+          },
+          "emits": [],
+          "slots": [
+            "badges",
+            "actions",
+            "stats",
+            "tabs",
+            "default"
+          ],
+          "vModel": false
+        }
+      ]
+    },
+    {
+      "name": "empty-state",
+      "title": "空状态",
+      "dir": "src/components/empty-state",
+      "components": [
+        {
+          "component": "EmptyState",
+          "file": "src/components/empty-state/EmptyState.vue",
+          "props": [
+            {
+              "name": "icon",
+              "type": "string",
+              "required": false,
+              "default": "\"QiArchive\"",
+              "description": "图标名，见 components/icon/icons.json。"
+            },
+            {
+              "name": "title",
+              "type": "string",
+              "required": true,
+              "default": null,
+              "description": ""
+            },
+            {
+              "name": "description",
+              "type": "string",
+              "required": false,
+              "default": null,
+              "description": "一句话说明：是没建过，还是筛选没命中。"
+            },
+            {
+              "name": "compact",
+              "type": "boolean",
+              "required": false,
+              "default": "false",
+              "description": "紧凑版：放在卡片或列表内部时用，上下留白减半。"
+            }
+          ],
+          "types": {},
+          "emits": [],
+          "slots": [
+            "default"
+          ],
+          "vModel": false
+        }
+      ]
+    },
+    {
+      "name": "filter-bar",
+      "title": "筛选栏",
+      "dir": "src/components/filter-bar",
+      "components": [
+        {
+          "component": "FilterBar",
+          "file": "src/components/filter-bar/FilterBar.vue",
+          "props": [
+            {
+              "name": "selectedCount",
+              "type": "number",
+              "required": false,
+              "default": "0",
+              "description": "已选行数；大于 0 时才显示「已选 N 条」和 `#bulk` 插槽。"
+            },
+            {
+              "name": "unit",
+              "type": "string",
+              "required": false,
+              "default": "\"条\"",
+              "description": "选中计数的单位，如「条」「行」「项」。"
+            }
+          ],
+          "types": {},
+          "emits": [],
+          "slots": [
+            "default",
+            "bulk",
+            "actions"
+          ],
+          "vModel": false
+        }
+      ]
+    },
+    {
+      "name": "form-page",
+      "title": "表单页",
+      "dir": "src/components/form-page",
+      "components": [
+        {
+          "component": "FormPage",
+          "file": "src/components/form-page/FormPage.vue",
+          "props": [
+            {
+              "name": "title",
+              "type": "string",
+              "required": true,
+              "default": null,
+              "description": ""
+            },
+            {
+              "name": "description",
+              "type": "string",
+              "required": false,
+              "default": null,
+              "description": ""
+            },
+            {
+              "name": "backHref",
+              "type": "string",
+              "required": false,
+              "default": null,
+              "description": ""
+            },
+            {
+              "name": "backLabel",
+              "type": "string",
+              "required": false,
+              "default": "\"返回\"",
+              "description": ""
+            },
+            {
+              "name": "submitLabel",
+              "type": "string",
+              "required": false,
+              "default": "\"保存\"",
+              "description": "主按钮文案。"
+            },
+            {
+              "name": "cancelLabel",
+              "type": "string",
+              "required": false,
+              "default": "\"取消\"",
+              "description": "次按钮文案；传空字符串可以只留一个按钮。"
+            },
+            {
+              "name": "submitDisabled",
+              "type": "boolean",
+              "required": false,
+              "default": "false",
+              "description": "主按钮是否禁用（校验未通过时用）。"
+            }
+          ],
+          "types": {},
+          "emits": [
+            {
+              "name": "submit",
+              "payload": "—"
+            },
+            {
+              "name": "cancel",
+              "payload": "—"
+            }
+          ],
+          "slots": [
+            "actions",
+            "default",
+            "aside",
+            "note"
+          ],
+          "vModel": false
+        },
+        {
+          "component": "FormSection",
+          "file": "src/components/form-page/FormSection.vue",
+          "props": [
+            {
+              "name": "title",
+              "type": "string",
+              "required": true,
+              "default": null,
+              "description": ""
+            },
+            {
+              "name": "description",
+              "type": "string",
+              "required": false,
+              "default": null,
+              "description": ""
+            },
+            {
+              "name": "index",
+              "type": "number",
+              "required": false,
+              "default": "0",
+              "description": "序号，从 1 开始；不传则不画。"
+            }
+          ],
+          "types": {},
+          "emits": [],
+          "slots": [
+            "action",
+            "default"
+          ],
+          "vModel": false
+        }
+      ]
+    },
+    {
+      "name": "notification-center",
+      "title": "通知中心",
+      "dir": "src/components/notification-center",
+      "components": [
+        {
+          "component": "NotificationCenter",
+          "file": "src/components/notification-center/NotificationCenter.vue",
+          "props": [
+            {
+              "name": "items",
+              "type": "NotificationItem[]",
+              "required": true,
+              "default": null,
+              "description": ""
+            },
+            {
+              "name": "modelValue",
+              "type": "string",
+              "required": false,
+              "default": "\"\"",
+              "description": "当前打开的条目 id，配合 `v-model`。"
+            },
+            {
+              "name": "searchPlaceholder",
+              "type": "string",
+              "required": false,
+              "default": "\"搜索通知\"",
+              "description": ""
+            },
+            {
+              "name": "maxHeight",
+              "type": "string",
+              "required": false,
+              "default": "\"560px\"",
+              "description": "列表最大高度，超出滚动。"
+            },
+            {
+              "name": "markAll",
+              "type": "boolean",
+              "required": false,
+              "default": "true",
+              "description": "是否显示「全部已读」按钮。"
+            }
+          ],
+          "types": {
+            "NotificationItem": "{ id: string; title: string; body?: string; time: string; unread?: boolean; tag?: string; tagColor?: \"lime\" | \"rose\" | \"yellow\" | \"cyan\" | \"blue\" | \"purple\" | \"neutral\" | \"gray\" | \"soft\"; }"
+          },
+          "emits": [
+            {
+              "name": "update:modelValue",
+              "payload": "string"
+            },
+            {
+              "name": "mark-all",
+              "payload": "—"
+            }
+          ],
+          "slots": [],
+          "vModel": true
+        }
+      ]
+    },
+    {
+      "name": "panel",
+      "title": "内容卡",
+      "dir": "src/components/panel",
+      "components": [
+        {
+          "component": "Panel",
+          "file": "src/components/panel/Panel.vue",
+          "props": [
+            {
+              "name": "title",
+              "type": "string",
+              "required": false,
+              "default": null,
+              "description": ""
+            },
+            {
+              "name": "description",
+              "type": "string",
+              "required": false,
+              "default": null,
+              "description": ""
+            },
+            {
+              "name": "divided",
+              "type": "boolean",
+              "required": false,
+              "default": "true",
+              "description": "标题行下方是否画分隔线；带表格的卡片需要，纯图表卡不需要。"
+            },
+            {
+              "name": "flush",
+              "type": "boolean",
+              "required": false,
+              "default": "false",
+              "description": "关掉内边距，让表格或列表自己贴着卡片边缘。"
+            }
+          ],
+          "types": {},
+          "emits": [],
+          "slots": [
+            "title",
+            "action",
+            "default",
+            "footer"
+          ],
+          "vModel": false
+        }
+      ]
+    },
+    {
+      "name": "record-table",
+      "title": "台账表",
+      "dir": "src/components/record-table",
+      "components": [
+        {
+          "component": "RecordTable",
+          "file": "src/components/record-table/RecordTable.vue",
+          "props": [
+            {
+              "name": "columns",
+              "type": "TableColumn[]",
+              "required": true,
+              "default": null,
+              "description": ""
+            },
+            {
+              "name": "rows",
+              "type": "Record<string, unknown>[]",
+              "required": true,
+              "default": null,
+              "description": ""
+            },
+            {
+              "name": "rowKey",
+              "type": "string",
+              "required": false,
+              "default": "\"id\"",
+              "description": "行主键字段名。"
+            },
+            {
+              "name": "selectable",
+              "type": "boolean",
+              "required": false,
+              "default": "false",
+              "description": "是否显示多选列。"
+            },
+            {
+              "name": "modelValue",
+              "type": "string[]",
+              "required": false,
+              "default": "() => []",
+              "description": "选中的主键集合，配合 `v-model`。"
+            },
+            {
+              "name": "page",
+              "type": "number",
+              "required": false,
+              "default": "1",
+              "description": "当前页（从 1 开始），配合 `v-model:page`。"
+            },
+            {
+              "name": "pageSize",
+              "type": "number",
+              "required": false,
+              "default": "0",
+              "description": "每页行数。传 0 或省略表示不分页。"
+            },
+            {
+              "name": "total",
+              "type": "number",
+              "required": false,
+              "default": "0",
+              "description": "行总数。服务端分页时传它（此时 rows 只放当前页，不再切片）。"
+            },
+            {
+              "name": "hoverable",
+              "type": "boolean",
+              "required": false,
+              "default": "true",
+              "description": "行悬停变色。只读表不要开，避免暗示可点。"
+            },
+            {
+              "name": "emptyText",
+              "type": "string",
+              "required": false,
+              "default": "\"没有符合条件的数据\"",
+              "description": ""
+            },
+            {
+              "name": "sortKey",
+              "type": "string",
+              "required": false,
+              "default": "\"\"",
+              "description": ""
+            },
+            {
+              "name": "sortDirection",
+              "type": "\"asc\" | \"desc\"",
+              "required": false,
+              "default": "\"asc\"",
+              "description": ""
+            }
+          ],
+          "types": {},
+          "emits": [
+            {
+              "name": "update:modelValue",
+              "payload": "string[]"
+            },
+            {
+              "name": "update:page",
+              "payload": "number"
+            },
+            {
+              "name": "sort",
+              "payload": "key: string"
+            }
+          ],
+          "slots": [
+            "toolbar",
+            "name",
+            "card",
+            "footer"
+          ],
+          "vModel": true
+        }
+      ]
+    },
+    {
+      "name": "stat-card",
+      "title": "指标卡",
+      "dir": "src/components/stat-card",
+      "components": [
+        {
+          "component": "StatCard",
+          "file": "src/components/stat-card/StatCard.vue",
+          "props": [
+            {
+              "name": "label",
+              "type": "string",
+              "required": true,
+              "default": null,
+              "description": ""
+            },
+            {
+              "name": "value",
+              "type": "string",
+              "required": true,
+              "default": null,
+              "description": "已经格式化好的值。卡不认识业务单位，别在这里传数字。"
+            },
+            {
+              "name": "delta",
+              "type": "string",
+              "required": false,
+              "default": null,
+              "description": "变化量文案，如「+12.4%」；不传就不画这一行。"
+            },
+            {
+              "name": "trend",
+              "type": "\"up\" | \"down\" | \"flat\"",
+              "required": false,
+              "default": "\"flat\"",
+              "description": ""
+            },
+            {
+              "name": "hint",
+              "type": "string",
+              "required": false,
+              "default": null,
+              "description": ""
+            },
+            {
+              "name": "icon",
+              "type": "string",
+              "required": false,
+              "default": null,
+              "description": "图标名，见 components/icon/icons.json。"
+            }
+          ],
+          "types": {},
+          "emits": [],
+          "slots": [],
+          "vModel": false
+        }
+      ]
+    },
     {
       "name": "accordion",
       "title": "折叠面板",

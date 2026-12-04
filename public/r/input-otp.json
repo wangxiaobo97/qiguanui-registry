@@ -20,6 +20,7 @@
   "meta": {
     "dir": "input-otp",
     "icon": "QiCharCheck",
+    "group": "基础组件",
     "components": [
       "InputOtp"
     ],

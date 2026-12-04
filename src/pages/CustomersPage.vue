@@ -3,14 +3,15 @@ import { computed, ref } from "vue";
 import Button from "@/components/button/Button.vue";
 import Input from "@/components/input/Input.vue";
 import Select from "@/components/select/Select.vue";
-import Table from "@/components/table/Table.vue";
-import type { TableColumn } from "@/components/table/types";
 import Chip from "@/components/chip/Chip.vue";
 import Modal from "@/components/modal/Modal.vue";
 import Dropdown from "@/components/dropdown/Dropdown.vue";
 import DropdownItem from "@/components/dropdown/DropdownItem.vue";
 import IconButton from "@/components/button/IconButton.vue";
 import QiIcon from "@/components/icon/QiIcon.vue";
+import RecordTable from "@/components/record-table/RecordTable.vue";
+import FilterBar from "@/components/filter-bar/FilterBar.vue";
+import type { TableColumn } from "@/components/table/types";
 import AppShell from "./_shared/AppShell.vue";
 
 /**
@@ -19,6 +20,9 @@ import AppShell from "./_shared/AppShell.vue";
  * 只用清单里给过的五个字段（客户名称 / 负责人 / 到期日 / 续约金额 / 状态），
  * 不加统计卡、不加批量操作、不加多余列 —— 目的是验证组件视觉，
  * 不是做功能。
+ *
+ * 结构上换成了 RecordTable：卡片、工具栏、分页、窄屏卡片都归它管。
+ * 页面里只剩「数据 + 列定义 + 单元格长什么样」。
  */
 type Customer = {
   id: string;
@@ -42,6 +46,7 @@ const keyword = ref("");
 const status = ref("all");
 const sortKey = ref("");
 const sortDirection = ref<"asc" | "desc">("asc");
+const page = ref(1);
 
 const statusItems = [
   { value: "all", label: "全部状态" },
@@ -116,76 +121,77 @@ function openEdit(row: Customer) {
       <Button leading-icon="QiAdd">新建客户</Button>
     </header>
 
-    <section class="overflow-hidden rounded-2xl border border-border-card bg-background-primary-default">
-      <div class="flex flex-wrap items-center gap-3 border-b border-separator-border p-4">
+    <RecordTable
+      v-model:page="page"
+      :columns="columns"
+      :rows="rows"
+      row-key="id"
+      :page-size="10"
+      :sort-key="sortKey"
+      :sort-direction="sortDirection"
+      empty-text="没有符合条件的客户"
+      @sort="onSort"
+    >
+      <template #toolbar>
+        <FilterBar>
           <Input v-model="keyword" placeholder="搜索客户名称或负责人" leading-icon="QiSearch" class="w-[300px]" />
           <Select v-model="status" :items="statusItems" class="w-[160px]" />
+        </FilterBar>
+      </template>
+
+      <template #cell-name="{ row }">
+        <span class="font-medium text-text-primary">{{ row.name }}</span>
+      </template>
+
+      <template #cell-expireAt="{ row }">
+        <span class="tabular-nums text-text-secondary">{{ row.expireAt }}</span>
+      </template>
+
+      <template #cell-amount="{ row }">
+        <span class="tabular-nums">{{ fmtAmount(Number(row.amount)) }}</span>
+      </template>
+
+      <template #cell-status="{ row }">
+        <Chip :color="row.status === 'renewing' ? 'lime' : 'rose'" variant="bold">
+          {{ row.status === "renewing" ? "待续约" : "已流失" }}
+        </Chip>
+      </template>
+
+      <!--
+        操作列照 React 版 RowAction:行列操作：删除、编辑两个图标按钮平铺，
+        其余动作收进「⋮」。全部塞进菜单会让每行都要点两次才能编辑。
+      -->
+      <template #cell-actions="{ row }">
+        <div class="flex items-center justify-end gap-2.5">
+          <IconButton icon="QiDeleteTrash" size="small" label="删除" />
+          <IconButton
+            icon="QiPencil"
+            size="small"
+            label="编辑"
+            @click="openEdit(row as Customer)"
+          />
+          <Dropdown width="w-[168px]">
+            <template #trigger>
+              <!-- 触发器手写样式以对齐 IconButton small：
+                   把 IconButton 塞进 Trigger 会嵌套 <button>。 -->
+              <button
+                type="button"
+                aria-label="更多操作"
+                class="relative inline-flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-2lg border border-border-button-default bg-background-primary-default text-foreground-icon-primary shadow-xs outline-none transition-[background-color,border-color,box-shadow,color] duration-150 ease hover:border-border-button-hover hover:bg-background-primary-hover focus-visible:ring-2 focus-visible:ring-border-focus-ring focus-visible:ring-offset-2 data-[state=open]:border-border-button-active data-[state=open]:bg-background-primary-active"
+              >
+                <QiIcon name="QiMoreVert" cls="size-4 shrink-0" />
+              </button>
+            </template>
+            <DropdownItem icon="QiCopy">复制行</DropdownItem>
+            <DropdownItem icon="QiCircleDownload">导出</DropdownItem>
+            <DropdownItem icon="QiArchive">归档</DropdownItem>
+          </Dropdown>
         </div>
-
-        <Table
-          :columns="columns"
-          :rows="rows"
-          row-key="id"
-          hoverable
-          class="hidden lg:block"
-          :sort-key="sortKey"
-          :sort-direction="sortDirection"
-          @sort="onSort"
-        >
-          <template #cell-name="{ row }">
-            <span class="font-medium text-text-primary">{{ row.name }}</span>
-          </template>
-
-          <template #cell-expireAt="{ row }">
-            <span class="tabular-nums text-text-secondary">{{ row.expireAt }}</span>
-          </template>
-
-          <template #cell-amount="{ row }">
-            <span class="tabular-nums">{{ fmtAmount(Number(row.amount)) }}</span>
-          </template>
-
-          <template #cell-status="{ row }">
-            <Chip :color="row.status === 'renewing' ? 'lime' : 'rose'" variant="bold">
-              {{ row.status === "renewing" ? "待续约" : "已流失" }}
-            </Chip>
-          </template>
-
-          <!--
-            操作列照 React 版 RowAction:行列操作：删除、编辑两个图标按钮平铺，
-            其余动作收进「⋮」。全部塞进菜单会让每行都要点两次才能编辑。
-          -->
-          <template #cell-actions="{ row }">
-            <div class="flex items-center justify-end gap-2.5">
-              <IconButton icon="QiDeleteTrash" size="small" label="删除" />
-              <IconButton
-                icon="QiPencil"
-                size="small"
-                label="编辑"
-                @click="openEdit(row as Customer)"
-              />
-              <Dropdown width="w-[168px]">
-                <template #trigger>
-                  <!-- 触发器手写样式以对齐 IconButton small：
-                       把 IconButton 塞进 Trigger 会嵌套 <button>。 -->
-                  <button
-                    type="button"
-                    aria-label="更多操作"
-                    class="relative inline-flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-2lg border border-border-button-default bg-background-primary-default text-foreground-icon-primary shadow-xs outline-none transition-[background-color,border-color,box-shadow,color] duration-150 ease hover:border-border-button-hover hover:bg-background-primary-hover focus-visible:ring-2 focus-visible:ring-border-focus-ring focus-visible:ring-offset-2 data-[state=open]:border-border-button-active data-[state=open]:bg-background-primary-active"
-                  >
-                    <QiIcon name="QiMoreVert" cls="size-4 shrink-0" />
-                  </button>
-                </template>
-                <DropdownItem icon="QiCopy">复制行</DropdownItem>
-                <DropdownItem icon="QiCircleDownload">导出</DropdownItem>
-                <DropdownItem icon="QiArchive">归档</DropdownItem>
-              </Dropdown>
-            </div>
-          </template>
-      </Table>
+      </template>
 
       <!-- 窄屏：一行一卡，字段从上往下读，操作收成两个图标按钮。 -->
-      <ul class="flex flex-col divide-y divide-separator-border lg:hidden">
-        <li v-for="row in rows" :key="row.id" class="flex flex-col gap-2.5 p-4">
+      <template #card="{ row }">
+        <div class="flex flex-col gap-2.5 p-4">
           <div class="flex items-start gap-3">
             <div class="flex min-w-0 flex-1 flex-col gap-0.5">
               <span class="truncate text-body-2-medium text-text-primary">{{ row.name }}</span>
@@ -198,18 +204,15 @@ function openEdit(row: Customer) {
             </Chip>
           </div>
           <div class="flex items-center justify-between border-t border-separator-border pt-2.5">
-            <span class="text-body-2-medium text-text-primary tabular-nums">{{ fmtAmount(Number(row.amount)) }}</span>
+            <span class="text-body-2-medium tabular-nums text-text-primary">{{ fmtAmount(Number(row.amount)) }}</span>
             <div class="flex items-center gap-2">
               <IconButton icon="QiDeleteTrash" size="small" label="删除" />
               <IconButton icon="QiPencil" size="small" label="编辑" @click="openEdit(row as Customer)" />
             </div>
           </div>
-        </li>
-        <li v-if="rows.length === 0" class="px-4 py-10 text-center">
-          <span class="text-body-2-regular text-text-tertiary">没有符合条件的客户</span>
-        </li>
-      </ul>
-    </section>
+        </div>
+      </template>
+    </RecordTable>
 
     <Modal v-model:open="editing" title="编辑客户" size="md">
       <div v-if="editingRow" class="flex flex-col gap-4">

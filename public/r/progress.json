@@ -26,6 +26,7 @@
   "meta": {
     "dir": "progress",
     "icon": "QiArrowRight",
+    "group": "基础组件",
     "components": [
       "Progress",
       "ProgressTrack"

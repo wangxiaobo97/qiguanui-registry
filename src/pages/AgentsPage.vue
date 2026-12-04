@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { nextTick, ref } from "vue";
 import AppShell from "./_shared/AppShell.vue";
-import Panel from "./_shared/Panel.vue";
+import Panel from "@/components/panel/Panel.vue";
 import Avatar from "@/components/avatar/Avatar.vue";
 import Button from "@/components/button/Button.vue";
 import IconButton from "@/components/button/IconButton.vue";

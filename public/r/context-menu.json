@@ -35,6 +35,7 @@
   "meta": {
     "dir": "context-menu",
     "icon": "QiMoreVert",
+    "group": "基础组件",
     "components": [
       "ContextMenu",
       "ContextMenuList"

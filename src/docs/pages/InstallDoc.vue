@@ -2,6 +2,7 @@
 import GuidePage from "../GuidePage.vue";
 import DocSection from "../DocSection.vue";
 import CodeBlock from "../CodeBlock.vue";
+import { APPLICATION, COMPONENTS } from "../data";
 
 /**
  * 安装页。
@@ -11,6 +12,7 @@ import CodeBlock from "../CodeBlock.vue";
  *
  * 命令都在本仓库目录下执行，--src 指向目标项目的 src。
  */
+const TOTAL = COMPONENTS.length + APPLICATION.length;
 const CODE_SCAFFOLD = `npm create vite@latest my-app -- --template vue-ts
 cd my-app
 npm i tailwindcss @tailwindcss/vite reka-ui`;
@@ -125,7 +127,7 @@ const NOTES = [
       </p>
     </DocSection>
 
-    <DocSection title="整套搬走" description="全量 45 个组件一次写入，适合做对照或 fork 一套自己维护。">
+    <DocSection title="整套搬走" :description="`全量 ${TOTAL} 个组件一次写入，适合做对照或 fork 一套自己维护。`">
       <CodeBlock :code="CODE_BATCH" label="terminal" :prompt="false" />
     </DocSection>
 

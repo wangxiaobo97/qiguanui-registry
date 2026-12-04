@@ -1,7 +1,7 @@
 {
   "$schema": "https://shadcn-vue.com/schema/registry.json",
   "name": "qiguanui-vue",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "homepage": "/",
   "items": [
     {
@@ -21,6 +21,60 @@
       "type": "registry:file",
       "title": "设计变量与基础样式",
       "description": "语义色、字号档位、自定义工具类、表格样式与动效。按顺序 @import，少一个都会静默失效。"
+    },
+    {
+      "name": "app-shell",
+      "type": "registry:ui",
+      "title": "应用外壳",
+      "description": "侧栏、顶栏与底部标签栏三处导航读同一份数组，1024 以下自动换底栏。"
+    },
+    {
+      "name": "detail-page",
+      "type": "registry:ui",
+      "title": "详情页",
+      "description": "头部身份卡：标题、状态徽标、关键数字与主操作，正文用插槽往下排。"
+    },
+    {
+      "name": "empty-state",
+      "type": "registry:ui",
+      "title": "空状态",
+      "description": "没有数据时说清是没建过还是筛选没命中，并留一个能点的下一步。"
+    },
+    {
+      "name": "filter-bar",
+      "type": "registry:ui",
+      "title": "筛选栏",
+      "description": "搜索、筛选、选中后的批量动作与页面级动作排成一行，选中计数与批量按钮同源。"
+    },
+    {
+      "name": "form-page",
+      "type": "registry:ui",
+      "title": "表单页",
+      "description": "整页表单的骨架：带序号的表单分组、可选的右栏与吸底保存条。"
+    },
+    {
+      "name": "notification-center",
+      "type": "registry:ui",
+      "title": "通知中心",
+      "description": "搜索、全部/未读筛选与列表，已读状态受控，详情交给插槽。"
+    },
+    {
+      "name": "panel",
+      "type": "registry:ui",
+      "title": "内容卡",
+      "description": "白底 + 描边的内容容器，标题行可带分隔线与右侧动作，表格类内容可贴边。"
+    },
+    {
+      "name": "record-table",
+      "type": "registry:ui",
+      "title": "台账表",
+      "description": "表格套上卡片与工具栏，含多选、全选三态、分页与窄屏卡片列表。"
+    },
+    {
+      "name": "stat-card",
+      "type": "registry:ui",
+      "title": "指标卡",
+      "description": "一个数字、一条变化量，涨跌色按中文语境（涨红跌绿），缺省不给假方向。"
     },
     {
       "name": "accordion",

@@ -27,6 +27,7 @@
   "meta": {
     "dir": "tree-view",
     "icon": "QiMenu",
+    "group": "基础组件",
     "components": [
       "TreeView"
     ],

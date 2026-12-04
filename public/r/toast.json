@@ -34,6 +34,7 @@
   "meta": {
     "dir": "toast",
     "icon": "QiBell",
+    "group": "基础组件",
     "components": [
       "ToastCard",
       "Toaster"

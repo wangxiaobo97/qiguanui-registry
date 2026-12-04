@@ -24,6 +24,7 @@
   "meta": {
     "dir": "command-palette",
     "icon": "QiSearch",
+    "group": "基础组件",
     "components": [
       "CommandPalette"
     ],

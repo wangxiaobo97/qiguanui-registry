@@ -33,6 +33,7 @@
   "meta": {
     "dir": "button",
     "icon": "QiPlus",
+    "group": "基础组件",
     "components": [
       "Button",
       "CloseButton",

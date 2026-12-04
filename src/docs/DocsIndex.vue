@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { COMPONENTS } from "./data";
+import { APPLICATION, COMPONENTS } from "./data";
 
 /**
  * 组件总览 —— 每张卡带一张缩略图。
@@ -7,8 +7,12 @@ import { COMPONENTS } from "./data";
  * 图是 `scripts/make-thumbs.py` 从各组件页首屏示例里截的（只截组件本身，不截卡片边框），
  * 45 张统一成 1280×800（2 倍图，卡片在 Retina 下不会糊）。用静态图而不是把组件真渲染一遍：45 个组件的示例同时挂在一个
  * 页面里，弹层类组件会互相抢焦点，首屏也会拖到几秒。
+ *
+ * 应用层不在这里列图：一个组件就是一整块页面，截进 16:10 的卡片什么也看不见，
+ * 所以单独一页、只给图标与契约说明。
  */
 const total = COMPONENTS.length;
+const appTotal = APPLICATION.length;
 </script>
 
 <template>
@@ -20,7 +24,10 @@ const total = COMPONENTS.length;
     <header class="flex flex-col gap-3">
       <h1 class="text-title-1-medium text-text-primary">组件</h1>
       <p class="text-headline-medium text-balance text-text-secondary">
-        Vue 版目前迁移 {{ total }} 个组件，每一个都有手写文档页、可跑的示例与 props 表。
+        Vue 版目前迁移 {{ total }} 个基础组件，每一个都有手写文档页、可跑的示例与 props 表。另有
+        {{ appTotal }} 个页面级构件，在
+        <a href="?view=docs&p=app-index" class="text-accent-600 underline-offset-2 hover:underline">应用组件</a>
+        里单独列。
       </p>
     </header>
 

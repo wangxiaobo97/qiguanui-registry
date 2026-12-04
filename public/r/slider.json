@@ -22,6 +22,7 @@
   "meta": {
     "dir": "slider",
     "icon": "QiArrowLeft",
+    "group": "基础组件",
     "components": [
       "Slider"
     ],

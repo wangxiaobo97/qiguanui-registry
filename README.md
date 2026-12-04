@@ -1,6 +1,6 @@
 # QiguanUI Vue
 
-Vue 3 组件库，45 个组件族 / 58 个组件类 / 53 个图标。组件源码是**复制进项目**的，不是装成依赖：
+Vue 3 组件库，54 个组件族（45 个基础组件 + 9 个应用层构件）/ 68 个组件类 / 53 个图标。组件源码是**复制进项目**的，不是装成依赖：
 你拿到的是可以改的 `.vue` 文件，不是一个只能换主题的黑盒。
 
 - 文档站：`https://qiguanui-docs.app.workbuddy.host/?sharecode=KCOIDV5VFF`（必须带分享码，裸域名会 403）
@@ -15,13 +15,14 @@ Vue 3 组件库，45 个组件族 / 58 个组件类 / 53 个图标。组件源�
 
 ```bash
 node bin/qiguanui.mjs add button table toast --src ../my-app/src
+node bin/qiguanui.mjs add record-table app-shell --src ../my-app/src   # 应用层，依赖自动带上
 ```
 
 工具会按依赖闭包把文件写进去（装 `button` 会带 `cx`、图标、样式入口），写完自检三件事：
 `@` 别名、样式文件入口、缺的 npm 依赖，有问题直接非零退出。
 
 ```bash
-node bin/qiguanui.mjs list                    # 45 个组件的名字与一句话
+node bin/qiguanui.mjs list                    # 54 个组件的名字与一句话
 node bin/qiguanui.mjs info table              # 文件清单 + 依赖 + props 签名
 node bin/qiguanui.mjs list-icons 搜索         # 图标名（53 个，Qi 前缀）
 node bin/qiguanui.mjs outdated --src ./src    # 本地与 registry 的差异
@@ -33,6 +34,16 @@ node bin/qiguanui.mjs add table --dry-run     # 只看会写哪些文件
 
 **不会覆盖你改过的文件。** 默认跳过已存在的文件并列出，只有 `--overwrite` 才重写。
 这一点是刻意的：组件一旦落到你的仓库，就是你的代码。
+
+### 两层组件：应用层与基础组件
+
+- **应用层**（9 个）：`record-table`、`filter-bar`、`app-shell`、`detail-page`、`form-page`、
+  `notification-center`、`panel`、`stat-card`、`empty-state`。装一个就带上一整块行为
+  （工具栏、多选、分页、吸底保存条），依赖的基础组件会自动带上。
+- **基础组件**（45 个）：零件，自己拼。
+
+两层的选用标准不同：前者看**契约**（props / 插槽能不能对上你的数据），后者看**视觉**。
+判断信号很简单 —— 页面里第三次重写同一段工具栏时，就该换成应用层了。
 
 ### 方式二：从 npm（`npm publish` 之后可用）
 
@@ -56,12 +67,12 @@ npx @qiguan/qiguanui-vue add button table toast --src ./src
 src/components/<组件族>/    组件源码，一个族一个目录
 src/styles/                 tokens / typography / table / motion 等样式入口
 src/lib/cx.ts               class 合并（Tailwind v4 + tailwind-merge）
-public/r/                   registry 产物：49 条 JSON，供 CLI 与 AI 读取
-public/llms.txt             给 AI 的紧凑索引：10 条铁律 + 组件清单 + 297 条 props
+public/r/                   registry 产物：57 条 JSON，供 CLI 与 AI 读取
+public/llms.txt             给 AI 的紧凑索引：10 条铁律 + 组件清单 + 359 条 props
 scripts/build-registry.mjs  从源码重新抽取 props 与文件，生成上面两份产物
 bin/qiguanui.mjs            零依赖 CLI（只用 node 内置模块）
 src/docs/                   文档站（本站）；src/pages/ 是整页模板
-tests/                      vitest + jsdom，71 条
+tests/                      vitest + jsdom，108 条
 ```
 
 ## 本地开发
@@ -70,7 +81,7 @@ tests/                      vitest + jsdom，71 条
 npm install
 npm run dev      # 先构建 registry，再起 vite（http://localhost:5175）
 npm run build    # registry + vue-tsc + vite build，产物在 dist/
-npm test         # 80 条：冒烟 59（58 个组件逐个挂载）+ 交互 21
+npm test         # 108 条：冒烟 69（组件逐个挂载）+ 交互 39
 ```
 
 改组件后必须重新 `npm run build`：`api.json` / `llms.txt` / `public/r/*.json` 都从源码抽出来，

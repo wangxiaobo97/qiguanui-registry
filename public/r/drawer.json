@@ -22,6 +22,7 @@
   "meta": {
     "dir": "drawer",
     "icon": "QiArrowRight",
+    "group": "基础组件",
     "components": [
       "Drawer"
     ],

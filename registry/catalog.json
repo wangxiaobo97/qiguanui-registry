@@ -1,13 +1,834 @@
 {
-  "generatedAt": "2026-12-03T09:23:07.170Z",
+  "generatedAt": "2026-12-04T01:05:23.591Z",
   "base": "",
-  "total": 45,
+  "total": 54,
   "items": [
+    {
+      "name": "app-shell",
+      "title": "应用外壳",
+      "description": "侧栏、顶栏与底部标签栏三处导航读同一份数组，1024 以下自动换底栏。",
+      "icon": "QiRectangleKeyboard",
+      "group": "应用组件",
+      "dir": "src/components/app-shell",
+      "files": [
+        "src/components/app-shell/AppShell.vue",
+        "src/components/app-shell/types.ts"
+      ],
+      "components": [
+        "AppShell"
+      ],
+      "api": [
+        {
+          "component": "AppShell",
+          "file": "src/components/app-shell/AppShell.vue",
+          "props": [
+            {
+              "name": "nav",
+              "type": "NavGroup[]",
+              "required": true,
+              "default": null,
+              "description": "侧栏分组。整个产品的信息架构就是这一个数组。"
+            },
+            {
+              "name": "bottom",
+              "type": "NavEntry[]",
+              "required": false,
+              "default": "() => []",
+              "description": "底部标签栏，最多 5 条；不传则小屏没有底栏。"
+            },
+            {
+              "name": "active",
+              "type": "string",
+              "required": false,
+              "default": "\"\"",
+              "description": "当前条目，对应 NavEntry.name；只影响高亮。"
+            },
+            {
+              "name": "title",
+              "type": "string",
+              "required": true,
+              "default": null,
+              "description": "顶栏标题，也用于移动端。"
+            },
+            {
+              "name": "crumb",
+              "type": "string",
+              "required": false,
+              "default": null,
+              "description": "面包屑第一级；不传时取 active 所在分组的 label。"
+            },
+            {
+              "name": "brand",
+              "type": "ShellBrand",
+              "required": false,
+              "default": "() => ({ mark: \"Q\", name: \"QiguanUI\", sub: \"控制台\" })",
+              "description": ""
+            },
+            {
+              "name": "user",
+              "type": "ShellUser",
+              "required": false,
+              "default": null,
+              "description": ""
+            },
+            {
+              "name": "search",
+              "type": "boolean",
+              "required": false,
+              "default": "true",
+              "description": "顶栏是否显示全局搜索框（md 以下自动隐藏）。"
+            },
+            {
+              "name": "searchPlaceholder",
+              "type": "string",
+              "required": false,
+              "default": "\"搜索\"",
+              "description": ""
+            },
+            {
+              "name": "notifications",
+              "type": "number",
+              "required": false,
+              "default": "0",
+              "description": "通知未读数，大于 0 时在铃铛上点一个红点。"
+            },
+            {
+              "name": "href",
+              "type": "(name: string) => string",
+              "required": false,
+              "default": "(name: string) => (name === \"home\" ? \"/\" : `/?view=tpl&t=${name}`)",
+              "description": "导航链接的生成规则；NavEntry.href 优先。"
+            },
+            {
+              "name": "contained",
+              "type": "boolean",
+              "required": false,
+              "default": "false",
+              "description": "外层已经给定高度时用（文档示例、预览框、iframe 内嵌）。 打开后不再撑满视口，侧栏跟着容器高度走。"
+            }
+          ],
+          "types": {
+            "NavGroup": "{ label: string; items: NavEntry[]; }",
+            "NavEntry": "{ name: string; label: string; icon: string; badge?: number; href?: string; }",
+            "ShellBrand": "{ mark: string; name: string; sub?: string; href?: string; }",
+            "ShellUser": "{ name: string; role?: string; initials?: string; }"
+          },
+          "emits": [],
+          "slots": [
+            "brand",
+            "sidebar-footer",
+            "search",
+            "actions",
+            "default"
+          ],
+          "vModel": false
+        }
+      ],
+      "dependencies": [],
+      "registryDependencies": [
+        "styles",
+        "cx",
+        "qingicon",
+        "avatar"
+      ]
+    },
+    {
+      "name": "detail-page",
+      "title": "详情页",
+      "description": "头部身份卡：标题、状态徽标、关键数字与主操作，正文用插槽往下排。",
+      "icon": "QiTagVert",
+      "group": "应用组件",
+      "dir": "src/components/detail-page",
+      "files": [
+        "src/components/detail-page/DetailPage.vue",
+        "src/components/detail-page/types.ts"
+      ],
+      "components": [
+        "DetailPage"
+      ],
+      "api": [
+        {
+          "component": "DetailPage",
+          "file": "src/components/detail-page/DetailPage.vue",
+          "props": [
+            {
+              "name": "title",
+              "type": "string",
+              "required": true,
+              "default": null,
+              "description": ""
+            },
+            {
+              "name": "subtitle",
+              "type": "string",
+              "required": false,
+              "default": null,
+              "description": "标题下一行，通常拼「客户 · 编号 · 更新时间」。"
+            },
+            {
+              "name": "avatarText",
+              "type": "string",
+              "required": false,
+              "default": null,
+              "description": "左侧方形标识里的字，取名称首字。"
+            },
+            {
+              "name": "badges",
+              "type": "DetailBadge[]",
+              "required": false,
+              "default": "() => []",
+              "description": ""
+            },
+            {
+              "name": "stats",
+              "type": "DetailStat[]",
+              "required": false,
+              "default": "() => []",
+              "description": "头卡底部的数字行，2 个或 4 个最好看。"
+            },
+            {
+              "name": "backHref",
+              "type": "string",
+              "required": false,
+              "default": null,
+              "description": "返回上一级的链接；不传则不画返回行。"
+            },
+            {
+              "name": "backLabel",
+              "type": "string",
+              "required": false,
+              "default": "\"返回\"",
+              "description": ""
+            }
+          ],
+          "types": {
+            "DetailBadge": "{ label: string; color?: \"lime\" | \"rose\" | \"yellow\" | \"cyan\" | \"blue\" | \"purple\" | \"neutral\" | \"gray\" | \"soft\"; }",
+            "DetailStat": "{ label: string; value: string; icon?: string; }"
+          },
+          "emits": [],
+          "slots": [
+            "badges",
+            "actions",
+            "stats",
+            "tabs",
+            "default"
+          ],
+          "vModel": false
+        }
+      ],
+      "dependencies": [],
+      "registryDependencies": [
+        "styles",
+        "cx",
+        "qingicon",
+        "chip"
+      ]
+    },
+    {
+      "name": "empty-state",
+      "title": "空状态",
+      "description": "没有数据时说清是没建过还是筛选没命中，并留一个能点的下一步。",
+      "icon": "QiFile",
+      "group": "应用组件",
+      "dir": "src/components/empty-state",
+      "files": [
+        "src/components/empty-state/EmptyState.vue"
+      ],
+      "components": [
+        "EmptyState"
+      ],
+      "api": [
+        {
+          "component": "EmptyState",
+          "file": "src/components/empty-state/EmptyState.vue",
+          "props": [
+            {
+              "name": "icon",
+              "type": "string",
+              "required": false,
+              "default": "\"QiArchive\"",
+              "description": "图标名，见 components/icon/icons.json。"
+            },
+            {
+              "name": "title",
+              "type": "string",
+              "required": true,
+              "default": null,
+              "description": ""
+            },
+            {
+              "name": "description",
+              "type": "string",
+              "required": false,
+              "default": null,
+              "description": "一句话说明：是没建过，还是筛选没命中。"
+            },
+            {
+              "name": "compact",
+              "type": "boolean",
+              "required": false,
+              "default": "false",
+              "description": "紧凑版：放在卡片或列表内部时用，上下留白减半。"
+            }
+          ],
+          "types": {},
+          "emits": [],
+          "slots": [
+            "default"
+          ],
+          "vModel": false
+        }
+      ],
+      "dependencies": [],
+      "registryDependencies": [
+        "styles",
+        "cx",
+        "qingicon"
+      ]
+    },
+    {
+      "name": "filter-bar",
+      "title": "筛选栏",
+      "description": "搜索、筛选、选中后的批量动作与页面级动作排成一行，选中计数与批量按钮同源。",
+      "icon": "QiFilterFunnel",
+      "group": "应用组件",
+      "dir": "src/components/filter-bar",
+      "files": [
+        "src/components/filter-bar/FilterBar.vue"
+      ],
+      "components": [
+        "FilterBar"
+      ],
+      "api": [
+        {
+          "component": "FilterBar",
+          "file": "src/components/filter-bar/FilterBar.vue",
+          "props": [
+            {
+              "name": "selectedCount",
+              "type": "number",
+              "required": false,
+              "default": "0",
+              "description": "已选行数；大于 0 时才显示「已选 N 条」和 `#bulk` 插槽。"
+            },
+            {
+              "name": "unit",
+              "type": "string",
+              "required": false,
+              "default": "\"条\"",
+              "description": "选中计数的单位，如「条」「行」「项」。"
+            }
+          ],
+          "types": {},
+          "emits": [],
+          "slots": [
+            "default",
+            "bulk",
+            "actions"
+          ],
+          "vModel": false
+        }
+      ],
+      "dependencies": [],
+      "registryDependencies": [
+        "styles",
+        "cx"
+      ]
+    },
+    {
+      "name": "form-page",
+      "title": "表单页",
+      "description": "整页表单的骨架：带序号的表单分组、可选的右栏与吸底保存条。",
+      "icon": "QiPencil",
+      "group": "应用组件",
+      "dir": "src/components/form-page",
+      "files": [
+        "src/components/form-page/FormPage.vue",
+        "src/components/form-page/FormSection.vue"
+      ],
+      "components": [
+        "FormPage",
+        "FormSection"
+      ],
+      "api": [
+        {
+          "component": "FormPage",
+          "file": "src/components/form-page/FormPage.vue",
+          "props": [
+            {
+              "name": "title",
+              "type": "string",
+              "required": true,
+              "default": null,
+              "description": ""
+            },
+            {
+              "name": "description",
+              "type": "string",
+              "required": false,
+              "default": null,
+              "description": ""
+            },
+            {
+              "name": "backHref",
+              "type": "string",
+              "required": false,
+              "default": null,
+              "description": ""
+            },
+            {
+              "name": "backLabel",
+              "type": "string",
+              "required": false,
+              "default": "\"返回\"",
+              "description": ""
+            },
+            {
+              "name": "submitLabel",
+              "type": "string",
+              "required": false,
+              "default": "\"保存\"",
+              "description": "主按钮文案。"
+            },
+            {
+              "name": "cancelLabel",
+              "type": "string",
+              "required": false,
+              "default": "\"取消\"",
+              "description": "次按钮文案；传空字符串可以只留一个按钮。"
+            },
+            {
+              "name": "submitDisabled",
+              "type": "boolean",
+              "required": false,
+              "default": "false",
+              "description": "主按钮是否禁用（校验未通过时用）。"
+            }
+          ],
+          "types": {},
+          "emits": [
+            {
+              "name": "submit",
+              "payload": "—"
+            },
+            {
+              "name": "cancel",
+              "payload": "—"
+            }
+          ],
+          "slots": [
+            "actions",
+            "default",
+            "aside",
+            "note"
+          ],
+          "vModel": false
+        },
+        {
+          "component": "FormSection",
+          "file": "src/components/form-page/FormSection.vue",
+          "props": [
+            {
+              "name": "title",
+              "type": "string",
+              "required": true,
+              "default": null,
+              "description": ""
+            },
+            {
+              "name": "description",
+              "type": "string",
+              "required": false,
+              "default": null,
+              "description": ""
+            },
+            {
+              "name": "index",
+              "type": "number",
+              "required": false,
+              "default": "0",
+              "description": "序号，从 1 开始；不传则不画。"
+            }
+          ],
+          "types": {},
+          "emits": [],
+          "slots": [
+            "action",
+            "default"
+          ],
+          "vModel": false
+        }
+      ],
+      "dependencies": [],
+      "registryDependencies": [
+        "styles",
+        "cx",
+        "qingicon",
+        "button"
+      ]
+    },
+    {
+      "name": "notification-center",
+      "title": "通知中心",
+      "description": "搜索、全部/未读筛选与列表，已读状态受控，详情交给插槽。",
+      "icon": "QiBell",
+      "group": "应用组件",
+      "dir": "src/components/notification-center",
+      "files": [
+        "src/components/notification-center/NotificationCenter.vue",
+        "src/components/notification-center/types.ts"
+      ],
+      "components": [
+        "NotificationCenter"
+      ],
+      "api": [
+        {
+          "component": "NotificationCenter",
+          "file": "src/components/notification-center/NotificationCenter.vue",
+          "props": [
+            {
+              "name": "items",
+              "type": "NotificationItem[]",
+              "required": true,
+              "default": null,
+              "description": ""
+            },
+            {
+              "name": "modelValue",
+              "type": "string",
+              "required": false,
+              "default": "\"\"",
+              "description": "当前打开的条目 id，配合 `v-model`。"
+            },
+            {
+              "name": "searchPlaceholder",
+              "type": "string",
+              "required": false,
+              "default": "\"搜索通知\"",
+              "description": ""
+            },
+            {
+              "name": "maxHeight",
+              "type": "string",
+              "required": false,
+              "default": "\"560px\"",
+              "description": "列表最大高度，超出滚动。"
+            },
+            {
+              "name": "markAll",
+              "type": "boolean",
+              "required": false,
+              "default": "true",
+              "description": "是否显示「全部已读」按钮。"
+            }
+          ],
+          "types": {
+            "NotificationItem": "{ id: string; title: string; body?: string; time: string; unread?: boolean; tag?: string; tagColor?: \"lime\" | \"rose\" | \"yellow\" | \"cyan\" | \"blue\" | \"purple\" | \"neutral\" | \"gray\" | \"soft\"; }"
+          },
+          "emits": [
+            {
+              "name": "update:modelValue",
+              "payload": "string"
+            },
+            {
+              "name": "mark-all",
+              "payload": "—"
+            }
+          ],
+          "slots": [],
+          "vModel": true
+        }
+      ],
+      "dependencies": [],
+      "registryDependencies": [
+        "styles",
+        "cx",
+        "button",
+        "chip",
+        "input"
+      ]
+    },
+    {
+      "name": "panel",
+      "title": "内容卡",
+      "description": "白底 + 描边的内容容器，标题行可带分隔线与右侧动作，表格类内容可贴边。",
+      "icon": "QiArchive",
+      "group": "应用组件",
+      "dir": "src/components/panel",
+      "files": [
+        "src/components/panel/Panel.vue"
+      ],
+      "components": [
+        "Panel"
+      ],
+      "api": [
+        {
+          "component": "Panel",
+          "file": "src/components/panel/Panel.vue",
+          "props": [
+            {
+              "name": "title",
+              "type": "string",
+              "required": false,
+              "default": null,
+              "description": ""
+            },
+            {
+              "name": "description",
+              "type": "string",
+              "required": false,
+              "default": null,
+              "description": ""
+            },
+            {
+              "name": "divided",
+              "type": "boolean",
+              "required": false,
+              "default": "true",
+              "description": "标题行下方是否画分隔线；带表格的卡片需要，纯图表卡不需要。"
+            },
+            {
+              "name": "flush",
+              "type": "boolean",
+              "required": false,
+              "default": "false",
+              "description": "关掉内边距，让表格或列表自己贴着卡片边缘。"
+            }
+          ],
+          "types": {},
+          "emits": [],
+          "slots": [
+            "title",
+            "action",
+            "default",
+            "footer"
+          ],
+          "vModel": false
+        }
+      ],
+      "dependencies": [],
+      "registryDependencies": [
+        "styles",
+        "cx"
+      ]
+    },
+    {
+      "name": "record-table",
+      "title": "台账表",
+      "description": "表格套上卡片与工具栏，含多选、全选三态、分页与窄屏卡片列表。",
+      "icon": "QiAlignLeft",
+      "group": "应用组件",
+      "dir": "src/components/record-table",
+      "files": [
+        "src/components/record-table/RecordTable.vue"
+      ],
+      "components": [
+        "RecordTable"
+      ],
+      "api": [
+        {
+          "component": "RecordTable",
+          "file": "src/components/record-table/RecordTable.vue",
+          "props": [
+            {
+              "name": "columns",
+              "type": "TableColumn[]",
+              "required": true,
+              "default": null,
+              "description": ""
+            },
+            {
+              "name": "rows",
+              "type": "Record<string, unknown>[]",
+              "required": true,
+              "default": null,
+              "description": ""
+            },
+            {
+              "name": "rowKey",
+              "type": "string",
+              "required": false,
+              "default": "\"id\"",
+              "description": "行主键字段名。"
+            },
+            {
+              "name": "selectable",
+              "type": "boolean",
+              "required": false,
+              "default": "false",
+              "description": "是否显示多选列。"
+            },
+            {
+              "name": "modelValue",
+              "type": "string[]",
+              "required": false,
+              "default": "() => []",
+              "description": "选中的主键集合，配合 `v-model`。"
+            },
+            {
+              "name": "page",
+              "type": "number",
+              "required": false,
+              "default": "1",
+              "description": "当前页（从 1 开始），配合 `v-model:page`。"
+            },
+            {
+              "name": "pageSize",
+              "type": "number",
+              "required": false,
+              "default": "0",
+              "description": "每页行数。传 0 或省略表示不分页。"
+            },
+            {
+              "name": "total",
+              "type": "number",
+              "required": false,
+              "default": "0",
+              "description": "行总数。服务端分页时传它（此时 rows 只放当前页，不再切片）。"
+            },
+            {
+              "name": "hoverable",
+              "type": "boolean",
+              "required": false,
+              "default": "true",
+              "description": "行悬停变色。只读表不要开，避免暗示可点。"
+            },
+            {
+              "name": "emptyText",
+              "type": "string",
+              "required": false,
+              "default": "\"没有符合条件的数据\"",
+              "description": ""
+            },
+            {
+              "name": "sortKey",
+              "type": "string",
+              "required": false,
+              "default": "\"\"",
+              "description": ""
+            },
+            {
+              "name": "sortDirection",
+              "type": "\"asc\" | \"desc\"",
+              "required": false,
+              "default": "\"asc\"",
+              "description": ""
+            }
+          ],
+          "types": {},
+          "emits": [
+            {
+              "name": "update:modelValue",
+              "payload": "string[]"
+            },
+            {
+              "name": "update:page",
+              "payload": "number"
+            },
+            {
+              "name": "sort",
+              "payload": "key: string"
+            }
+          ],
+          "slots": [
+            "toolbar",
+            "name",
+            "card",
+            "footer"
+          ],
+          "vModel": true
+        }
+      ],
+      "dependencies": [],
+      "registryDependencies": [
+        "styles",
+        "cx",
+        "checkbox",
+        "pagination",
+        "table",
+        "panel"
+      ]
+    },
+    {
+      "name": "stat-card",
+      "title": "指标卡",
+      "description": "一个数字、一条变化量，涨跌色按中文语境（涨红跌绿），缺省不给假方向。",
+      "icon": "QiChartColumn",
+      "group": "应用组件",
+      "dir": "src/components/stat-card",
+      "files": [
+        "src/components/stat-card/StatCard.vue"
+      ],
+      "components": [
+        "StatCard"
+      ],
+      "api": [
+        {
+          "component": "StatCard",
+          "file": "src/components/stat-card/StatCard.vue",
+          "props": [
+            {
+              "name": "label",
+              "type": "string",
+              "required": true,
+              "default": null,
+              "description": ""
+            },
+            {
+              "name": "value",
+              "type": "string",
+              "required": true,
+              "default": null,
+              "description": "已经格式化好的值。卡不认识业务单位，别在这里传数字。"
+            },
+            {
+              "name": "delta",
+              "type": "string",
+              "required": false,
+              "default": null,
+              "description": "变化量文案，如「+12.4%」；不传就不画这一行。"
+            },
+            {
+              "name": "trend",
+              "type": "\"up\" | \"down\" | \"flat\"",
+              "required": false,
+              "default": "\"flat\"",
+              "description": ""
+            },
+            {
+              "name": "hint",
+              "type": "string",
+              "required": false,
+              "default": null,
+              "description": ""
+            },
+            {
+              "name": "icon",
+              "type": "string",
+              "required": false,
+              "default": null,
+              "description": "图标名，见 components/icon/icons.json。"
+            }
+          ],
+          "types": {},
+          "emits": [],
+          "slots": [],
+          "vModel": false
+        }
+      ],
+      "dependencies": [],
+      "registryDependencies": [
+        "styles",
+        "cx",
+        "qingicon"
+      ]
+    },
     {
       "name": "accordion",
       "title": "折叠面板",
       "description": "可展开收起的若干区块，支持单开与多开模式。",
       "icon": "QiChevronDown",
+      "group": "基础组件",
       "dir": "src/components/accordion",
       "files": [
         "src/components/accordion/Accordion.vue",
@@ -133,6 +954,7 @@
       "title": "公告",
       "description": "带图标与关闭按钮的公告条，用于版本更新与重要提示。",
       "icon": "QiMedal",
+      "group": "基础组件",
       "dir": "src/components/announcement",
       "files": [
         "src/components/announcement/Announcement.vue"
@@ -223,6 +1045,7 @@
       "title": "头像",
       "description": "有图显示图片、无图显示首字母，四档尺寸与四种底色。",
       "icon": "QiUser",
+      "group": "基础组件",
       "dir": "src/components/avatar",
       "files": [
         "src/components/avatar/Avatar.vue"
@@ -290,6 +1113,7 @@
       "title": "徽标",
       "description": "状态徽标与标签，用于表达状态、分类与数量。",
       "icon": "QiCircleWarning",
+      "group": "基础组件",
       "dir": "src/components/badge",
       "files": [
         "src/components/badge/Badge.vue",
@@ -348,6 +1172,7 @@
       "title": "面包屑",
       "description": "层级路径导航，支持链接、按钮与当前页三种形态。",
       "icon": "QiChevronRight",
+      "group": "基础组件",
       "dir": "src/components/breadcrumb",
       "files": [
         "src/components/breadcrumb/Breadcrumb.vue",
@@ -428,6 +1253,7 @@
       "title": "按钮",
       "description": "三种尺寸的主要、次要、幽灵与危险变体，支持前后图标槽、仅图标方形模式，以及原生的悬停、按下与禁用状态。",
       "icon": "QiPlus",
+      "group": "基础组件",
       "dir": "src/components/button",
       "files": [
         "src/components/button/Button.vue",
@@ -590,6 +1416,7 @@
       "title": "轮播",
       "description": "横向滑动的卡片序列，原生滚动吸附，带箭头与位置圆点。",
       "icon": "QiArrowLeftRight",
+      "group": "基础组件",
       "dir": "src/components/carousel",
       "files": [
         "src/components/carousel/Carousel.vue",
@@ -679,6 +1506,7 @@
       "title": "复选框",
       "description": "支持单选、多选与半选状态，含独立的分组用法。",
       "icon": "QiCharCheck",
+      "group": "基础组件",
       "dir": "src/components/checkbox",
       "files": [
         "src/components/checkbox/Checkbox.vue"
@@ -739,6 +1567,7 @@
       "title": "标签",
       "description": "短标签，用于分类、筛选项与选中态标记。",
       "icon": "QiCharMultiply",
+      "group": "基础组件",
       "dir": "src/components/chip",
       "files": [
         "src/components/chip/Chip.vue"
@@ -785,6 +1614,7 @@
       "title": "取色器",
       "description": "色板点选加自定义取值，值统一为 6 位 hex。",
       "icon": "QiTagVert",
+      "group": "基础组件",
       "dir": "src/components/color-picker",
       "files": [
         "src/components/color-picker/ColorPicker.vue"
@@ -877,6 +1707,7 @@
       "title": "组合框",
       "description": "边打字边筛的下拉选择，列表贴整框宽度展开。",
       "icon": "QiChevronDown",
+      "group": "基础组件",
       "dir": "src/components/combobox",
       "files": [
         "src/components/combobox/Combobox.vue"
@@ -1001,6 +1832,7 @@
       "title": "命令面板",
       "description": "⌘K 唤出的动作清单，分组、搜索与键盘导航齐备。",
       "icon": "QiSearch",
+      "group": "基础组件",
       "dir": "src/components/command-palette",
       "files": [
         "src/components/command-palette/CommandPalette.vue"
@@ -1088,6 +1920,7 @@
       "title": "右键菜单",
       "description": "右键、长按与 Shift+F10 打开的上下文动作，支持子菜单。",
       "icon": "QiMoreVert",
+      "group": "基础组件",
       "dir": "src/components/context-menu",
       "files": [
         "src/components/context-menu/ContextMenu.vue",
@@ -1171,6 +2004,7 @@
       "title": "日期选择",
       "description": "单月日历选一天，先选后应用，值按 YYYY-MM-DD 存。",
       "icon": "QiCalendar",
+      "group": "基础组件",
       "dir": "src/components/date-picker",
       "files": [
         "src/components/date-picker/DatePicker.vue"
@@ -1267,6 +2101,7 @@
       "title": "分隔线",
       "description": "横向分隔线，三种表面并可带文字内容。",
       "icon": "QiCharMinus",
+      "group": "基础组件",
       "dir": "src/components/divider",
       "files": [
         "src/components/divider/Divider.vue"
@@ -1313,6 +2148,7 @@
       "title": "抽屉",
       "description": "从屏幕边缘滑入的面板，与弹窗共用焦点与关闭行为。",
       "icon": "QiArrowRight",
+      "group": "基础组件",
       "dir": "src/components/drawer",
       "files": [
         "src/components/drawer/Drawer.vue"
@@ -1388,6 +2224,7 @@
       "title": "下拉菜单",
       "description": "带分组、分隔线与图标槽的动作菜单，支持危险项。",
       "icon": "QiMoreVert",
+      "group": "基础组件",
       "dir": "src/components/dropdown",
       "files": [
         "src/components/dropdown/Dropdown.vue",
@@ -1473,6 +2310,7 @@
       "title": "文件上传",
       "description": "拖拽或点选上传，校验格式与体积，四边描边走进度。",
       "icon": "QiCloudArrowUp",
+      "group": "基础组件",
       "dir": "src/components/file-upload",
       "files": [
         "src/components/file-upload/FileUpload.vue"
@@ -1523,6 +2361,7 @@
       "title": "输入框",
       "description": "带标签与提示文本的单行输入，覆盖默认、聚焦、错误、禁用四态。",
       "icon": "QiPencil",
+      "group": "基础组件",
       "dir": "src/components/input",
       "files": [
         "src/components/input/Input.vue"
@@ -1639,6 +2478,7 @@
       "title": "验证码输入",
       "description": "一位一格的验证码输入，支持粘贴与系统自动填充。",
       "icon": "QiCharCheck",
+      "group": "基础组件",
       "dir": "src/components/input-otp",
       "files": [
         "src/components/input-otp/InputOtp.vue"
@@ -1720,6 +2560,7 @@
       "title": "快捷键",
       "description": "键帽样式的快捷键提示，用于命令面板与提示文案。",
       "icon": "QiRectangleKeyboard",
+      "group": "基础组件",
       "dir": "src/components/kbd",
       "files": [
         "src/components/kbd/Kbd.vue"
@@ -1751,6 +2592,7 @@
       "title": "量表",
       "description": "带阈值的用量表，用于容量、额度这类有上限的指标。",
       "icon": "QiChartColumn",
+      "group": "基础组件",
       "dir": "src/components/meter",
       "files": [
         "src/components/meter/Meter.vue"
@@ -1845,6 +2687,7 @@
       "title": "模态框",
       "description": "居中弹窗，含标题、描述与操作区，支持尺寸档位与关闭方式控制。",
       "icon": "QiChevronRight",
+      "group": "基础组件",
       "dir": "src/components/modal",
       "files": [
         "src/components/modal/Modal.vue"
@@ -1907,6 +2750,7 @@
       "title": "通知",
       "description": "常驻的消息卡片，带状态、时间、动作与关闭。",
       "icon": "QiBell",
+      "group": "基础组件",
       "dir": "src/components/notification",
       "files": [
         "src/components/notification/Notification.vue"
@@ -2021,6 +2865,7 @@
       "title": "数字输入",
       "description": "带加减步进的数字输入，到边界自动禁用。",
       "icon": "QiArrowUpDown",
+      "group": "基础组件",
       "dir": "src/components/number-field",
       "files": [
         "src/components/number-field/NumberField.vue"
@@ -2142,6 +2987,7 @@
       "title": "分页",
       "description": "页码、上一页与下一页，窄容器自动切紧凑版。",
       "icon": "QiArrowLeftRight",
+      "group": "基础组件",
       "dir": "src/components/pagination",
       "files": [
         "src/components/pagination/Pagination.vue"
@@ -2203,6 +3049,7 @@
       "title": "气泡层",
       "description": "锚定在触发元素旁的浮层容器，是下拉、菜单与提示的底座。",
       "icon": "QiInformation",
+      "group": "基础组件",
       "dir": "src/components/popover",
       "files": [
         "src/components/popover/Popover.vue"
@@ -2300,6 +3147,7 @@
       "title": "进度条",
       "description": "线形进度与不确定态，可显示百分比。",
       "icon": "QiArrowRight",
+      "group": "基础组件",
       "dir": "src/components/progress",
       "files": [
         "src/components/progress/Progress.vue",
@@ -2412,6 +3260,7 @@
       "title": "单选框",
       "description": "一组互斥选项，支持横向与纵向排布以及禁用态。",
       "icon": "QiCircleCheck",
+      "group": "基础组件",
       "dir": "src/components/radio",
       "files": [
         "src/components/radio/Radio.vue",
@@ -2514,6 +3363,7 @@
       "title": "搜索框",
       "description": "带搜索图标与清除按钮的查询输入，用于列表页顶部筛选。",
       "icon": "QiSearch",
+      "group": "基础组件",
       "dir": "src/components/search-field",
       "files": [
         "src/components/search-field/SearchField.vue"
@@ -2622,6 +3472,7 @@
       "title": "分段控件",
       "description": "多个互斥视图的切换开关，带滑动指示块。",
       "icon": "QiFilterFunnel",
+      "group": "基础组件",
       "dir": "src/components/segmented",
       "files": [
         "src/components/segmented/Segmented.vue"
@@ -2680,6 +3531,7 @@
       "title": "下拉选择",
       "description": "单选下拉，支持分组与键盘交互。",
       "icon": "QiArrowUpDown",
+      "group": "基础组件",
       "dir": "src/components/select",
       "files": [
         "src/components/select/Select.vue"
@@ -2783,6 +3635,7 @@
       "title": "骨架屏",
       "description": "内容加载前的占位块，保持布局不跳动。",
       "icon": "QiCopy",
+      "group": "基础组件",
       "dir": "src/components/skeleton",
       "files": [
         "src/components/skeleton/Skeleton.vue",
@@ -2855,6 +3708,7 @@
       "title": "滑块",
       "description": "在连续或分段区间内取值，可单值也可双端区间。",
       "icon": "QiArrowLeft",
+      "group": "基础组件",
       "dir": "src/components/slider",
       "files": [
         "src/components/slider/Slider.vue"
@@ -2941,6 +3795,7 @@
       "title": "第三方登录",
       "description": "24 家品牌的登录按钮，品牌色、正版标与无障碍名一次带齐。",
       "icon": "QiUser",
+      "group": "基础组件",
       "dir": "src/components/social-button",
       "files": [
         "src/components/social-button/SocialButton.vue",
@@ -3038,6 +3893,7 @@
       "title": "加载指示",
       "description": "旋转的加载标识，用于按钮内或区块加载。",
       "icon": "QiLoader",
+      "group": "基础组件",
       "dir": "src/components/spinner",
       "files": [
         "src/components/spinner/Spinner.vue"
@@ -3089,6 +3945,7 @@
       "title": "开关",
       "description": "二元状态的即时切换控件，用于设置项的开启与关闭。",
       "icon": "QiWarningAlert",
+      "group": "基础组件",
       "dir": "src/components/switch",
       "files": [
         "src/components/switch/Switch.vue"
@@ -3163,6 +4020,7 @@
       "title": "表格",
       "description": "基础表格与排序、选择、空状态配合使用。",
       "icon": "QiArchive",
+      "group": "基础组件",
       "dir": "src/components/table",
       "files": [
         "src/components/table/Table.vue",
@@ -3261,6 +4119,7 @@
       "title": "标签页",
       "description": "页内视图切换，含下划线式两种形态。",
       "icon": "QiMenu",
+      "group": "基础组件",
       "dir": "src/components/tabs",
       "files": [
         "src/components/tabs/Tabs.vue"
@@ -3314,6 +4173,7 @@
       "title": "标签组",
       "description": "可选、可删的标签集合，颜色与 Chip 共用一套。",
       "icon": "QiTagVert",
+      "group": "基础组件",
       "dir": "src/components/tag",
       "files": [
         "src/components/tag/Tag.vue",
@@ -3448,6 +4308,7 @@
       "title": "多行输入",
       "description": "可自适应高度的多行文本域，沿用输入框的标签与错误态。",
       "icon": "QiAlignLeft",
+      "group": "基础组件",
       "dir": "src/components/textarea",
       "files": [
         "src/components/textarea/Textarea.vue"
@@ -3581,6 +4442,7 @@
       "title": "时间输入",
       "description": "逐段输入时刻，支持 12 小时制与秒，值按 24 小时制存储。",
       "icon": "QiClock",
+      "group": "基础组件",
       "dir": "src/components/time-field",
       "files": [
         "src/components/time-field/TimeField.vue"
@@ -3680,6 +4542,7 @@
       "title": "轻提示",
       "description": "短期出现后自动消失的操作反馈，支持多种状态与操作按钮。",
       "icon": "QiBell",
+      "group": "基础组件",
       "dir": "src/components/toast",
       "files": [
         "src/components/toast/ToastCard.vue",
@@ -3793,6 +4656,7 @@
       "title": "文字提示",
       "description": "悬停或聚焦时出现的简短说明，不承载交互元素。",
       "icon": "QiInformation",
+      "group": "基础组件",
       "dir": "src/components/tooltip",
       "files": [
         "src/components/tooltip/Tooltip.vue"
@@ -3863,6 +4727,7 @@
       "title": "树形视图",
       "description": "嵌套目录的展开、选中与键盘导航，可画连接线。",
       "icon": "QiMenu",
+      "group": "基础组件",
       "dir": "src/components/tree-view",
       "files": [
         "src/components/tree-view/TreeView.vue",

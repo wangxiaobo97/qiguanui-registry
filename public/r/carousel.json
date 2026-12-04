@@ -27,6 +27,7 @@
   "meta": {
     "dir": "carousel",
     "icon": "QiArrowLeftRight",
+    "group": "基础组件",
     "components": [
       "Carousel",
       "CarouselItem"

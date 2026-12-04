@@ -2,6 +2,7 @@
 import type { Component } from "vue";
 import DocsShell from "./DocsShell.vue";
 import DocsIndex from "./DocsIndex.vue";
+import AppIndex from "./AppIndex.vue";
 import PlaceholderDoc from "./PlaceholderDoc.vue";
 import GettingStartedDoc from "./pages/GettingStartedDoc.vue";
 import InstallDoc from "./pages/InstallDoc.vue";
@@ -54,6 +55,15 @@ import TreeViewDoc from "./pages/TreeViewDoc.vue";
 import TimeFieldDoc from "./pages/TimeFieldDoc.vue";
 import SocialButtonDoc from "./pages/SocialButtonDoc.vue";
 import FileUploadDoc from "./pages/FileUploadDoc.vue";
+import AppShellDoc from "./pages/AppShellDoc.vue";
+import DetailPageDoc from "./pages/DetailPageDoc.vue";
+import EmptyStateDoc from "./pages/EmptyStateDoc.vue";
+import FilterBarDoc from "./pages/FilterBarDoc.vue";
+import FormPageDoc from "./pages/FormPageDoc.vue";
+import NotificationCenterDoc from "./pages/NotificationCenterDoc.vue";
+import PanelDoc from "./pages/PanelDoc.vue";
+import RecordTableDoc from "./pages/RecordTableDoc.vue";
+import StatCardDoc from "./pages/StatCardDoc.vue";
 
 /**
  * 文档站入口。
@@ -116,7 +126,17 @@ const PAGES: Record<string, Component> = {
   "time-field": TimeFieldDoc,
   "toast": ToastDoc,
   "tree-view": TreeViewDoc,
-  "tooltip": TooltipDoc
+  "tooltip": TooltipDoc,
+  "app-index": AppIndex,
+  "app-shell": AppShellDoc,
+  "detail-page": DetailPageDoc,
+  "empty-state": EmptyStateDoc,
+  "filter-bar": FilterBarDoc,
+  "form-page": FormPageDoc,
+  "notification-center": NotificationCenterDoc,
+  "panel": PanelDoc,
+  "record-table": RecordTableDoc,
+  "stat-card": StatCardDoc,
 };
 
 const page = PAGES[props.slug];

@@ -22,6 +22,7 @@
   "meta": {
     "dir": "checkbox",
     "icon": "QiCharCheck",
+    "group": "基础组件",
     "components": [
       "Checkbox"
     ],

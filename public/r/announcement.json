@@ -22,6 +22,7 @@
   "meta": {
     "dir": "announcement",
     "icon": "QiMedal",
+    "group": "基础组件",
     "components": [
       "Announcement"
     ],

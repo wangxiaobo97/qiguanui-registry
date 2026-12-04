@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from "vue";
 import AppShell from "./_shared/AppShell.vue";
-import FormSection from "./_shared/FormSection.vue";
+import FormSection from "@/components/form-page/FormSection.vue";
 import Button from "@/components/button/Button.vue";
 import Input from "@/components/input/Input.vue";
 import Textarea from "@/components/textarea/Textarea.vue";

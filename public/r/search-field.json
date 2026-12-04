@@ -22,6 +22,7 @@
   "meta": {
     "dir": "search-field",
     "icon": "QiSearch",
+    "group": "基础组件",
     "components": [
       "SearchField"
     ],

@@ -15,7 +15,8 @@ import urllib.parse
 import urllib.request
 
 PORT = 9222
-HOST = "localhost"
+# Chrome 只监听 127.0.0.1；写 localhost 时 Python 可能先解析到 ::1，直接 connection refused
+HOST = os.environ.get("CDP_HOST", "127.0.0.1")
 
 
 def new_tab(url):

@@ -4,6 +4,54 @@
 样式微调与内部重构不改版本号 —— 但那意味着 `add --overwrite` 之后视觉可能有细微差别，
 所以要更新用 `qiguanui outdated` 看清单，而不是无脑覆盖。
 
+## 0.4.0 — 2026-12-04
+
+把 `src/pages/` 里那几段「每个台账页都要重写一遍」的结构，抽成 9 个可安装的**应用层组件**。
+这是 0.3.0 之后唯一一次「装完能少写代码」的版本，不是补文档。
+
+### 新增（应用层，`qiguanui add <name>` 可直接装）
+
+| 条目 | 收编了什么 |
+| --- | --- |
+| `record-table` | 卡片 + 工具栏 + 多选（全选三态）+ 分页 + 窄屏卡片列表 |
+| `filter-bar` | 搜索 / 筛选 / 选中计数 / 批量动作 / 页面级动作的一行布局 |
+| `app-shell` | 侧栏 + 顶栏 + 底栏三处导航读同一份 `nav` 数组 |
+| `detail-page` | 详情头卡：标题、徽标、关键数字、主操作 |
+| `form-page` | 整页表单骨架：带序号的 `FormSection`、可选右栏、吸底保存条 |
+| `notification-center` | 搜索 + 全部/未读 + 列表；已读状态受控 |
+| `panel` | 内容卡（原先只在 `pages/_shared` 里） |
+| `stat-card` | KPI 卡（同上） |
+| `empty-state` | 空状态：说清是没建过还是筛选没命中 |
+
+装应用层条目会自动带上基础组件依赖，例如 `record-table` 会拉
+`table / checkbox / pagination / panel`，不需要手写 `registryDependencies`。
+
+### 变更
+
+- 组件族 45 → 54，组件类 58 → 68，props 297 → 359，registry 49 → 57 条 JSON
+- 文档站新增「应用组件」分组（9 页）与总览页 `?view=docs&p=app-index`；
+  组件页的上下页把两层连成一条，面包屑按层分开
+- `llms.txt` 第 3 / 4 节拆成「应用层 / 基础组件」两段，并说明两层的选用差别
+- 模板页改成消费抽出来的组件：客户台账与规则台账用 `RecordTable + FilterBar`，
+  商机详情用 `DetailPage`，通知中心用 `NotificationCenter`；`pages/_shared` 里
+  的 `Panel` / `StatCard` / `FormSection` 三个副本已删除
+- `AppShell` 新增 `contained`：外层已给定高度时（预览框、内嵌）不再撑满视口
+
+### 修复
+
+- `RecordTable` 页脚的分页会占满剩余宽度，把「上一页」挤到计数文字右边；
+  改为按内容宽排，落到 `Pagination` 的紧凑档
+- `scripts/check-pages.py` / `cdp-shot.py` 支持 `CHECK_WIDTH` / `SHOT_WIDTH`，
+  窄屏复扫不再需要临时改脚本
+- `scripts/cdp-verify.py` 固定连 `127.0.0.1`：Chrome 只监听 IPv4，
+  写 `localhost` 时 Python 可能先解析到 `::1`，表现为 connection refused
+
+### 兼容
+
+- 全部为新增文件，0.3.0 装过的组件不需要改任何代码
+- `Panel`、`StatCard`、`FormSection` 从 `pages/_shared` 搬到 `components/`：
+  只影响本仓库的模板页，不影响使用方（他们原本也拿不到这三个文件）
+
 ## 0.3.0 — 2026-12-03
 
 补齐 React 版有、Vue 版缺的两处**能力**（不是文档缺口，是要动源码的那种）。

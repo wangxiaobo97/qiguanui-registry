@@ -47,15 +47,33 @@ const write = (abs, content) => {
 /**
  * 从 src/docs/data.ts 读目录。它不是 JSON，但结构稳定（name / title /
  * description / icon 四行一组），用块级正则读比引一个 TS 运行时便宜。
+ *
+ * 两个导出块分别读：基础组件与应用层在文档站是两组、在 llms.txt 是两层，
+ * 合成一个 Map 会丢掉这个区别。`group` 落进 catalog 与 meta，下游只读这一份。
  */
-function readCatalogMeta() {
-  const src = read("src/docs/data.ts");
-  const block = src.slice(src.indexOf("export const COMPONENTS"), src.indexOf("export interface NavGroup"));
+function readEntryBlock(src, exportName) {
+  const at = src.indexOf(`export const ${exportName}`);
+  if (at < 0) return new Map();
+  // 从 `= [` 起：类型注解 `DocEntry[]` 里也有方括号，直接找 `[` 会停在那对空括号上
+  const eq = src.indexOf("= [", at);
+  const arrStart = eq < 0 ? -1 : eq + 2;
+  const body = arrStart < 0 ? null : sliceBalanced(src, arrStart, "[", "]");
+  if (body == null) return new Map();
+
   const out = new Map();
-  const re = /name:\s*"([a-z0-9-]+)",\s*\n\s*title:\s*"([^"]+)",\s*\n\s*description:\s*\n?\s*"([^"]+)",\s*\n\s*icon:\s*"([^"]+)"/g;
-  for (const m of block.matchAll(re)) {
+  const re =
+    /name:\s*"([a-z0-9-]+)",\s*\n\s*title:\s*"([^"]+)",\s*\n\s*description:\s*\n?\s*"([^"]+)",\s*\n\s*icon:\s*"([^"]+)"/g;
+  for (const m of body.matchAll(re)) {
     out.set(m[1], { name: m[1], title: m[2], description: m[3], icon: m[4] });
   }
+  return out;
+}
+
+function readCatalogMeta() {
+  const src = read("src/docs/data.ts");
+  const out = new Map();
+  for (const [name, entry] of readEntryBlock(src, "COMPONENTS")) out.set(name, { ...entry, group: "基础组件" });
+  for (const [name, entry] of readEntryBlock(src, "APPLICATION")) out.set(name, { ...entry, group: "应用组件" });
   return out;
 }
 
@@ -459,7 +477,7 @@ function main() {
   for (const dir of dirs) {
     if (dir === "icon") continue; // 已作为基础件下发
     const scan = scans.get(dir);
-    const info = meta.get(dir) ?? { title: dir, description: "", icon: "" };
+    const info = meta.get(dir) ?? { title: dir, description: "", icon: "", group: "基础组件" };
     if (!meta.has(dir)) warnings.push(`${dir}: data.ts 里没有条目，标题回退成目录名`);
 
     const registryDependencies = new Set(["styles", "cx"]);
@@ -484,12 +502,18 @@ function main() {
         meta: {
           dir,
           icon: info.icon,
+          group: info.group,
           components: scan.api.map((a) => a.component),
           api: scan.api,
         },
       }),
     );
   }
+
+  // 应用层排前面：它才是「装一块就能用」的入口，基础组件是它带下来的零件。
+  compItems.sort((a, b) =>
+    a.meta.group === b.meta.group ? a.name.localeCompare(b.name) : a.meta.group === "应用组件" ? -1 : 1,
+  );
 
   const all = [...baseItems, ...compItems];
 
@@ -541,6 +565,7 @@ function main() {
       title: item.title,
       description: item.description,
       icon: item.meta.icon,
+      group: item.meta.group,
       dir: `src/components/${item.meta.dir}`,
       files: item.files.map((f) => f.path),
       components: item.meta.components,
@@ -629,12 +654,15 @@ function buildLlms(catalog) {
   p("一条命令，依赖闭包（styles / cx / icon）会自动带上：");
   p();
   p("```bash");
+  p("node bin/qiguanui.mjs add record-table app-shell --src 你的项目/src");
   p("node bin/qiguanui.mjs add button table toast --src 你的项目/src");
-  p("node bin/qiguanui.mjs list                 # 45 个组件的名字与一句话");
+  p(`node bin/qiguanui.mjs list                 # ${catalog.total} 个组件的名字与一句话`);
   p("node bin/qiguanui.mjs info table           # 文件清单 + 依赖 + 每个 props 的类型与默认值");
   p("node bin/qiguanui.mjs list-icons 搜索       # 图标名（53 个，Qi 前缀）");
   p("node bin/qiguanui.mjs outdated             # 本地与 registry 的差异（可更新/已改/缺失）");
   p("```");
+  p();
+  p("应用层（`record-table` 等 9 个）优先装：它们会把依赖的基础组件一起带下来，不用手写 registryDependencies。");
   p();
   p("它会：拉齐依赖闭包 → 跳过你已改过的文件（加 `--overwrite` 才覆盖）→ 生成 `styles/main.css` →");
   p("检查 `@` 别名与 npm 依赖。装完在入口 `import \"./styles/main.css\"`。");
@@ -665,11 +693,24 @@ function buildLlms(catalog) {
   p("10. `Tooltip` 依赖根上的 `TooltipProvider`（管延迟与互斥）。漏了不是样式问题，是 inject 阶段直接抛错 —— 在 App.vue 或布局根上包一次即可，不要每个 Tooltip 各包一层，那样会丢掉相邻提示之间的延迟共享。");
   p();
 
-  p(`## 3. 组件清单（${catalog.total}）`);
+  const appItems = catalog.items.filter((item) => item.group === "应用组件");
+  const baseItems = catalog.items.filter((item) => item.group !== "应用组件");
+
+  p(`## 3. 组件清单（${catalog.total}：应用层 ${appItems.length} + 基础 ${baseItems.length}）`);
   p();
   p("格式：`name` 标题 — 一句话 — 目录");
   p();
-  for (const item of catalog.items) {
+  p("分两层。**应用层**是拼好的页面构件：装 `record-table` 这一条，工具栏、多选、分页、窄屏卡片就都有了，它依赖的基础组件会自动带上。**基础组件**是零件，需要自己拼。没有「必须用应用层」的规定，但页面里重复写第三遍工具栏时，就该换成应用层了。");
+  p();
+  p(`### 3.1 应用层（${appItems.length}）`);
+  p();
+  for (const item of appItems) {
+    p(`- \`${item.name}\` ${item.title} — ${item.description.replace(/\s+/g, " ")} — ${item.dir}`);
+  }
+  p();
+  p(`### 3.2 基础组件（${baseItems.length}）`);
+  p();
+  for (const item of baseItems) {
     p(`- \`${item.name}\` ${item.title} — ${item.description.replace(/\s+/g, " ")} — ${item.dir}`);
   }
   p();
@@ -680,7 +721,15 @@ function buildLlms(catalog) {
   p("一个目录里可能有多个组件，**props 不通用**，按组件分开看。");
   p();
   for (const item of catalog.items) {
-    p(`### ${item.name} · ${item.title}`);
+    if (item === appItems[0]) {
+      p(`### 4.1 应用层（${appItems.length}）`);
+      p();
+    }
+    if (item === baseItems[0]) {
+      p(`### 4.2 基础组件（${baseItems.length}）`);
+      p();
+    }
+    p(`#### ${item.name} · ${item.title}`);
     p();
     p(`文件：${item.files.map((f) => `\`${f}\``).join("、")}`);
     if (item.dependencies.length) p(`依赖：${item.dependencies.join(", ")}`);

@@ -22,6 +22,7 @@
   "meta": {
     "dir": "switch",
     "icon": "QiWarningAlert",
+    "group": "基础组件",
     "components": [
       "Switch"
     ],

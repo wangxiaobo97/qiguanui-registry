@@ -10,7 +10,7 @@ import QiIcon from "@/components/icon/QiIcon.vue";
  * 这里不摆「即将上线」的空卡 —— 列表里出现点不开的条目，比少几条更糟。
  */
 const TEMPLATES = [
-  { slug: "customers", title: "客户台账", desc: "KPI 卡 + 筛选条 + 可分页台账。", href: "/?view=tpl&t=customers" },
+  { slug: "customers", title: "客户台账", desc: "筛选条 + 可分页台账 + 窄屏卡片列表。", href: "/?view=tpl&t=customers" },
   { slug: "opportunity", title: "商机详情", desc: "状态头卡 + 阶段进度 + 描述卡。", href: "/?view=tpl&t=opportunity" },
   { slug: "dashboard", title: "概览看板", desc: "KPI 卡 + 图表 + 待办表格。", href: "/?view=tpl&t=dashboard" },
   { slug: "workbench", title: "工作台", desc: "带 KPI 与待办的工作台首页。", href: "/?view=tpl&t=workbench" },

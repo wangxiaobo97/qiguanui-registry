@@ -21,6 +21,7 @@
   "meta": {
     "dir": "file-upload",
     "icon": "QiCloudArrowUp",
+    "group": "基础组件",
     "components": [
       "FileUpload"
     ],

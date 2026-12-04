@@ -20,6 +20,7 @@
   "meta": {
     "dir": "textarea",
     "icon": "QiAlignLeft",
+    "group": "基础组件",
     "components": [
       "Textarea"
     ],

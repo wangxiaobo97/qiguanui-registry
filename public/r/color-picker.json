@@ -21,6 +21,7 @@
   "meta": {
     "dir": "color-picker",
     "icon": "QiTagVert",
+    "group": "基础组件",
     "components": [
       "ColorPicker"
     ],

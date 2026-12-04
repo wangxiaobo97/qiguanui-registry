@@ -27,6 +27,7 @@
   "meta": {
     "dir": "breadcrumb",
     "icon": "QiChevronRight",
+    "group": "基础组件",
     "components": [
       "Breadcrumb",
       "BreadcrumbItem"

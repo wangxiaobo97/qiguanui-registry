@@ -4,11 +4,11 @@ import AppShell from "./_shared/AppShell.vue";
 import Button from "@/components/button/Button.vue";
 import IconButton from "@/components/button/IconButton.vue";
 import Chip from "@/components/chip/Chip.vue";
-import Input from "@/components/input/Input.vue";
 import Avatar from "@/components/avatar/Avatar.vue";
 import Notice from "@/components/notification/Notification.vue";
 import QiIcon from "@/components/icon/QiIcon.vue";
-import { cx } from "@/lib/cx";
+import NotificationCenter from "@/components/notification-center/NotificationCenter.vue";
+import type { NotificationItem } from "@/components/notification-center/types";
 import { NOTIFICATIONS } from "./_shared/data";
 
 /**
@@ -16,27 +16,27 @@ import { NOTIFICATIONS } from "./_shared/data";
  *
  * 不拆成两页是故意的 —— 通知是「扫一眼就走」的东西，进详情页再返回会丢上下文。
  * 列表里已读未读用左侧的圆点区分，不整行变灰：灰底会让时间戳读不清。
+ *
+ * 左栏交给 NotificationCenter，页面只保留「业务字段 → 组件字段」的映射和右侧详情：
+ * 已读状态仍然由这里改，组件只负责发事件。
  */
-const items = ref(NOTIFICATIONS.map((item) => ({ ...item })));
-const tab = ref("all");
-const keyword = ref("");
+type InboxItem = NotificationItem & { source: string; level: "高" | "中" | "低" };
+
+const items = ref<InboxItem[]>(
+  NOTIFICATIONS.map((item) => ({
+    ...item,
+    tag: item.source,
+    tagColor: item.level === "高" ? "rose" : item.level === "中" ? "yellow" : "neutral",
+  })),
+);
+
 const activeId = ref(items.value[0].id);
 
 const unreadCount = computed(() => items.value.filter((item) => item.unread).length);
 
-const list = computed(() => {
-  const kw = keyword.value.trim();
-  return items.value.filter((item) => {
-    const hitTab = tab.value === "all" || item.unread;
-    const hitKw = !kw || item.title.includes(kw) || item.body.includes(kw);
-    return hitTab && hitKw;
-  });
-});
-
 const active = computed(() => items.value.find((item) => item.id === activeId.value) ?? items.value[0]);
 
-function open(id: string) {
-  activeId.value = id;
+function markRead(id: string) {
   items.value = items.value.map((item) => (item.id === id ? { ...item, unread: false } : item));
 }
 
@@ -59,75 +59,15 @@ function markAll() {
     </header>
 
     <div class="grid grid-cols-1 gap-5 lg:grid-cols-[360px_1fr]">
-      <section class="flex flex-col overflow-hidden rounded-2xl border border-border-card bg-background-primary-default">
-        <div class="flex flex-col gap-3 border-b border-separator-border p-3">
-          <Input v-model="keyword" placeholder="搜索通知" leading-icon="QiSearch" size="small" />
-          <div class="flex items-center justify-between">
-            <div class="flex items-center gap-1">
-              <button
-                v-for="option in [
-                  { value: 'all', label: '全部' },
-                  { value: 'unread', label: '未读' },
-                ]"
-                :key="option.value"
-                type="button"
-                :class="
-                  cx(
-                    'h-7 rounded-lg px-2.5 text-caption-1-medium transition-colors',
-                    tab === option.value
-                      ? 'bg-background-secondary-default text-text-primary'
-                      : 'text-text-tertiary hover:text-text-primary',
-                  )
-                "
-                @click="tab = option.value"
-              >
-                {{ option.label }}
-              </button>
-            </div>
-            <span class="text-caption-1-regular text-text-tertiary">{{ list.length }} 条</span>
-          </div>
-        </div>
-
-        <ul class="flex max-h-[560px] min-h-0 flex-1 flex-col overflow-y-auto">
-          <li v-for="item in list" :key="item.id">
-            <button
-              type="button"
-              :class="
-                cx(
-                  'flex w-full cursor-pointer gap-2.5 border-b border-separator-border px-3 py-3 text-left transition-colors last:border-b-0',
-                  item.id === activeId ? 'bg-background-secondary-default' : 'hover:bg-background-tertiary-default',
-                )
-              "
-              @click="open(item.id)"
-            >
-              <span class="mt-1.5 flex w-2 shrink-0 justify-center">
-                <span v-if="item.unread" class="size-2 rounded-full bg-accent-500" />
-              </span>
-              <span class="flex min-w-0 flex-1 flex-col gap-1">
-                <span class="flex items-start justify-between gap-2">
-                  <span
-                    :class="
-                      cx(
-                        'min-w-0 flex-1 truncate text-body-2-regular',
-                        item.unread ? 'font-medium text-text-primary' : 'text-text-secondary',
-                      )
-                    "
-                  >
-                    {{ item.title }}
-                  </span>
-                  <span class="shrink-0 text-caption-1-regular text-text-tertiary">{{ item.time }}</span>
-                </span>
-                <span class="line-clamp-2 text-caption-1-regular text-text-tertiary">{{ item.body }}</span>
-                <span class="flex items-center gap-1.5">
-                  <Chip :color="item.level === '高' ? 'rose' : item.level === '中' ? 'yellow' : 'neutral'" variant="caption">
-                    {{ item.source }}
-                  </Chip>
-                </span>
-              </span>
-            </button>
-          </li>
-        </ul>
-      </section>
+      <!-- 左栏归 NotificationCenter：搜索、全部/未读、列表与已读圆点都是它的事。
+           「全部已读」留在页头（这里已经有一个），所以关掉组件内那个。 -->
+      <NotificationCenter
+        v-model="activeId"
+        :items="items"
+        search-placeholder="搜索通知"
+        :mark-all="false"
+        @read="markRead"
+      />
 
       <section class="flex flex-col gap-4 rounded-2xl border border-border-card bg-background-primary-default p-5">
         <div class="flex flex-wrap items-start justify-between gap-3">

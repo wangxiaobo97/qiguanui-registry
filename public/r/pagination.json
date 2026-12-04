@@ -21,6 +21,7 @@
   "meta": {
     "dir": "pagination",
     "icon": "QiArrowLeftRight",
+    "group": "基础组件",
     "components": [
       "Pagination"
     ],
