@@ -60,7 +60,7 @@ const columns: TableColumn[] = [
   { key: "expireAt", label: "到期日", sortable: true, width: "140px" },
   { key: "amount", label: "续约金额", align: "right", sortable: true, width: "140px" },
   { key: "status", label: "状态", width: "120px" },
-  { key: "actions", label: "操作", align: "right", width: "140px", sticky: true },
+  { key: "actions", label: "操作", width: "140px", sticky: true },
 ];
 
 const rows = computed(() => {
@@ -162,7 +162,7 @@ function openEdit(row: Customer) {
         其余动作收进「⋮」。全部塞进菜单会让每行都要点两次才能编辑。
       -->
       <template #cell-actions="{ row }">
-        <div class="flex items-center justify-end gap-2.5">
+        <div class="flex items-center gap-2.5">
           <IconButton icon="QiDeleteTrash" size="small" label="删除" />
           <IconButton
             icon="QiPencil"

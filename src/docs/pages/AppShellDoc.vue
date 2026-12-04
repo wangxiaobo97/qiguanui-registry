@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { ref } from "vue";
 import AppShell from "@/components/app-shell/AppShell.vue";
 import type { NavGroup } from "@/components/app-shell/types";
 import Panel from "@/components/panel/Panel.vue";
@@ -33,8 +34,11 @@ const BOTTOM = [
   { name: "inbox", label: "通知", icon: "QiBell" },
 ];
 
-const BRAND = { mark: "奇", name: "奇观风控", sub: "运营控制台" };
+const BRAND = { mark: "Q", name: "Qiguan UI", sub: "运营控制台" };
 const USER = { name: "王小雨", role: "风控运营" };
+
+/** 收起状态演示：真实项目里存 localStorage，组件不管存储。 */
+const collapsed = ref(false);
 
 const CODE_BASIC = `<AppShell
   :nav="nav"
@@ -42,9 +46,11 @@ const CODE_BASIC = `<AppShell
   active="rules"
   title="规则台账"
   crumb="风控"
-  :brand="{ mark: '奇', name: '奇观风控', sub: '运营控制台' }"
+  :brand="{ mark: 'Q', name: 'Qiguan UI', sub: '运营控制台' }"
   :user="{ name: '王小雨', role: '风控运营' }"
   :notifications="6"
+  collapsible
+  v-model:collapsed="collapsed"
 >
   <!-- 页面内容 -->
 </AppShell>`;
@@ -61,6 +67,8 @@ const CODE_CONTAINED = `<!-- 外层已给定高度时（预览框、iframe 内�
       <div class="h-[420px] w-full overflow-hidden rounded-2xl border border-border-card">
         <AppShell
           contained
+          collapsible
+          v-model:collapsed="collapsed"
           :nav="NAV"
           :bottom="BOTTOM"
           active="rules"
@@ -119,6 +127,21 @@ const CODE_CONTAINED = `<!-- 外层已给定高度时（预览框、iframe 内�
       description="默认撑满视口（min-h-screen）。放进预览框、抽屉或 iframe 时传 contained，侧栏跟着容器走，不再按 100vh 计算。"
     >
       <CodeBlock :code="CODE_CONTAINED" />
+    </DocSection>
+
+    <DocSection
+      title="收起：240 → 64，只留图标"
+      description="顶栏上的「内容区」千差万别，侧栏却经常要让人腾地方看宽表。传 collapsible 才出现收起按钮 —— 收起状态归使用方（v-model:collapsed），组件不碰 localStorage，也不自己记。"
+    >
+      <p class="text-body-2-regular text-text-secondary">
+        收起后：品牌只留标记，分组标题隐去改用分隔线，条目居中并带 title 提示，未读数退化成红点，
+        底部只剩头像。上面那个预览里点侧栏头部的箭头就能看到。
+        自己接管 `#brand` / `#sidebar-footer` 时，插槽会多给一个 `collapsed`，
+        文字与图标按它自己决定留不留 —— 组件不替你的内容猜宽度。
+      </p>
+      <CodeBlock
+        :code="`<AppShell collapsible v-model:collapsed=&quot;collapsed&quot; … />`"
+      />
     </DocSection>
 
     <DocSection title="AppShell" description="导航是数据，外观插槽只留了 brand / sidebar-footer / search / actions。">

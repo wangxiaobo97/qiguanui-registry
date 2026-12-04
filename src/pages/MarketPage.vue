@@ -50,7 +50,7 @@ const shown = computed(() => {
 });
 
 function href(slug: string) {
-  return slug === "customers" ? "/" : slug === "kit" ? "/?view=kit" : `/?view=tpl&t=${slug}`;
+  return slug === "kit" ? "/?view=kit" : `/?view=tpl&t=${slug}`;
 }
 </script>
 

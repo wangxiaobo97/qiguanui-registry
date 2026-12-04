@@ -78,8 +78,13 @@ const cell = "flex size-8 shrink-0 items-center justify-center rounded-lg text-b
 </script>
 
 <template>
+  <!--
+    一页也画出来。分页器在页脚里回答的是「一共几页、现在第几页」，
+    不是「能不能翻」；只有一页就消失，页脚高度会跟着数据量跳一下，
+    翻页控件的落点也不稳定。没有页（totalPages 为 0）时才整块不渲染。
+  -->
   <nav
-    v-if="totalPages > 1"
+    v-if="totalPages > 0"
     ref="nav"
     data-slot="pagination"
     aria-label="Pagination"

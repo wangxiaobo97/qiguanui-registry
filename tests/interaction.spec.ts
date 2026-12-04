@@ -263,6 +263,17 @@ describe("RecordTable", () => {
     expect(w.find('[aria-label="全选"]').exists()).toBe(false);
     expect(w.findAll("th")).toHaveLength(2);
   });
+
+  it("开了分页就一直画分页器，一页也不例外", () => {
+    const one = mount(RecordTable, { props: { columns: APP_COLUMNS, rows: appRows(2), pageSize: 10 } });
+    const nav = one.find("nav[aria-label='Pagination']");
+    expect(nav.exists()).toBe(true);
+    // 只有一页时两个箭头都不可点，但位置要在
+    expect(nav.findAll("button")[0].attributes("disabled")).toBeDefined();
+
+    const off = mount(RecordTable, { props: { columns: APP_COLUMNS, rows: appRows(2) } });
+    expect(off.find("nav[aria-label='Pagination']").exists()).toBe(false);
+  });
 });
 
 describe("FilterBar", () => {
@@ -389,6 +400,28 @@ describe("AppShell", () => {
     const boxed = mount(AppShell, { props: { nav, title: "A", contained: true } });
     expect(boxed.classes()).not.toContain("min-h-screen");
     expect(boxed.classes()).toContain("h-full");
+  });
+
+  it("不开 collapsible 就没有收起按钮，也不响应 collapsed", () => {
+    const w = mount(AppShell, { props: { nav, title: "A", collapsed: true } });
+    expect(w.find('[aria-label="收起侧栏"]').exists()).toBe(false);
+    // 没开开关时不该被 collapsed 带窄
+    expect(w.find("aside").classes()).toContain("w-60");
+  });
+
+  it("收起按钮只发 update:collapsed，展开态由 v-model 决定", async () => {
+    const w = mount(AppShell, { props: { nav, title: "A", collapsible: true, collapsed: false } });
+    expect(w.find("aside").classes()).toContain("w-60");
+
+    await w.find('[aria-label="收起侧栏"]').trigger("click");
+    expect(w.emitted("update:collapsed")?.[0]).toEqual([true]);
+
+    const shut = mount(AppShell, { props: { nav, title: "A", collapsible: true, collapsed: true } });
+    expect(shut.find("aside").classes()).toContain("w-16");
+    // 收起后只剩图标：label 进 title，不再占位
+    expect(shut.find("nav a").attributes("title")).toBe("规则台账");
+    expect(shut.find("nav").text()).not.toContain("规则台账");
+    expect(shut.find('[aria-label="展开侧栏"]').exists()).toBe(true);
   });
 });
 

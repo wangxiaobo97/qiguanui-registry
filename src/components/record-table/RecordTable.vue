@@ -16,8 +16,9 @@ import { cx } from "@/lib/cx";
  *
  * 三个刻意的取舍：
  *
- * 1. **分页要显式开。** `pageSize` 不传就不分页 —— 6 行数据却挂个「1/1」的
- *    分页器，是把「没东西」当成信息展示。传 `:page-size="10"` 才切页。
+ * 1. **分页要显式开，但开了就一直在。** `pageSize` 不传就不分页；传了之后
+ *    哪怕只有一页也画出分页器 —— 台账的页脚是「一共多少条、现在第几页」，
+ *    不是「能不能翻」。一页时箭头置灰，位置不跳，翻页器不会忽隐忽现。
  * 2. **选中态是受控的。** 选中集合归页面所有（批量删除、导出都要读它），
  *    组件只发 `update:modelValue`。内部存一份会让「跨页选中」立刻失真。
  * 3. **窄屏卡片用插槽，不猜字段。** 8 列表格在 390 宽下只能横滑，但哪些
@@ -214,7 +215,7 @@ const passthrough = computed(() =>
         （只剩箭头）。这是想要的：页脚里已经有「显示 x–y / z 条」，
         再摆两个带文字的按钮，一行就放不下了。
       -->
-      <div v-if="totalPages > 1" class="shrink-0">
+      <div v-if="pageSize > 0" class="shrink-0">
         <Pagination v-model:page="pageProxy" :total-pages="totalPages" />
       </div>
     </footer>

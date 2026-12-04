@@ -76,7 +76,7 @@ const columns: TableColumn[] = [
   { key: "updatedAt", label: "更新", width: "130px" },
   { key: "owner", label: "负责人", width: "110px" },
   { key: "enabled", label: "状态", width: "90px" },
-  { key: "actions", label: "操作", align: "right", width: "96px", sticky: true },
+  { key: "actions", label: "操作", width: "96px", sticky: true },
 ];
 
 const creating = ref(false);
@@ -162,7 +162,7 @@ const newScene = ref("账号安全");
       </template>
 
       <template #cell-actions="{ row }">
-        <div class="flex items-center justify-end gap-1">
+        <div class="flex items-center gap-1">
           <IconButton icon="QiPencil" size="small" label="编辑" />
           <IconButton icon="QiMoreVert" size="small" label="更多" />
         </div>

@@ -1,4 +1,4 @@
-# QiguanUI Vue
+# Qiguan UI Vue
 
 Vue 3 组件库，54 个组件族（45 个基础组件 + 9 个应用层构件）/ 68 个组件类 / 53 个图标。组件源码是**复制进项目**的，不是装成依赖：
 你拿到的是可以改的 `.vue` 文件，不是一个只能换主题的黑盒。
@@ -68,11 +68,11 @@ src/components/<组件族>/    组件源码，一个族一个目录
 src/styles/                 tokens / typography / table / motion 等样式入口
 src/lib/cx.ts               class 合并（Tailwind v4 + tailwind-merge）
 public/r/                   registry 产物：57 条 JSON，供 CLI 与 AI 读取
-public/llms.txt             给 AI 的紧凑索引：10 条铁律 + 组件清单 + 359 条 props
+public/llms.txt             给 AI 的紧凑索引：10 条铁律 + 组件清单 + 361 条 props
 scripts/build-registry.mjs  从源码重新抽取 props 与文件，生成上面两份产物
 bin/qiguanui.mjs            零依赖 CLI（只用 node 内置模块）
 src/docs/                   文档站（本站）；src/pages/ 是整页模板
-tests/                      vitest + jsdom，108 条
+tests/                      vitest + jsdom，111 条
 ```
 
 ## 本地开发
@@ -81,7 +81,7 @@ tests/                      vitest + jsdom，108 条
 npm install
 npm run dev      # 先构建 registry，再起 vite（http://localhost:5175）
 npm run build    # registry + vue-tsc + vite build，产物在 dist/
-npm test         # 108 条：冒烟 69（组件逐个挂载）+ 交互 39
+npm test         # 111 条：冒烟 69（组件逐个挂载）+ 交互 42
 ```
 
 改组件后必须重新 `npm run build`：`api.json` / `llms.txt` / `public/r/*.json` 都从源码抽出来，

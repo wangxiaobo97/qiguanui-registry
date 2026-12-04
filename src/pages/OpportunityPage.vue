@@ -147,16 +147,25 @@ const LOGS: Log[] = [
         </div>
       </Panel>
 
-      <div class="grid grid-cols-1 gap-5 lg:grid-cols-3">
-        <div class="flex flex-col gap-5 lg:col-span-2">
-          <Tabs v-model="tab" :tabs="TABS" />
+      <!--
+        标签栏整宽放在两栏之上。原来它塞在左栏里，右栏的卡片就没有对齐的起点，
+        视觉上像左栏多长出来一行 —— 标签是页面级的，不属于某一栏。
+      -->
+      <Tabs v-model="tab" :tabs="TABS" />
 
+      <div class="grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1fr)_320px]">
+        <div class="flex flex-col gap-5">
           <template v-if="tab === 'overview'">
             <Panel title="基本信息">
-              <dl class="grid grid-cols-1 gap-x-6 gap-y-3 sm:grid-cols-2">
-                <div v-for="field in FIELDS" :key="field.label" class="flex items-baseline justify-between gap-3 border-b border-separator-border pb-2.5 last:border-b-0">
-                  <dt class="shrink-0 text-caption-1-regular text-text-tertiary">{{ field.label }}</dt>
-                  <dd class="min-w-0 truncate text-body-2-regular text-text-primary">{{ field.value }}</dd>
+              <!--
+                label 定宽、值左对齐。原来是 justify-between 把值顶到右边，
+                值和下一列的 label 只隔十几像素，「中电鸿信信息科技 商机来源」
+                连成一片，读不出哪半截属于谁。
+              -->
+              <dl class="grid grid-cols-1 gap-x-8 gap-y-3.5 sm:grid-cols-2">
+                <div v-for="field in FIELDS" :key="field.label" class="flex items-baseline gap-3">
+                  <dt class="w-14 shrink-0 text-caption-1-regular text-text-tertiary">{{ field.label }}</dt>
+                  <dd class="min-w-0 flex-1 truncate text-body-2-regular text-text-primary">{{ field.value }}</dd>
                 </div>
               </dl>
             </Panel>

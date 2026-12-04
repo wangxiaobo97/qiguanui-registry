@@ -347,7 +347,7 @@ export const APPLICATION: DocEntry[] = [
     name: "app-shell",
     title: "应用外壳",
     description:
-      "侧栏、顶栏与底部标签栏三处导航读同一份数组，1024 以下自动换底栏。",
+      "侧栏、顶栏与底部标签栏三处导航读同一份数组，1024 以下自动换底栏；侧栏可收到 64 只留图标。",
     icon: "QiRectangleKeyboard",
   },
   {

@@ -54,7 +54,7 @@ node bin/qiguanui.mjs outdated             # 本地与 registry 的差异（可�
 
 ### 3.1 应用层（9）
 
-- `app-shell` 应用外壳 — 侧栏、顶栏与底部标签栏三处导航读同一份数组，1024 以下自动换底栏。 — src/components/app-shell
+- `app-shell` 应用外壳 — 侧栏、顶栏与底部标签栏三处导航读同一份数组，1024 以下自动换底栏；侧栏可收到 64 只留图标。 — src/components/app-shell
 - `detail-page` 详情页 — 头部身份卡：标题、状态徽标、关键数字与主操作，正文用插槽往下排。 — src/components/detail-page
 - `empty-state` 空状态 — 没有数据时说清是没建过还是筛选没命中，并留一个能点的下一步。 — src/components/empty-state
 - `filter-bar` 筛选栏 — 搜索、筛选、选中后的批量动作与页面级动作排成一行，选中计数与批量按钮同源。 — src/components/filter-bar
@@ -130,14 +130,17 @@ node bin/qiguanui.mjs outdated             # 本地与 registry 的差异（可�
 - `active?: string` = "" — 当前条目，对应 NavEntry.name；只影响高亮。
 - `title: string` — 顶栏标题，也用于移动端。
 - `crumb?: string` — 面包屑第一级；不传时取 active 所在分组的 label。
-- `brand?: ShellBrand` = () => ({ mark: "Q", name: "QiguanUI", sub: "控制台" })
+- `brand?: ShellBrand` = () => ({ mark: "Q", name: "Qiguan UI", sub: "控制台" })
 - `user?: ShellUser`
 - `search?: boolean` = true — 顶栏是否显示全局搜索框（md 以下自动隐藏）。
 - `searchPlaceholder?: string` = "搜索"
 - `notifications?: number` = 0 — 通知未读数，大于 0 时在铃铛上点一个红点。
 - `href?: (name: string) => string` = (name: string) => (name === "home" ? "/" : `/?view=tpl&t=${name}`) — 导航链接的生成规则；NavEntry.href 优先。
 - `contained?: boolean` = false — 外层已经给定高度时用（文档示例、预览框、iframe 内嵌）。 打开后不再撑满视口，侧栏跟着容器高度走。
+- `collapsible?: boolean` = false — 侧栏是否可收起（240 → 64，只留图标）。 默认关：收起状态归使用方所有，不给开关就不该出现一个没人维护的按钮。
+- `collapsed?: boolean` = false — 是否已收起，配合 `v-model:collapsed`。
 - 类型：`NavGroup` = { label: string; items: NavEntry[]; }；`NavEntry` = { name: string; label: string; icon: string; badge?: number; href?: string; }；`ShellBrand` = { mark: string; name: string; sub?: string; href?: string; }；`ShellUser` = { name: string; role?: string; initials?: string; }
+- emits：`update:collapsed`(boolean)
 - slots：`brand`、`sidebar-footer`、`search`、`actions`、`default`
 
 #### detail-page · 详情页

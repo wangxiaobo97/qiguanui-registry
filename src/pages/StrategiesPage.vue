@@ -1,11 +1,12 @@
 <script setup lang="ts">
-import { computed, ref } from "vue";
+import { computed, ref, watch } from "vue";
 import AppShell from "./_shared/AppShell.vue";
 import Panel from "@/components/panel/Panel.vue";
 import StatCard from "@/components/stat-card/StatCard.vue";
 import ChartDonut from "./_shared/ChartDonut.vue";
 import Table from "@/components/table/Table.vue";
 import type { TableColumn } from "@/components/table/types";
+import Pagination from "@/components/pagination/Pagination.vue";
 import Button from "@/components/button/Button.vue";
 import IconButton from "@/components/button/IconButton.vue";
 import Chip from "@/components/chip/Chip.vue";
@@ -31,6 +32,16 @@ const rows = computed(() =>
   level.value === "all" ? STRATEGIES : STRATEGIES.filter((item) => item.level === level.value),
 );
 
+/** 台账底部统一带分页；换等级筛选后回到第一页。 */
+const PAGE_SIZE = 5;
+const page = ref(1);
+const totalPages = computed(() => Math.max(1, Math.ceil(rows.value.length / PAGE_SIZE)));
+const paged = computed(() => rows.value.slice((page.value - 1) * PAGE_SIZE, page.value * PAGE_SIZE));
+
+watch(rows, () => {
+  page.value = 1;
+});
+
 const columns: TableColumn[] = [
   { key: "name", label: "策略" },
   { key: "level", label: "等级", width: "90px" },
@@ -38,7 +49,7 @@ const columns: TableColumn[] = [
   { key: "coverage", label: "覆盖率", width: "180px" },
   { key: "status", label: "状态", width: "110px" },
   { key: "updatedAt", label: "更新", width: "130px" },
-  { key: "actions", label: "操作", align: "right", width: "72px", sticky: true },
+  { key: "actions", label: "操作", width: "72px", sticky: true },
 ];
 
 const LEVEL_SEGMENTS = [
@@ -98,7 +109,7 @@ const levelColor = (value: string) => (value === "高" ? "rose" : value === "中
         </template>
 
         <div>
-          <Table :columns="columns" :rows="rows" row-key="id" hoverable>
+          <Table :columns="columns" :rows="paged" row-key="id" hoverable>
             <template #cell-name="{ row }">
               <div class="flex flex-col gap-0.5">
                 <span class="text-body-2-medium text-text-primary">{{ row.name }}</span>
@@ -155,12 +166,21 @@ const levelColor = (value: string) => (value === "高" ? "rose" : value === "中
             </template>
 
             <template #cell-actions="{ row }">
-              <div class="flex justify-end">
+              <div class="flex">
                 <IconButton icon="QiMoreVert" size="small" :label="`${row.name} 更多操作`" />
               </div>
             </template>
           </Table>
         </div>
+
+        <template #footer>
+          <span class="whitespace-nowrap text-caption-1-regular text-text-tertiary">
+            共 {{ rows.length }} 条 · 每页 {{ PAGE_SIZE }} 条
+          </span>
+          <div class="shrink-0">
+            <Pagination v-model:page="page" :total-pages="totalPages" />
+          </div>
+        </template>
       </Panel>
 
       <div class="flex flex-col gap-5">

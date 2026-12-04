@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { ref, watch } from "vue";
 import AppShell from "@/components/app-shell/AppShell.vue";
 import Avatar from "@/components/avatar/Avatar.vue";
 import QiIcon from "@/components/icon/QiIcon.vue";
@@ -8,7 +9,7 @@ import type { NavGroup } from "@/components/app-shell/types";
  * 模板页的外壳。
  *
  * 结构全在 `@/components/app-shell/AppShell.vue` 里，这里只提供这份演示产品
- * 自己的导航数据 —— 导航是业务资产，不属于组件库；把「奇观风控」的菜单写进
+ * 自己的导航数据 —— 导航是业务资产，不属于组件库；把「Qiguan UI」的菜单写进
  * 组件默认值，别人装完就得先删一遍。
  *
  * 所有模板共用同一个壳，图才像是同一个产品里截出来的 —— 每页各画一个侧栏，
@@ -82,12 +83,25 @@ const BOTTOM = [
   { name: "settings", label: "我的", icon: "QiLock" },
 ];
 
-const BRAND = { mark: "奇", name: "奇观风控", sub: "运营控制台" };
+const BRAND = { mark: "Q", name: "Qiguan UI", sub: "运营控制台" };
 const USER = { name: "王小雨", role: "风控运营", initials: "王" };
 
-/** 台账页留在根路径（原有的入口），其余都带查询参数。 */
+/**
+ * 收起状态记在 localStorage：模板页之间是整页跳转，不记的话每点一次菜单
+ * 侧栏就自己弹回来。组件本身不碰存储 —— 收起与否是使用方的偏好，不是组件的。
+ */
+const COLLAPSED_KEY = "qiguanui.shell.collapsed";
+const collapsed = ref(window.localStorage.getItem(COLLAPSED_KEY) === "1");
+watch(collapsed, (value) => {
+  window.localStorage.setItem(COLLAPSED_KEY, value ? "1" : "0");
+});
+
+/**
+ * 全部走 `?view=tpl&t=<name>`。根路径给的是文档站（分享链接第一眼该看到文档），
+ * 所以台账页也不能再指回 "/"，否则点「客户台账」会跳去「开始使用」。
+ */
 function href(name: string) {
-  return name === "customers" ? "/" : `/?view=tpl&t=${name}`;
+  return `/?view=tpl&t=${name}`;
 }
 </script>
 
@@ -101,6 +115,8 @@ function href(name: string) {
     :active="active"
     :title="title"
     :crumb="crumb"
+    collapsible
+    v-model:collapsed="collapsed"
     search-placeholder="搜索客户、商机或事件"
   >
     <template #actions>
@@ -122,13 +138,14 @@ function href(name: string) {
       </a>
     </template>
 
-    <template #sidebar-footer>
+    <template #sidebar-footer="{ collapsed: isCollapsed }">
       <Avatar size="md" color="blue" :initials="USER.initials" />
-      <span class="flex min-w-0 flex-col">
+      <span v-if="!isCollapsed" class="flex min-w-0 flex-col">
         <span class="truncate text-body-2-medium text-text-primary">{{ USER.name }}</span>
         <span class="truncate text-caption-1-regular text-text-tertiary">{{ USER.role }}</span>
       </span>
       <a
+        v-if="!isCollapsed"
         :href="href('settings')"
         aria-label="设置"
         class="ms-auto flex size-8 items-center justify-center rounded-lg text-foreground-icon-secondary transition-colors hover:bg-background-secondary-default"

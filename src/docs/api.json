@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-04T01:05:23.591Z",
+  "generatedAt": "2026-12-04T01:51:43.880Z",
   "items": [
     {
       "name": "app-shell",
@@ -49,7 +49,7 @@
               "name": "brand",
               "type": "ShellBrand",
               "required": false,
-              "default": "() => ({ mark: \"Q\", name: \"QiguanUI\", sub: \"控制台\" })",
+              "default": "() => ({ mark: \"Q\", name: \"Qiguan UI\", sub: \"控制台\" })",
               "description": ""
             },
             {
@@ -93,6 +93,20 @@
               "required": false,
               "default": "false",
               "description": "外层已经给定高度时用（文档示例、预览框、iframe 内嵌）。 打开后不再撑满视口，侧栏跟着容器高度走。"
+            },
+            {
+              "name": "collapsible",
+              "type": "boolean",
+              "required": false,
+              "default": "false",
+              "description": "侧栏是否可收起（240 → 64，只留图标）。 默认关：收起状态归使用方所有，不给开关就不该出现一个没人维护的按钮。"
+            },
+            {
+              "name": "collapsed",
+              "type": "boolean",
+              "required": false,
+              "default": "false",
+              "description": "是否已收起，配合 `v-model:collapsed`。"
             }
           ],
           "types": {
@@ -101,7 +115,12 @@
             "ShellBrand": "{ mark: string; name: string; sub?: string; href?: string; }",
             "ShellUser": "{ name: string; role?: string; initials?: string; }"
           },
-          "emits": [],
+          "emits": [
+            {
+              "name": "update:collapsed",
+              "payload": "boolean"
+            }
+          ],
           "slots": [
             "brand",
             "sidebar-footer",

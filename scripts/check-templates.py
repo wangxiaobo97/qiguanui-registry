@@ -17,7 +17,7 @@ spec.loader.exec_module(mod)
 base = sys.argv[1] if len(sys.argv) > 1 else "http://localhost:5175"
 
 PAGES = {
-    "customers": f"{base}/",
+    "customers": f"{base}/?view=tpl&t=customers",
     "kit": f"{base}/?view=kit",
     **{slug: f"{base}/?view=tpl&t={slug}" for slug in [
         "workbench", "dashboard", "analytics", "opportunity", "rules", "strategies",

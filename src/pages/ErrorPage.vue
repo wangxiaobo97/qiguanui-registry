@@ -56,9 +56,9 @@ const current = computed(() => STATES[mode.value as keyof typeof STATES]);
     <header class="flex h-16 shrink-0 items-center justify-between px-6">
       <a href="/" class="flex items-center gap-2.5">
         <span class="flex size-7 items-center justify-center rounded-lg bg-accent-500 text-body-semibold text-text-white"
-          >奇</span
+          >Q</span
         >
-        <span class="text-body-medium text-text-primary">奇观风控</span>
+        <span class="text-body-medium text-text-primary">Qiguan UI</span>
       </a>
 
       <div class="flex items-center gap-1">
@@ -135,7 +135,7 @@ const current = computed(() => STATES[mode.value as keyof typeof STATES]);
     <footer class="flex h-14 shrink-0 items-center justify-center gap-4 text-caption-1-regular text-text-tertiary">
       <a href="/?view=docs" class="hover:text-text-primary">组件文档</a>
       <a href="/?view=tpl&t=market" class="hover:text-text-primary">模板市场</a>
-      <span>奇观风控 · v2.4.1</span>
+      <span>Qiguan UI · v2.4.1</span>
     </footer>
   </div>
 </template>

@@ -28,9 +28,9 @@ os.makedirs(OUT, exist_ok=True)
 
 BASE = "http://localhost:5175"
 
-# slug → 地址。customers 留在根路径，kit 走单独的 view。
+# slug → 地址。全部带 view 参数（根路径是文档站），kit 走单独的 view。
 PAGES = {
-    "customers": f"{BASE}/",
+    "customers": f"{BASE}/?view=tpl&t=customers",
     "kit": f"{BASE}/?view=kit",
     # 「开始使用」页的横幅要用一张文档站截图，和模板图同一口径生成
     "docs": f"{BASE}/?view=docs&p=button",

@@ -1,10 +1,11 @@
 <script setup lang="ts">
-import { computed, ref } from "vue";
+import { computed, ref, watch } from "vue";
 import AppShell from "./_shared/AppShell.vue";
 import Panel from "@/components/panel/Panel.vue";
 import Tabs from "@/components/tabs/Tabs.vue";
 import Table from "@/components/table/Table.vue";
 import type { TableColumn } from "@/components/table/types";
+import Pagination from "@/components/pagination/Pagination.vue";
 import Button from "@/components/button/Button.vue";
 import Chip from "@/components/chip/Chip.vue";
 import Avatar from "@/components/avatar/Avatar.vue";
@@ -40,6 +41,16 @@ const filtered = computed(() => {
   return rows.value.filter((event) => event.status === "已关闭");
 });
 
+/** 台账类表格底部统一有分页；切分组回到第一页，否则会停在空页上。 */
+const PAGE_SIZE = 5;
+const page = ref(1);
+const totalPages = computed(() => Math.max(1, Math.ceil(filtered.value.length / PAGE_SIZE)));
+const paged = computed(() => filtered.value.slice((page.value - 1) * PAGE_SIZE, page.value * PAGE_SIZE));
+
+watch(filtered, () => {
+  page.value = 1;
+});
+
 const columns: TableColumn[] = [
   { key: "title", label: "事件" },
   { key: "customer", label: "客户", width: "170px" },
@@ -47,7 +58,7 @@ const columns: TableColumn[] = [
   { key: "status", label: "状态", width: "110px" },
   { key: "occurredAt", label: "发生时间", width: "140px" },
   { key: "owner", label: "负责人", width: "120px" },
-  { key: "actions", label: "操作", align: "right", width: "96px", sticky: true },
+  { key: "actions", label: "操作", width: "96px", sticky: true },
 ];
 
 const action = ref("block");
@@ -110,7 +121,7 @@ function submit() {
         <Tabs v-model="tab" :tabs="TABS" />
       </div>
 
-      <Table :columns="columns" :rows="filtered" row-key="id" hoverable empty-text="这个分组下没有事件">
+      <Table :columns="columns" :rows="paged" row-key="id" hoverable empty-text="这个分组下没有事件">
         <template #cell-title="{ row }">
           <div class="flex flex-col gap-0.5">
             <span class="text-body-2-medium text-text-primary">{{ row.title }}</span>
@@ -167,7 +178,7 @@ function submit() {
         </template>
 
         <template #cell-actions="{ row }">
-          <div class="flex items-center justify-end gap-1">
+          <div class="flex items-center">
             <Button
               size="small"
               :variant="row.status === '已关闭' ? 'secondary' : 'primary'"
@@ -180,8 +191,15 @@ function submit() {
       </Table>
 
       <template #footer>
-        <span class="text-caption-1-regular text-text-tertiary">共 {{ filtered.length }} 起</span>
-        <span class="text-caption-1-regular text-text-tertiary">数据每 30 秒刷新</span>
+        <div class="flex min-w-0 items-center gap-3">
+          <span class="whitespace-nowrap text-caption-1-regular text-text-tertiary">共 {{ filtered.length }} 起</span>
+          <span class="hidden whitespace-nowrap text-caption-1-regular text-text-tertiary sm:inline">
+            数据每 30 秒刷新
+          </span>
+        </div>
+        <div class="shrink-0">
+          <Pagination v-model:page="page" :total-pages="totalPages" />
+        </div>
       </template>
     </Panel>
 

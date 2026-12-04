@@ -19,7 +19,7 @@ const total = COMPONENTS.length;
 const ENTRIES = [
   {
     icon: "QiArchive",
-    title: "项目里已有 QiguanUI",
+    title: "项目里已有 Qiguan UI",
     copy: "组件已在源码里，直接具名导入。",
     action: "看组件",
     href: "?view=docs&p=index",
@@ -87,7 +87,7 @@ const CODE_COMPONENT = "cp -r src/components/button src/components/icon 你的�
   <GuidePage
     crumb="快速入门"
     title="开始使用"
-    description="QiguanUI 是源码资产，不是 npm 包。按你的处境选一条。"
+    description="Qiguan UI 是源码资产，不是 npm 包。按你的处境选一条。"
   >
     <!-- 横幅：浅蓝底 + 三张真实页面截图，底部裁切出去，像贴在卡片边缘上 -->
     <section
@@ -135,7 +135,7 @@ const CODE_COMPONENT = "cp -r src/components/button src/components/icon 你的�
       </div>
     </div>
 
-    <DocSection title="为什么选 QiguanUI">
+    <DocSection title="为什么选 Qiguan UI">
       <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
         <div
           v-for="reason in REASONS"

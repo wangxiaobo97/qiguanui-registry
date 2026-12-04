@@ -1,11 +1,12 @@
 <script setup lang="ts">
+import { computed } from "vue";
 import Avatar from "@/components/avatar/Avatar.vue";
 import QiIcon from "@/components/icon/QiIcon.vue";
 import { cx } from "@/lib/cx";
 import type { NavEntry, NavGroup, ShellBrand, ShellUser } from "./types";
 
 /**
- * 应用外壳：左侧 240 的产品导航 + 顶部 64 的工具条 + 1024 以下的底部标签栏。
+ * 应用外壳：左侧 240 的产品导航（可收到 64）+ 顶部 64 的工具条 + 1024 以下的底部标签栏。
  *
  * 三处导航读同一份 `nav`。这不是为了省代码，而是因为「侧栏有条目、底栏没有」
  * 这种不一致，在小屏上就是死路 —— 用户看得到入口，点不进去。
@@ -39,18 +40,36 @@ const props = withDefaults(
      * 打开后不再撑满视口，侧栏跟着容器高度走。
      */
     contained?: boolean;
+    /**
+     * 侧栏是否可收起（240 → 64，只留图标）。
+     * 默认关：收起状态归使用方所有，不给开关就不该出现一个没人维护的按钮。
+     */
+    collapsible?: boolean;
+    /** 是否已收起，配合 `v-model:collapsed`。 */
+    collapsed?: boolean;
   }>(),
   {
     bottom: () => [],
     active: "",
-    brand: () => ({ mark: "Q", name: "QiguanUI", sub: "控制台" }),
+    brand: () => ({ mark: "Q", name: "Qiguan UI", sub: "控制台" }),
     search: true,
     searchPlaceholder: "搜索",
     notifications: 0,
     href: (name: string) => (name === "home" ? "/" : `/?view=tpl&t=${name}`),
     contained: false,
+    collapsible: false,
+    collapsed: false,
   },
 );
+
+const emit = defineEmits<{ "update:collapsed": [boolean] }>();
+
+/** 只有可收起时 `collapsed` 才生效，避免误传一个值就把侧栏压窄。 */
+const isCollapsed = computed(() => props.collapsible && props.collapsed);
+
+function toggleCollapsed() {
+  emit("update:collapsed", !props.collapsed);
+}
 
 const GROUP_OF = Object.fromEntries(
   props.nav.flatMap((group) => group.items.map((item) => [item.name, group.label])),
@@ -66,35 +85,75 @@ function linkOf(item: NavEntry) {
     <aside
       :class="
         cx(
-          'sticky top-0 hidden w-60 shrink-0 flex-col border-r border-separator-border bg-background-primary-default lg:flex',
+          'sticky top-0 hidden shrink-0 flex-col border-r border-separator-border bg-background-primary-default transition-[width] duration-200 lg:flex',
           contained ? 'h-full min-h-0' : 'h-screen',
+          isCollapsed ? 'w-16' : 'w-60',
         )
       "
     >
-      <a :href="brand.href ?? '/'" class="flex h-16 shrink-0 items-center gap-2.5 px-4">
-        <slot name="brand" :brand="brand">
-          <span
-            class="flex size-7 shrink-0 items-center justify-center rounded-lg bg-accent-500 text-body-semibold text-text-white"
-            >{{ brand.mark }}</span
-          >
-          <span class="flex min-w-0 flex-col">
-            <span class="truncate text-body-medium text-text-primary">{{ brand.name }}</span>
-            <span v-if="brand.sub" class="truncate text-caption-1-regular text-text-tertiary">{{ brand.sub }}</span>
-          </span>
-        </slot>
-      </a>
+      <div :class="cx('flex h-16 shrink-0 items-center', isCollapsed ? 'justify-center px-2' : 'gap-1 px-4')">
+        <a :href="brand.href ?? '/'" :class="cx('flex min-w-0 items-center gap-2.5', !isCollapsed && 'flex-1')">
+          <slot name="brand" :brand="brand" :collapsed="isCollapsed">
+            <span
+              class="flex size-7 shrink-0 items-center justify-center rounded-lg bg-accent-500 text-body-semibold text-text-white"
+              >{{ brand.mark }}</span
+            >
+            <span v-if="!isCollapsed" class="flex min-w-0 flex-col">
+              <span class="truncate text-body-medium text-text-primary">{{ brand.name }}</span>
+              <span v-if="brand.sub" class="truncate text-caption-1-regular text-text-tertiary">{{ brand.sub }}</span>
+            </span>
+          </slot>
+        </a>
 
-      <nav class="flex min-h-0 flex-1 flex-col overflow-y-auto px-3 pb-4" aria-label="主导航">
-        <div v-for="group in nav" :key="group.label" class="flex flex-col gap-0.5">
-          <p class="px-2 pb-1 pt-4 text-caption-1-medium text-text-tertiary">{{ group.label }}</p>
+        <!-- 收起按钮跟着头部走：展开时在右侧，收起后单独一行居中，位置不跳 -->
+        <button
+          v-if="collapsible && !isCollapsed"
+          type="button"
+          aria-label="收起侧栏"
+          aria-expanded="true"
+          class="flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-lg text-foreground-icon-secondary transition-colors hover:bg-background-secondary-default hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus-ring"
+          @click="toggleCollapsed"
+        >
+          <QiIcon name="QiArrowLeft" cls="size-4" />
+        </button>
+      </div>
+
+      <button
+        v-if="collapsible && isCollapsed"
+        type="button"
+        aria-label="展开侧栏"
+        aria-expanded="false"
+        class="mx-2 mb-1 flex h-8 shrink-0 cursor-pointer items-center justify-center rounded-lg text-foreground-icon-secondary transition-colors hover:bg-background-secondary-default hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus-ring"
+        @click="toggleCollapsed"
+      >
+        <QiIcon name="QiArrowLeft" cls="size-4 rotate-180" />
+      </button>
+
+      <nav
+        :class="cx('flex min-h-0 flex-1 flex-col overflow-y-auto pb-4', isCollapsed ? 'px-2' : 'px-3')"
+        aria-label="主导航"
+      >
+        <div
+          v-for="(group, index) in nav"
+          :key="group.label"
+          :class="
+            cx(
+              'flex flex-col gap-0.5',
+              isCollapsed && index > 0 && 'mt-2 border-t border-separator-border pt-2',
+            )
+          "
+        >
+          <p v-if="!isCollapsed" class="px-2 pb-1 pt-4 text-caption-1-medium text-text-tertiary">{{ group.label }}</p>
           <a
             v-for="item in group.items"
             :key="item.name"
             :href="linkOf(item)"
             :aria-current="item.name === active ? 'page' : undefined"
+            :title="isCollapsed ? item.label : undefined"
             :class="
               cx(
-                'relative flex h-8 items-center gap-2 rounded-lg px-2 text-body-2-regular transition-colors duration-150',
+                'relative flex h-8 items-center rounded-lg transition-colors duration-150',
+                isCollapsed ? 'justify-center' : 'gap-2 px-2',
                 item.name === active
                   ? 'bg-background-secondary-default font-medium text-text-primary'
                   : 'text-text-secondary hover:bg-background-secondary-default hover:text-text-primary',
@@ -111,20 +170,34 @@ function linkOf(item: NavEntry) {
                 cx('size-4 shrink-0', item.name === active ? 'text-accent-600' : 'text-foreground-icon-secondary')
               "
             />
-            <span class="truncate">{{ item.label }}</span>
+            <template v-if="!isCollapsed">
+              <span class="truncate">{{ item.label }}</span>
+              <span
+                v-if="item.badge"
+                class="ms-auto rounded-sm bg-status-rose-background px-1 py-px text-caption-1-semibold text-status-rose-text"
+                >{{ item.badge }}</span
+              >
+            </template>
+            <!-- 收起后文字没了，未读数退化成一个小红点，否则这个信息就消失了 -->
             <span
-              v-if="item.badge"
-              class="ms-auto rounded-sm bg-status-rose-background px-1 py-px text-caption-1-semibold text-status-rose-text"
-              >{{ item.badge }}</span
-            >
+              v-else-if="item.badge"
+              class="absolute right-1.5 top-1.5 size-1.5 rounded-full bg-status-rose-text"
+            />
           </a>
         </div>
       </nav>
 
-      <div class="flex shrink-0 items-center gap-2 border-t border-separator-border px-3 py-3">
-        <slot name="sidebar-footer" :user="user">
+      <div
+        :class="
+          cx(
+            'flex shrink-0 items-center gap-2 border-t border-separator-border py-3',
+            isCollapsed ? 'justify-center px-2' : 'px-3',
+          )
+        "
+      >
+        <slot name="sidebar-footer" :user="user" :collapsed="isCollapsed">
           <Avatar v-if="user" size="md" color="blue" :initials="user.initials ?? user.name.slice(0, 1)" />
-          <span v-if="user" class="flex min-w-0 flex-col">
+          <span v-if="user && !isCollapsed" class="flex min-w-0 flex-col">
             <span class="truncate text-body-2-medium text-text-primary">{{ user.name }}</span>
             <span v-if="user.role" class="truncate text-caption-1-regular text-text-tertiary">{{ user.role }}</span>
           </span>
