@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { nextTick, onBeforeUnmount, ref, watch } from "vue";
+import { nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue";
 
 /**
  * 页内目录 —— 不维护第二份章节清单，直接读 DOM 里 `main section[id]`，
@@ -8,23 +8,38 @@ import { nextTick, onBeforeUnmount, ref, watch } from "vue";
  *
  * 高亮判定用 IntersectionObserver，把判定线压到视口上方 96px：标题滚过这条线
  * 就算当前章节，比监听 scroll 算 offsetTop 省，快速滚动时也不抖。
+ *
+ * 文档页都是 defineAsyncComponent 按需加载的：首次打开时 chunk 还没挂载完，
+ * 单靠 watch + nextTick 会扫到空列表，所以同时挂一个 MutationObserver 监听
+ * `<main>` 子树变化，异步页一挂载就自动补扫。
  */
 const props = defineProps<{ page: string }>();
 
 const headings = ref<{ id: string; text: string }[]>([]);
 const active = ref("");
 let observer: IntersectionObserver | null = null;
+let mutation: MutationObserver | null = null;
 
 async function scan() {
   await nextTick();
   observer?.disconnect();
 
   const nodes = Array.from(document.querySelectorAll<HTMLElement>("main section[id]"));
-  headings.value = nodes.map((node) => ({
+  const next = nodes.map((node) => ({
     id: node.id,
     text: node.querySelector("h2")?.textContent ?? node.id,
   }));
-  active.value = headings.value[0]?.id ?? "";
+
+  if (
+    next.length === headings.value.length &&
+    next.every((item, i) => item.id === headings.value[i]?.id && item.text === headings.value[i]?.text)
+  ) {
+    if (!nodes.length) return;
+  } else {
+    headings.value = next;
+    active.value = next[0]?.id ?? "";
+  }
+
   if (!nodes.length) return;
 
   observer = new IntersectionObserver(
@@ -39,8 +54,22 @@ async function scan() {
   nodes.forEach((node) => observer?.observe(node));
 }
 
-watch(() => props.page, scan, { immediate: true });
-onBeforeUnmount(() => observer?.disconnect());
+onMounted(() => {
+  const main = document.querySelector("main");
+  if (main) {
+    mutation = new MutationObserver(() => {
+      void scan();
+    });
+    mutation.observe(main, { childList: true, subtree: true });
+  }
+  void scan();
+});
+
+watch(() => props.page, scan);
+onBeforeUnmount(() => {
+  observer?.disconnect();
+  mutation?.disconnect();
+});
 
 function jump(id: string) {
   document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" });

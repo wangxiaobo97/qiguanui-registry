@@ -2,10 +2,12 @@
 import { ref, watch } from "vue";
 import AppShell from "@/components/app-shell/AppShell.vue";
 import Avatar from "@/components/avatar/Avatar.vue";
+import CommandPalette from "@/components/command-palette/CommandPalette.vue";
 import QiIcon from "@/components/icon/QiIcon.vue";
 import { isDark, toggleTheme } from "@/lib/theme";
 import { cx } from "@/lib/cx";
 import type { NavGroup } from "@/components/app-shell/types";
+import { CUSTOMERS, EVENTS, NOTIFICATIONS, OPPORTUNITIES } from "./data";
 
 /**
  * 模板页的外壳。
@@ -27,6 +29,8 @@ defineProps<{
 
 type NavEntry = { name: string; label: string; icon: string; badge?: number };
 type NavGroupLike = { label: string; items: NavEntry[] };
+
+const UNREAD_COUNT = NOTIFICATIONS.filter((item) => item.unread).length;
 
 const NAV: NavGroupLike[] = [
   {
@@ -55,7 +59,7 @@ const NAV: NavGroupLike[] = [
   {
     label: "协作",
     items: [
-      { name: "inbox", label: "通知中心", icon: "QiBell", badge: 6 },
+      { name: "inbox", label: "通知中心", icon: "QiBell", badge: UNREAD_COUNT },
       { name: "agents", label: "多智能体", icon: "QiCharCheck" },
     ],
   },
@@ -66,7 +70,7 @@ const NAV: NavGroupLike[] = [
       { name: "icons", label: "图标库", icon: "QiImages" },
       { name: "settings", label: "设置", icon: "QiPencil" },
       { name: "kit", label: "模块演示", icon: "QiRectangleKeyboard" },
-      { name: "mobile", label: "移动端", icon: "QiAlignLeft" },
+      { name: "mobile", label: "移动端", icon: "QiPlay" },
     ],
   },
 ];
@@ -82,7 +86,7 @@ const BOTTOM = [
   { name: "customers", label: "客户", icon: "QiCircleUser" },
   { name: "rules", label: "风控", icon: "QiFilterFunnel" },
   { name: "inbox", label: "通知", icon: "QiBell" },
-  { name: "settings", label: "我的", icon: "QiLock" },
+  { name: "settings", label: "我的", icon: "QiUser" },
 ];
 
 const BRAND = { mark: "Q", name: "Qiguan UI", sub: "运营控制台" };
@@ -103,7 +107,55 @@ watch(collapsed, (value) => {
  * 所以台账页也不能再指回 "/"，否则点「客户台账」会跳去「开始使用」。
  */
 function href(name: string) {
-  return `?view=tpl&t=${name}`;
+  return name === "kit" ? "?view=kit" : `?view=tpl&t=${name}`;
+}
+
+const commandOpen = ref(false);
+
+const COMMAND_GROUPS = [
+  {
+    title: "页面导航",
+    items: NAV.flatMap((group) =>
+      group.items.map((item) => ({
+        id: `nav:${item.name}`,
+        label: item.label,
+        icon: item.icon,
+        description: group.label,
+      })),
+    ),
+  },
+  {
+    title: "商机",
+    items: OPPORTUNITIES.map((deal) => ({
+      id: "nav:opportunity",
+      label: deal.name,
+      icon: "QiTagVert",
+      description: `${deal.customer} · ${deal.stage}`,
+    })),
+  },
+  {
+    title: "风险事件",
+    items: EVENTS.filter((ev) => ev.status !== "已关闭").map((ev) => ({
+      id: "nav:events",
+      label: ev.title,
+      icon: "QiWarningAlert",
+      description: `${ev.customer} · ${ev.level}危`,
+    })),
+  },
+  {
+    title: "客户",
+    items: CUSTOMERS.slice(0, 5).map((c) => ({
+      id: "nav:customers",
+      label: c.name,
+      icon: "QiCircleUser",
+      description: `负责人 ${c.owner}`,
+    })),
+  },
+];
+
+function onSelectCommand(id: string) {
+  const target = id.replace(/^nav:/, "");
+  window.location.href = href(target);
 }
 </script>
 
@@ -120,6 +172,7 @@ function href(name: string) {
     collapsible
     v-model:collapsed="collapsed"
     search-placeholder="搜索客户、商机或事件"
+    @open-search="commandOpen = true"
   >
     <template #actions>
       <!-- 窄屏没有侧栏，底部那个外观开关也就不存在了，这里补一份（宽屏隐藏，避免同一页两个入口） -->
@@ -146,7 +199,7 @@ function href(name: string) {
         aria-label="设置"
         class="hidden size-8 items-center justify-center rounded-lg text-foreground-icon-secondary transition-colors hover:bg-background-secondary-default sm:flex"
       >
-        <QiIcon name="QiLock" cls="size-4" />
+        <QiIcon name="QiPencil" cls="size-4" />
       </a>
     </template>
 
@@ -178,4 +231,11 @@ function href(name: string) {
 
     <slot />
   </AppShell>
+
+  <CommandPalette
+    v-model:open="commandOpen"
+    :groups="COMMAND_GROUPS"
+    placeholder="搜索页面、客户、商机或事件…"
+    @select="onSelectCommand"
+  />
 </template>

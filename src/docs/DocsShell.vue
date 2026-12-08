@@ -51,8 +51,13 @@ function onShellClick(event: MouseEvent) {
   emit("navigate", p);
 }
 
-/** 窄屏目录抽屉。导航项是普通 <a>，点了整页重载，抽屉跟着卸载，不用手动关。 */
+/** 窄屏目录抽屉。站内切页走 pushState 无刷新，导航后需手动收起抽屉。 */
 const navOpen = ref(false);
+
+function onDrawerNavigate(name: string) {
+  navOpen.value = false;
+  emit("navigate", name);
+}
 </script>
 
 <template>
@@ -140,7 +145,7 @@ const navOpen = ref(false);
     <!-- 抽屉里装同一份 DocNav：搜索、分组折叠、当前页高亮都不用再实现一遍 -->
     <Drawer v-model:open="navOpen" placement="start" size="sm" title="目录">
       <div class="flex h-full min-h-0 flex-col pb-2">
-        <DocNav :current="current" @navigate="emit('navigate', $event)" />
+        <DocNav :current="current" @navigate="onDrawerNavigate" />
       </div>
     </Drawer>
   </div>

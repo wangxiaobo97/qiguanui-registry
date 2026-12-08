@@ -1,4 +1,7 @@
 <script setup lang="ts">
+import Breadcrumb from "@/components/breadcrumb/Breadcrumb.vue";
+import BreadcrumbItem from "@/components/breadcrumb/BreadcrumbItem.vue";
+
 /**
  * 说明页骨架 —— 用于「开始使用 / 安装 / 智能体接入 / 颜色 / 字体排版 / 模板」。
  *
@@ -12,22 +15,10 @@ defineProps<{ crumb: string; title: string; description: string }>();
 
 <template>
   <article class="flex flex-col gap-3">
-    <nav class="flex w-full min-w-0 flex-1 items-center overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-      <ol class="flex items-center gap-1.5 whitespace-nowrap">
-        <li class="flex items-center">
-          <a
-            href="?view=docs&p=index"
-            class="-mx-1 flex items-center gap-1.5 rounded-md px-1 py-0.5 text-caption-1-medium text-text-tertiary transition-colors duration-150 ease hover:bg-background-primary-hover hover:text-text-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus-ring"
-          >
-            {{ crumb }}
-          </a>
-        </li>
-        <li aria-hidden="true" class="text-caption-1-medium text-text-tertiary">/</li>
-        <li class="flex items-center gap-1.5 text-caption-1-medium whitespace-nowrap text-text-secondary">
-          {{ title }}
-        </li>
-      </ol>
-    </nav>
+    <Breadcrumb label="页面路径">
+      <BreadcrumbItem href="?view=docs&p=index">{{ crumb }}</BreadcrumbItem>
+      <BreadcrumbItem current>{{ title }}</BreadcrumbItem>
+    </Breadcrumb>
 
     <header class="flex flex-col gap-3">
       <h1 class="text-title-1-medium text-text-primary">{{ title }}</h1>

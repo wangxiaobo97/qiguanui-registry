@@ -6,24 +6,72 @@ import StatCard from "@/components/stat-card/StatCard.vue";
 import ChartArea from "./_shared/ChartArea.vue";
 import Button from "@/components/button/Button.vue";
 import Chip from "@/components/chip/Chip.vue";
+import StatusDot from "@/components/badge/StatusDot.vue";
 import Avatar from "@/components/avatar/Avatar.vue";
 import Checkbox from "@/components/checkbox/Checkbox.vue";
 import Progress from "@/components/progress/Progress.vue";
+import Modal from "@/components/modal/Modal.vue";
+import Input from "@/components/input/Input.vue";
 import QiIcon from "@/components/icon/QiIcon.vue";
+import { toast } from "@/components/toast/store";
 import { cx } from "@/lib/cx";
-import { EVENTS, OPPORTUNITIES, TODOS, TREND_EVENTS, TREND_WEEKS, fmtMoney } from "./_shared/data";
+import { EVENTS, OPPORTUNITIES, TODOS, TREND_EVENTS, fmtMoney } from "./_shared/data";
 
 /**
  * 工作台：进入系统第一眼看到的东西。
  *
- * 顺序按「今天要做什么 → 手上有多少 → 出没出事」排：待办在最上，
- * 指标第二，风险事件第三。反过来先放四个大数字，看板会好看，但不能用。
+ * 顶部 4 项核心指标先定今日基调，中排左侧「今日待办」+ 右侧「风险趋势」，
+ * 下排左侧「我的商机」+ 右侧「待处置事件」。
  */
 const todos = ref(TODOS.map((item) => ({ ...item })));
 const doneCount = computed(() => todos.value.filter((item) => item.done).length);
 
-const openEvents = EVENTS.filter((event) => event.status !== "已关闭").slice(0, 4);
-const hotDeals = OPPORTUNITIES.slice(0, 4);
+const LEVEL_RANK = { 高: 0, 中: 1, 低: 2 } as const;
+const openEvents = EVENTS.filter((event) => event.status !== "已关闭")
+  .sort((a, b) => LEVEL_RANK[a.level] - LEVEL_RANK[b.level])
+  .slice(0, 4);
+
+const closedCount = EVENTS.filter((event) => event.status === "已关闭").length;
+const closeRate = Math.round((closedCount / EVENTS.length) * 100);
+
+const hotDeals = ref(OPPORTUNITIES.slice(0, 4).map((deal) => ({ ...deal })));
+
+const newDealOpen = ref(false);
+const dealName = ref("");
+const dealCustomer = ref("");
+const dealAmount = ref("");
+
+function exportDailyReport() {
+  toast.success("日报已导出", {
+    description: `已生成今日工作台日报（待办 ${todos.value.length - doneCount.value} 项、待处置事件 ${openEvents.length} 起）。`,
+  });
+}
+
+function submitNewDeal() {
+  const name = dealName.value.trim();
+  const customer = dealCustomer.value.trim();
+  if (!name || !customer) {
+    toast.error("请填写完整信息", { description: "商机名称和客户名称不能为空。" });
+    return;
+  }
+  const amount = Number(dealAmount.value.replace(/[^\d.]/g, "")) || 300000;
+  hotDeals.value.unshift({
+    id: `OPP-2412-${String(20 + hotDeals.value.length).padStart(3, "0")}`,
+    name,
+    customer,
+    amount,
+    stage: "初访",
+    owner: "王小雨",
+    updatedAt: "刚刚",
+    winRate: 30,
+    next: "安排首次需求沟通",
+  });
+  dealName.value = "";
+  dealCustomer.value = "";
+  dealAmount.value = "";
+  newDealOpen.value = false;
+  toast.success("商机已创建", { description: `「${name}」已添加到我的商机。` });
+}
 </script>
 
 <template>
@@ -36,20 +84,20 @@ const hotDeals = OPPORTUNITIES.slice(0, 4);
         </p>
       </div>
       <div class="flex items-center gap-2">
-        <Button variant="secondary" leading-icon="QiCircleDownload">导出日报</Button>
-        <Button leading-icon="QiAdd">新建商机</Button>
+        <Button variant="secondary" leading-icon="QiCircleDownload" @click="exportDailyReport">导出日报</Button>
+        <Button leading-icon="QiAdd" @click="newDealOpen = true">新建商机</Button>
       </div>
     </header>
 
     <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
       <StatCard label="待续约金额" value="¥5,182,000" delta="+12.4%" trend="up" hint="较上期" icon="QiTagVert" />
       <StatCard label="本月赢单率" value="62%" delta="+4.0pp" trend="up" hint="较上期" icon="QiMedal" />
-      <StatCard label="待处置事件" value="4" delta="-3" trend="down" hint="较昨日" icon="QiWarningAlert" />
+      <StatCard label="待处置事件" :value="String(openEvents.length)" delta="-3" trend="down" hint="较昨日" icon="QiWarningAlert" />
       <StatCard label="规则命中量" value="2,443" delta="-8.1%" trend="down" hint="近 7 天" icon="QiFilterFunnel" />
     </div>
 
     <div class="grid grid-cols-1 gap-5 lg:grid-cols-3">
-      <Panel title="今日待办" description="勾掉就消失，不写进历史" class="lg:col-span-2">
+      <Panel title="今日待办" description="勾选标记完成，刷新后重置演示状态" class="lg:col-span-2">
         <template #action>
           <span class="text-caption-1-medium text-text-tertiary tabular-nums">{{ doneCount }} / {{ todos.length }}</span>
         </template>
@@ -65,17 +113,18 @@ const hotDeals = OPPORTUNITIES.slice(0, 4);
               )
             "
           >
-            <Checkbox v-model="item.done" :aria-label="item.title" />
-            <span
-              :class="
-                cx(
-                  'min-w-0 flex-1 truncate text-body-2-regular',
-                  item.done ? 'text-text-tertiary line-through' : 'text-text-primary',
-                )
-              "
-            >
-              {{ item.title }}
-            </span>
+            <Checkbox v-model="item.done" class="min-w-0 flex-1">
+              <span
+                :class="
+                  cx(
+                    'block truncate text-body-2-regular',
+                    item.done ? 'text-text-tertiary line-through' : 'text-text-primary',
+                  )
+                "
+              >
+                {{ item.title }}
+              </span>
+            </Checkbox>
             <Chip v-if="item.level === '高'" color="rose" variant="caption">高</Chip>
             <span class="hidden w-24 shrink-0 text-right text-caption-1-regular text-text-tertiary sm:block">
               {{ item.due }}
@@ -131,14 +180,10 @@ const hotDeals = OPPORTUNITIES.slice(0, 4);
         </template>
 
         <ul class="flex flex-col gap-3">
-          <li v-for="event in openEvents" :key="event.id" class="flex gap-2.5">
-            <span
-              :class="
-                cx(
-                  'mt-1.5 size-2 shrink-0 rounded-full',
-                  event.level === '高' ? 'bg-status-rose-text' : event.level === '中' ? 'bg-status-yellow-text' : 'bg-status-lime-text',
-                )
-              "
+          <li v-for="event in openEvents" :key="event.id" class="flex items-start gap-2.5">
+            <StatusDot
+              :color="event.level === '高' ? 'rose' : event.level === '中' ? 'yellow' : 'green'"
+              class="mt-1"
             />
             <div class="flex min-w-0 flex-1 flex-col gap-0.5">
               <span class="truncate text-body-2-regular text-text-primary">{{ event.title }}</span>
@@ -147,14 +192,22 @@ const hotDeals = OPPORTUNITIES.slice(0, 4);
           </li>
         </ul>
 
-        <div class="mt-4 flex flex-col gap-2 border-t border-separator-border pt-3">
-          <div class="flex items-center justify-between text-caption-1-regular text-text-tertiary">
-            <span>本周处置完成率</span>
-            <span class="tabular-nums">78%</span>
-          </div>
-          <Progress :value="78" size="sm" />
-        </div>
+        <template #footer>
+          <Progress :value="closeRate" size="sm" label="本周处置完成率" show-value-label />
+        </template>
       </Panel>
     </div>
+
+    <Modal v-model:open="newDealOpen" title="新建商机" size="sm">
+      <div class="flex flex-col gap-3">
+        <Input v-model="dealName" label="商机名称" placeholder="如：风控引擎年度续约" required />
+        <Input v-model="dealCustomer" label="客户名称" placeholder="如：中电鸿信信息科技" required />
+        <Input v-model="dealAmount" label="预计金额（元）" placeholder="如：450000" />
+      </div>
+      <template #footer>
+        <Button variant="secondary" @click="newDealOpen = false">取消</Button>
+        <Button @click="submitNewDeal">创建商机</Button>
+      </template>
+    </Modal>
   </AppShell>
 </template>

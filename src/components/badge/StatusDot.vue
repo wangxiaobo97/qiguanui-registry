@@ -13,7 +13,7 @@ import { cx } from "@/lib/cx";
  * 它不自带文字，必须与相邻文本一起出现 —— 单独放一个点，读屏用户拿不到任何信息，
  * 所以根节点固定 aria-hidden，语义交给旁边那行字。
  */
-type Color = "green" | "yellow" | "indigo";
+type Color = "green" | "yellow" | "indigo" | "rose";
 
 withDefaults(defineProps<{ color?: Color }>(), { color: "green" });
 
@@ -21,12 +21,14 @@ const HALO: Record<Color, string> = {
   green: "bg-status-dot-green-halo",
   yellow: "bg-status-dot-yellow-halo",
   indigo: "bg-status-dot-indigo-halo",
+  rose: "bg-status-rose-background",
 };
 
 const DOT: Record<Color, string> = {
   green: "bg-green-500",
   yellow: "bg-yellow-500",
   indigo: "bg-indigo-500",
+  rose: "bg-status-rose-text",
 };
 </script>
 

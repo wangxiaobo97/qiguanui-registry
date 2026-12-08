@@ -3,7 +3,7 @@ import GuidePage from "../GuidePage.vue";
 import DocSection from "../DocSection.vue";
 import CodeBlock from "../CodeBlock.vue";
 import QiIcon from "@/components/icon/QiIcon.vue";
-import { COMPONENTS } from "../data";
+import { ALL_ENTRIES } from "../data";
 
 /**
  * 开始使用。
@@ -14,7 +14,7 @@ import { COMPONENTS } from "../data";
  * 横幅里的三张截图取自本仓库真实页面（台账 / 组件自检 / 组件文档），
  * 不是占位图 —— 换页面时重截一次即可，路径固定。
  */
-const total = COMPONENTS.length;
+const total = ALL_ENTRIES.length;
 
 const ENTRIES = [
   {
@@ -94,12 +94,12 @@ const CODE_COMPONENT = "cp -r src/components/button src/components/icon 你的�
   >
     <!-- 横幅：浅蓝底 + 三张真实页面截图，底部裁切出去，像贴在卡片边缘上 -->
     <section
-      class="mt-1 flex flex-col items-center gap-2 overflow-hidden rounded-3xl border border-border-button-default bg-accent-50 px-6 pt-9"
+      class="mt-1 flex flex-col items-center gap-2 overflow-hidden rounded-3xl border border-border-button-default bg-accent-50 px-6 pt-9 dark:bg-accent-950/60"
     >
-      <span class="text-[11px] leading-4 tracking-[0.22em] text-accent-600">DESIGN SYSTEM</span>
+      <span class="text-[11px] leading-4 tracking-[0.22em] text-accent-600 dark:text-accent-400">DESIGN SYSTEM</span>
       <h2 class="text-title-1-semibold text-text-primary">后台管理系统的设计系统</h2>
       <p class="text-headline-medium text-text-secondary">
-        {{ total }} 个组件 · 2 套页面模板 · 一套语义 token，源码直接复制进项目。
+        {{ total }} 个组件 · 18 个页面模板 · 一套语义 token，源码直接复制进项目。
       </p>
 
       <!-- 截图固定高度、底部被卡片边缘裁掉 —— 参考站也是这个处理，露出一截比缩到完整更清楚 -->

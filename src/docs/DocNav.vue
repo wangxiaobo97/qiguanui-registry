@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, ref } from "vue";
+import Kbd from "@/components/kbd/Kbd.vue";
 import QiIcon from "@/components/icon/QiIcon.vue";
 import { cx } from "@/lib/cx";
 import { NAV_GROUPS, type NavItem } from "./data";
@@ -109,11 +110,7 @@ function preloadItem(item: NavItem) {
         class="min-w-0 flex-1 bg-transparent text-body-medium text-text-primary outline-none placeholder:text-text-tertiary"
         @keydown.esc="query = ''"
       />
-      <kbd
-        v-if="!query"
-        class="shrink-0 rounded-md bg-background-secondary-default px-1.5 py-0.5 font-mono text-[11px] leading-4 text-text-tertiary"
-        >⌘K</kbd
-      >
+      <Kbd v-if="!query" class="shrink-0">⌘K</Kbd>
       <button
         v-else
         type="button"

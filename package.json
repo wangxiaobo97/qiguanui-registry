@@ -1,6 +1,6 @@
 {
   "name": "@qiguan/qiguanui-vue",
-  "version": "0.4.8",
+  "version": "0.4.9",
   "description": "QiguanUI 的 Vue 3 组件库：54 个组件族（45 基础 + 9 应用层），按 registry 把源码复制进你的项目，附文档站与安装 CLI。",
   "license": "UNLICENSED",
   "type": "module",

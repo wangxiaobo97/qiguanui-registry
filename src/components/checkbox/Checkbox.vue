@@ -67,7 +67,7 @@ const labelStyle = computed(() => (props.size === "md" ? "text-body-medium" : "t
       </CheckboxIndicator>
     </CheckboxRoot>
 
-    <span v-if="$slots.default" :class="cx(labelStyle, 'text-text-primary')">
+    <span v-if="$slots.default" :class="cx(labelStyle, 'min-w-0 text-text-primary')">
       <slot />
     </span>
   </label>

@@ -36,6 +36,7 @@ const TEMPLATES: Record<string, Component> = {
   market: defineAsyncComponent(() => import("@/pages/MarketPage.vue")),
   icons: defineAsyncComponent(() => import("@/pages/IconsPage.vue")),
   settings: defineAsyncComponent(() => import("@/pages/SettingsPage.vue")),
+  kit: KitPage,
   form: defineAsyncComponent(() => import("@/pages/RuleFormPage.vue")),
   empty: defineAsyncComponent(() => import("@/pages/EmptyPage.vue")),
   error: defineAsyncComponent(() => import("@/pages/ErrorPage.vue")),

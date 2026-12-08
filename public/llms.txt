@@ -122,7 +122,7 @@ node bin/qiguanui.mjs outdated             # 本地与 registry 的差异（可�
 #### app-shell · 应用外壳
 
 文件：`src/components/app-shell/AppShell.vue`、`src/components/app-shell/types.ts`
-内部依赖：avatar
+内部依赖：avatar, badge, breadcrumb, kbd
 
 **AppShell** `src/components/app-shell/AppShell.vue`
 - `nav: NavGroup[]` — 侧栏分组。整个产品的信息架构就是这一个数组。
@@ -140,7 +140,7 @@ node bin/qiguanui.mjs outdated             # 本地与 registry 的差异（可�
 - `collapsible?: boolean` = false — 侧栏是否可收起（240 → 64，只留图标）。 默认关：收起状态归使用方所有，不给开关就不该出现一个没人维护的按钮。 按钮落在侧栏底部、用户块右侧；`#sidebar-actions` 排在它左边，用来放外观开关之类。
 - `collapsed?: boolean` = false — 是否已收起，配合 `v-model:collapsed`。
 - 类型：`NavGroup` = { label: string; items: NavEntry[]; }；`NavEntry` = { name: string; label: string; icon: string; badge?: number; href?: string; }；`ShellBrand` = { mark: string; name: string; sub?: string; href?: string; }；`ShellUser` = { name: string; role?: string; initials?: string; }
-- emits：`update:collapsed`(boolean)
+- emits：`update:collapsed`(boolean)、`open-search`
 - slots：`brand`、`sidebar-footer`、`sidebar-actions`、`search`、`actions`、`default`
 
 #### detail-page · 详情页
@@ -322,7 +322,7 @@ node bin/qiguanui.mjs outdated             # 本地与 registry 的差异（可�
 - slots：`default`
 
 **StatusDot** `src/components/badge/StatusDot.vue`
-- `color?: "green" | "yellow" | "indigo"` = "green"
+- `color?: "green" | "yellow" | "indigo" | "rose"` = "green"
 
 #### breadcrumb · 面包屑
 

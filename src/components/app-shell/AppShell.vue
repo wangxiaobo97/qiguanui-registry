@@ -1,6 +1,10 @@
 <script setup lang="ts">
 import { computed } from "vue";
 import Avatar from "@/components/avatar/Avatar.vue";
+import Badge from "@/components/badge/Badge.vue";
+import Breadcrumb from "@/components/breadcrumb/Breadcrumb.vue";
+import BreadcrumbItem from "@/components/breadcrumb/BreadcrumbItem.vue";
+import Kbd from "@/components/kbd/Kbd.vue";
 import QiIcon from "@/components/icon/QiIcon.vue";
 import { cx } from "@/lib/cx";
 import type { NavEntry, NavGroup, ShellBrand, ShellUser } from "./types";
@@ -63,7 +67,7 @@ const props = withDefaults(
   },
 );
 
-const emit = defineEmits<{ "update:collapsed": [boolean] }>();
+const emit = defineEmits<{ "update:collapsed": [boolean]; "open-search": [] }>();
 
 /** 只有可收起时 `collapsed` 才生效，避免误传一个值就把侧栏压窄。 */
 const isCollapsed = computed(() => props.collapsible && props.collapsed);
@@ -72,9 +76,17 @@ function toggleCollapsed() {
   emit("update:collapsed", !props.collapsed);
 }
 
-const GROUP_OF = Object.fromEntries(
-  props.nav.flatMap((group) => group.items.map((item) => [item.name, group.label])),
+const GROUP_OF = computed(() =>
+  Object.fromEntries(props.nav.flatMap((group) => group.items.map((item) => [item.name, group.label]))),
 );
+
+const groupHref = computed(() => {
+  const group = props.nav.find((g) => g.items.some((i) => i.name === props.active));
+  const first = group?.items[0];
+  return first ? linkOf(first) : undefined;
+});
+
+const crumbLabel = computed(() => props.crumb ?? GROUP_OF.value[props.active]);
 
 function linkOf(item: NavEntry) {
   return item.href ?? props.href(item.name);
@@ -150,11 +162,7 @@ function linkOf(item: NavEntry) {
             />
             <template v-if="!isCollapsed">
               <span class="truncate">{{ item.label }}</span>
-              <span
-                v-if="item.badge"
-                class="ms-auto rounded-sm bg-status-rose-background px-1 py-px text-caption-1-semibold text-status-rose-text"
-                >{{ item.badge }}</span
-              >
+              <Badge v-if="item.badge" color="primary" class="ms-auto">{{ item.badge }}</Badge>
             </template>
             <!-- 收起后文字没了，未读数退化成一个小红点，否则这个信息就消失了 -->
             <span
@@ -231,26 +239,24 @@ function linkOf(item: NavEntry) {
           >
         </a>
 
-        <div class="flex min-w-0 items-center gap-1.5">
-          <span class="hidden text-body-2-regular text-text-tertiary sm:inline">{{ crumb ?? GROUP_OF[active] }}</span>
-          <QiIcon name="QiChevronRight" cls="hidden size-3.5 shrink-0 text-text-tertiary sm:block" />
-          <span class="truncate text-body-2-medium text-text-primary">{{ title }}</span>
-        </div>
+        <Breadcrumb class="min-w-0 flex-1" label="页面路径">
+          <BreadcrumbItem v-if="crumbLabel" :href="groupHref" class="hidden sm:flex">{{ crumbLabel }}</BreadcrumbItem>
+          <BreadcrumbItem current>{{ title }}</BreadcrumbItem>
+        </Breadcrumb>
 
-        <div class="ms-auto flex items-center gap-2">
+        <div class="ms-auto flex shrink-0 items-center gap-2">
           <slot name="search">
-            <label
+            <button
               v-if="search"
-              class="hidden h-9 w-56 items-center gap-2 rounded-full border border-border-button-default bg-background-primary-default px-3 shadow-xs transition-colors duration-200 focus-within:border-border-button-active md:flex"
+              type="button"
+              aria-label="全局搜索"
+              class="hidden h-9 w-56 cursor-pointer items-center gap-2 rounded-full border border-border-button-default bg-background-primary-default px-3 text-left shadow-xs transition-colors duration-200 hover:border-border-button-hover hover:bg-background-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus-ring md:flex"
+              @click="emit('open-search')"
             >
               <QiIcon name="QiSearch" cls="size-4 shrink-0 text-text-tertiary" />
-              <input
-                :placeholder="searchPlaceholder"
-                aria-label="全局搜索"
-                class="min-w-0 flex-1 bg-transparent text-body-2-regular text-text-primary outline-none placeholder:text-text-tertiary"
-              />
-              <kbd class="shrink-0 font-mono text-[11px] leading-4 text-text-tertiary">⌘K</kbd>
-            </label>
+              <span class="min-w-0 flex-1 truncate text-body-2-regular text-text-tertiary">{{ searchPlaceholder }}</span>
+              <Kbd>⌘K</Kbd>
+            </button>
           </slot>
 
           <slot name="actions" />
