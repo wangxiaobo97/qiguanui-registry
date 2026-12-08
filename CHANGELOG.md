@@ -4,6 +4,16 @@
 样式微调与内部重构不改版本号 —— 但那意味着 `add --overwrite` 之后视觉可能有细微差别，
 所以要更新用 `qiguanui outdated` 看清单，而不是无脑覆盖。
 
+## 0.4.10 — 2026-12-08
+
+打通面向开发者与 AI 的公网分发入口。
+
+### 改进
+
+- **公网 AI 与 Registry 入口**：`README.md`、`AiDoc.vue`、`InstallDoc.vue` 与 `llms.txt` 统一指向 GitHub Pages 公网地址（`https://wangxiaobo97.github.io/qiguanui-registry/llms.txt` 与 `/r/registry.json`），不再依赖带分享码的链接或相对路径。
+- **一行命令免克隆安装**：安装文档与 `llms.txt` 升级为 `npx github:wangxiaobo97/qiguanui-registry add ... --src ./src`；`bin/qiguanui.mjs` 找不到本地 `public/r` 时自动回退到 GitHub Pages 远端 registry。
+- **修复安装文档遗漏**：前置依赖补齐 `tailwind-merge`，并同步组件数（54）与图标数（55）。
+
 ## 0.4.9 — 2026-12-08
 
 工作台模板与文档首页组件规范、交互与首屏缺陷修复。

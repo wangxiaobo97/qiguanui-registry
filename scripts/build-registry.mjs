@@ -644,22 +644,22 @@ function buildLlms(catalog) {
 
   p("# QiguanUI Vue");
   p();
-  p("> 内部后台管理系统的设计系统（Vue 版）。Vue 3.5 + Tailwind v4 + Reka UI。");
+  p("> 内部后台管理系统的设计系统（Vue 版）。Vue 3.5 + Tailwind v4 + Reka UI + tailwind-merge。");
   p("> 它是源码资产，不是 npm 包：组件以 .vue 文件复制进项目，装完可改。");
-  p("> 本文件是给 AI 的紧凑索引。每页完整文档在 src/docs/pages/，源码在 src/components/。");
+  p("> 在线文档与源码 Registry：https://wangxiaobo97.github.io/qiguanui-registry/ （索引 `/r/registry.json`，单组件 `/r/<name>.json`）。");
   p();
 
   p("## 1. 装");
   p();
-  p("一条命令，依赖闭包（styles / cx / icon）会自动带上：");
+  p("一条命令，无需克隆组件库仓库，依赖闭包（styles / cx / icon）会自动带上：");
   p();
   p("```bash");
-  p("node bin/qiguanui.mjs add record-table app-shell --src 你的项目/src");
-  p("node bin/qiguanui.mjs add button table toast --src 你的项目/src");
-  p(`node bin/qiguanui.mjs list                 # ${catalog.total} 个组件的名字与一句话`);
-  p("node bin/qiguanui.mjs info table           # 文件清单 + 依赖 + 每个 props 的类型与默认值");
-  p("node bin/qiguanui.mjs list-icons 搜索       # 图标名（55 个，Qi 前缀）");
-  p("node bin/qiguanui.mjs outdated             # 本地与 registry 的差异（可更新/已改/缺失）");
+  p("npx github:wangxiaobo97/qiguanui-registry add record-table app-shell --src ./src");
+  p("npx github:wangxiaobo97/qiguanui-registry add button table toast --src ./src");
+  p(`npx github:wangxiaobo97/qiguanui-registry list                 # ${catalog.total} 个组件的名字与一句话`);
+  p("npx github:wangxiaobo97/qiguanui-registry info table           # 文件清单 + 依赖 + 每个 props 的类型与默认值");
+  p("npx github:wangxiaobo97/qiguanui-registry list-icons 搜索       # 图标名（55 个，Qi 前缀）");
+  p("npx github:wangxiaobo97/qiguanui-registry outdated --src ./src # 本地与 registry 的差异（可更新/已改/缺失）");
   p("```");
   p();
   p("应用层（`record-table` 等 9 个）优先装：它们会把依赖的基础组件一起带下来，不用手写 registryDependencies。");

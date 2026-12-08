@@ -15,15 +15,16 @@ import { APPLICATION, COMPONENTS } from "../data";
  * 当前打不开的公网 URL。
  */
 const TOTAL = COMPONENTS.length + APPLICATION.length;
-const TOTAL_HINT = "/llms.txt —— 铁律、组件清单与每个组件的 props（源码抽取）";
-const PROPS_HINT = "/r/registry.json —— 组件索引；/r/<name>.json 是该组件的全部源码";
+const TOTAL_HINT = "https://wangxiaobo97.github.io/qiguanui-registry/llms.txt";
+const PROPS_HINT = "https://wangxiaobo97.github.io/qiguanui-registry/r/registry.json";
 
 const CODE_PROMPT = `读下面两个地址，然后写一个「客户续约风险」列表页。
 
-- /llms.txt
+- https://wangxiaobo97.github.io/qiguanui-registry/llms.txt
   铁律与全部组件的 props 签名，先读这一份，不要猜 API
-- /r/registry.json
-  组件索引。找到要用的组件后，再读 /r/<name>.json 拿它的完整源码
+- https://wangxiaobo97.github.io/qiguanui-registry/r/registry.json
+  组件索引。找到要用的组件后，再读 https://wangxiaobo97.github.io/qiguanui-registry/r/<name>.json 拿它的完整源码
+  （如需自动安装到项目，运行 npx github:wangxiaobo97/qiguanui-registry add <name> --src ./src）
 
 要求：
 1. 只用清单里有的组件

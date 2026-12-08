@@ -15,19 +15,19 @@ import { APPLICATION, COMPONENTS } from "../data";
 const TOTAL = COMPONENTS.length + APPLICATION.length;
 const CODE_SCAFFOLD = `npm create vite@latest my-app -- --template vue-ts
 cd my-app
-npm i tailwindcss @tailwindcss/vite reka-ui`;
-const CODE_CLI = `# 在本仓库目录下执行，--src 指向你的项目
-node bin/qiguanui.mjs add button table toast --src ../my-app/src`;
-const CODE_CLI_MORE = `node bin/qiguanui.mjs list                  # 组件名与一句话
-node bin/qiguanui.mjs info table            # 文件、依赖、props 签名
-node bin/qiguanui.mjs list-icons 搜索       # 图标名（53 个）
-node bin/qiguanui.mjs outdated              # 本地与 registry 的差异
-node bin/qiguanui.mjs add button --dry-run  # 只看会写哪些文件`;
+npm i tailwindcss @tailwindcss/vite reka-ui tailwind-merge`;
+const CODE_CLI = `# 在你的项目根目录直接执行，无需克隆组件库仓库
+npx github:wangxiaobo97/qiguanui-registry add button table toast --src ./src`;
+const CODE_CLI_MORE = `npx github:wangxiaobo97/qiguanui-registry list                  # 54 个组件的名字与一句话
+npx github:wangxiaobo97/qiguanui-registry info table            # 文件、依赖、props 签名
+npx github:wangxiaobo97/qiguanui-registry list-icons 搜索       # 图标名（55 个）
+npx github:wangxiaobo97/qiguanui-registry outdated --src ./src  # 本地与 registry 的差异
+npx github:wangxiaobo97/qiguanui-registry add button --dry-run  # 只看会写哪些文件`;
 const CODE_UPGRADE = `# 先看差异，再决定覆盖哪些
-node bin/qiguanui.mjs outdated --src ../my-app/src
+npx github:wangxiaobo97/qiguanui-registry outdated --src ./src
 
 # 更新（只会重写已存在且内容变了的文件）
-node bin/qiguanui.mjs add button --overwrite --src ../my-app/src`;
+npx github:wangxiaobo97/qiguanui-registry add button --overwrite --src ./src`;
 const CODE_ENTRY = `@import "tailwindcss";
 @import "./styles/tokens.css";
 @import "./styles/utilities.css";
@@ -43,13 +43,13 @@ import Button from "@/components/button/Button.vue";
 
 <!-- 模板里： -->
 <Button leading-icon="QiPlus">新建客户</Button>`;
-const CODE_BATCH = `node bin/qiguanui.mjs add --all --src ../my-app/src`;
+const CODE_BATCH = `npx github:wangxiaobo97/qiguanui-registry add --all --src ./src`;
 
 const CODE_REGISTRY = `# 组件索引：名字、标题、一句话、类型
-curl -s localhost:5175/r/registry.json
+curl -s https://wangxiaobo97.github.io/qiguanui-registry/r/registry.json
 
 # 单个组件族的全部文件（path / content / dependencies）
-curl -s localhost:5175/r/button.json`;
+curl -s https://wangxiaobo97.github.io/qiguanui-registry/r/button.json`;
 
 const NOTES = [
   "漏掉 tokens.css 那行 @import 不会报错，但所有颜色与字号失效 —— 页面会变成浏览器默认样式。",

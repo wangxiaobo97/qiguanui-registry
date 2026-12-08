@@ -3,34 +3,41 @@
 Vue 3 组件库，54 个组件族（45 个基础组件 + 9 个应用层构件）/ 68 个组件类 / 55 个图标。组件源码是**复制进项目**的，不是装成依赖：
 你拿到的是可以改的 `.vue` 文件，不是一个只能换主题的黑盒。
 
-- 文档站：`https://qiguanui-docs.app.workbuddy.host/?sharecode=KCOIDV5VFF`（必须带分享码，裸域名会 403）
-- 给 AI 读的索引：同一地址下的 `/llms.txt?sharecode=KCOIDV5VFF`
+- 文档站：`https://wangxiaobo97.github.io/qiguanui-registry/`
+- 给 AI 读的索引：`https://wangxiaobo97.github.io/qiguanui-registry/llms.txt`
+- 组件 Registry：`https://wangxiaobo97.github.io/qiguanui-registry/r/registry.json`
 - 技术栈：Vue 3.5 · TypeScript · Tailwind CSS v4 · Reka UI 2.12
 
 ## 快速开始
 
-### 方式一：仓库里的 CLI
+### 方式一：一行命令直接装（推荐，无需克隆仓库）
 
-在这个仓库里执行（CLI 零依赖，只要 node ≥ 18，不需要 `npm install` 也能跑）：
+在你的 Vue 项目根目录执行（CLI 零依赖，只要 node ≥ 18）：
 
 ```bash
-node bin/qiguanui.mjs add button table toast --src ../my-app/src
-node bin/qiguanui.mjs add record-table app-shell --src ../my-app/src   # 应用层，依赖自动带上
+npx github:wangxiaobo97/qiguanui-registry add button table toast --src ./src
+npx github:wangxiaobo97/qiguanui-registry add record-table app-shell --src ./src   # 应用层，依赖自动带上
+```
+
+前置依赖：
+
+```bash
+npm i tailwindcss @tailwindcss/vite reka-ui tailwind-merge
 ```
 
 工具会按依赖闭包把文件写进去（装 `button` 会带 `cx`、图标、样式入口），写完自检三件事：
 `@` 别名、样式文件入口、缺的 npm 依赖，有问题直接非零退出。
 
 ```bash
-node bin/qiguanui.mjs list                    # 54 个组件的名字与一句话
-node bin/qiguanui.mjs info table              # 文件清单 + 依赖 + props 签名
-node bin/qiguanui.mjs list-icons 搜索         # 图标名（55 个，Qi 前缀）
-node bin/qiguanui.mjs outdated --src ./src    # 本地与 registry 的差异
-node bin/qiguanui.mjs add table --dry-run     # 只看会写哪些文件
+npx github:wangxiaobo97/qiguanui-registry list                    # 54 个组件的名字与一句话
+npx github:wangxiaobo97/qiguanui-registry info table              # 文件清单 + 依赖 + props 签名
+npx github:wangxiaobo97/qiguanui-registry list-icons 搜索         # 图标名（55 个，Qi 前缀）
+npx github:wangxiaobo97/qiguanui-registry outdated --src ./src    # 本地与 registry 的差异
+npx github:wangxiaobo97/qiguanui-registry add table --dry-run     # 只看会写哪些文件
 ```
 
-不改仓库也能用：`--registry` 可以指向线上（`"https://qiguanui-docs.app.workbuddy.host/r?sharecode=KCOIDV5VFF"`），
-或用环境变量 `QIGUANUI_REGISTRY` 设一次。
+也可以指定线上 registry（默认找不到本地 `public/r` 时自动回退到 GitHub Pages）：
+`--registry https://wangxiaobo97.github.io/qiguanui-registry/r`，或用环境变量 `QIGUANUI_REGISTRY` 设一次。
 
 **不会覆盖你改过的文件。** 默认跳过已存在的文件并列出，只有 `--overwrite` 才重写。
 这一点是刻意的：组件一旦落到你的仓库，就是你的代码。

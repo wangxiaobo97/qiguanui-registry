@@ -45,7 +45,7 @@ ${c.b("用法")}
 
 ${c.b("选项")}
   --src <目录>        目标项目的 src 目录，默认 ./src
-  --all              装全部 45 个组件
+  --all              装全部 54 个组件
   --registry <地址>   registry 位置，可以是目录或 http(s) 地址
                       默认读本仓库的 public/r
   --overwrite        重写已存在的文件（默认跳过，保护你改过的代码）
@@ -87,15 +87,14 @@ function parseArgs(argv) {
 
 const isUrl = (s) => /^https?:\/\//.test(s);
 
+const DEFAULT_REMOTE_REGISTRY = "https://wangxiaobo97.github.io/qiguanui-registry/r";
+
 function resolveRegistry(opts) {
   if (opts.registry) return opts.registry.replace(/\/+$/, "");
   if (process.env.QIGUANUI_REGISTRY) return process.env.QIGUANUI_REGISTRY.replace(/\/+$/, "");
   const local = join(PKG_ROOT, "public/r");
   if (existsSync(join(local, "registry.json"))) return local;
-  throw new Error(
-    "找不到 registry。要么在仓库内运行，要么用 --registry 指向 /r 目录，\n" +
-      "例如 --registry http://localhost:5175/r",
-  );
+  return DEFAULT_REMOTE_REGISTRY;
 }
 
 /**
