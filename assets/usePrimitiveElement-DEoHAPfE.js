@@ -1,1 +1,0 @@
-import{Fn as e,Vt as t,pt as n}from"./index-m5rK8Rz3.js";function r(){let r=e();return{primitiveElement:r,currentElement:t(()=>n(r.value))}}export{r as t};
