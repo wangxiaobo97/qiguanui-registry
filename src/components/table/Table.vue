@@ -30,6 +30,8 @@ const props = withDefaults(
     emptyText?: string;
     sortKey?: string;
     sortDirection?: "asc" | "desc";
+    /** 底部合计行，按列 key 映射显示值（如 `{ name: "合计", amount: "¥518,200" }`）。 */
+    summary?: Record<string, string | number>;
   }>(),
   { rowKey: "id", size: "md", hoverable: false, emptyText: "暂无数据", sortKey: "", sortDirection: "asc" },
 );
@@ -38,6 +40,12 @@ const emit = defineEmits<{ sort: [key: string] }>();
 
 const alignClass = (align?: string) =>
   align === "right" ? "text-right" : align === "center" ? "text-center" : "text-left";
+
+function stickyClass(sticky?: boolean | "left" | "right", isHead = false) {
+  if (!sticky) return "";
+  const side = sticky === "left" ? "bui-sticky-col-left" : "bui-sticky-col";
+  return cx(side, isHead && "bui-sticky-col-head");
+}
 </script>
 
 <template>
@@ -48,7 +56,7 @@ const alignClass = (align?: string) =>
           <th
             v-for="col in columns"
             :key="col.key"
-            :class="cx(alignClass(col.align), col.sortable && 'is-sortable', col.sticky && 'bui-sticky-col bui-sticky-col-head')"
+            :class="cx(alignClass(col.align), col.sortable && 'is-sortable', stickyClass(col.sticky, true))"
             :style="col.width ? { width: col.width } : undefined"
             @click="col.sortable && emit('sort', col.key)"
           >
@@ -74,7 +82,7 @@ const alignClass = (align?: string) =>
           <td
             v-for="col in columns"
             :key="col.key"
-            :class="cx(alignClass(col.align), col.sticky && 'bui-sticky-col')"
+            :class="cx(alignClass(col.align), stickyClass(col.sticky))"
           >
             <slot :name="`cell-${col.key}`" :row="row">
               {{ row[col.key] }}
@@ -87,6 +95,19 @@ const alignClass = (align?: string) =>
           </td>
         </tr>
       </tbody>
+      <tfoot v-if="summary">
+        <tr class="bui-table-summary">
+          <td
+            v-for="col in columns"
+            :key="col.key"
+            :class="cx(alignClass(col.align), stickyClass(col.sticky), 'tabular-nums')"
+          >
+            <slot :name="`summary-${col.key}`" :value="summary[col.key]">
+              {{ summary[col.key] ?? "" }}
+            </slot>
+          </td>
+        </tr>
+      </tfoot>
     </table>
   </div>
 </template>

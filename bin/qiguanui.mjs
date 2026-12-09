@@ -45,7 +45,7 @@ ${c.b("用法")}
 
 ${c.b("选项")}
   --src <目录>        目标项目的 src 目录，默认 ./src
-  --all              装全部 54 个组件
+  --all              装全部 58 个组件
   --registry <地址>   registry 位置，可以是目录或 http(s) 地址
                       默认读本仓库的 public/r
   --overwrite        重写已存在的文件（默认跳过，保护你改过的代码）

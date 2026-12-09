@@ -1,7 +1,7 @@
 {
-  "generatedAt": "2026-12-08T07:17:10.753Z",
+  "generatedAt": "2026-12-09T02:14:02.241Z",
   "base": "",
-  "total": 54,
+  "total": 58,
   "items": [
     {
       "name": "app-shell",
@@ -249,6 +249,106 @@
         "cx",
         "qingicon",
         "chip"
+      ]
+    },
+    {
+      "name": "editable-table",
+      "title": "可编辑子表",
+      "description": "合同标的、报销/付款明细行内录入，支持增删行、自动小计与底部合计行。",
+      "icon": "QiFileExcel",
+      "group": "应用组件",
+      "dir": "src/components/editable-table",
+      "files": [
+        "src/components/editable-table/EditableTable.vue",
+        "src/components/editable-table/types.ts"
+      ],
+      "components": [
+        "EditableTable"
+      ],
+      "api": [
+        {
+          "component": "EditableTable",
+          "file": "src/components/editable-table/EditableTable.vue",
+          "props": [
+            {
+              "name": "columns",
+              "type": "EditableColumn[]",
+              "required": true,
+              "default": null,
+              "description": ""
+            },
+            {
+              "name": "modelValue",
+              "type": "Record<string, unknown>[]",
+              "required": true,
+              "default": null,
+              "description": ""
+            },
+            {
+              "name": "rowKey",
+              "type": "string",
+              "required": false,
+              "default": null,
+              "description": ""
+            },
+            {
+              "name": "addLabel",
+              "type": "string",
+              "required": false,
+              "default": null,
+              "description": ""
+            },
+            {
+              "name": "maxRows",
+              "type": "number",
+              "required": false,
+              "default": null,
+              "description": ""
+            },
+            {
+              "name": "summary",
+              "type": "Record<string, string | number>",
+              "required": false,
+              "default": null,
+              "description": "底部合计行，按列 key 映射显示文案（如 `{ name: \"合计\", subtotal: \"¥128,000\" }`）。"
+            },
+            {
+              "name": "disabled",
+              "type": "boolean",
+              "required": false,
+              "default": null,
+              "description": ""
+            }
+          ],
+          "types": {
+            "EditableColumn": "{ key: string; label: string; type?: \"text\" | \"number\" | \"select\" | \"readonly\"; width?: string; align?: \"left\" | \"right\" | \"center\"; placeholder?: string; options?: Array<{ value: string; label: string }>; format?: (row: Record<string, unknown>) => string; }"
+          },
+          "emits": [
+            {
+              "name": "update:modelValue",
+              "payload": "Record<string, unknown>[]"
+            },
+            {
+              "name": "add",
+              "payload": "—"
+            },
+            {
+              "name": "remove",
+              "payload": "index: number"
+            }
+          ],
+          "slots": [
+            "`cell-${col.key}`"
+          ],
+          "vModel": true
+        }
+      ],
+      "dependencies": [],
+      "registryDependencies": [
+        "styles",
+        "cx",
+        "qingicon",
+        "button"
       ]
     },
     {
@@ -2121,6 +2221,163 @@
         "cx",
         "qingicon",
         "button"
+      ]
+    },
+    {
+      "name": "date-range-picker",
+      "title": "日期区间",
+      "description": "账期与签约周期选择，内置快捷区间与起止高亮，值按 [YYYY-MM-DD, YYYY-MM-DD] 存。",
+      "icon": "QiCalendar",
+      "group": "基础组件",
+      "dir": "src/components/date-range-picker",
+      "files": [
+        "src/components/date-range-picker/DateRangePicker.vue"
+      ],
+      "components": [
+        "DateRangePicker"
+      ],
+      "api": [
+        {
+          "component": "DateRangePicker",
+          "file": "src/components/date-range-picker/DateRangePicker.vue",
+          "props": [
+            {
+              "name": "modelValue",
+              "type": "[string, string]",
+              "required": false,
+              "default": "() => [\"\", \"\"]",
+              "description": ""
+            },
+            {
+              "name": "label",
+              "type": "string",
+              "required": false,
+              "default": null,
+              "description": ""
+            },
+            {
+              "name": "hint",
+              "type": "string",
+              "required": false,
+              "default": null,
+              "description": ""
+            },
+            {
+              "name": "placeholder",
+              "type": "string",
+              "required": false,
+              "default": "\"开始日期 — 结束日期\"",
+              "description": ""
+            },
+            {
+              "name": "size",
+              "type": "\"medium\" | \"small\"",
+              "required": false,
+              "default": "\"medium\"",
+              "description": ""
+            },
+            {
+              "name": "disabled",
+              "type": "boolean",
+              "required": false,
+              "default": "false",
+              "description": ""
+            },
+            {
+              "name": "presets",
+              "type": "DateRangePreset[]",
+              "required": false,
+              "default": null,
+              "description": "快捷区间；不传时提供默认常用账期。"
+            }
+          ],
+          "types": {
+            "DateRangePreset": "{ label: string; range: [string, string]; }"
+          },
+          "emits": [
+            {
+              "name": "update:modelValue",
+              "payload": "[string, string]"
+            }
+          ],
+          "slots": [],
+          "vModel": true
+        }
+      ],
+      "dependencies": [
+        "reka-ui@^2.12.0",
+        "@internationalized/date"
+      ],
+      "registryDependencies": [
+        "styles",
+        "cx",
+        "qingicon",
+        "button"
+      ]
+    },
+    {
+      "name": "descriptions",
+      "title": "描述列表",
+      "description": "详情页 2–4 列只读键值对展示，支持网格描边、一键复制与插槽覆写。",
+      "icon": "QiFileText",
+      "group": "基础组件",
+      "dir": "src/components/descriptions",
+      "files": [
+        "src/components/descriptions/Descriptions.vue",
+        "src/components/descriptions/types.ts"
+      ],
+      "components": [
+        "Descriptions"
+      ],
+      "api": [
+        {
+          "component": "Descriptions",
+          "file": "src/components/descriptions/Descriptions.vue",
+          "props": [
+            {
+              "name": "items",
+              "type": "DescriptionItem[]",
+              "required": true,
+              "default": null,
+              "description": ""
+            },
+            {
+              "name": "columns",
+              "type": "1 | 2 | 3 | 4",
+              "required": false,
+              "default": "3",
+              "description": "大屏列数，小屏自动降为 1–2 列。"
+            },
+            {
+              "name": "bordered",
+              "type": "boolean",
+              "required": false,
+              "default": "false",
+              "description": "带网格描边与标签浅底色，适合财务/合同单据。"
+            },
+            {
+              "name": "size",
+              "type": "\"md\" | \"sm\"",
+              "required": false,
+              "default": "\"md\"",
+              "description": ""
+            }
+          ],
+          "types": {
+            "DescriptionItem": "{ key?: string; label: string; value?: string | number; span?: 1 | 2 | 3 | 4; copyable?: boolean; mono?: boolean; }"
+          },
+          "emits": [],
+          "slots": [
+            "item.key ? `value-${item.key}` : undefined"
+          ],
+          "vModel": false
+        }
+      ],
+      "dependencies": [],
+      "registryDependencies": [
+        "styles",
+        "cx",
+        "qingicon"
       ]
     },
     {
@@ -4079,47 +4336,54 @@
               "name": "rowKey",
               "type": "string",
               "required": false,
-              "default": "\"id\"",
+              "default": null,
               "description": ""
             },
             {
               "name": "size",
               "type": "\"sm\" | \"md\"",
               "required": false,
-              "default": "\"md\"",
+              "default": null,
               "description": ""
             },
             {
               "name": "hoverable",
               "type": "boolean",
               "required": false,
-              "default": "false",
+              "default": null,
               "description": "行悬停变色（只读表不要开，避免暗示可点）。"
             },
             {
               "name": "emptyText",
               "type": "string",
               "required": false,
-              "default": "\"暂无数据\"",
+              "default": null,
               "description": ""
             },
             {
               "name": "sortKey",
               "type": "string",
               "required": false,
-              "default": "\"\"",
+              "default": null,
               "description": ""
             },
             {
               "name": "sortDirection",
               "type": "\"asc\" | \"desc\"",
               "required": false,
-              "default": "\"asc\"",
+              "default": null,
               "description": ""
+            },
+            {
+              "name": "summary",
+              "type": "Record<string, string | number>",
+              "required": false,
+              "default": null,
+              "description": "底部合计行，按列 key 映射显示值（如 `{ name: \"合计\", amount: \"¥518,200\" }`）。"
             }
           ],
           "types": {
-            "TableColumn": "{ key: string; label: string; width?: string; align?: \"left\" | \"right\" | \"center\"; sortable?: boolean; sticky?: boolean; }"
+            "TableColumn": "{ key: string; label: string; width?: string; align?: \"left\" | \"right\" | \"center\"; sortable?: boolean; sticky?: boolean | \"left\" | \"right\"; }"
           },
           "emits": [
             {
@@ -4129,7 +4393,8 @@
           ],
           "slots": [
             "`head-${col.key}`",
-            "`cell-${col.key}`"
+            "`cell-${col.key}`",
+            "`summary-${col.key}`"
           ],
           "vModel": false
         }
@@ -4555,6 +4820,57 @@
           ],
           "slots": [],
           "vModel": true
+        }
+      ],
+      "dependencies": [],
+      "registryDependencies": [
+        "styles",
+        "cx",
+        "qingicon"
+      ]
+    },
+    {
+      "name": "timeline",
+      "title": "时间线",
+      "description": "审批流节点、商机阶段进度与跟进记录，支持纵向记录与横向步骤条。",
+      "icon": "QiClock",
+      "group": "基础组件",
+      "dir": "src/components/timeline",
+      "files": [
+        "src/components/timeline/Timeline.vue",
+        "src/components/timeline/types.ts"
+      ],
+      "components": [
+        "Timeline"
+      ],
+      "api": [
+        {
+          "component": "Timeline",
+          "file": "src/components/timeline/Timeline.vue",
+          "props": [
+            {
+              "name": "items",
+              "type": "TimelineItem[]",
+              "required": true,
+              "default": null,
+              "description": ""
+            },
+            {
+              "name": "mode",
+              "type": "\"vertical\" | \"horizontal\"",
+              "required": false,
+              "default": "\"vertical\"",
+              "description": ""
+            }
+          ],
+          "types": {
+            "TimelineItem": "{ id?: string; title: string; description?: string; time?: string; actor?: string; status?: TimelineStatus; icon?: string; }"
+          },
+          "emits": [],
+          "slots": [
+            "extra"
+          ],
+          "vModel": false
         }
       ],
       "dependencies": [],

@@ -117,6 +117,20 @@ export const COMPONENTS: DocEntry[] = [
     icon: "QiCalendar",
   },
   {
+    name: "date-range-picker",
+    title: "日期区间",
+    description:
+      "账期与签约周期选择，内置快捷区间与起止高亮，值按 [YYYY-MM-DD, YYYY-MM-DD] 存。",
+    icon: "QiCalendar",
+  },
+  {
+    name: "descriptions",
+    title: "描述列表",
+    description:
+      "详情页 2–4 列只读键值对展示，支持网格描边、一键复制与插槽覆写。",
+    icon: "QiFileText",
+  },
+  {
     name: "divider",
     title: "分隔线",
     description:
@@ -313,6 +327,13 @@ export const COMPONENTS: DocEntry[] = [
     icon: "QiClock",
   },
   {
+    name: "timeline",
+    title: "时间线",
+    description:
+      "审批流节点、商机阶段进度与跟进记录，支持纵向记录与横向步骤条。",
+    icon: "QiClock",
+  },
+  {
     name: "toast",
     title: "轻提示",
     description:
@@ -405,6 +426,13 @@ export const APPLICATION: DocEntry[] = [
     description:
       "没有数据时说清是没建过还是筛选没命中，并留一个能点的下一步。",
     icon: "QiFile",
+  },
+  {
+    name: "editable-table",
+    title: "可编辑子表",
+    description:
+      "合同标的、报销/付款明细行内录入，支持增删行、自动小计与底部合计行。",
+    icon: "QiFileExcel",
   },
 ];
 

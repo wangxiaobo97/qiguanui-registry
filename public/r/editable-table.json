@@ -1,0 +1,114 @@
+{
+  "$schema": "https://shadcn-vue.com/schema/registry-item.json",
+  "name": "editable-table",
+  "type": "registry:ui",
+  "title": "可编辑子表",
+  "description": "合同标的、报销/付款明细行内录入，支持增删行、自动小计与底部合计行。",
+  "dependencies": [],
+  "registryDependencies": [
+    "/r/styles.json",
+    "/r/cx.json",
+    "/r/qingicon.json",
+    "/r/button.json"
+  ],
+  "files": [
+    {
+      "path": "src/components/editable-table/EditableTable.vue",
+      "type": "registry:ui",
+      "target": "src/components/editable-table/EditableTable.vue",
+      "content": "<script setup lang=\"ts\">\nimport Button from \"@/components/button/Button.vue\";\nimport QiIcon from \"@/components/icon/QiIcon.vue\";\nimport { cx } from \"@/lib/cx\";\nimport type { EditableColumn } from \"./types\";\n\n/**\n * EditableTable —— 可编辑明细子表。\n *\n * 用于合同标的明细、报销/付款明细行、采购清单等「主子表」场景：\n * 行内直接录入文本、数字、下拉选项，自动展示 readonly 小计列与底部合计行。\n */\nconst props = withDefaults(\n  defineProps<{\n    columns: EditableColumn[];\n    modelValue: Record<string, unknown>[];\n    rowKey?: string;\n    addLabel?: string;\n    maxRows?: number;\n    /** 底部合计行，按列 key 映射显示文案（如 `{ name: \"合计\", subtotal: \"¥128,000\" }`）。 */\n    summary?: Record<string, string | number>;\n    disabled?: boolean;\n  }>(),\n  { rowKey: \"id\", addLabel: \"新增一行\", maxRows: 50, disabled: false },\n);\n\nconst emit = defineEmits<{\n  \"update:modelValue\": [Record<string, unknown>[]];\n  add: [];\n  remove: [index: number];\n}>();\n\nconst alignClass = (align?: string) =>\n  align === \"right\" ? \"text-right\" : align === \"center\" ? \"text-center\" : \"text-left\";\n\nfunction updateCell(rowIndex: number, key: string, value: string | number) {\n  const next = props.modelValue.map((row, idx) => (idx === rowIndex ? { ...row, [key]: value } : row));\n  emit(\"update:modelValue\", next);\n}\n\nfunction addRow() {\n  if (props.disabled || props.modelValue.length >= props.maxRows) return;\n  const blank: Record<string, unknown> = { [props.rowKey]: `row-${Date.now()}-${props.modelValue.length}` };\n  for (const col of props.columns) {\n    if (col.type === \"number\") blank[col.key] = 0;\n    else if (col.type === \"select\") blank[col.key] = col.options?.[0]?.value ?? \"\";\n    else blank[col.key] = \"\";\n  }\n  emit(\"update:modelValue\", [...props.modelValue, blank]);\n  emit(\"add\");\n}\n\nfunction removeRow(index: number) {\n  if (props.disabled) return;\n  const next = props.modelValue.filter((_, idx) => idx !== index);\n  emit(\"update:modelValue\", next);\n  emit(\"remove\", index);\n}\n</script>\n\n<template>\n  <div data-slot=\"editable-table\" class=\"flex w-full flex-col gap-2.5\">\n    <div class=\"w-full overflow-x-auto rounded-2xl border border-separator-border bg-background-primary-default\">\n      <table class=\"bui-table bui-table-sm\">\n        <thead>\n          <tr>\n            <th\n              v-for=\"col in columns\"\n              :key=\"col.key\"\n              :class=\"alignClass(col.align)\"\n              :style=\"col.width ? { width: col.width } : undefined\"\n            >\n              {{ col.label }}\n            </th>\n            <th v-if=\"!disabled\" class=\"w-12 text-center\">操作</th>\n          </tr>\n        </thead>\n\n        <tbody>\n          <tr v-for=\"(row, rowIndex) in modelValue\" :key=\"String(row[rowKey] ?? rowIndex)\">\n            <td v-for=\"col in columns\" :key=\"col.key\" :class=\"alignClass(col.align)\">\n              <slot :name=\"`cell-${col.key}`\" :row=\"row\" :index=\"rowIndex\" :update=\"(v: string | number) => updateCell(rowIndex, col.key, v)\">\n                <span v-if=\"col.type === 'readonly'\" class=\"text-body-2-medium text-text-primary tabular-nums\">\n                  {{ col.format ? col.format(row) : (row[col.key] ?? \"—\") }}\n                </span>\n\n                <select\n                  v-else-if=\"col.type === 'select'\"\n                  :value=\"String(row[col.key] ?? '')\"\n                  :disabled=\"disabled\"\n                  class=\"h-8 w-full min-w-[96px] rounded-lg border border-border-button-default bg-background-primary-default px-2 text-body-2-regular text-text-primary outline-none transition-colors focus:border-border-button-active focus:ring-2 focus:ring-border-focus-ring disabled:cursor-not-allowed disabled:opacity-60\"\n                  @change=\"updateCell(rowIndex, col.key, ($event.target as HTMLSelectElement).value)\"\n                >\n                  <option v-for=\"opt in col.options ?? []\" :key=\"opt.value\" :value=\"opt.value\">\n                    {{ opt.label }}\n                  </option>\n                </select>\n\n                <input\n                  v-else-if=\"col.type === 'number'\"\n                  type=\"number\"\n                  :value=\"row[col.key] ?? 0\"\n                  :placeholder=\"col.placeholder\"\n                  :disabled=\"disabled\"\n                  :class=\"\n                    cx(\n                      'h-8 w-full min-w-[84px] rounded-lg border border-border-button-default bg-background-primary-default px-2 text-body-2-regular text-text-primary tabular-nums outline-none transition-colors focus:border-border-button-active focus:ring-2 focus:ring-border-focus-ring disabled:cursor-not-allowed disabled:opacity-60',\n                      col.align === 'right' && 'text-right',\n                    )\n                  \"\n                  @input=\"updateCell(rowIndex, col.key, Number(($event.target as HTMLInputElement).value || 0))\"\n                />\n\n                <input\n                  v-else\n                  type=\"text\"\n                  :value=\"String(row[col.key] ?? '')\"\n                  :placeholder=\"col.placeholder\"\n                  :disabled=\"disabled\"\n                  class=\"h-8 w-full min-w-[120px] rounded-lg border border-border-button-default bg-background-primary-default px-2 text-body-2-regular text-text-primary outline-none transition-colors focus:border-border-button-active focus:ring-2 focus:ring-border-focus-ring disabled:cursor-not-allowed disabled:opacity-60\"\n                  @input=\"updateCell(rowIndex, col.key, ($event.target as HTMLInputElement).value)\"\n                />\n              </slot>\n            </td>\n\n            <td v-if=\"!disabled\" class=\"text-center\">\n              <button\n                type=\"button\"\n                aria-label=\"删除行\"\n                class=\"inline-flex size-7 cursor-pointer items-center justify-center rounded-lg text-foreground-icon-tertiary transition-colors hover:bg-status-rose-background hover:text-status-rose-text\"\n                @click=\"removeRow(rowIndex)\"\n              >\n                <QiIcon name=\"QiDeleteTrash\" cls=\"size-3.5\" />\n              </button>\n            </td>\n          </tr>\n\n          <tr v-if=\"modelValue.length === 0\">\n            <td :colspan=\"columns.length + (disabled ? 0 : 1)\" class=\"py-6 text-center text-body-2-regular text-text-tertiary\">\n              暂无明细行，点击下方按钮新增\n            </td>\n          </tr>\n        </tbody>\n\n        <tfoot v-if=\"summary\">\n          <tr class=\"bui-table-summary\">\n            <td v-for=\"col in columns\" :key=\"col.key\" :class=\"cx(alignClass(col.align), 'tabular-nums')\">\n              {{ summary[col.key] ?? \"\" }}\n            </td>\n            <td v-if=\"!disabled\" />\n          </tr>\n        </tfoot>\n      </table>\n    </div>\n\n    <div v-if=\"!disabled\" class=\"flex items-center justify-between\">\n      <Button size=\"small\" variant=\"secondary\" leading-icon=\"QiAdd\" :disabled=\"modelValue.length >= maxRows\" @click=\"addRow\">\n        {{ addLabel }}\n      </Button>\n      <span class=\"text-caption-1-regular text-text-tertiary tabular-nums\">共 {{ modelValue.length }} 行</span>\n    </div>\n  </div>\n</template>\n"
+    },
+    {
+      "path": "src/components/editable-table/types.ts",
+      "type": "registry:ui",
+      "target": "src/components/editable-table/types.ts",
+      "content": "export interface EditableColumn {\n  key: string;\n  label: string;\n  type?: \"text\" | \"number\" | \"select\" | \"readonly\";\n  width?: string;\n  align?: \"left\" | \"right\" | \"center\";\n  placeholder?: string;\n  options?: Array<{ value: string; label: string }>;\n  /** readonly 列的展示格式化函数，如小计金额计算。 */\n  format?: (row: Record<string, unknown>) => string;\n}\n"
+    }
+  ],
+  "meta": {
+    "dir": "editable-table",
+    "icon": "QiFileExcel",
+    "group": "应用组件",
+    "components": [
+      "EditableTable"
+    ],
+    "api": [
+      {
+        "component": "EditableTable",
+        "file": "src/components/editable-table/EditableTable.vue",
+        "props": [
+          {
+            "name": "columns",
+            "type": "EditableColumn[]",
+            "required": true,
+            "default": null,
+            "description": ""
+          },
+          {
+            "name": "modelValue",
+            "type": "Record<string, unknown>[]",
+            "required": true,
+            "default": null,
+            "description": ""
+          },
+          {
+            "name": "rowKey",
+            "type": "string",
+            "required": false,
+            "default": null,
+            "description": ""
+          },
+          {
+            "name": "addLabel",
+            "type": "string",
+            "required": false,
+            "default": null,
+            "description": ""
+          },
+          {
+            "name": "maxRows",
+            "type": "number",
+            "required": false,
+            "default": null,
+            "description": ""
+          },
+          {
+            "name": "summary",
+            "type": "Record<string, string | number>",
+            "required": false,
+            "default": null,
+            "description": "底部合计行，按列 key 映射显示文案（如 `{ name: \"合计\", subtotal: \"¥128,000\" }`）。"
+          },
+          {
+            "name": "disabled",
+            "type": "boolean",
+            "required": false,
+            "default": null,
+            "description": ""
+          }
+        ],
+        "types": {
+          "EditableColumn": "{ key: string; label: string; type?: \"text\" | \"number\" | \"select\" | \"readonly\"; width?: string; align?: \"left\" | \"right\" | \"center\"; placeholder?: string; options?: Array<{ value: string; label: string }>; format?: (row: Record<string, unknown>) => string; }"
+        },
+        "emits": [
+          {
+            "name": "update:modelValue",
+            "payload": "Record<string, unknown>[]"
+          },
+          {
+            "name": "add",
+            "payload": "—"
+          },
+          {
+            "name": "remove",
+            "payload": "index: number"
+          }
+        ],
+        "slots": [
+          "`cell-${col.key}`"
+        ],
+        "vModel": true
+      }
+    ]
+  }
+}

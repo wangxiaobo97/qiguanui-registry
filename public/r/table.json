@@ -15,13 +15,13 @@
       "path": "src/components/table/Table.vue",
       "type": "registry:ui",
       "target": "src/components/table/Table.vue",
-      "content": "<script setup lang=\"ts\">\nimport { computed } from \"vue\";\nimport { cx } from \"@/lib/cx\";\nimport QiIcon from \"@/components/icon/QiIcon.vue\";\n\n/**\n * Table —— 对应 React 版 components/base/table。\n *\n * React 版是 react-aria 的集合组件（Column/Row/Cell 靠构建期内省），\n * Vue 侧没有这层运行时，所以改成「列配置 + 行数据 + 单元格插槽」：\n * 语义（table/th/td）与样式（.bui-table）完全一致。\n *\n * 用法：\n *   <Table :columns=\"cols\" :rows=\"rows\" row-key=\"id\">\n *     <template #cell-status=\"{ row }\"><Chip>{{ row.status }}</Chip></template>\n *   </Table>\n *\n * 表头默认渲染 col.label，需要放控件（全选复选框）时用 #head-<key> 覆盖。\n */\nimport type { TableColumn } from \"./types\";\n\nconst props = withDefaults(\n  defineProps<{\n    columns: TableColumn[];\n    rows: Record<string, unknown>[];\n    rowKey?: string;\n    size?: \"sm\" | \"md\";\n    /** 行悬停变色（只读表不要开，避免暗示可点）。 */\n    hoverable?: boolean;\n    emptyText?: string;\n    sortKey?: string;\n    sortDirection?: \"asc\" | \"desc\";\n  }>(),\n  { rowKey: \"id\", size: \"md\", hoverable: false, emptyText: \"暂无数据\", sortKey: \"\", sortDirection: \"asc\" },\n);\n\nconst emit = defineEmits<{ sort: [key: string] }>();\n\nconst alignClass = (align?: string) =>\n  align === \"right\" ? \"text-right\" : align === \"center\" ? \"text-center\" : \"text-left\";\n</script>\n\n<template>\n  <div class=\"w-full overflow-x-auto\">\n    <table :class=\"cx('bui-table', size === 'sm' && 'bui-table-sm')\">\n      <thead>\n        <tr>\n          <th\n            v-for=\"col in columns\"\n            :key=\"col.key\"\n            :class=\"cx(alignClass(col.align), col.sortable && 'is-sortable', col.sticky && 'bui-sticky-col bui-sticky-col-head')\"\n            :style=\"col.width ? { width: col.width } : undefined\"\n            @click=\"col.sortable && emit('sort', col.key)\"\n          >\n            <slot :name=\"`head-${col.key}`\" :column=\"col\">\n              <span class=\"inline-flex items-center gap-1\">\n                {{ col.label }}\n                <QiIcon\n                  v-if=\"col.sortable\"\n                  :name=\"sortKey === col.key ? (sortDirection === 'asc' ? 'QiArrowUp' : 'QiArrowDown') : 'QiArrowUpDown'\"\n                  cls=\"size-3.5 shrink-0 opacity-60\"\n                />\n              </span>\n            </slot>\n          </th>\n        </tr>\n      </thead>\n      <tbody>\n        <tr\n          v-for=\"row in rows\"\n          :key=\"String(row[rowKey])\"\n          :class=\"cx(hoverable && 'is-hoverable')\"\n        >\n          <td\n            v-for=\"col in columns\"\n            :key=\"col.key\"\n            :class=\"cx(alignClass(col.align), col.sticky && 'bui-sticky-col')\"\n          >\n            <slot :name=\"`cell-${col.key}`\" :row=\"row\">\n              {{ row[col.key] }}\n            </slot>\n          </td>\n        </tr>\n        <tr v-if=\"rows.length === 0\">\n          <td :colspan=\"columns.length\" class=\"py-10 text-center text-body-medium text-text-tertiary\">\n            {{ emptyText }}\n          </td>\n        </tr>\n      </tbody>\n    </table>\n  </div>\n</template>\n"
+      "content": "<script setup lang=\"ts\">\nimport { computed } from \"vue\";\nimport { cx } from \"@/lib/cx\";\nimport QiIcon from \"@/components/icon/QiIcon.vue\";\n\n/**\n * Table —— 对应 React 版 components/base/table。\n *\n * React 版是 react-aria 的集合组件（Column/Row/Cell 靠构建期内省），\n * Vue 侧没有这层运行时，所以改成「列配置 + 行数据 + 单元格插槽」：\n * 语义（table/th/td）与样式（.bui-table）完全一致。\n *\n * 用法：\n *   <Table :columns=\"cols\" :rows=\"rows\" row-key=\"id\">\n *     <template #cell-status=\"{ row }\"><Chip>{{ row.status }}</Chip></template>\n *   </Table>\n *\n * 表头默认渲染 col.label，需要放控件（全选复选框）时用 #head-<key> 覆盖。\n */\nimport type { TableColumn } from \"./types\";\n\nconst props = withDefaults(\n  defineProps<{\n    columns: TableColumn[];\n    rows: Record<string, unknown>[];\n    rowKey?: string;\n    size?: \"sm\" | \"md\";\n    /** 行悬停变色（只读表不要开，避免暗示可点）。 */\n    hoverable?: boolean;\n    emptyText?: string;\n    sortKey?: string;\n    sortDirection?: \"asc\" | \"desc\";\n    /** 底部合计行，按列 key 映射显示值（如 `{ name: \"合计\", amount: \"¥518,200\" }`）。 */\n    summary?: Record<string, string | number>;\n  }>(),\n  { rowKey: \"id\", size: \"md\", hoverable: false, emptyText: \"暂无数据\", sortKey: \"\", sortDirection: \"asc\" },\n);\n\nconst emit = defineEmits<{ sort: [key: string] }>();\n\nconst alignClass = (align?: string) =>\n  align === \"right\" ? \"text-right\" : align === \"center\" ? \"text-center\" : \"text-left\";\n\nfunction stickyClass(sticky?: boolean | \"left\" | \"right\", isHead = false) {\n  if (!sticky) return \"\";\n  const side = sticky === \"left\" ? \"bui-sticky-col-left\" : \"bui-sticky-col\";\n  return cx(side, isHead && \"bui-sticky-col-head\");\n}\n</script>\n\n<template>\n  <div class=\"w-full overflow-x-auto\">\n    <table :class=\"cx('bui-table', size === 'sm' && 'bui-table-sm')\">\n      <thead>\n        <tr>\n          <th\n            v-for=\"col in columns\"\n            :key=\"col.key\"\n            :class=\"cx(alignClass(col.align), col.sortable && 'is-sortable', stickyClass(col.sticky, true))\"\n            :style=\"col.width ? { width: col.width } : undefined\"\n            @click=\"col.sortable && emit('sort', col.key)\"\n          >\n            <slot :name=\"`head-${col.key}`\" :column=\"col\">\n              <span class=\"inline-flex items-center gap-1\">\n                {{ col.label }}\n                <QiIcon\n                  v-if=\"col.sortable\"\n                  :name=\"sortKey === col.key ? (sortDirection === 'asc' ? 'QiArrowUp' : 'QiArrowDown') : 'QiArrowUpDown'\"\n                  cls=\"size-3.5 shrink-0 opacity-60\"\n                />\n              </span>\n            </slot>\n          </th>\n        </tr>\n      </thead>\n      <tbody>\n        <tr\n          v-for=\"row in rows\"\n          :key=\"String(row[rowKey])\"\n          :class=\"cx(hoverable && 'is-hoverable')\"\n        >\n          <td\n            v-for=\"col in columns\"\n            :key=\"col.key\"\n            :class=\"cx(alignClass(col.align), stickyClass(col.sticky))\"\n          >\n            <slot :name=\"`cell-${col.key}`\" :row=\"row\">\n              {{ row[col.key] }}\n            </slot>\n          </td>\n        </tr>\n        <tr v-if=\"rows.length === 0\">\n          <td :colspan=\"columns.length\" class=\"py-10 text-center text-body-medium text-text-tertiary\">\n            {{ emptyText }}\n          </td>\n        </tr>\n      </tbody>\n      <tfoot v-if=\"summary\">\n        <tr class=\"bui-table-summary\">\n          <td\n            v-for=\"col in columns\"\n            :key=\"col.key\"\n            :class=\"cx(alignClass(col.align), stickyClass(col.sticky), 'tabular-nums')\"\n          >\n            <slot :name=\"`summary-${col.key}`\" :value=\"summary[col.key]\">\n              {{ summary[col.key] ?? \"\" }}\n            </slot>\n          </td>\n        </tr>\n      </tfoot>\n    </table>\n  </div>\n</template>\n"
     },
     {
       "path": "src/components/table/types.ts",
       "type": "registry:ui",
       "target": "src/components/table/types.ts",
-      "content": "/** 表格列配置。与 React 版的 columns 结构对齐，只是去掉单元格渲染函数。 */\nexport type TableColumn = {\n  key: string;\n  label: string;\n  width?: string;\n  align?: \"left\" | \"right\" | \"center\";\n  sortable?: boolean;\n  /** 固定在右侧（操作列）。 */\n  sticky?: boolean;\n};\n"
+      "content": "/** 表格列配置。与 React 版的 columns 结构对齐，只是去掉单元格渲染函数。 */\nexport type TableColumn = {\n  key: string;\n  label: string;\n  width?: string;\n  align?: \"left\" | \"right\" | \"center\";\n  sortable?: boolean;\n  /** 固定列：true / \"right\" 固定右侧（操作列），\"left\" 固定左侧（编号/主名称列）。 */\n  sticky?: boolean | \"left\" | \"right\";\n};\n"
     }
   ],
   "meta": {
@@ -54,47 +54,54 @@
             "name": "rowKey",
             "type": "string",
             "required": false,
-            "default": "\"id\"",
+            "default": null,
             "description": ""
           },
           {
             "name": "size",
             "type": "\"sm\" | \"md\"",
             "required": false,
-            "default": "\"md\"",
+            "default": null,
             "description": ""
           },
           {
             "name": "hoverable",
             "type": "boolean",
             "required": false,
-            "default": "false",
+            "default": null,
             "description": "行悬停变色（只读表不要开，避免暗示可点）。"
           },
           {
             "name": "emptyText",
             "type": "string",
             "required": false,
-            "default": "\"暂无数据\"",
+            "default": null,
             "description": ""
           },
           {
             "name": "sortKey",
             "type": "string",
             "required": false,
-            "default": "\"\"",
+            "default": null,
             "description": ""
           },
           {
             "name": "sortDirection",
             "type": "\"asc\" | \"desc\"",
             "required": false,
-            "default": "\"asc\"",
+            "default": null,
             "description": ""
+          },
+          {
+            "name": "summary",
+            "type": "Record<string, string | number>",
+            "required": false,
+            "default": null,
+            "description": "底部合计行，按列 key 映射显示值（如 `{ name: \"合计\", amount: \"¥518,200\" }`）。"
           }
         ],
         "types": {
-          "TableColumn": "{ key: string; label: string; width?: string; align?: \"left\" | \"right\" | \"center\"; sortable?: boolean; sticky?: boolean; }"
+          "TableColumn": "{ key: string; label: string; width?: string; align?: \"left\" | \"right\" | \"center\"; sortable?: boolean; sticky?: boolean | \"left\" | \"right\"; }"
         },
         "emits": [
           {
@@ -104,7 +111,8 @@
         ],
         "slots": [
           "`head-${col.key}`",
-          "`cell-${col.key}`"
+          "`cell-${col.key}`",
+          "`summary-${col.key}`"
         ],
         "vModel": false
       }

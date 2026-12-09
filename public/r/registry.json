@@ -1,7 +1,7 @@
 {
   "$schema": "https://shadcn-vue.com/schema/registry.json",
   "name": "qiguanui-vue",
-  "version": "0.4.10",
+  "version": "0.5.0",
   "homepage": "/",
   "items": [
     {
@@ -33,6 +33,12 @@
       "type": "registry:ui",
       "title": "详情页",
       "description": "头部身份卡：标题、状态徽标、关键数字与主操作，正文用插槽往下排。"
+    },
+    {
+      "name": "editable-table",
+      "type": "registry:ui",
+      "title": "可编辑子表",
+      "description": "合同标的、报销/付款明细行内录入，支持增删行、自动小计与底部合计行。"
     },
     {
       "name": "empty-state",
@@ -159,6 +165,18 @@
       "type": "registry:ui",
       "title": "日期选择",
       "description": "单月日历选一天，先选后应用，值按 YYYY-MM-DD 存。"
+    },
+    {
+      "name": "date-range-picker",
+      "type": "registry:ui",
+      "title": "日期区间",
+      "description": "账期与签约周期选择，内置快捷区间与起止高亮，值按 [YYYY-MM-DD, YYYY-MM-DD] 存。"
+    },
+    {
+      "name": "descriptions",
+      "type": "registry:ui",
+      "title": "描述列表",
+      "description": "详情页 2–4 列只读键值对展示，支持网格描边、一键复制与插槽覆写。"
     },
     {
       "name": "divider",
@@ -327,6 +345,12 @@
       "type": "registry:ui",
       "title": "时间输入",
       "description": "逐段输入时刻，支持 12 小时制与秒，值按 24 小时制存储。"
+    },
+    {
+      "name": "timeline",
+      "type": "registry:ui",
+      "title": "时间线",
+      "description": "审批流节点、商机阶段进度与跟进记录，支持纵向记录与横向步骤条。"
     },
     {
       "name": "toast",

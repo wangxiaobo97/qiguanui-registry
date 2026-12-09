@@ -75,15 +75,35 @@
   border-left: 1px solid var(--color-separator-border);
 }
 
+.bui-sticky-col-left {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  background-color: inherit;
+  border-right: 1px solid var(--color-separator-border);
+}
+
 .bui-sticky-col-head {
   z-index: 2;
 }
 
+.bui-table tfoot tr.bui-table-summary {
+  background-color: var(--color-background-secondary-default);
+}
+
+.bui-table tfoot tr.bui-table-summary > td {
+  border-top: 1px solid var(--color-separator-border);
+  font-weight: 600;
+  color: var(--color-text-primary);
+}
+
 /* 窄屏下表格本身就要横滑，再压一列固定操作列只会盖住相邻列。 */
 @media (max-width: 1023px) {
-  .bui-sticky-col {
+  .bui-sticky-col,
+  .bui-sticky-col-left {
     position: static;
     border-left: 0;
+    border-right: 0;
   }
 }
 

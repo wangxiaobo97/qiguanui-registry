@@ -5,6 +5,6 @@ export type TableColumn = {
   width?: string;
   align?: "left" | "right" | "center";
   sortable?: boolean;
-  /** 固定在右侧（操作列）。 */
-  sticky?: boolean;
+  /** 固定列：true / "right" 固定右侧（操作列），"left" 固定左侧（编号/主名称列）。 */
+  sticky?: boolean | "left" | "right";
 };
