@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-09T09:18:42.292Z",
+  "generatedAt": "2026-12-09T09:26:04.719Z",
   "base": "",
   "total": 59,
   "items": [
@@ -272,11 +272,11 @@
               "description": "左栏是否启用 WebGL 流体着色器背景。"
             },
             {
-              "name": "cursorBloom",
+              "name": "cursorWake",
               "type": "boolean",
               "required": false,
               "default": "true",
-              "description": "鼠标在左栏滑动时是否绽放半透明花瓣并随指针渐隐消失。"
+              "description": "鼠标在左栏滑动时是否划开流体背景并随指针离开渐隐合拢。"
             },
             {
               "name": "showForgotPassword",
@@ -368,11 +368,11 @@
           "file": "src/components/auth-page/AuthShader.vue",
           "props": [
             {
-              "name": "cursorBloom",
+              "name": "cursorWake",
               "type": "boolean",
               "required": false,
               "default": "true",
-              "description": "鼠标在品牌区滑动时，沿指针轨迹绽放并渐隐消失的光影花瓣效果。"
+              "description": "鼠标在品牌区滑动时是否划开流体背景并随指针离开渐隐合拢。"
             }
           ],
           "types": {},
