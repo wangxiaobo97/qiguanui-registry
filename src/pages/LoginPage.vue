@@ -9,9 +9,9 @@ import { toast } from "@/components/toast/store";
 const loading = ref(false);
 
 const HIGHLIGHTS: AuthHighlight[] = [
-  { label: "本月已核销", value: "¥128 万", hint: "+18.2% 环比", tone: "lime" },
-  { label: "合同审批闭环", value: "99.4%", hint: "平均 2.4 小时" },
-  { label: "风控规则拦截", value: "2,443", hint: "误报率 0.38%", tone: "accent" },
+  { label: "组件族", value: "59 个", hint: "420+ 语义 Props", tone: "accent" },
+  { label: "B 端模板", value: "23 套", hint: "业财 · 商机 · 风控" },
+  { label: "接入方式", value: "零锁定", hint: "CLI + llms.txt", tone: "lime" },
 ];
 
 function handleSubmit(payload: AuthSubmitPayload) {
@@ -66,9 +66,11 @@ function handleRegister() {
 
 <template>
   <AuthPage
-    :brand="{ mark: 'Q', name: 'Qiguan UI', sub: '企业级业财风控工作台', badge: 'v0.5 企业版', href: '?view=docs&p=getting-started' }"
-    highlights-title="华东大区 · 本月业财概览"
-    highlights-status="系统运行正常"
+    :brand="{ mark: 'Q', name: 'Qiguan UI', sub: 'Vue 3 + Tailwind v4 组件库', badge: 'v0.5 源码级', href: '?view=docs&p=getting-started' }"
+    headline="为开发与 AI 而生的&#10;B 端 Vue 3 设计系统"
+    description="组件源码直接复制到你的项目，一套语义 Token 自动适配深浅主题，覆盖台账、审批、看板与表单全场景。"
+    highlights-title="Qiguan UI · 核心资产"
+    highlights-status="开箱即用"
     :highlights="HIGHLIGHTS"
     default-account="wangxiaoyu@qiguan.io"
     default-password="Qiguan@2026"

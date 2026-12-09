@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-09T09:26:04.719Z",
+  "generatedAt": "2026-12-09T09:27:45.700Z",
   "items": [
     {
       "name": "app-shell",
@@ -150,35 +150,35 @@
               "name": "brand",
               "type": "AuthBrand",
               "required": false,
-              "default": "() => ({ mark: \"Q\", name: \"Qiguan UI\", sub: \"企业级运营控制台\", badge: \"企业版\" })",
+              "default": "() => ({ mark: \"Q\", name: \"Qiguan UI\", sub: \"Vue 3 + Tailwind v4 组件库\", badge: \"源码级\" })",
               "description": "品牌信息（左栏顶部与移动端左上角）。"
             },
             {
               "name": "headline",
               "type": "string",
               "required": false,
-              "default": "\"让商机、合同与财务对账，\\n在同一个工作台顺畅流转\"",
+              "default": "\"为开发与 AI 而生的\\nB 端 Vue 3 设计系统\"",
               "description": "左栏主标语，支持换行符 `\\n`。"
             },
             {
               "name": "description",
               "type": "string",
               "required": false,
-              "default": "\"覆盖客户台账、漏斗看板、合同审批与应收核销全链路，一套语义化设计规范开箱即用。\"",
+              "default": "\"组件源码直接复制到你的项目，一套语义 Token 自动适配深浅主题，覆盖台账、审批、看板与表单全场景。\"",
               "description": "左栏副标题说明。"
             },
             {
               "name": "highlightsTitle",
               "type": "string",
               "required": false,
-              "default": "\"实时运营概览\"",
+              "default": "\"Qiguan UI · 核心资产\"",
               "description": "左栏指标预览卡标题。"
             },
             {
               "name": "highlightsStatus",
               "type": "string",
               "required": false,
-              "default": "\"系统运行正常\"",
+              "default": "\"开箱即用\"",
               "description": "左栏指标卡右上角状态标签。"
             },
             {
@@ -192,7 +192,7 @@
               "name": "trustItems",
               "type": "AuthTrustItem[]",
               "required": false,
-              "default": "() => [ { icon: \"QiLock\", label: \"ISO 27001 / 等保三级\" }, { icon: \"QiCircleCheck\", label: \"支持 SAML / OIDC 单点登录\" }, { icon: \"QiArchive\", label: \"支持私有化部署\" }, ]",
+              "default": "() => [ { icon: \"QiArchive\", label: \"源码归你所有 · 零运行时锁定\" }, { icon: \"QiRectangleKeyboard\", label: \"原生支持 llms.txt 智能体接入\" }, { icon: \"QiCircleCheck\", label: \"基于 Reka UI · 无障碍就绪\" }, ]",
               "description": "左栏底部安全/合规背书条目。"
             },
             {
