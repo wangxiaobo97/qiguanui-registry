@@ -12,7 +12,9 @@ import QiIcon from "@/components/icon/QiIcon.vue";
  * 每张卡点开就是那个页面本身，缩略图由 scripts/make-templates.py 截的真实页面。
  * 这里不摆「即将上线」的空卡 —— 列表里出现点不开的条目，比少几条更糟。
  */
-const TEMPLATES = [
+const TEMPLATES: Array<{ slug: string; title: string; desc: string; href: string; icon?: string }> = [
+  { slug: "contract", title: "合同详情与审批", desc: "DetailPage + Descriptions + 审批时间线 + 可编辑标的明细 + 回款计划。", href: "?view=tpl&t=contract", icon: "QiFileText" },
+  { slug: "finance", title: "财务收付款台账", desc: "应收指标 + 账期区间筛选 + 左右固定列与合计行 + 回款核销抽屉。", href: "?view=tpl&t=finance", icon: "QiFileExcel" },
   { slug: "customers", title: "客户台账", desc: "筛选条 + 可分页台账 + 窄屏卡片列表。", href: "?view=tpl&t=customers" },
   { slug: "opportunity", title: "商机详情", desc: "状态头卡 + 阶段进度 + 描述卡。", href: "?view=tpl&t=opportunity" },
   { slug: "dashboard", title: "概览看板", desc: "KPI 卡 + 图表 + 待办表格。", href: "?view=tpl&t=dashboard" },
@@ -34,6 +36,16 @@ const TEMPLATES = [
 ];
 
 const CHOICES = [
+  {
+    need: "合同详情与审批流",
+    stack: "DetailPage + Descriptions + Timeline + EditableTable + Table(summary)",
+    ready: "合同详情与审批",
+  },
+  {
+    need: "财务对账与核销台账",
+    stack: "StatCard + DateRangePicker + Table(summary/sticky) + Drawer",
+    ready: "财务收付款台账",
+  },
   {
     need: "台账 / 列表（多字段、筛选）",
     stack: "AppShell + Panel + Table + Pagination",
@@ -105,7 +117,17 @@ const MISSING = [
         class="group flex flex-col overflow-hidden rounded-2xl border border-border-button-default transition-colors duration-150 hover:border-border-button-hover"
       >
         <div class="aspect-[16/10] overflow-hidden border-b border-border-button-default bg-background-secondary-default">
+          <div
+            v-if="item.icon"
+            class="flex size-full flex-col items-center justify-center gap-2 bg-gradient-to-br from-accent-50 via-background-primary-default to-background-secondary-default px-6 text-center dark:from-accent-950/60"
+          >
+            <span class="flex size-11 items-center justify-center rounded-2xl border border-border-button-default bg-background-primary-default text-accent-600 shadow-xs">
+              <QiIcon :name="item.icon" cls="size-5" />
+            </span>
+            <span class="text-caption-1-medium text-text-secondary">点击直接打开交互演示</span>
+          </div>
           <img
+            v-else
             :src="`${BASE}previews/tpl-${item.slug}.webp`"
             :alt="item.title"
             loading="lazy"

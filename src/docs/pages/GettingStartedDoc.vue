@@ -104,7 +104,7 @@ const CODE_COMPONENT = "cp -r src/components/button src/components/icon 你的�
       >
       <h2 class="relative z-10 text-title-1-semibold text-text-primary">后台管理系统的设计系统</h2>
       <p class="relative z-10 text-center text-headline-medium text-text-secondary">
-        {{ total }} 个组件 · 18 个页面模板 · 一套语义 token，源码直接复制进项目。
+        {{ total }} 个组件 · 20 个页面模板 · 一套语义 token，源码直接复制进项目。
       </p>
 
       <!-- 截图固定高度、底部被卡片边缘裁掉 —— 参考站也是这个处理，露出一截比缩到完整更清楚 -->
