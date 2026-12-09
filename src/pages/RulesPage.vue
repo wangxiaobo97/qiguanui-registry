@@ -70,13 +70,13 @@ function bulkRemove() {
 }
 
 const columns: TableColumn[] = [
-  { key: "name", label: "规则" },
-  { key: "scene", label: "场景", width: "120px" },
-  { key: "hit", label: "命中数", align: "right", width: "110px" },
-  { key: "updatedAt", label: "更新", width: "130px" },
+  { key: "name", label: "规则", sortable: true },
+  { key: "scene", label: "场景", width: "120px", sortable: true },
+  { key: "hit", label: "命中数", align: "right", width: "110px", sortable: true },
+  { key: "updatedAt", label: "更新", width: "130px", sortable: true },
   { key: "owner", label: "负责人", width: "110px" },
   { key: "enabled", label: "状态", width: "90px" },
-  { key: "actions", label: "操作", width: "96px", sticky: true },
+  { key: "actions", label: "操作", width: "96px", sticky: true, locked: true },
 ];
 
 const creating = ref(false);
@@ -109,6 +109,7 @@ const newScene = ref("账号安全");
       selectable
       :page-size="4"
       empty-text="没有符合条件的规则"
+      storage-key="rules"
     >
       <template #toolbar>
         <FilterBar :selected-count="selected.length">

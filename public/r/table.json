@@ -4,7 +4,9 @@
   "type": "registry:ui",
   "title": "表格",
   "description": "基础表格与排序、选择、空状态配合使用。",
-  "dependencies": [],
+  "dependencies": [
+    "reka-ui@^2.12.0"
+  ],
   "registryDependencies": [
     "/r/styles.json",
     "/r/cx.json",
@@ -15,13 +17,19 @@
       "path": "src/components/table/Table.vue",
       "type": "registry:ui",
       "target": "src/components/table/Table.vue",
-      "content": "<script setup lang=\"ts\">\nimport { computed } from \"vue\";\nimport { cx } from \"@/lib/cx\";\nimport QiIcon from \"@/components/icon/QiIcon.vue\";\n\n/**\n * Table —— 对应 React 版 components/base/table。\n *\n * React 版是 react-aria 的集合组件（Column/Row/Cell 靠构建期内省），\n * Vue 侧没有这层运行时，所以改成「列配置 + 行数据 + 单元格插槽」：\n * 语义（table/th/td）与样式（.bui-table）完全一致。\n *\n * 用法：\n *   <Table :columns=\"cols\" :rows=\"rows\" row-key=\"id\">\n *     <template #cell-status=\"{ row }\"><Chip>{{ row.status }}</Chip></template>\n *   </Table>\n *\n * 表头默认渲染 col.label，需要放控件（全选复选框）时用 #head-<key> 覆盖。\n */\nimport type { TableColumn } from \"./types\";\n\nconst props = withDefaults(\n  defineProps<{\n    columns: TableColumn[];\n    rows: Record<string, unknown>[];\n    rowKey?: string;\n    size?: \"sm\" | \"md\";\n    /** 行悬停变色（只读表不要开，避免暗示可点）。 */\n    hoverable?: boolean;\n    emptyText?: string;\n    sortKey?: string;\n    sortDirection?: \"asc\" | \"desc\";\n    /** 底部合计行，按列 key 映射显示值（如 `{ name: \"合计\", amount: \"¥518,200\" }`）。 */\n    summary?: Record<string, string | number>;\n  }>(),\n  { rowKey: \"id\", size: \"md\", hoverable: false, emptyText: \"暂无数据\", sortKey: \"\", sortDirection: \"asc\" },\n);\n\nconst emit = defineEmits<{ sort: [key: string] }>();\n\nconst alignClass = (align?: string) =>\n  align === \"right\" ? \"text-right\" : align === \"center\" ? \"text-center\" : \"text-left\";\n\nfunction stickyClass(sticky?: boolean | \"left\" | \"right\", isHead = false) {\n  if (!sticky) return \"\";\n  const side = sticky === \"left\" ? \"bui-sticky-col-left\" : \"bui-sticky-col\";\n  return cx(side, isHead && \"bui-sticky-col-head\");\n}\n</script>\n\n<template>\n  <div class=\"w-full overflow-x-auto\">\n    <table :class=\"cx('bui-table', size === 'sm' && 'bui-table-sm')\">\n      <thead>\n        <tr>\n          <th\n            v-for=\"col in columns\"\n            :key=\"col.key\"\n            :class=\"cx(alignClass(col.align), col.sortable && 'is-sortable', stickyClass(col.sticky, true))\"\n            :style=\"col.width ? { width: col.width } : undefined\"\n            @click=\"col.sortable && emit('sort', col.key)\"\n          >\n            <slot :name=\"`head-${col.key}`\" :column=\"col\">\n              <span class=\"inline-flex items-center gap-1\">\n                {{ col.label }}\n                <QiIcon\n                  v-if=\"col.sortable\"\n                  :name=\"sortKey === col.key ? (sortDirection === 'asc' ? 'QiArrowUp' : 'QiArrowDown') : 'QiArrowUpDown'\"\n                  cls=\"size-3.5 shrink-0 opacity-60\"\n                />\n              </span>\n            </slot>\n          </th>\n        </tr>\n      </thead>\n      <tbody>\n        <tr\n          v-for=\"row in rows\"\n          :key=\"String(row[rowKey])\"\n          :class=\"cx(hoverable && 'is-hoverable')\"\n        >\n          <td\n            v-for=\"col in columns\"\n            :key=\"col.key\"\n            :class=\"cx(alignClass(col.align), stickyClass(col.sticky))\"\n          >\n            <slot :name=\"`cell-${col.key}`\" :row=\"row\">\n              {{ row[col.key] }}\n            </slot>\n          </td>\n        </tr>\n        <tr v-if=\"rows.length === 0\">\n          <td :colspan=\"columns.length\" class=\"py-10 text-center text-body-medium text-text-tertiary\">\n            {{ emptyText }}\n          </td>\n        </tr>\n      </tbody>\n      <tfoot v-if=\"summary\">\n        <tr class=\"bui-table-summary\">\n          <td\n            v-for=\"col in columns\"\n            :key=\"col.key\"\n            :class=\"cx(alignClass(col.align), stickyClass(col.sticky), 'tabular-nums')\"\n          >\n            <slot :name=\"`summary-${col.key}`\" :value=\"summary[col.key]\">\n              {{ summary[col.key] ?? \"\" }}\n            </slot>\n          </td>\n        </tr>\n      </tfoot>\n    </table>\n  </div>\n</template>\n"
+      "content": "<script setup lang=\"ts\">\nimport { computed, onBeforeUnmount, ref, useAttrs, watch } from \"vue\";\nimport { cx } from \"@/lib/cx\";\nimport QiIcon from \"@/components/icon/QiIcon.vue\";\nimport TableColumnSettings from \"./TableColumnSettings.vue\";\nimport type { TableColumn, TableDensity } from \"./types\";\n\n/**\n * Table —— 对应 React 版 components/base/table，并内置 B 端列表增强能力：\n *   - 列自定义（显隐 + 拖拽调序，零额外占位行）\n *   - 表头右边缘拖拽调整列宽（自动切 fixed 布局并优雅截断）\n *   - 一键切换行高密度（紧凑 / 默认 / 宽松）\n *   - 内置智能排序（支持数字 / 日期 / 中文；传入 sortKey 时退回受控模式）\n *   - 可选 storageKey 持久化偏好到 localStorage\n */\nconst props = withDefaults(\n  defineProps<{\n    columns: TableColumn[];\n    rows: Record<string, unknown>[];\n    rowKey?: string;\n    size?: \"sm\" | \"md\";\n    /** 行高密度（传入时优先于 size；不传则由内置密度开关控制）。 */\n    density?: TableDensity;\n    /** 行悬停变色（只读表不要开，避免暗示可点）。 */\n    hoverable?: boolean;\n    emptyText?: string;\n    /** 受控排序列 key（不传时由组件内部自动完成本地排序）。 */\n    sortKey?: string;\n    sortDirection?: \"asc\" | \"desc\";\n    /** 底部合计行，按列 key 映射显示值（如 `{ name: \"合计\", amount: \"¥518,200\" }`）。 */\n    summary?: Record<string, string | number>;\n    /** 是否启用列显隐、列调序与密度切换，默认开启。 */\n    customizable?: boolean;\n    /** 是否允许拖拽表头右边缘调整列宽，默认开启。 */\n    resizable?: boolean;\n    /**\n     * 是否在表头最右列内联渲染微缩设置入口（零额外行）。\n     * RecordTable 等外层已有工具栏时可设为 false，把入口放在现有筛选行最右侧。\n     */\n    inlineTrigger?: boolean;\n    /** 持久化键名（如 \"customers\"），设置后列序/显隐/宽度/密度自动存入 localStorage。 */\n    storageKey?: string;\n  }>(),\n  {\n    rowKey: \"id\",\n    size: \"md\",\n    hoverable: false,\n    emptyText: \"暂无数据\",\n    sortKey: \"\",\n    sortDirection: \"asc\",\n    customizable: true,\n    resizable: true,\n    inlineTrigger: true,\n    storageKey: \"\",\n  },\n);\n\nconst emit = defineEmits<{\n  sort: [key: string];\n  \"update:density\": [TableDensity];\n}>();\n\nconst attrs = useAttrs();\n/** 父级监听了 @sort 或传入了 sortKey 时，按受控排序模式运行，避免重复排两次。 */\nconst isControlledSort = computed(() => Boolean(props.sortKey) || typeof attrs.onSort === \"function\");\n\n/* ───────────────────────── 持久化 & 自定义状态 ───────────────────────── */\ntype SavedPrefs = {\n  order?: string[];\n  hidden?: string[];\n  widths?: Record<string, number>;\n  density?: TableDensity;\n};\n\nfunction readStorage(): SavedPrefs {\n  if (!props.storageKey || typeof window === \"undefined\") return {};\n  try {\n    const raw = window.localStorage.getItem(`qiguanui.table.${props.storageKey}`);\n    return raw ? (JSON.parse(raw) as SavedPrefs) : {};\n  } catch {\n    return {};\n  }\n}\n\nconst saved = readStorage();\n\nconst internalDensity = ref<TableDensity>(\n  saved.density ?? props.density ?? (props.size === \"sm\" ? \"compact\" : \"default\"),\n);\nconst columnOrder = ref<string[]>(saved.order ?? []);\nconst hiddenKeys = ref<string[]>(\n  saved.hidden ?? props.columns.filter((c) => c.hidden && !c.locked).map((c) => c.key),\n);\nconst columnWidths = ref<Record<string, number>>(saved.widths ?? {});\n\nwatch(\n  () => props.density,\n  (val) => {\n    if (val) internalDensity.value = val;\n  },\n);\n\nfunction persist() {\n  if (!props.storageKey || typeof window === \"undefined\") return;\n  try {\n    const payload: SavedPrefs = {\n      order: columnOrder.value,\n      hidden: hiddenKeys.value,\n      widths: columnWidths.value,\n      density: internalDensity.value,\n    };\n    window.localStorage.setItem(`qiguanui.table.${props.storageKey}`, JSON.stringify(payload));\n  } catch {\n    /* ignore quota errors */\n  }\n}\n\n/** 可配置列（排除内部多选列 __select），按用户拖拽顺序排列。 */\nconst configurableColumns = computed<TableColumn[]>(() => {\n  const base = props.columns.filter((c) => c.key !== \"__select\");\n  if (columnOrder.value.length === 0) return base;\n  const byKey = new Map(base.map((c) => [c.key, c]));\n  const ordered: TableColumn[] = [];\n  for (const k of columnOrder.value) {\n    const col = byKey.get(k);\n    if (col) {\n      ordered.push(col);\n      byKey.delete(k);\n    }\n  }\n  for (const col of byKey.values()) ordered.push(col);\n  return ordered;\n});\n\n/** 最终渲染列：保留 __select 在最前 + 过滤掉隐藏列。 */\nconst displayColumns = computed<TableColumn[]>(() => {\n  const selectCol = props.columns.find((c) => c.key === \"__select\");\n  const visible = configurableColumns.value.filter((c) => !hiddenKeys.value.includes(c.key));\n  return selectCol ? [selectCol, ...visible] : visible;\n});\n\nconst defaultHiddenKeys = computed(() =>\n  props.columns.filter((c) => c.hidden && !c.locked).map((c) => c.key),\n);\n\nconst isCustomized = computed(() => {\n  const defaultDensity: TableDensity = props.density ?? (props.size === \"sm\" ? \"compact\" : \"default\");\n  if (internalDensity.value !== defaultDensity) return true;\n  if (Object.keys(columnWidths.value).length > 0) return true;\n  if (columnOrder.value.length > 0) return true;\n  if (hiddenKeys.value.length !== defaultHiddenKeys.value.length) return true;\n  return hiddenKeys.value.some((k) => !defaultHiddenKeys.value.includes(k));\n});\n\nconst hasResized = computed(() => Object.keys(columnWidths.value).length > 0);\n\nfunction setDensity(next: TableDensity) {\n  internalDensity.value = next;\n  emit(\"update:density\", next);\n  persist();\n}\n\nfunction toggleColumn(key: string) {\n  const col = props.columns.find((c) => c.key === key);\n  if (!col || col.locked) return;\n  if (hiddenKeys.value.includes(key)) {\n    hiddenKeys.value = hiddenKeys.value.filter((k) => k !== key);\n  } else {\n    const visibleCount = configurableColumns.value.filter((c) => !hiddenKeys.value.includes(c.key)).length;\n    if (visibleCount <= 1) return;\n    hiddenKeys.value = [...hiddenKeys.value, key];\n  }\n  persist();\n}\n\nfunction reorderColumn(fromIndex: number, toIndex: number) {\n  const keys = configurableColumns.value.map((c) => c.key);\n  if (fromIndex < 0 || toIndex < 0 || fromIndex >= keys.length || toIndex >= keys.length) return;\n  const [moved] = keys.splice(fromIndex, 1);\n  keys.splice(toIndex, 0, moved);\n  columnOrder.value = keys;\n  persist();\n}\n\nfunction resetCustomization() {\n  columnOrder.value = [];\n  hiddenKeys.value = [...defaultHiddenKeys.value];\n  columnWidths.value = {};\n  internalDensity.value = props.density ?? (props.size === \"sm\" ? \"compact\" : \"default\");\n  emit(\"update:density\", internalDensity.value);\n  if (props.storageKey && typeof window !== \"undefined\") {\n    window.localStorage.removeItem(`qiguanui.table.${props.storageKey}`);\n  }\n}\n\n/* ───────────────────────── 内置智能排序 ───────────────────────── */\nconst internalSortKey = ref(\"\");\nconst internalSortDir = ref<\"asc\" | \"desc\">(\"asc\");\n\nconst activeSortKey = computed(() => (isControlledSort.value ? props.sortKey : internalSortKey.value));\nconst activeSortDir = computed(() => (isControlledSort.value ? props.sortDirection : internalSortDir.value));\n\nfunction handleHeaderClick(col: TableColumn) {\n  if (!col.sortable) return;\n  if (isControlledSort.value) {\n    emit(\"sort\", col.key);\n    return;\n  }\n  if (internalSortKey.value !== col.key) {\n    internalSortKey.value = col.key;\n    internalSortDir.value = \"asc\";\n  } else if (internalSortDir.value === \"asc\") {\n    internalSortDir.value = \"desc\";\n  } else {\n    internalSortKey.value = \"\";\n    internalSortDir.value = \"asc\";\n  }\n  emit(\"sort\", col.key);\n}\n\nconst sortedRows = computed(() => {\n  if (isControlledSort.value || !internalSortKey.value) return props.rows;\n  const col = props.columns.find((c) => c.key === internalSortKey.value);\n  if (!col) return props.rows;\n  const dir = internalSortDir.value === \"asc\" ? 1 : -1;\n  return [...props.rows].sort((a, b) => {\n    const av = col.sortBy ? col.sortBy(a) : a[col.key];\n    const bv = col.sortBy ? col.sortBy(b) : b[col.key];\n    if (av == null && bv == null) return 0;\n    if (av == null) return 1;\n    if (bv == null) return -1;\n    if (typeof av === \"number\" && typeof bv === \"number\") return (av - bv) * dir;\n    const an = Number(av);\n    const bn = Number(bv);\n    if (!Number.isNaN(an) && !Number.isNaN(bn) && String(av).trim() !== \"\" && String(bv).trim() !== \"\") {\n      return (an - bn) * dir;\n    }\n    return String(av).localeCompare(String(bv), \"zh-CN\", { numeric: true }) * dir;\n  });\n});\n\n/* ───────────────────────── 列宽拖拽 ───────────────────────── */\nconst resizingKey = ref<string | null>(null);\nlet startX = 0;\nlet startWidth = 0;\nlet activeMinWidth = 64;\n\nfunction onResizeStart(e: MouseEvent, col: TableColumn) {\n  if (!props.resizable) return;\n  e.preventDefault();\n  e.stopPropagation();\n  const th = (e.currentTarget as HTMLElement).parentElement;\n  if (!th) return;\n  resizingKey.value = col.key;\n  startX = e.clientX;\n  startWidth = th.getBoundingClientRect().width;\n  activeMinWidth = col.minWidth ?? 64;\n  document.body.style.cursor = \"col-resize\";\n  document.body.style.userSelect = \"none\";\n  window.addEventListener(\"mousemove\", onResizeMove);\n  window.addEventListener(\"mouseup\", onResizeEnd);\n}\n\nfunction onResizeMove(e: MouseEvent) {\n  if (!resizingKey.value) return;\n  const next = Math.min(640, Math.max(activeMinWidth, Math.round(startWidth + (e.clientX - startX))));\n  columnWidths.value = { ...columnWidths.value, [resizingKey.value]: next };\n}\n\nfunction onResizeEnd() {\n  if (!resizingKey.value) return;\n  resizingKey.value = null;\n  document.body.style.cursor = \"\";\n  document.body.style.userSelect = \"\";\n  window.removeEventListener(\"mousemove\", onResizeMove);\n  window.removeEventListener(\"mouseup\", onResizeEnd);\n  persist();\n}\n\nonBeforeUnmount(() => {\n  window.removeEventListener(\"mousemove\", onResizeMove);\n  window.removeEventListener(\"mouseup\", onResizeEnd);\n});\n\nfunction colStyle(col: TableColumn) {\n  const customW = columnWidths.value[col.key];\n  if (customW) return { width: `${customW}px`, minWidth: `${customW}px` };\n  return col.width ? { width: col.width } : undefined;\n}\n\nconst alignClass = (align?: string) =>\n  align === \"right\" ? \"text-right\" : align === \"center\" ? \"text-center\" : \"text-left\";\n\nfunction stickyClass(sticky?: boolean | \"left\" | \"right\", isHead = false) {\n  if (!sticky) return \"\";\n  const side = sticky === \"left\" ? \"bui-sticky-col-left\" : \"bui-sticky-col\";\n  return cx(side, isHead && \"bui-sticky-col-head\");\n}\n\nconst tableClass = computed(() =>\n  cx(\n    \"bui-table\",\n    internalDensity.value === \"compact\" && \"bui-table-compact\",\n    internalDensity.value === \"comfortable\" && \"bui-table-comfortable\",\n    hasResized.value && \"bui-table-resized\",\n  ),\n);\n\ndefineExpose({\n  configurableColumns,\n  hiddenKeys,\n  density: internalDensity,\n  isCustomized,\n  toggleColumn,\n  reorderColumn,\n  setDensity,\n  resetCustomization,\n});\n</script>\n\n<template>\n  <div class=\"w-full overflow-x-auto\">\n    <table :class=\"tableClass\">\n      <thead>\n        <tr>\n          <th\n            v-for=\"(col, colIdx) in displayColumns\"\n            :key=\"col.key\"\n            :class=\"cx(alignClass(col.align), col.sortable && 'is-sortable', stickyClass(col.sticky, true))\"\n            :style=\"colStyle(col)\"\n            @click=\"handleHeaderClick(col)\"\n          >\n            <div\n              :class=\"\n                cx(\n                  'flex items-center gap-1.5',\n                  col.align === 'right' ? 'justify-end' : col.align === 'center' ? 'justify-center' : 'justify-between',\n                )\n              \"\n            >\n              <slot :name=\"`head-${col.key}`\" :column=\"col\">\n                <span class=\"inline-flex min-w-0 items-center gap-1\">\n                  <span class=\"truncate\">{{ col.label }}</span>\n                  <QiIcon\n                    v-if=\"col.sortable\"\n                    :name=\"\n                      activeSortKey === col.key\n                        ? activeSortDir === 'asc'\n                          ? 'QiArrowUp'\n                          : 'QiArrowDown'\n                        : 'QiArrowUpDown'\n                    \"\n                    :cls=\"\n                      cx(\n                        'size-3.5 shrink-0 transition-opacity',\n                        activeSortKey === col.key ? 'text-accent-600 opacity-100' : 'opacity-50',\n                      )\n                    \"\n                  />\n                </span>\n              </slot>\n\n              <!-- 零额外行：内联在最右列表头，鼠标移入即显，点开可调列序/显隐/密度 -->\n              <TableColumnSettings\n                v-if=\"customizable && inlineTrigger && colIdx === displayColumns.length - 1\"\n                mode=\"inline\"\n                :columns=\"configurableColumns\"\n                :hidden-keys=\"hiddenKeys\"\n                :density=\"internalDensity\"\n                :customized=\"isCustomized\"\n                @toggle=\"toggleColumn\"\n                @reorder=\"reorderColumn\"\n                @update:density=\"setDensity\"\n                @reset=\"resetCustomization\"\n              />\n            </div>\n\n            <!-- 表头右边缘列宽拖拽手柄 -->\n            <span\n              v-if=\"resizable && col.key !== '__select'\"\n              :class=\"cx('bui-col-resizer', resizingKey === col.key && 'is-resizing')\"\n              title=\"拖动调整列宽\"\n              @mousedown=\"onResizeStart($event, col)\"\n              @click.stop\n            />\n          </th>\n        </tr>\n      </thead>\n      <tbody>\n        <tr\n          v-for=\"row in sortedRows\"\n          :key=\"String(row[rowKey])\"\n          :class=\"cx(hoverable && 'is-hoverable')\"\n        >\n          <td\n            v-for=\"col in displayColumns\"\n            :key=\"col.key\"\n            :class=\"cx(alignClass(col.align), stickyClass(col.sticky))\"\n          >\n            <slot :name=\"`cell-${col.key}`\" :row=\"row\">\n              {{ row[col.key] }}\n            </slot>\n          </td>\n        </tr>\n        <tr v-if=\"sortedRows.length === 0\">\n          <td :colspan=\"displayColumns.length\" class=\"py-10 text-center text-body-medium text-text-tertiary\">\n            {{ emptyText }}\n          </td>\n        </tr>\n      </tbody>\n      <tfoot v-if=\"summary\">\n        <tr class=\"bui-table-summary\">\n          <td\n            v-for=\"col in displayColumns\"\n            :key=\"col.key\"\n            :class=\"cx(alignClass(col.align), stickyClass(col.sticky), 'tabular-nums')\"\n          >\n            <slot :name=\"`summary-${col.key}`\" :value=\"summary[col.key]\">\n              {{ summary[col.key] ?? \"\" }}\n            </slot>\n          </td>\n        </tr>\n      </tfoot>\n    </table>\n  </div>\n</template>\n"
+    },
+    {
+      "path": "src/components/table/TableColumnSettings.vue",
+      "type": "registry:ui",
+      "target": "src/components/table/TableColumnSettings.vue",
+      "content": "<script setup lang=\"ts\">\nimport { ref } from \"vue\";\nimport { PopoverContent, PopoverPortal, PopoverRoot, PopoverTrigger } from \"reka-ui\";\nimport QiIcon from \"@/components/icon/QiIcon.vue\";\nimport { cx } from \"@/lib/cx\";\nimport type { TableColumn, TableDensity } from \"./types\";\n\n/**\n * TableColumnSettings —— 列表自定义设置弹层（零额外占位行）。\n *\n * 既可内嵌在表头最右列（inline 模式，24×24 隐形按钮），\n * 也可放在 RecordTable / Panel 工具栏最右侧（toolbar 模式，附带一键切密度按钮）。\n */\nconst props = withDefaults(\n  defineProps<{\n    /** 按当前顺序排列的可配置列（不含内部 __select 列）。 */\n    columns: TableColumn[];\n    /** 当前隐藏的列 key 集合。 */\n    hiddenKeys: string[];\n    /** 当前行高密度。 */\n    density: TableDensity;\n    /** 是否发生过列顺序、显隐、宽度或密度自定义（用于显示小红点提示）。 */\n    customized?: boolean;\n    /** inline = 贴在表头最右列；toolbar = 放在现有筛选栏最右侧。 */\n    mode?: \"inline\" | \"toolbar\";\n  }>(),\n  { customized: false, mode: \"inline\" },\n);\n\nconst emit = defineEmits<{\n  toggle: [key: string];\n  reorder: [fromIndex: number, toIndex: number];\n  \"update:density\": [TableDensity];\n  reset: [];\n}>();\n\nconst open = ref(false);\nconst draggingIndex = ref<number | null>(null);\nconst dragOverIndex = ref<number | null>(null);\n\nconst DENSITY_OPTIONS: Array<{ value: TableDensity; label: string }> = [\n  { value: \"compact\", label: \"紧凑\" },\n  { value: \"default\", label: \"默认\" },\n  { value: \"comfortable\", label: \"宽松\" },\n];\n\nconst DENSITY_LABEL: Record<TableDensity, string> = {\n  compact: \"紧凑\",\n  default: \"默认\",\n  comfortable: \"宽松\",\n};\n\nfunction cycleDensity() {\n  const order: TableDensity[] = [\"default\", \"compact\", \"comfortable\"];\n  const next = order[(order.indexOf(props.density) + 1) % order.length];\n  emit(\"update:density\", next);\n}\n\nfunction isHidden(key: string) {\n  return props.hiddenKeys.includes(key);\n}\n\nfunction visibleCount() {\n  return props.columns.filter((c) => !isHidden(c.key)).length;\n}\n\nfunction canHide(col: TableColumn) {\n  if (col.locked) return false;\n  if (!isHidden(col.key) && visibleCount() <= 1) return false;\n  return true;\n}\n\nfunction onDragStart(idx: number) {\n  draggingIndex.value = idx;\n}\n\nfunction onDragEnd() {\n  draggingIndex.value = null;\n  dragOverIndex.value = null;\n}\n\nfunction onDrop(targetIdx: number) {\n  if (draggingIndex.value !== null && draggingIndex.value !== targetIdx) {\n    emit(\"reorder\", draggingIndex.value, targetIdx);\n  }\n  draggingIndex.value = null;\n  dragOverIndex.value = null;\n}\n</script>\n\n<template>\n  <span class=\"inline-flex items-center gap-1\" @click.stop>\n    <!-- 工具栏模式下附带一键切换紧凑/默认/宽松按钮，不占独立行 -->\n    <button\n      v-if=\"mode === 'toolbar'\"\n      type=\"button\"\n      :title=\"`行高密度：${DENSITY_LABEL[density]}（点击切换）`\"\n      :aria-label=\"`切换表格密度，当前${DENSITY_LABEL[density]}`\"\n      :class=\"\n        cx(\n          'inline-flex h-8 cursor-pointer items-center gap-1 rounded-2lg border border-border-button-default bg-background-primary-default px-2 text-caption-1-medium text-text-secondary shadow-xs transition-colors',\n          'hover:border-border-button-hover hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus-ring',\n          density !== 'default' && 'border-accent-500/40 text-accent-600',\n        )\n      \"\n      @click=\"cycleDensity\"\n    >\n      <QiIcon name=\"QiMenu\" cls=\"size-3.5 shrink-0\" />\n      <span class=\"hidden sm:inline\">{{ DENSITY_LABEL[density] }}</span>\n    </button>\n\n    <PopoverRoot v-model:open=\"open\">\n      <PopoverTrigger as-child>\n        <button\n          type=\"button\"\n          title=\"自定义列顺序、显示与行高密度\"\n          aria-label=\"列表自定义设置\"\n          :class=\"\n            cx(\n              'relative inline-flex cursor-pointer items-center justify-center transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus-ring',\n              mode === 'toolbar'\n                ? 'size-8 rounded-2lg border border-border-button-default bg-background-primary-default text-foreground-icon-secondary shadow-xs hover:border-border-button-hover hover:text-text-primary'\n                : 'size-6 rounded-md text-text-tertiary opacity-60 hover:bg-background-primary-default hover:text-text-primary hover:opacity-100',\n              open && 'opacity-100 text-accent-600',\n            )\n          \"\n        >\n          <QiIcon name=\"QiAlignLeft\" :cls=\"mode === 'toolbar' ? 'size-4' : 'size-3.5'\" />\n          <span\n            v-if=\"customized\"\n            class=\"absolute right-1 top-1 size-1.5 rounded-full bg-accent-500\"\n          />\n        </button>\n      </PopoverTrigger>\n\n      <PopoverPortal>\n        <PopoverContent\n          align=\"end\"\n          :side-offset=\"6\"\n          class=\"z-[110] w-68 rounded-2xl border border-border-button-default bg-background-primary-default p-3 shadow-dropdown outline-none\"\n        >\n          <!-- 标题 + 恢复默认 -->\n          <div class=\"mb-2.5 flex items-center justify-between gap-2\">\n            <span class=\"text-body-2-medium text-text-primary\">列表自定义</span>\n            <button\n              type=\"button\"\n              :disabled=\"!customized\"\n              class=\"cursor-pointer text-caption-1-medium text-accent-600 transition-opacity hover:underline disabled:cursor-default disabled:opacity-40\"\n              @click=\"emit('reset')\"\n            >\n              恢复默认\n            </button>\n          </div>\n\n          <!-- 密度三档一键切换 -->\n          <div class=\"mb-3 flex flex-col gap-1.5\">\n            <span class=\"text-caption-1-regular text-text-tertiary\">行高密度</span>\n            <div class=\"grid grid-cols-3 gap-1 rounded-xl border border-separator-border bg-background-secondary-default p-0.5\">\n              <button\n                v-for=\"opt in DENSITY_OPTIONS\"\n                :key=\"opt.value\"\n                type=\"button\"\n                :class=\"\n                  cx(\n                    'cursor-pointer rounded-lg py-1 text-caption-1-medium transition-colors',\n                    density === opt.value\n                      ? 'bg-background-primary-default text-text-primary shadow-xs'\n                      : 'text-text-secondary hover:text-text-primary',\n                  )\n                \"\n                @click=\"emit('update:density', opt.value)\"\n              >\n                {{ opt.label }}\n              </button>\n            </div>\n          </div>\n\n          <!-- 列显隐 + 拖拽/上下微调顺序 -->\n          <div class=\"flex flex-col gap-1.5\">\n            <div class=\"flex items-center justify-between\">\n              <span class=\"text-caption-1-regular text-text-tertiary\">字段显示与顺序</span>\n              <span class=\"text-caption-2-regular text-text-tertiary\">拖拽调整先后</span>\n            </div>\n\n            <ul class=\"flex max-h-60 flex-col gap-0.5 overflow-y-auto pr-0.5\">\n              <li\n                v-for=\"(col, idx) in columns\"\n                :key=\"col.key\"\n                draggable=\"true\"\n                :class=\"\n                  cx(\n                    'group flex items-center gap-1.5 rounded-lg border border-transparent px-1.5 py-1 transition-colors',\n                    draggingIndex === idx && 'opacity-45',\n                    dragOverIndex === idx\n                      ? 'border-accent-500 bg-accent-50/60 dark:bg-accent-950/40'\n                      : 'hover:bg-background-secondary-default',\n                  )\n                \"\n                @dragstart=\"onDragStart(idx)\"\n                @dragend=\"onDragEnd\"\n                @dragover.prevent=\"dragOverIndex = idx\"\n                @dragleave=\"dragOverIndex === idx && (dragOverIndex = null)\"\n                @drop=\"onDrop(idx)\"\n              >\n                <!-- 拖拽把手 -->\n                <span\n                  class=\"flex size-4 shrink-0 cursor-grab items-center justify-center text-text-tertiary active:cursor-grabbing\"\n                  title=\"拖动调整顺序\"\n                >\n                  <QiIcon name=\"QiMoreVert\" cls=\"size-3.5\" />\n                </span>\n\n                <!-- 显隐开关 -->\n                <button\n                  type=\"button\"\n                  :disabled=\"!canHide(col)\"\n                  :aria-label=\"`${isHidden(col.key) ? '显示' : '隐藏'} ${col.label}`\"\n                  :class=\"\n                    cx(\n                      'flex size-4 shrink-0 cursor-pointer items-center justify-center rounded border transition-colors disabled:cursor-not-allowed disabled:opacity-45',\n                      !isHidden(col.key)\n                        ? 'border-accent-600 bg-accent-600 text-white'\n                        : 'border-border-button-default bg-background-primary-default',\n                    )\n                  \"\n                  @click=\"emit('toggle', col.key)\"\n                >\n                  <QiIcon v-if=\"!isHidden(col.key)\" name=\"QiCharCheck\" cls=\"size-3\" />\n                </button>\n\n                <!-- 列名 -->\n                <span\n                  :class=\"\n                    cx(\n                      'min-w-0 flex-1 truncate text-body-2-regular',\n                      isHidden(col.key) ? 'text-text-tertiary line-through' : 'text-text-primary',\n                    )\n                  \"\n                >\n                  {{ col.label || col.key }}\n                </span>\n\n                <!-- 快捷上移 / 下移 -->\n                <span class=\"flex shrink-0 items-center gap-0.5 opacity-0 transition-opacity group-hover:opacity-100\">\n                  <button\n                    type=\"button\"\n                    :disabled=\"idx === 0\"\n                    title=\"前移一列\"\n                    class=\"flex size-5 cursor-pointer items-center justify-center rounded text-text-tertiary hover:bg-background-primary-default hover:text-text-primary disabled:opacity-30\"\n                    @click=\"emit('reorder', idx, idx - 1)\"\n                  >\n                    <QiIcon name=\"QiChevronUp\" cls=\"size-3.5\" />\n                  </button>\n                  <button\n                    type=\"button\"\n                    :disabled=\"idx === columns.length - 1\"\n                    title=\"后移一列\"\n                    class=\"flex size-5 cursor-pointer items-center justify-center rounded text-text-tertiary hover:bg-background-primary-default hover:text-text-primary disabled:opacity-30\"\n                    @click=\"emit('reorder', idx, idx + 1)\"\n                  >\n                    <QiIcon name=\"QiChevronDown\" cls=\"size-3.5\" />\n                  </button>\n                </span>\n              </li>\n            </ul>\n\n            <p class=\"mt-1 border-t border-separator-border pt-2 text-caption-2-regular text-text-tertiary\">\n              提示：表头右边缘可直接左右拖动列宽\n            </p>\n          </div>\n        </PopoverContent>\n      </PopoverPortal>\n    </PopoverRoot>\n  </span>\n</template>\n"
     },
     {
       "path": "src/components/table/types.ts",
       "type": "registry:ui",
       "target": "src/components/table/types.ts",
-      "content": "/** 表格列配置。与 React 版的 columns 结构对齐，只是去掉单元格渲染函数。 */\nexport type TableColumn = {\n  key: string;\n  label: string;\n  width?: string;\n  align?: \"left\" | \"right\" | \"center\";\n  sortable?: boolean;\n  /** 固定列：true / \"right\" 固定右侧（操作列），\"left\" 固定左侧（编号/主名称列）。 */\n  sticky?: boolean | \"left\" | \"right\";\n};\n"
+      "content": "export type TableDensity = \"compact\" | \"default\" | \"comfortable\";\n\n/** 表格列配置。与 React 版的 columns 结构对齐，只是去掉单元格渲染函数。 */\nexport type TableColumn = {\n  key: string;\n  label: string;\n  width?: string;\n  align?: \"left\" | \"right\" | \"center\";\n  sortable?: boolean;\n  /** 自定义排序取值器（不传时按 `row[key]` 自动识别数字 / 日期 / 中文排序）。 */\n  sortBy?: (row: Record<string, unknown>) => string | number;\n  /** 固定列：true / \"right\" 固定右侧（操作列），\"left\" 固定左侧（编号/主名称列）。 */\n  sticky?: boolean | \"left\" | \"right\";\n  /** 默认隐藏该列（用户仍可在列设置中勾选显示）。 */\n  hidden?: boolean;\n  /** 锁定列：不允许隐藏（如多选列或操作列）。 */\n  locked?: boolean;\n  /** 拖拽调整列宽时的最小像素宽，默认 64。 */\n  minWidth?: number;\n};\n"
     }
   ],
   "meta": {
@@ -29,7 +37,8 @@
     "icon": "QiArchive",
     "group": "基础组件",
     "components": [
-      "Table"
+      "Table",
+      "TableColumnSettings"
     ],
     "api": [
       {
@@ -65,6 +74,13 @@
             "description": ""
           },
           {
+            "name": "density",
+            "type": "\"compact\" | \"default\" | \"comfortable\"",
+            "required": false,
+            "default": null,
+            "description": "行高密度（传入时优先于 size；不传则由内置密度开关控制）。"
+          },
+          {
             "name": "hoverable",
             "type": "boolean",
             "required": false,
@@ -83,7 +99,7 @@
             "type": "string",
             "required": false,
             "default": null,
-            "description": ""
+            "description": "受控排序列 key（不传时由组件内部自动完成本地排序）。"
           },
           {
             "name": "sortDirection",
@@ -98,15 +114,47 @@
             "required": false,
             "default": null,
             "description": "底部合计行，按列 key 映射显示值（如 `{ name: \"合计\", amount: \"¥518,200\" }`）。"
+          },
+          {
+            "name": "customizable",
+            "type": "boolean",
+            "required": false,
+            "default": null,
+            "description": "是否启用列显隐、列调序与密度切换，默认开启。"
+          },
+          {
+            "name": "resizable",
+            "type": "boolean",
+            "required": false,
+            "default": null,
+            "description": "是否允许拖拽表头右边缘调整列宽，默认开启。"
+          },
+          {
+            "name": "inlineTrigger",
+            "type": "boolean",
+            "required": false,
+            "default": null,
+            "description": "是否在表头最右列内联渲染微缩设置入口（零额外行）。 RecordTable 等外层已有工具栏时可设为 false，把入口放在现有筛选行最右侧。"
+          },
+          {
+            "name": "storageKey",
+            "type": "string",
+            "required": false,
+            "default": null,
+            "description": "持久化键名（如 \"customers\"），设置后列序/显隐/宽度/密度自动存入 localStorage。"
           }
         ],
         "types": {
-          "TableColumn": "{ key: string; label: string; width?: string; align?: \"left\" | \"right\" | \"center\"; sortable?: boolean; sticky?: boolean | \"left\" | \"right\"; }"
+          "TableColumn": "{ key: string; label: string; width?: string; align?: \"left\" | \"right\" | \"center\"; sortable?: boolean; sortBy?: (row: Record<string, unknown>) => string | number; sticky?: boolean | \"left\" | \"right\"; hidden?: boolean; locked?: boolean; minWidth?: number; }"
         },
         "emits": [
           {
             "name": "sort",
             "payload": "key: string"
+          },
+          {
+            "name": "update:density",
+            "payload": "TableDensity"
           }
         ],
         "slots": [
@@ -114,6 +162,70 @@
           "`cell-${col.key}`",
           "`summary-${col.key}`"
         ],
+        "vModel": false
+      },
+      {
+        "component": "TableColumnSettings",
+        "file": "src/components/table/TableColumnSettings.vue",
+        "props": [
+          {
+            "name": "columns",
+            "type": "TableColumn[]",
+            "required": true,
+            "default": null,
+            "description": "按当前顺序排列的可配置列（不含内部 __select 列）。"
+          },
+          {
+            "name": "hiddenKeys",
+            "type": "string[]",
+            "required": true,
+            "default": null,
+            "description": "当前隐藏的列 key 集合。"
+          },
+          {
+            "name": "density",
+            "type": "\"compact\" | \"default\" | \"comfortable\"",
+            "required": true,
+            "default": null,
+            "description": "当前行高密度。"
+          },
+          {
+            "name": "customized",
+            "type": "boolean",
+            "required": false,
+            "default": "false",
+            "description": "是否发生过列顺序、显隐、宽度或密度自定义（用于显示小红点提示）。"
+          },
+          {
+            "name": "mode",
+            "type": "\"inline\" | \"toolbar\"",
+            "required": false,
+            "default": "\"inline\"",
+            "description": "inline = 贴在表头最右列；toolbar = 放在现有筛选栏最右侧。"
+          }
+        ],
+        "types": {
+          "TableColumn": "{ key: string; label: string; width?: string; align?: \"left\" | \"right\" | \"center\"; sortable?: boolean; sortBy?: (row: Record<string, unknown>) => string | number; sticky?: boolean | \"left\" | \"right\"; hidden?: boolean; locked?: boolean; minWidth?: number; }"
+        },
+        "emits": [
+          {
+            "name": "toggle",
+            "payload": "key: string"
+          },
+          {
+            "name": "reorder",
+            "payload": "fromIndex: number, toIndex: number"
+          },
+          {
+            "name": "update:density",
+            "payload": "TableDensity"
+          },
+          {
+            "name": "reset",
+            "payload": "—"
+          }
+        ],
+        "slots": [],
         "vModel": false
       }
     ]

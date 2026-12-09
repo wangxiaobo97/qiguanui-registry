@@ -4,7 +4,8 @@ import AppShell from "./_shared/AppShell.vue";
 import StatCard from "@/components/stat-card/StatCard.vue";
 import Panel from "@/components/panel/Panel.vue";
 import Table from "@/components/table/Table.vue";
-import type { TableColumn } from "@/components/table/types";
+import TableColumnSettings from "@/components/table/TableColumnSettings.vue";
+import type { TableColumn, TableDensity } from "@/components/table/types";
 import SearchField from "@/components/search-field/SearchField.vue";
 import Select from "@/components/select/Select.vue";
 import DateRangePicker from "@/components/date-range-picker/DateRangePicker.vue";
@@ -81,18 +82,20 @@ const totalUninvoiced = computed(() =>
 );
 
 const columns: TableColumn[] = [
-  { key: "id", label: "应收单号", width: "120px", sticky: "left" },
-  { key: "customer", label: "客户名称", width: "180px" },
+  { key: "id", label: "应收单号", width: "120px", sticky: "left", locked: true },
+  { key: "customer", label: "客户名称", width: "180px", sortable: true },
   { key: "contract", label: "关联合同", width: "160px" },
   { key: "phase", label: "期次", width: "120px" },
-  { key: "dueDate", label: "应收日期", width: "120px" },
-  { key: "receivable", label: "应收金额", width: "130px", align: "right" },
-  { key: "received", label: "已收金额", width: "130px", align: "right" },
-  { key: "unpaid", label: "未收余额", width: "130px", align: "right" },
+  { key: "dueDate", label: "应收日期", width: "120px", sortable: true },
+  { key: "receivable", label: "应收金额", width: "130px", align: "right", sortable: true },
+  { key: "received", label: "已收金额", width: "130px", align: "right", sortable: true },
+  { key: "unpaid", label: "未收余额", width: "130px", align: "right", sortable: true },
   { key: "invoiced", label: "开票状态", width: "100px" },
-  { key: "status", label: "回款状态", width: "100px" },
-  { key: "actions", label: "操作", width: "110px", align: "right", sticky: "right" },
+  { key: "status", label: "回款状态", width: "100px", sortable: true },
+  { key: "actions", label: "操作", width: "110px", align: "right", sticky: "right", locked: true },
 ];
+
+const tableRef = ref<InstanceType<typeof Table> | null>(null);
 
 const tableRows = computed(() =>
   filtered.value.map((r) => ({
@@ -180,9 +183,31 @@ function chipColor(status: PayStatus) {
         <div class="w-full sm:w-60">
           <DateRangePicker v-model="dateRange" size="small" placeholder="按应收日期筛选" />
         </div>
+        <TableColumnSettings
+          v-if="tableRef"
+          mode="toolbar"
+          class="ms-auto shrink-0"
+          :columns="tableRef.configurableColumns"
+          :hidden-keys="tableRef.hiddenKeys"
+          :density="(tableRef.density as TableDensity)"
+          :customized="tableRef.isCustomized"
+          @toggle="tableRef.toggleColumn"
+          @reorder="tableRef.reorderColumn"
+          @update:density="tableRef.setDensity"
+          @reset="tableRef.resetCustomization"
+        />
       </div>
 
-      <Table :columns="columns" :rows="tableRows" :summary="summaryRow" row-key="id" hoverable>
+      <Table
+        ref="tableRef"
+        :columns="columns"
+        :rows="tableRows"
+        :summary="summaryRow"
+        :inline-trigger="false"
+        storage-key="finance-ledger"
+        row-key="id"
+        hoverable
+      >
         <template #cell-id="{ row }">
           <span class="font-medium tabular-nums text-text-primary">{{ row.id }}</span>
         </template>

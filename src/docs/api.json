@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-09T03:18:17.868Z",
+  "generatedAt": "2026-12-09T08:37:57.241Z",
   "items": [
     {
       "name": "app-shell",
@@ -703,6 +703,34 @@
               "required": false,
               "default": "\"asc\"",
               "description": ""
+            },
+            {
+              "name": "summary",
+              "type": "Record<string, string | number>",
+              "required": false,
+              "default": null,
+              "description": "底部合计行（透传给 Table）。"
+            },
+            {
+              "name": "customizable",
+              "type": "boolean",
+              "required": false,
+              "default": "true",
+              "description": "是否启用列自定义（显隐、拖拽调序、一键密度切换），默认开启。"
+            },
+            {
+              "name": "resizable",
+              "type": "boolean",
+              "required": false,
+              "default": "true",
+              "description": "是否启用表头列宽拖拽，默认开启。"
+            },
+            {
+              "name": "storageKey",
+              "type": "string",
+              "required": false,
+              "default": "\"\"",
+              "description": "持久化键名（设置后列序/显隐/列宽/密度存入 localStorage）。"
             }
           ],
           "types": {},
@@ -3555,6 +3583,13 @@
               "description": ""
             },
             {
+              "name": "density",
+              "type": "\"compact\" | \"default\" | \"comfortable\"",
+              "required": false,
+              "default": null,
+              "description": "行高密度（传入时优先于 size；不传则由内置密度开关控制）。"
+            },
+            {
               "name": "hoverable",
               "type": "boolean",
               "required": false,
@@ -3573,7 +3608,7 @@
               "type": "string",
               "required": false,
               "default": null,
-              "description": ""
+              "description": "受控排序列 key（不传时由组件内部自动完成本地排序）。"
             },
             {
               "name": "sortDirection",
@@ -3588,15 +3623,47 @@
               "required": false,
               "default": null,
               "description": "底部合计行，按列 key 映射显示值（如 `{ name: \"合计\", amount: \"¥518,200\" }`）。"
+            },
+            {
+              "name": "customizable",
+              "type": "boolean",
+              "required": false,
+              "default": null,
+              "description": "是否启用列显隐、列调序与密度切换，默认开启。"
+            },
+            {
+              "name": "resizable",
+              "type": "boolean",
+              "required": false,
+              "default": null,
+              "description": "是否允许拖拽表头右边缘调整列宽，默认开启。"
+            },
+            {
+              "name": "inlineTrigger",
+              "type": "boolean",
+              "required": false,
+              "default": null,
+              "description": "是否在表头最右列内联渲染微缩设置入口（零额外行）。 RecordTable 等外层已有工具栏时可设为 false，把入口放在现有筛选行最右侧。"
+            },
+            {
+              "name": "storageKey",
+              "type": "string",
+              "required": false,
+              "default": null,
+              "description": "持久化键名（如 \"customers\"），设置后列序/显隐/宽度/密度自动存入 localStorage。"
             }
           ],
           "types": {
-            "TableColumn": "{ key: string; label: string; width?: string; align?: \"left\" | \"right\" | \"center\"; sortable?: boolean; sticky?: boolean | \"left\" | \"right\"; }"
+            "TableColumn": "{ key: string; label: string; width?: string; align?: \"left\" | \"right\" | \"center\"; sortable?: boolean; sortBy?: (row: Record<string, unknown>) => string | number; sticky?: boolean | \"left\" | \"right\"; hidden?: boolean; locked?: boolean; minWidth?: number; }"
           },
           "emits": [
             {
               "name": "sort",
               "payload": "key: string"
+            },
+            {
+              "name": "update:density",
+              "payload": "TableDensity"
             }
           ],
           "slots": [
@@ -3604,6 +3671,70 @@
             "`cell-${col.key}`",
             "`summary-${col.key}`"
           ],
+          "vModel": false
+        },
+        {
+          "component": "TableColumnSettings",
+          "file": "src/components/table/TableColumnSettings.vue",
+          "props": [
+            {
+              "name": "columns",
+              "type": "TableColumn[]",
+              "required": true,
+              "default": null,
+              "description": "按当前顺序排列的可配置列（不含内部 __select 列）。"
+            },
+            {
+              "name": "hiddenKeys",
+              "type": "string[]",
+              "required": true,
+              "default": null,
+              "description": "当前隐藏的列 key 集合。"
+            },
+            {
+              "name": "density",
+              "type": "\"compact\" | \"default\" | \"comfortable\"",
+              "required": true,
+              "default": null,
+              "description": "当前行高密度。"
+            },
+            {
+              "name": "customized",
+              "type": "boolean",
+              "required": false,
+              "default": "false",
+              "description": "是否发生过列顺序、显隐、宽度或密度自定义（用于显示小红点提示）。"
+            },
+            {
+              "name": "mode",
+              "type": "\"inline\" | \"toolbar\"",
+              "required": false,
+              "default": "\"inline\"",
+              "description": "inline = 贴在表头最右列；toolbar = 放在现有筛选栏最右侧。"
+            }
+          ],
+          "types": {
+            "TableColumn": "{ key: string; label: string; width?: string; align?: \"left\" | \"right\" | \"center\"; sortable?: boolean; sortBy?: (row: Record<string, unknown>) => string | number; sticky?: boolean | \"left\" | \"right\"; hidden?: boolean; locked?: boolean; minWidth?: number; }"
+          },
+          "emits": [
+            {
+              "name": "toggle",
+              "payload": "key: string"
+            },
+            {
+              "name": "reorder",
+              "payload": "fromIndex: number, toIndex: number"
+            },
+            {
+              "name": "update:density",
+              "payload": "TableDensity"
+            },
+            {
+              "name": "reset",
+              "payload": "—"
+            }
+          ],
+          "slots": [],
           "vModel": false
         }
       ]

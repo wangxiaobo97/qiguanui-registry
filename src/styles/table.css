@@ -16,6 +16,7 @@
 }
 
 .bui-table th {
+  position: relative;
   @apply px-2.5 py-2.5 align-middle text-body-medium text-text-tertiary whitespace-nowrap outline-none;
   background-color: var(--color-background-secondary-default);
   border-top: 1px solid var(--color-separator-border);
@@ -108,6 +109,58 @@
 }
 
 .bui-table.bui-table-sm th,
-.bui-table.bui-table-sm td {
-  @apply px-2.5 py-1.5 text-body-2-medium;
+.bui-table.bui-table-sm td,
+.bui-table.bui-table-compact th,
+.bui-table.bui-table-compact td {
+  @apply px-2 py-1.5 text-body-2-medium;
+}
+
+.bui-table.bui-table-comfortable th,
+.bui-table.bui-table-comfortable td {
+  @apply px-3.5 py-3.5 text-body-medium;
+}
+
+/* 拖过列宽后切 fixed 布局，让单元格严格遵循拖动宽度并优雅省略溢出文本 */
+.bui-table.bui-table-resized {
+  table-layout: fixed;
+}
+
+.bui-table.bui-table-resized th,
+.bui-table.bui-table-resized td {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* 列宽拖拽手柄：静默隐形，悬停或拖动时亮出 2px 主题细线 */
+.bui-col-resizer {
+  position: absolute;
+  top: 4px;
+  right: 0;
+  bottom: 4px;
+  width: 8px;
+  cursor: col-resize;
+  user-select: none;
+  touch-action: none;
+  z-index: 3;
+}
+
+.bui-col-resizer::after {
+  content: "";
+  position: absolute;
+  top: 2px;
+  right: 1px;
+  bottom: 2px;
+  width: 2px;
+  border-radius: 9999px;
+  background-color: transparent;
+  transition: background-color 150ms ease;
+}
+
+.bui-table th:hover .bui-col-resizer::after {
+  background-color: var(--color-border-button-hover);
+}
+
+.bui-col-resizer:hover::after,
+.bui-col-resizer.is-resizing::after {
+  background-color: var(--color-accent-500);
 }

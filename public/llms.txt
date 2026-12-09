@@ -268,6 +268,10 @@ npx github:wangxiaobo97/qiguanui-registry outdated --src ./src # 本地与 regis
 - `emptyText?: string` = "没有符合条件的数据"
 - `sortKey?: string` = ""
 - `sortDirection?: "asc" | "desc"` = "asc"
+- `summary?: Record<string, string | number>` — 底部合计行（透传给 Table）。
+- `customizable?: boolean` = true — 是否启用列自定义（显隐、拖拽调序、一键密度切换），默认开启。
+- `resizable?: boolean` = true — 是否启用表头列宽拖拽，默认开启。
+- `storageKey?: string` = "" — 持久化键名（设置后列序/显隐/列宽/密度存入 localStorage）。
 - emits：`update:modelValue`(string[])、`update:page`(number)、`sort`(key: string)
 - slots：`toolbar`、`name`、`card`、`footer`
 - v-model：`modelValue` / `update:modelValue`
@@ -891,21 +895,36 @@ npx github:wangxiaobo97/qiguanui-registry outdated --src ./src # 本地与 regis
 
 #### table · 表格
 
-文件：`src/components/table/Table.vue`、`src/components/table/types.ts`
+文件：`src/components/table/Table.vue`、`src/components/table/TableColumnSettings.vue`、`src/components/table/types.ts`
+依赖：reka-ui@^2.12.0
 
 **Table** `src/components/table/Table.vue`
 - `columns: TableColumn[]`
 - `rows: Record<string, unknown>[]`
 - `rowKey?: string`
 - `size?: "sm" | "md"`
+- `density?: "compact" | "default" | "comfortable"` — 行高密度（传入时优先于 size；不传则由内置密度开关控制）。
 - `hoverable?: boolean` — 行悬停变色（只读表不要开，避免暗示可点）。
 - `emptyText?: string`
-- `sortKey?: string`
+- `sortKey?: string` — 受控排序列 key（不传时由组件内部自动完成本地排序）。
 - `sortDirection?: "asc" | "desc"`
 - `summary?: Record<string, string | number>` — 底部合计行，按列 key 映射显示值（如 `{ name: "合计", amount: "¥518,200" }`）。
-- 类型：`TableColumn` = { key: string; label: string; width?: string; align?: "left" | "right" | "center"; sortable?: boolean; sticky?: boolean | "left" | "right"; }
-- emits：`sort`(key: string)
+- `customizable?: boolean` — 是否启用列显隐、列调序与密度切换，默认开启。
+- `resizable?: boolean` — 是否允许拖拽表头右边缘调整列宽，默认开启。
+- `inlineTrigger?: boolean` — 是否在表头最右列内联渲染微缩设置入口（零额外行）。 RecordTable 等外层已有工具栏时可设为 false，把入口放在现有筛选行最右侧。
+- `storageKey?: string` — 持久化键名（如 "customers"），设置后列序/显隐/宽度/密度自动存入 localStorage。
+- 类型：`TableColumn` = { key: string; label: string; width?: string; align?: "left" | "right" | "center"; sortable?: boolean; sortBy?: (row: Record<string, unknown>) => string | number; sticky?: boolean | "left" | "right"; hidden?: boolean; locked?: boolean; minWidth?: number; }
+- emits：`sort`(key: string)、`update:density`(TableDensity)
 - slots：``head-${col.key}``、``cell-${col.key}``、``summary-${col.key}``
+
+**TableColumnSettings** `src/components/table/TableColumnSettings.vue`
+- `columns: TableColumn[]` — 按当前顺序排列的可配置列（不含内部 __select 列）。
+- `hiddenKeys: string[]` — 当前隐藏的列 key 集合。
+- `density: "compact" | "default" | "comfortable"` — 当前行高密度。
+- `customized?: boolean` = false — 是否发生过列顺序、显隐、宽度或密度自定义（用于显示小红点提示）。
+- `mode?: "inline" | "toolbar"` = "inline" — inline = 贴在表头最右列；toolbar = 放在现有筛选栏最右侧。
+- 类型：`TableColumn` = { key: string; label: string; width?: string; align?: "left" | "right" | "center"; sortable?: boolean; sortBy?: (row: Record<string, unknown>) => string | number; sticky?: boolean | "left" | "right"; hidden?: boolean; locked?: boolean; minWidth?: number; }
+- emits：`toggle`(key: string)、`reorder`(fromIndex: number, toIndex: number)、`update:density`(TableDensity)、`reset`
 
 #### tabs · 标签页
 

@@ -52,13 +52,13 @@ watch(filtered, () => {
 });
 
 const columns: TableColumn[] = [
-  { key: "title", label: "事件" },
-  { key: "customer", label: "客户", width: "170px" },
-  { key: "level", label: "等级", width: "80px" },
-  { key: "status", label: "状态", width: "110px" },
-  { key: "occurredAt", label: "发生时间", width: "140px" },
+  { key: "title", label: "事件", sortable: true },
+  { key: "customer", label: "客户", width: "170px", sortable: true },
+  { key: "level", label: "等级", width: "80px", sortable: true },
+  { key: "status", label: "状态", width: "110px", sortable: true },
+  { key: "occurredAt", label: "发生时间", width: "140px", sortable: true },
   { key: "owner", label: "负责人", width: "120px" },
-  { key: "actions", label: "操作", width: "96px", sticky: true },
+  { key: "actions", label: "操作", width: "96px", sticky: true, locked: true },
 ];
 
 const action = ref("block");

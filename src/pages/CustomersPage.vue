@@ -60,7 +60,7 @@ const columns: TableColumn[] = [
   { key: "expireAt", label: "到期日", sortable: true, width: "140px" },
   { key: "amount", label: "续约金额", align: "right", sortable: true, width: "140px" },
   { key: "status", label: "状态", width: "120px" },
-  { key: "actions", label: "操作", width: "140px", sticky: true },
+  { key: "actions", label: "操作", width: "140px", sticky: true, locked: true },
 ];
 
 const rows = computed(() => {
@@ -130,6 +130,7 @@ function openEdit(row: Customer) {
       :sort-key="sortKey"
       :sort-direction="sortDirection"
       empty-text="没有符合条件的客户"
+      storage-key="customers"
       @sort="onSort"
     >
       <template #toolbar>

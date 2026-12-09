@@ -43,13 +43,13 @@ watch(rows, () => {
 });
 
 const columns: TableColumn[] = [
-  { key: "name", label: "策略" },
-  { key: "level", label: "等级", width: "90px" },
-  { key: "rules", label: "规则数", align: "right", width: "90px" },
-  { key: "coverage", label: "覆盖率", width: "180px" },
+  { key: "name", label: "策略", sortable: true },
+  { key: "level", label: "等级", width: "90px", sortable: true },
+  { key: "rules", label: "规则数", align: "right", width: "90px", sortable: true },
+  { key: "coverage", label: "覆盖率", width: "180px", sortable: true },
   { key: "status", label: "状态", width: "110px" },
-  { key: "updatedAt", label: "更新", width: "130px" },
-  { key: "actions", label: "操作", width: "72px", sticky: true },
+  { key: "updatedAt", label: "更新", width: "130px", sortable: true },
+  { key: "actions", label: "操作", width: "72px", sticky: true, locked: true },
 ];
 
 const LEVEL_SEGMENTS = [

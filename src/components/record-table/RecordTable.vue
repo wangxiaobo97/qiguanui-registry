@@ -1,9 +1,10 @@
 <script setup lang="ts">
-import { computed, useSlots, watch } from "vue";
+import { computed, ref, useSlots, watch } from "vue";
 import Checkbox from "@/components/checkbox/Checkbox.vue";
 import Pagination from "@/components/pagination/Pagination.vue";
 import Table from "@/components/table/Table.vue";
-import type { TableColumn } from "@/components/table/types";
+import TableColumnSettings from "@/components/table/TableColumnSettings.vue";
+import type { TableColumn, TableDensity } from "@/components/table/types";
 import Panel from "@/components/panel/Panel.vue";
 import { cx } from "@/lib/cx";
 
@@ -46,6 +47,14 @@ const props = withDefaults(
     emptyText?: string;
     sortKey?: string;
     sortDirection?: "asc" | "desc";
+    /** 底部合计行（透传给 Table）。 */
+    summary?: Record<string, string | number>;
+    /** 是否启用列自定义（显隐、拖拽调序、一键密度切换），默认开启。 */
+    customizable?: boolean;
+    /** 是否启用表头列宽拖拽，默认开启。 */
+    resizable?: boolean;
+    /** 持久化键名（设置后列序/显隐/列宽/密度存入 localStorage）。 */
+    storageKey?: string;
   }>(),
   {
     rowKey: "id",
@@ -58,6 +67,9 @@ const props = withDefaults(
     emptyText: "没有符合条件的数据",
     sortKey: "",
     sortDirection: "asc",
+    customizable: true,
+    resizable: true,
+    storageKey: "",
   },
 );
 
@@ -68,6 +80,7 @@ const emit = defineEmits<{
 }>();
 
 const slots = useSlots();
+const tableRef = ref<InstanceType<typeof Table> | null>(null);
 
 const rowCount = computed(() => (props.total > 0 ? props.total : props.rows.length));
 const totalPages = computed(() =>
@@ -141,12 +154,29 @@ const passthrough = computed(() =>
 
 <template>
   <Panel flush>
-    <div v-if="$slots.toolbar" class="border-b border-separator-border px-4 py-3">
-      <slot name="toolbar" />
+    <div v-if="$slots.toolbar" class="flex flex-wrap items-center gap-2.5 border-b border-separator-border px-4 py-3">
+      <div class="min-w-0 flex-1">
+        <slot name="toolbar" />
+      </div>
+      <!-- 零额外行：直接拼在现有工具栏最右侧，提供一键密度切换 + 列顺序/显隐设置 -->
+      <TableColumnSettings
+        v-if="customizable && tableRef"
+        mode="toolbar"
+        class="shrink-0"
+        :columns="tableRef.configurableColumns"
+        :hidden-keys="tableRef.hiddenKeys"
+        :density="(tableRef.density as TableDensity)"
+        :customized="tableRef.isCustomized"
+        @toggle="tableRef.toggleColumn"
+        @reorder="tableRef.reorderColumn"
+        @update:density="tableRef.setDensity"
+        @reset="tableRef.resetCustomization"
+      />
     </div>
 
     <div :class="cx($slots.card && 'hidden lg:block')">
       <Table
+        ref="tableRef"
         :columns="tableColumns"
         :rows="viewRows"
         :row-key="rowKey"
@@ -154,6 +184,11 @@ const passthrough = computed(() =>
         :empty-text="emptyText"
         :sort-key="sortKey"
         :sort-direction="sortDirection"
+        :summary="summary"
+        :customizable="customizable"
+        :resizable="resizable"
+        :inline-trigger="!$slots.toolbar"
+        :storage-key="storageKey"
         @sort="emit('sort', $event)"
       >
         <template v-if="selectable" #head-__select>
