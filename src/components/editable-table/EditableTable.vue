@@ -60,7 +60,7 @@ function removeRow(index: number) {
 
 <template>
   <div data-slot="editable-table" class="flex w-full flex-col gap-2.5">
-    <div class="w-full overflow-x-auto rounded-2xl border border-separator-border bg-background-primary-default">
+    <div class="w-full overflow-x-auto rounded-2xl border border-border-card bg-background-primary-default [&_.bui-table_thead_th]:border-t-0">
       <table class="bui-table bui-table-sm">
         <thead>
           <tr>
@@ -88,7 +88,7 @@ function removeRow(index: number) {
                   v-else-if="col.type === 'select'"
                   :value="String(row[col.key] ?? '')"
                   :disabled="disabled"
-                  class="h-8 w-full min-w-[96px] rounded-lg border border-border-button-default bg-background-primary-default px-2 text-body-2-regular text-text-primary outline-none transition-colors focus:border-border-button-active focus:ring-2 focus:ring-border-focus-ring disabled:cursor-not-allowed disabled:opacity-60"
+                  class="h-8 w-full min-w-[96px] rounded-2lg border border-border-button-default bg-background-primary-default px-2 text-body-2-medium text-text-primary shadow-xs outline-none transition-colors hover:border-border-button-hover focus:border-border-button-active focus:ring-2 focus:ring-border-focus-ring disabled:cursor-not-allowed disabled:opacity-60"
                   @change="updateCell(rowIndex, col.key, ($event.target as HTMLSelectElement).value)"
                 >
                   <option v-for="opt in col.options ?? []" :key="opt.value" :value="opt.value">
@@ -104,7 +104,7 @@ function removeRow(index: number) {
                   :disabled="disabled"
                   :class="
                     cx(
-                      'h-8 w-full min-w-[84px] rounded-lg border border-border-button-default bg-background-primary-default px-2 text-body-2-regular text-text-primary tabular-nums outline-none transition-colors focus:border-border-button-active focus:ring-2 focus:ring-border-focus-ring disabled:cursor-not-allowed disabled:opacity-60',
+                      'h-8 w-full min-w-[84px] rounded-2lg border border-border-button-default bg-background-primary-default px-2 text-body-2-medium text-text-primary tabular-nums shadow-xs outline-none transition-colors hover:border-border-button-hover focus:border-border-button-active focus:ring-2 focus:ring-border-focus-ring disabled:cursor-not-allowed disabled:opacity-60',
                       col.align === 'right' && 'text-right',
                     )
                   "
@@ -117,7 +117,7 @@ function removeRow(index: number) {
                   :value="String(row[col.key] ?? '')"
                   :placeholder="col.placeholder"
                   :disabled="disabled"
-                  class="h-8 w-full min-w-[120px] rounded-lg border border-border-button-default bg-background-primary-default px-2 text-body-2-regular text-text-primary outline-none transition-colors focus:border-border-button-active focus:ring-2 focus:ring-border-focus-ring disabled:cursor-not-allowed disabled:opacity-60"
+                  class="h-8 w-full min-w-[120px] rounded-2lg border border-border-button-default bg-background-primary-default px-2 text-body-2-medium text-text-primary shadow-xs outline-none transition-colors hover:border-border-button-hover focus:border-border-button-active focus:ring-2 focus:ring-border-focus-ring disabled:cursor-not-allowed disabled:opacity-60"
                   @input="updateCell(rowIndex, col.key, ($event.target as HTMLInputElement).value)"
                 />
               </slot>

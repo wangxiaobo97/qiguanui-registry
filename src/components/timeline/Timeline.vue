@@ -19,7 +19,7 @@ withDefaults(
 
 const NODE_CLASS: Record<TimelineStatus, string> = {
   done: "border-status-lime-text bg-status-lime-background text-status-lime-text",
-  active: "border-accent-500 bg-accent-500 text-text-white ring-4 ring-accent-500/15",
+  active: "border-accent-500 bg-accent-500 text-text-white ring-2 ring-accent-500/20",
   pending: "border-border-button-default bg-background-primary-default text-text-tertiary",
   error: "border-status-rose-text bg-status-rose-background text-status-rose-text",
 };
@@ -121,7 +121,7 @@ function defaultIcon(status: TimelineStatus): string | null {
         </span>
         <span
           v-if="index !== items.length - 1"
-          :class="cx('mx-2 h-0.5 flex-1 rounded-full', LINE_CLASS[statusOf(item)])"
+          :class="cx('mx-2 h-px flex-1', LINE_CLASS[statusOf(item)])"
           aria-hidden="true"
         />
       </div>

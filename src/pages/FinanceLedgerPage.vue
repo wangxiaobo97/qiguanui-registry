@@ -170,9 +170,9 @@ function chipColor(status: PayStatus) {
     </div>
 
     <Panel title="应收明细台账" description="左右固定单号与操作列，底部实时汇总金额" flush>
-      <div class="flex flex-wrap items-center gap-2.5 border-b border-separator-border px-4 py-3">
+      <div class="flex flex-wrap items-center gap-2.5 px-4 py-3">
         <div class="w-full sm:w-60">
-          <SearchField v-model="query" placeholder="搜索单号、合同或客户" size="small" />
+          <SearchField v-model="query" placeholder="搜索单号、合同或客户" size="small" shape="rounded" />
         </div>
         <div class="w-full sm:w-36">
           <Select v-model="statusFilter" :items="STATUS_OPTIONS" size="small" />

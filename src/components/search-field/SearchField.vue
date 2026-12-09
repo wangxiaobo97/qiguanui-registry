@@ -72,7 +72,7 @@ function clear() {
     <div :class="shell">
       <div class="flex w-full min-w-0 items-center gap-2">
         <div class="flex min-w-0 flex-1 items-center gap-0.5">
-          <QiIcon name="QiSearch" cls="ms-1 size-5 shrink-0" />
+          <QiIcon name="QiSearch" :cls="size === 'medium' ? 'ms-1 size-5 shrink-0' : 'ms-1 size-4 shrink-0'" />
 
           <input
             ref="inputRef"
@@ -82,7 +82,12 @@ function clear() {
             :disabled="disabled"
             :aria-invalid="invalid || undefined"
             :aria-label="!label ? placeholder : undefined"
-            class="min-w-0 flex-1 border-0 bg-transparent p-0 pl-1 font-sans text-body-medium text-text-primary outline-none placeholder:text-text-tertiary focus:placeholder:text-text-primary disabled:cursor-not-allowed disabled:text-input-disabled-text [&::-webkit-search-cancel-button]:hidden"
+            :class="
+              cx(
+                'min-w-0 flex-1 border-0 bg-transparent p-0 pl-1 font-sans text-text-primary outline-none placeholder:text-text-tertiary focus:placeholder:text-text-primary disabled:cursor-not-allowed disabled:text-input-disabled-text [&::-webkit-search-cancel-button]:hidden',
+                size === 'medium' ? 'text-body-medium' : 'text-body-2-medium',
+              )
+            "
             @keydown.enter="emit('submit', value)"
             @keydown.esc="clear"
           />

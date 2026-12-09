@@ -60,7 +60,7 @@ async function copyValue(id: string, val: string | number | undefined) {
         'grid w-full',
         GRID_COLS[columns],
         bordered
-          ? 'overflow-hidden rounded-2xl border border-separator-border bg-background-primary-default'
+          ? 'gap-px overflow-hidden rounded-2xl border border-separator-border bg-separator-border'
           : size === 'sm'
             ? 'gap-x-5 gap-y-3'
             : 'gap-x-6 gap-y-4',
@@ -76,7 +76,7 @@ async function copyValue(id: string, val: string | number | undefined) {
           SPAN_CLASS[item.span ?? 1],
           bordered
             ? cx(
-                'border-b border-r border-separator-border last:border-b-0',
+                'bg-background-primary-default',
                 size === 'sm' ? 'gap-0.5 px-3 py-2.5' : 'gap-1 px-4 py-3',
               )
             : 'gap-1',

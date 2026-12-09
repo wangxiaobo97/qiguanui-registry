@@ -181,27 +181,33 @@ function apply() {
           :disabled="disabled"
           :class="
             cx(
-              'flex w-full items-center gap-2 rounded-2lg border border-border-button-default bg-background-primary-default px-2.5 text-left shadow-xs outline-none transition-colors',
+              'flex w-full cursor-pointer items-center gap-1.5 rounded-2lg border border-border-button-default bg-background-primary-default text-left shadow-xs outline-none transition-[background-color,border-color,box-shadow] duration-150 ease',
               'hover:border-border-button-hover hover:bg-background-primary-hover',
-              'focus-visible:ring-2 focus-visible:ring-border-focus-ring',
+              'focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-border-focus-ring',
               'disabled:cursor-not-allowed disabled:bg-background-primary-disabled disabled:text-text-tertiary disabled:shadow-none',
-              size === 'medium' ? 'h-9 text-body-medium' : 'h-8 text-body-2-medium',
+              size === 'medium' ? 'h-9 px-2.5 text-body-medium' : 'h-8 px-2 text-body-2-medium',
             )
           "
         >
-          <QiIcon name="QiCalendar" cls="size-4 shrink-0 text-foreground-icon-secondary" />
+          <QiIcon
+            name="QiCalendar"
+            :cls="size === 'medium' ? 'size-4 shrink-0 text-text-secondary' : 'size-4 shrink-0 text-text-secondary'"
+          />
           <span :class="cx('min-w-0 flex-1 truncate tabular-nums', display ? 'text-text-primary' : 'text-text-tertiary')">
             {{ display || placeholder }}
           </span>
-          <QiIcon name="QiChevronDown" cls="size-4 shrink-0 text-foreground-icon-tertiary" />
+          <QiIcon
+            name="QiChevronDown"
+            :cls="size === 'medium' ? 'size-4 shrink-0 text-text-secondary' : 'size-3.5 shrink-0 text-text-secondary'"
+          />
         </button>
       </PopoverTrigger>
 
       <PopoverPortal>
         <PopoverContent
           align="start"
-          :side-offset="6"
-          class="z-50 flex flex-col overflow-hidden rounded-2xl border border-border-button-default bg-background-primary-default shadow-sidebar outline-none sm:flex-row"
+          :side-offset="4"
+          class="z-50 flex flex-col overflow-hidden rounded-2xl border border-border-button-default bg-background-primary-default shadow-dropdown outline-none sm:flex-row"
         >
           <!-- 左侧快捷账期 -->
           <div
