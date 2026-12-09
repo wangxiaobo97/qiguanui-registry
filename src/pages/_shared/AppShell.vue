@@ -45,9 +45,11 @@ const NAV: NavGroupLike[] = [
     label: "客户与业财",
     items: [
       { name: "customers", label: "客户台账", icon: "QiCircleUser" },
+      { name: "pipeline", label: "商机看板", icon: "QiChartColumn" },
       { name: "opportunity", label: "商机详情", icon: "QiTagVert" },
       { name: "contract", label: "合同审批", icon: "QiFileText" },
       { name: "finance", label: "财务对账", icon: "QiFileExcel" },
+      { name: "order-form", label: "新建单据", icon: "QiPencil" },
     ],
   },
   {
