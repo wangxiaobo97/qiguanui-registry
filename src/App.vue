@@ -45,6 +45,7 @@ const TEMPLATES: Record<string, Component> = {
   empty: defineAsyncComponent(() => import("@/pages/EmptyPage.vue")),
   error: defineAsyncComponent(() => import("@/pages/ErrorPage.vue")),
   mobile: defineAsyncComponent(() => import("@/pages/MobilePage.vue")),
+  login: defineAsyncComponent(() => import("@/pages/LoginPage.vue")),
 };
 
 const template = TEMPLATES[params.get("t") ?? "workbench"] ?? TEMPLATES.workbench;

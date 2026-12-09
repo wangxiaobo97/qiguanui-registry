@@ -17,6 +17,7 @@ const TEMPLATES: Array<{ slug: string; title: string; desc: string; href: string
   { slug: "finance", title: "财务收付款台账", desc: "应收指标 + 账期区间筛选 + 左右固定列与合计行 + 回款核销抽屉。", href: "?view=tpl&t=finance", icon: "QiFileExcel" },
   { slug: "pipeline", title: "商机漏斗看板", desc: "五阶段拖拽看板 + 实时加权营收 + 阶段详情抽屉与快速新建商机。", href: "?view=tpl&t=pipeline", icon: "QiChartColumn" },
   { slug: "order-form", title: "新建单据（主子表）", desc: "主表信息 + 可编辑产品明细 + 税率折扣实时汇总 + 吸底审批条。", href: "?view=tpl&t=order-form", icon: "QiPencil" },
+  { slug: "login", title: "企业登录页", desc: "WebGL 流体品牌区 + 账号密码 / 手机验证码 / 企业 SSO 三模式登录。", href: "?view=tpl&t=login", icon: "QiLock" },
   { slug: "customers", title: "客户台账", desc: "筛选条 + 可分页台账 + 窄屏卡片列表。", href: "?view=tpl&t=customers" },
   { slug: "opportunity", title: "商机详情", desc: "状态头卡 + 阶段进度 + 描述卡。", href: "?view=tpl&t=opportunity" },
   { slug: "dashboard", title: "概览看板", desc: "KPI 卡 + 图表 + 待办表格。", href: "?view=tpl&t=dashboard" },
@@ -57,6 +58,11 @@ const CHOICES = [
     need: "主子表录单（订单 / 报价）",
     stack: "Panel + EditableTable(flush) + DatePicker + 常驻汇总卡 + 吸底条",
     ready: "新建单据（主子表）",
+  },
+  {
+    need: "企业登录 / 单点认证",
+    stack: "双栏品牌区 + Tabs + Input / InputOtp + Modal（重置密码）",
+    ready: "企业登录页",
   },
   {
     need: "台账 / 列表（多字段、筛选）",
@@ -111,8 +117,7 @@ const CHOICES = [
 ];
 
 const MISSING = [
-  { title: "登录 / 注册", desc: "带品牌区与表单区的双栏登录页，还没有。" },
-  { title: "暗色主题", desc: "tokens 里有 .dark 一档（文档站侧栏底部可切）；模板页固定亮色，它是逐像素对照设计稿的基准。" },
+  { title: "暗色主题", desc: "tokens 里有 .dark 一档（文档站侧栏底部与登录页可切）；部分旧模板页固定亮色，作为逐像素对照设计稿的基准。" },
   { title: "打印与导出", desc: "台账导出只有按钮；打印样式表（A4、隐藏侧栏）还没做。" },
 ];
 </script>
