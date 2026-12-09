@@ -17,9 +17,11 @@ withDefaults(
     columns?: 1 | 2 | 3 | 4;
     /** 带网格描边与标签浅底色，适合财务/合同单据。 */
     bordered?: boolean;
+    /** 嵌在 Panel(flush) 内时去掉外框与圆角，直接贴合卡片边缘，避免双层套框。 */
+    flush?: boolean;
     size?: "md" | "sm";
   }>(),
-  { columns: 3, bordered: false, size: "md" },
+  { columns: 3, bordered: false, flush: false, size: "md" },
 );
 
 const copiedKey = ref<string | null>(null);
@@ -60,7 +62,10 @@ async function copyValue(id: string, val: string | number | undefined) {
         'grid w-full',
         GRID_COLS[columns],
         bordered
-          ? 'gap-px overflow-hidden rounded-2xl border border-separator-border bg-separator-border'
+          ? cx(
+              'gap-px overflow-hidden bg-separator-border',
+              !flush && 'rounded-2xl border border-separator-border',
+            )
           : size === 'sm'
             ? 'gap-x-5 gap-y-3'
             : 'gap-x-6 gap-y-4',

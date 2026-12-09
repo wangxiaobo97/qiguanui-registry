@@ -19,9 +19,11 @@ const props = withDefaults(
     maxRows?: number;
     /** 底部合计行，按列 key 映射显示文案（如 `{ name: "合计", subtotal: "¥128,000" }`）。 */
     summary?: Record<string, string | number>;
+    /** 嵌在 Panel(flush) 内时去掉外框与圆角，直接贴合卡片边缘，避免双层套框。 */
+    flush?: boolean;
     disabled?: boolean;
   }>(),
-  { rowKey: "id", addLabel: "新增一行", maxRows: 50, disabled: false },
+  { rowKey: "id", addLabel: "新增一行", maxRows: 50, flush: false, disabled: false },
 );
 
 const emit = defineEmits<{
@@ -59,8 +61,15 @@ function removeRow(index: number) {
 </script>
 
 <template>
-  <div data-slot="editable-table" class="flex w-full flex-col gap-2.5">
-    <div class="w-full overflow-x-auto rounded-2xl border border-border-card bg-background-primary-default [&_.bui-table_thead_th]:border-t-0">
+  <div data-slot="editable-table" :class="cx('flex w-full flex-col', !flush && 'gap-2.5')">
+    <div
+      :class="
+        cx(
+          'w-full overflow-x-auto bg-background-primary-default [&_.bui-table_thead_th]:border-t-0',
+          !flush && 'rounded-2xl border border-border-card',
+        )
+      "
+    >
       <table class="bui-table bui-table-sm">
         <thead>
           <tr>
@@ -153,7 +162,15 @@ function removeRow(index: number) {
       </table>
     </div>
 
-    <div v-if="!disabled" class="flex items-center justify-between">
+    <div
+      v-if="!disabled"
+      :class="
+        cx(
+          'flex items-center justify-between',
+          flush && 'border-t border-separator-border px-4 py-3',
+        )
+      "
+    >
       <Button size="small" variant="secondary" leading-icon="QiAdd" :disabled="modelValue.length >= maxRows" @click="addRow">
         {{ addLabel }}
       </Button>

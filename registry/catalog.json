@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-09T02:34:58.592Z",
+  "generatedAt": "2026-12-09T02:41:29.739Z",
   "base": "",
   "total": 58,
   "items": [
@@ -311,6 +311,13 @@
               "required": false,
               "default": null,
               "description": "底部合计行，按列 key 映射显示文案（如 `{ name: \"合计\", subtotal: \"¥128,000\" }`）。"
+            },
+            {
+              "name": "flush",
+              "type": "boolean",
+              "required": false,
+              "default": null,
+              "description": "嵌在 Panel(flush) 内时去掉外框与圆角，直接贴合卡片边缘，避免双层套框。"
             },
             {
               "name": "disabled",
@@ -2354,6 +2361,13 @@
               "required": false,
               "default": "false",
               "description": "带网格描边与标签浅底色，适合财务/合同单据。"
+            },
+            {
+              "name": "flush",
+              "type": "boolean",
+              "required": false,
+              "default": "false",
+              "description": "嵌在 Panel(flush) 内时去掉外框与圆角，直接贴合卡片边缘，避免双层套框。"
             },
             {
               "name": "size",

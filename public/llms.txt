@@ -175,6 +175,7 @@ npx github:wangxiaobo97/qiguanui-registry outdated --src ./src # 本地与 regis
 - `addLabel?: string`
 - `maxRows?: number`
 - `summary?: Record<string, string | number>` — 底部合计行，按列 key 映射显示文案（如 `{ name: "合计", subtotal: "¥128,000" }`）。
+- `flush?: boolean` — 嵌在 Panel(flush) 内时去掉外框与圆角，直接贴合卡片边缘，避免双层套框。
 - `disabled?: boolean`
 - 类型：`EditableColumn` = { key: string; label: string; type?: "text" | "number" | "select" | "readonly"; width?: string; align?: "left" | "right" | "center"; placeholder?: string; options?: Array<{ value: string; label: string }>; format?: (row: Record<string, unknown>) => string; }
 - emits：`update:modelValue`(Record<string, unknown>[])、`add`、`remove`(index: number)
@@ -541,6 +542,7 @@ npx github:wangxiaobo97/qiguanui-registry outdated --src ./src # 本地与 regis
 - `items: DescriptionItem[]`
 - `columns?: 1 | 2 | 3 | 4` = 3 — 大屏列数，小屏自动降为 1–2 列。
 - `bordered?: boolean` = false — 带网格描边与标签浅底色，适合财务/合同单据。
+- `flush?: boolean` = false — 嵌在 Panel(flush) 内时去掉外框与圆角，直接贴合卡片边缘，避免双层套框。
 - `size?: "md" | "sm"` = "md"
 - 类型：`DescriptionItem` = { key?: string; label: string; value?: string | number; span?: 1 | 2 | 3 | 4; copyable?: boolean; mono?: boolean; }
 - slots：`item.key ? `value-${item.key}` : undefined`

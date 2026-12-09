@@ -76,7 +76,7 @@ const basicItems = computed<DescriptionItem[]>(() => [
   { key: "period", label: "合同有效期", value: "2027-01-01 至 2027-12-31", mono: true },
   { key: "owner", label: "签约负责人", value: "王小雨（华东大区）" },
   { key: "bank", label: "开户行及账号", value: "招商银行南京分行 · 1259 0884 1010 602", copyable: true, mono: true, span: 2 },
-  { key: "payTerm", label: "账期条款", value: "分三期验收回款（30% / 50% / 20%）" },
+  { key: "payTerm", label: "账期条款", value: "验收分三期（30/50/20%）" },
 ]);
 
 const approvalSteps = ref<TimelineItem[]>([
@@ -170,8 +170,8 @@ function downloadPdf() {
 
       <div class="grid grid-cols-1 gap-5 lg:grid-cols-3">
         <div class="flex flex-col gap-5 lg:col-span-2">
-          <Panel title="合同基本信息" description="签约主体、开票税号与账期条款">
-            <Descriptions :items="basicItems" :columns="3" bordered>
+          <Panel title="合同基本信息" description="签约主体、开票税号与账期条款" flush>
+            <Descriptions :items="basicItems" :columns="3" bordered flush>
               <template #value-status>
                 <Chip :color="status === '已通过' ? 'lime' : status === '已驳回' ? 'rose' : 'yellow'" variant="caption">
                   {{ status }}
@@ -180,12 +180,13 @@ function downloadPdf() {
             </Descriptions>
           </Panel>
 
-          <Panel title="合同标的明细" description="支持审批前调整数量或单价，总金额与回款计划实时联动">
+          <Panel title="合同标的明细" description="支持审批前调整数量或单价，总金额与回款计划实时联动" flush>
             <EditableTable
               v-model="lineItems"
               :columns="lineColumns"
               :summary="lineSummary"
               :disabled="status !== '审批中'"
+              flush
               add-label="新增标的项"
             />
           </Panel>
@@ -209,10 +210,10 @@ function downloadPdf() {
             <Timeline :items="approvalSteps" />
           </Panel>
 
-          <Panel title="合同附件" description="共 2 份文件">
-            <ul class="flex flex-col gap-2">
-              <li class="flex items-center justify-between gap-2 rounded-xl border border-separator-border px-3 py-2.5">
-                <div class="flex min-w-0 items-center gap-2">
+          <Panel title="合同附件" description="共 2 份文件" flush>
+            <ul class="flex flex-col">
+              <li class="flex items-center justify-between gap-2 border-b border-separator-border px-4 py-3">
+                <div class="flex min-w-0 items-center gap-2.5">
                   <QiIcon name="QiFileText" cls="size-4 shrink-0 text-accent-600" />
                   <div class="flex min-w-0 flex-col">
                     <span class="truncate text-body-2-medium text-text-primary">年度框架协议_终稿.pdf</span>
@@ -221,8 +222,8 @@ function downloadPdf() {
                 </div>
                 <Button size="xs" variant="secondary" @click="downloadPdf">预览</Button>
               </li>
-              <li class="flex items-center justify-between gap-2 rounded-xl border border-separator-border px-3 py-2.5">
-                <div class="flex min-w-0 items-center gap-2">
+              <li class="flex items-center justify-between gap-2 px-4 py-3">
+                <div class="flex min-w-0 items-center gap-2.5">
                   <QiIcon name="QiFileExcel" cls="size-4 shrink-0 text-status-lime-text" />
                   <div class="flex min-w-0 flex-col">
                     <span class="truncate text-body-2-medium text-text-primary">报价与人天明细表.xlsx</span>
