@@ -57,6 +57,8 @@ const props = withDefaults(
     loading?: boolean;
     /** 左栏是否启用 WebGL 流体着色器背景。 */
     showShader?: boolean;
+    /** 鼠标在左栏滑动时是否绽放半透明花瓣并随指针渐隐消失。 */
+    cursorBloom?: boolean;
     /** 是否展示「忘记密码」入口及内置重置弹窗。 */
     showForgotPassword?: boolean;
     /** 是否展示底部注册/申请试用引导。 */
@@ -93,6 +95,7 @@ const props = withDefaults(
     ],
     loading: false,
     showShader: true,
+    cursorBloom: true,
     showForgotPassword: true,
     showRegister: true,
     defaultAccount: "",
@@ -181,7 +184,7 @@ function onForgotSubmit() {
       <div
         class="relative isolate flex w-full flex-col justify-between overflow-hidden rounded-3xl border border-border-button-default bg-accent-50 p-10 dark:bg-accent-950/60"
       >
-        <AuthShader v-if="showShader" />
+        <AuthShader v-if="showShader" :cursor-bloom="cursorBloom" />
 
         <!-- 顶部品牌标识 -->
         <div class="relative z-10 flex items-center justify-between gap-3">

@@ -9,7 +9,16 @@ import { onBeforeUnmount, onMounted, ref } from "vue";
  * - 监听 html.dark 自动平滑切换深/浅两套色板；
  * - IntersectionObserver 滚出视口自动暂停渲染，不浪费 GPU。
  */
+const props = withDefaults(
+  defineProps<{
+    /** 鼠标在品牌区滑动时，沿指针轨迹绽放并渐隐消失的光影花瓣效果。 */
+    cursorBloom?: boolean;
+  }>(),
+  { cursorBloom: true },
+);
+
 const canvasRef = ref<HTMLCanvasElement | null>(null);
+const bloomRef = ref<HTMLCanvasElement | null>(null);
 const ready = ref(false);
 
 const VERT = `
@@ -129,8 +138,192 @@ onMounted(() => {
   if (!canvas) return;
   if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
+  const isDarkMode = () => document.documentElement.classList.contains("dark");
+  type Blossom = {
+    x: number;
+    y: number;
+    vx: number;
+    vy: number;
+    born: number;
+    life: number;
+    radius: number;
+    petals: number;
+    rotation: number;
+    spin: number;
+    paletteIdx: number;
+  };
+
+  const LIGHT_PALETTES = [
+    ["rgba(255,255,255,0.88)", "rgba(96,165,250,0.46)", "rgba(56,189,248,0.12)"],
+    ["rgba(255,255,255,0.86)", "rgba(129,140,248,0.44)", "rgba(167,139,250,0.10)"],
+    ["rgba(255,255,255,0.90)", "rgba(56,189,248,0.42)", "rgba(147,197,253,0.10)"],
+    ["rgba(255,255,255,0.84)", "rgba(165,180,252,0.48)", "rgba(196,181,253,0.12)"],
+  ];
+
+  const DARK_PALETTES = [
+    ["rgba(224,242,254,0.85)", "rgba(56,189,248,0.48)", "rgba(37,99,235,0.08)"],
+    ["rgba(238,242,255,0.82)", "rgba(129,140,248,0.46)", "rgba(99,102,241,0.08)"],
+    ["rgba(224,231,255,0.86)", "rgba(167,139,250,0.44)", "rgba(79,70,229,0.08)"],
+    ["rgba(240,249,255,0.84)", "rgba(96,165,250,0.46)", "rgba(14,165,233,0.08)"],
+  ];
+
+  const bloomCanvas = bloomRef.value;
+  const bCtx = bloomCanvas?.getContext("2d") ?? null;
+  const blossoms: Blossom[] = [];
+  let bloomRaf = 0;
+  let lastSpawnX = -999;
+  let lastSpawnY = -999;
+  let lastPtrX = -999;
+  let lastPtrY = -999;
+
+  const resizeBloom = () => {
+    if (!bloomCanvas || !bCtx) return;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const rect = bloomCanvas.getBoundingClientRect();
+    bloomCanvas.width = Math.max(1, Math.floor(rect.width * dpr));
+    bloomCanvas.height = Math.max(1, Math.floor(rect.height * dpr));
+    bCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  };
+
+  const drawBlossom = (ctx: CanvasRenderingContext2D, b: Blossom, now: number) => {
+    const t = Math.min(1, (now - b.born) / b.life);
+    if (t >= 1) return false;
+
+    // 0 -> 0.30 绽放舒展；0.30 -> 1.0 轻盈漂移并渐隐消散
+    let scale: number;
+    let alpha: number;
+    if (t < 0.3) {
+      const p = t / 0.3;
+      const c1 = 1.45;
+      const c3 = c1 + 1;
+      scale = 0.14 + 0.86 * (1 + c3 * Math.pow(p - 1, 3) + c1 * Math.pow(p - 1, 2));
+      alpha = Math.min(1, p * 1.35);
+    } else {
+      const p = (t - 0.3) / 0.7;
+      scale = 1 + p * 0.22;
+      alpha = Math.pow(1 - p, 1.55);
+    }
+
+    const drift = t * 1.15;
+    const cx = b.x + b.vx * drift;
+    const cy = b.y + b.vy * drift - t * 6;
+    const r = b.radius * scale;
+    const rot = b.rotation + b.spin * t;
+    const pal = (isDarkMode() ? DARK_PALETTES : LIGHT_PALETTES)[b.paletteIdx];
+
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.rotate(rot);
+    ctx.globalAlpha = alpha * (isDarkMode() ? 0.88 : 0.82);
+
+    const step = (Math.PI * 2) / b.petals;
+    for (let i = 0; i < b.petals; i++) {
+      ctx.save();
+      ctx.rotate(i * step);
+      const grad = ctx.createLinearGradient(0, 0, 0, -r);
+      grad.addColorStop(0, pal[0]);
+      grad.addColorStop(0.58, pal[1]);
+      grad.addColorStop(1, pal[2]);
+
+      ctx.beginPath();
+      ctx.moveTo(0, -r * 0.06);
+      ctx.quadraticCurveTo(r * 0.44, -r * 0.46, 0, -r);
+      ctx.quadraticCurveTo(-r * 0.44, -r * 0.46, 0, -r * 0.06);
+      ctx.closePath();
+      ctx.fillStyle = grad;
+      ctx.fill();
+      ctx.restore();
+    }
+
+    // 柔和光晕花蕊
+    const coreGrad = ctx.createRadialGradient(0, 0, 0, 0, 0, r * 0.28);
+    coreGrad.addColorStop(0, "rgba(255,255,255,0.95)");
+    coreGrad.addColorStop(0.6, pal[1]);
+    coreGrad.addColorStop(1, "rgba(255,255,255,0)");
+    ctx.beginPath();
+    ctx.arc(0, 0, r * 0.28, 0, Math.PI * 2);
+    ctx.fillStyle = coreGrad;
+    ctx.fill();
+
+    ctx.restore();
+    return true;
+  };
+
+  const renderBloom = (now: number) => {
+    if (!bloomCanvas || !bCtx) {
+      bloomRaf = 0;
+      return;
+    }
+    const rect = bloomCanvas.getBoundingClientRect();
+    bCtx.clearRect(0, 0, rect.width, rect.height);
+    for (let i = blossoms.length - 1; i >= 0; i--) {
+      if (!drawBlossom(bCtx, blossoms[i], now)) {
+        blossoms.splice(i, 1);
+      }
+    }
+    if (blossoms.length > 0) {
+      bloomRaf = requestAnimationFrame(renderBloom);
+    } else {
+      bloomRaf = 0;
+    }
+  };
+
+  const spawnBlossom = (x: number, y: number, vx: number, vy: number) => {
+    if (!props.cursorBloom || !bCtx) return;
+    if (blossoms.length >= 28) blossoms.shift();
+    blossoms.push({
+      x,
+      y,
+      vx: Math.max(-24, Math.min(24, vx * 0.45)),
+      vy: Math.max(-24, Math.min(24, vy * 0.45)),
+      born: performance.now(),
+      life: 1150 + Math.random() * 420,
+      radius: 17 + Math.random() * 15,
+      petals: Math.random() > 0.45 ? 5 : 6,
+      rotation: Math.random() * Math.PI * 2,
+      spin: (Math.random() > 0.5 ? 1 : -1) * (0.28 + Math.random() * 0.35),
+      paletteIdx: Math.floor(Math.random() * LIGHT_PALETTES.length),
+    });
+    if (!bloomRaf) bloomRaf = requestAnimationFrame(renderBloom);
+  };
+
+  resizeBloom();
+
+  const onBloomPointerMove = (e: PointerEvent) => {
+    if (!props.cursorBloom || !bloomCanvas) return;
+    const rect = bloomCanvas.getBoundingClientRect();
+    if (e.clientX < rect.left || e.clientX > rect.right || e.clientY < rect.top || e.clientY > rect.bottom) {
+      lastSpawnX = -999;
+      lastSpawnY = -999;
+      return;
+    }
+    const x = e.clientX - rect.left;
+    const y = e.clientY - rect.top;
+    const dist = Math.hypot(x - lastSpawnX, y - lastSpawnY);
+    if (dist >= 28 || lastSpawnX < 0) {
+      const vx = lastPtrX >= 0 ? x - lastPtrX : 0;
+      const vy = lastPtrY >= 0 ? y - lastPtrY : 0;
+      spawnBlossom(x, y, vx, vy);
+      lastSpawnX = x;
+      lastSpawnY = y;
+    }
+    lastPtrX = x;
+    lastPtrY = y;
+  };
+  window.addEventListener("pointermove", onBloomPointerMove, { passive: true });
+
+  const bloomRo = new ResizeObserver(resizeBloom);
+  if (bloomCanvas) bloomRo.observe(bloomCanvas);
+
   const gl = canvas.getContext("webgl", { alpha: false, antialias: false, powerPreference: "low-power" });
-  if (!gl) return;
+  if (!gl) {
+    cleanup = () => {
+      cancelAnimationFrame(bloomRaf);
+      bloomRo.disconnect();
+      window.removeEventListener("pointermove", onBloomPointerMove);
+    };
+    return;
+  }
 
   const compile = (type: number, src: string) => {
     const shader = gl.createShader(type);
@@ -240,10 +433,13 @@ onMounted(() => {
 
   cleanup = () => {
     cancelAnimationFrame(raf);
+    cancelAnimationFrame(bloomRaf);
     ro.disconnect();
+    bloomRo.disconnect();
     mo.disconnect();
     io.disconnect();
     window.removeEventListener("pointermove", onPointerMove);
+    window.removeEventListener("pointermove", onBloomPointerMove);
     gl.deleteBuffer(buf);
     gl.deleteProgram(prog);
     gl.deleteShader(vs);
@@ -265,6 +461,12 @@ onBeforeUnmount(() => {
       aria-hidden="true"
       class="absolute inset-0 size-full transition-opacity duration-500"
       :class="ready ? 'opacity-100' : 'opacity-0'"
+    />
+    <canvas
+      v-if="cursorBloom"
+      ref="bloomRef"
+      aria-hidden="true"
+      class="absolute inset-0 size-full"
     />
   </div>
 </template>
