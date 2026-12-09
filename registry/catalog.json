@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-09T03:03:19.372Z",
+  "generatedAt": "2026-12-09T03:18:17.868Z",
   "base": "",
   "total": 58,
   "items": [
@@ -3633,6 +3633,13 @@
               "required": false,
               "default": "false",
               "description": ""
+            },
+            {
+              "name": "orientation",
+              "type": "\"vertical\" | \"horizontal\"",
+              "required": false,
+              "default": "\"vertical\"",
+              "description": "排列方向：默认纵向，表单两列并排时可切横向。"
             }
           ],
           "types": {},

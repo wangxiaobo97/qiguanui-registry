@@ -214,13 +214,10 @@ function submitOrder() {
               <Select v-model="owner" label="业务负责人" :items="OWNER_OPTIONS" />
               <DatePicker v-model="deliveryDate" label="预计交付日期" placeholder="选择交付日期" />
               <Input v-model="oppCode" label="关联商机编号" placeholder="例如 OPP-2412-018" />
-              <div class="flex flex-col gap-1.5">
-                <span class="text-body-2-medium text-text-primary">计税方式</span>
-                <RadioGroup v-model="taxMode" orientation="horizontal" class="pt-1.5">
-                  <Radio value="inclusive" label="含税价" />
-                  <Radio value="exclusive" label="不含税价（外加税）" />
-                </RadioGroup>
-              </div>
+              <RadioGroup v-model="taxMode" label="计税方式" orientation="horizontal">
+                <Radio value="inclusive" label="含税价" />
+                <Radio value="exclusive" label="不含税价（外加税）" />
+              </RadioGroup>
             </div>
           </Panel>
 
