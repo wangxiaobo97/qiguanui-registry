@@ -11,7 +11,7 @@
 ```bash
 npx github:wangxiaobo97/qiguanui-registry add record-table app-shell --src ./src
 npx github:wangxiaobo97/qiguanui-registry add button table toast --src ./src
-npx github:wangxiaobo97/qiguanui-registry list                 # 54 个组件的名字与一句话
+npx github:wangxiaobo97/qiguanui-registry list                 # 58 个组件的名字与一句话
 npx github:wangxiaobo97/qiguanui-registry info table           # 文件清单 + 依赖 + 每个 props 的类型与默认值
 npx github:wangxiaobo97/qiguanui-registry list-icons 搜索       # 图标名（55 个，Qi 前缀）
 npx github:wangxiaobo97/qiguanui-registry outdated --src ./src # 本地与 registry 的差异（可更新/已改/缺失）
@@ -46,16 +46,17 @@ npx github:wangxiaobo97/qiguanui-registry outdated --src ./src # 本地与 regis
 9. 纯图标按钮有两种，无障碍名写法不同：`<IconButton icon="QiSearch" label="搜索" />` 用 **`label`**；`<Button icon-only leading-icon="QiSearch" aria-label="搜索" />` 用 **`aria-label`**。把 `aria-label` 写到 IconButton 上不报错，但读屏读不到 —— 这类错上线后才被发现。
 10. `Tooltip` 依赖根上的 `TooltipProvider`（管延迟与互斥）。漏了不是样式问题，是 inject 阶段直接抛错 —— 在 App.vue 或布局根上包一次即可，不要每个 Tooltip 各包一层，那样会丢掉相邻提示之间的延迟共享。
 
-## 3. 组件清单（54：应用层 9 + 基础 45）
+## 3. 组件清单（58：应用层 10 + 基础 48）
 
 格式：`name` 标题 — 一句话 — 目录
 
 分两层。**应用层**是拼好的页面构件：装 `record-table` 这一条，工具栏、多选、分页、窄屏卡片就都有了，它依赖的基础组件会自动带上。**基础组件**是零件，需要自己拼。没有「必须用应用层」的规定，但页面里重复写第三遍工具栏时，就该换成应用层了。
 
-### 3.1 应用层（9）
+### 3.1 应用层（10）
 
 - `app-shell` 应用外壳 — 侧栏、顶栏与底部标签栏三处导航读同一份数组，1024 以下自动换底栏；侧栏可收到 64 只留图标。 — src/components/app-shell
 - `detail-page` 详情页 — 头部身份卡：标题、状态徽标、关键数字与主操作，正文用插槽往下排。 — src/components/detail-page
+- `editable-table` 可编辑子表 — 合同标的、报销/付款明细行内录入，支持增删行、自动小计与底部合计行。 — src/components/editable-table
 - `empty-state` 空状态 — 没有数据时说清是没建过还是筛选没命中，并留一个能点的下一步。 — src/components/empty-state
 - `filter-bar` 筛选栏 — 搜索、筛选、选中后的批量动作与页面级动作排成一行，选中计数与批量按钮同源。 — src/components/filter-bar
 - `form-page` 表单页 — 整页表单的骨架：带序号的表单分组、可选的右栏与吸底保存条。 — src/components/form-page
@@ -64,7 +65,7 @@ npx github:wangxiaobo97/qiguanui-registry outdated --src ./src # 本地与 regis
 - `record-table` 台账表 — 表格套上卡片与工具栏，含多选、全选三态、分页与窄屏卡片列表。 — src/components/record-table
 - `stat-card` 指标卡 — 一个数字、一条变化量，涨跌色按中文语境（涨红跌绿），缺省不给假方向。 — src/components/stat-card
 
-### 3.2 基础组件（45）
+### 3.2 基础组件（48）
 
 - `accordion` 折叠面板 — 可展开收起的若干区块，支持单开与多开模式。 — src/components/accordion
 - `announcement` 公告 — 带图标与关闭按钮的公告条，用于版本更新与重要提示。 — src/components/announcement
@@ -80,6 +81,8 @@ npx github:wangxiaobo97/qiguanui-registry outdated --src ./src # 本地与 regis
 - `command-palette` 命令面板 — ⌘K 唤出的动作清单，分组、搜索与键盘导航齐备。 — src/components/command-palette
 - `context-menu` 右键菜单 — 右键、长按与 Shift+F10 打开的上下文动作，支持子菜单。 — src/components/context-menu
 - `date-picker` 日期选择 — 单月日历选一天，先选后应用，值按 YYYY-MM-DD 存。 — src/components/date-picker
+- `date-range-picker` 日期区间 — 账期与签约周期选择，内置快捷区间与起止高亮，值按 [YYYY-MM-DD, YYYY-MM-DD] 存。 — src/components/date-range-picker
+- `descriptions` 描述列表 — 详情页 2–4 列只读键值对展示，支持网格描边、一键复制与插槽覆写。 — src/components/descriptions
 - `divider` 分隔线 — 横向分隔线，三种表面并可带文字内容。 — src/components/divider
 - `drawer` 抽屉 — 从屏幕边缘滑入的面板，与弹窗共用焦点与关闭行为。 — src/components/drawer
 - `dropdown` 下拉菜单 — 带分组、分隔线与图标槽的动作菜单，支持危险项。 — src/components/dropdown
@@ -108,6 +111,7 @@ npx github:wangxiaobo97/qiguanui-registry outdated --src ./src # 本地与 regis
 - `tag` 标签组 — 可选、可删的标签集合，颜色与 Chip 共用一套。 — src/components/tag
 - `textarea` 多行输入 — 可自适应高度的多行文本域，沿用输入框的标签与错误态。 — src/components/textarea
 - `time-field` 时间输入 — 逐段输入时刻，支持 12 小时制与秒，值按 24 小时制存储。 — src/components/time-field
+- `timeline` 时间线 — 审批流节点、商机阶段进度与跟进记录，支持纵向记录与横向步骤条。 — src/components/timeline
 - `toast` 轻提示 — 短期出现后自动消失的操作反馈，支持多种状态与操作按钮。 — src/components/toast
 - `tooltip` 文字提示 — 悬停或聚焦时出现的简短说明，不承载交互元素。 — src/components/tooltip
 - `tree-view` 树形视图 — 嵌套目录的展开、选中与键盘导航，可画连接线。 — src/components/tree-view
@@ -117,7 +121,7 @@ npx github:wangxiaobo97/qiguanui-registry outdated --src ./src # 本地与 regis
 `props` 行格式：`名字?: 类型 = 默认值 — 说明`（`?` 表示可选）。源码里抽的，与文件一致。
 一个目录里可能有多个组件，**props 不通用**，按组件分开看。
 
-### 4.1 应用层（9）
+### 4.1 应用层（10）
 
 #### app-shell · 应用外壳
 
@@ -158,6 +162,24 @@ npx github:wangxiaobo97/qiguanui-registry outdated --src ./src # 本地与 regis
 - `backLabel?: string` = "返回"
 - 类型：`DetailBadge` = { label: string; color?: "lime" | "rose" | "yellow" | "cyan" | "blue" | "purple" | "neutral" | "gray" | "soft"; }；`DetailStat` = { label: string; value: string; icon?: string; }
 - slots：`badges`、`actions`、`stats`、`tabs`、`default`
+
+#### editable-table · 可编辑子表
+
+文件：`src/components/editable-table/EditableTable.vue`、`src/components/editable-table/types.ts`
+内部依赖：button
+
+**EditableTable** `src/components/editable-table/EditableTable.vue`
+- `columns: EditableColumn[]`
+- `modelValue: Record<string, unknown>[]`
+- `rowKey?: string`
+- `addLabel?: string`
+- `maxRows?: number`
+- `summary?: Record<string, string | number>` — 底部合计行，按列 key 映射显示文案（如 `{ name: "合计", subtotal: "¥128,000" }`）。
+- `disabled?: boolean`
+- 类型：`EditableColumn` = { key: string; label: string; type?: "text" | "number" | "select" | "readonly"; width?: string; align?: "left" | "right" | "center"; placeholder?: string; options?: Array<{ value: string; label: string }>; format?: (row: Record<string, unknown>) => string; }
+- emits：`update:modelValue`(Record<string, unknown>[])、`add`、`remove`(index: number)
+- slots：``cell-${col.key}``
+- v-model：`modelValue` / `update:modelValue`
 
 #### empty-state · 空状态
 
@@ -261,7 +283,7 @@ npx github:wangxiaobo97/qiguanui-registry outdated --src ./src # 本地与 regis
 - `hint?: string`
 - `icon?: string` — 图标名，见 components/icon/icons.json。
 
-### 4.2 基础组件（45）
+### 4.2 基础组件（48）
 
 #### accordion · 折叠面板
 
@@ -492,6 +514,36 @@ npx github:wangxiaobo97/qiguanui-registry outdated --src ./src # 本地与 regis
 - `max?: string`
 - emits：`update:modelValue`(string)
 - v-model：`modelValue` / `update:modelValue`
+
+#### date-range-picker · 日期区间
+
+文件：`src/components/date-range-picker/DateRangePicker.vue`
+依赖：reka-ui@^2.12.0, @internationalized/date
+内部依赖：button
+
+**DateRangePicker** `src/components/date-range-picker/DateRangePicker.vue`
+- `modelValue?: [string, string]` = () => ["", ""]
+- `label?: string`
+- `hint?: string`
+- `placeholder?: string` = "开始日期 — 结束日期"
+- `size?: "medium" | "small"` = "medium"
+- `disabled?: boolean` = false
+- `presets?: DateRangePreset[]` — 快捷区间；不传时提供默认常用账期。
+- 类型：`DateRangePreset` = { label: string; range: [string, string]; }
+- emits：`update:modelValue`([string, string])
+- v-model：`modelValue` / `update:modelValue`
+
+#### descriptions · 描述列表
+
+文件：`src/components/descriptions/Descriptions.vue`、`src/components/descriptions/types.ts`
+
+**Descriptions** `src/components/descriptions/Descriptions.vue`
+- `items: DescriptionItem[]`
+- `columns?: 1 | 2 | 3 | 4` = 3 — 大屏列数，小屏自动降为 1–2 列。
+- `bordered?: boolean` = false — 带网格描边与标签浅底色，适合财务/合同单据。
+- `size?: "md" | "sm"` = "md"
+- 类型：`DescriptionItem` = { key?: string; label: string; value?: string | number; span?: 1 | 2 | 3 | 4; copyable?: boolean; mono?: boolean; }
+- slots：`item.key ? `value-${item.key}` : undefined`
 
 #### divider · 分隔线
 
@@ -841,15 +893,16 @@ npx github:wangxiaobo97/qiguanui-registry outdated --src ./src # 本地与 regis
 **Table** `src/components/table/Table.vue`
 - `columns: TableColumn[]`
 - `rows: Record<string, unknown>[]`
-- `rowKey?: string` = "id"
-- `size?: "sm" | "md"` = "md"
-- `hoverable?: boolean` = false — 行悬停变色（只读表不要开，避免暗示可点）。
-- `emptyText?: string` = "暂无数据"
-- `sortKey?: string` = ""
-- `sortDirection?: "asc" | "desc"` = "asc"
-- 类型：`TableColumn` = { key: string; label: string; width?: string; align?: "left" | "right" | "center"; sortable?: boolean; sticky?: boolean; }
+- `rowKey?: string`
+- `size?: "sm" | "md"`
+- `hoverable?: boolean` — 行悬停变色（只读表不要开，避免暗示可点）。
+- `emptyText?: string`
+- `sortKey?: string`
+- `sortDirection?: "asc" | "desc"`
+- `summary?: Record<string, string | number>` — 底部合计行，按列 key 映射显示值（如 `{ name: "合计", amount: "¥518,200" }`）。
+- 类型：`TableColumn` = { key: string; label: string; width?: string; align?: "left" | "right" | "center"; sortable?: boolean; sticky?: boolean | "left" | "right"; }
 - emits：`sort`(key: string)
-- slots：``head-${col.key}``、``cell-${col.key}``
+- slots：``head-${col.key}``、``cell-${col.key}``、``summary-${col.key}``
 
 #### tabs · 标签页
 
@@ -925,6 +978,16 @@ npx github:wangxiaobo97/qiguanui-registry outdated --src ./src # 本地与 regis
 - emits：`update:modelValue`(string)
 - v-model：`modelValue` / `update:modelValue`
 
+#### timeline · 时间线
+
+文件：`src/components/timeline/Timeline.vue`、`src/components/timeline/types.ts`
+
+**Timeline** `src/components/timeline/Timeline.vue`
+- `items: TimelineItem[]`
+- `mode?: "vertical" | "horizontal"` = "vertical"
+- 类型：`TimelineItem` = { id?: string; title: string; description?: string; time?: string; actor?: string; status?: TimelineStatus; icon?: string; }
+- slots：`extra`
+
 #### toast · 轻提示
 
 文件：`src/components/toast/ToastCard.vue`、`src/components/toast/Toaster.vue`、`src/components/toast/store.ts`
@@ -979,6 +1042,7 @@ npx github:wangxiaobo97/qiguanui-registry outdated --src ./src # 本地与 regis
 
 - app-shell: `/r/app-shell.json`
 - detail-page: `/r/detail-page.json`
+- editable-table: `/r/editable-table.json`
 - empty-state: `/r/empty-state.json`
 - filter-bar: `/r/filter-bar.json`
 - form-page: `/r/form-page.json`
@@ -1000,6 +1064,8 @@ npx github:wangxiaobo97/qiguanui-registry outdated --src ./src # 本地与 regis
 - command-palette: `/r/command-palette.json`
 - context-menu: `/r/context-menu.json`
 - date-picker: `/r/date-picker.json`
+- date-range-picker: `/r/date-range-picker.json`
+- descriptions: `/r/descriptions.json`
 - divider: `/r/divider.json`
 - drawer: `/r/drawer.json`
 - dropdown: `/r/dropdown.json`
@@ -1028,6 +1094,7 @@ npx github:wangxiaobo97/qiguanui-registry outdated --src ./src # 本地与 regis
 - tag: `/r/tag.json`
 - textarea: `/r/textarea.json`
 - time-field: `/r/time-field.json`
+- timeline: `/r/timeline.json`
 - toast: `/r/toast.json`
 - tooltip: `/r/tooltip.json`
 - tree-view: `/r/tree-view.json`

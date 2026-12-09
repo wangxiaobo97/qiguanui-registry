@@ -1,0 +1,79 @@
+{
+  "$schema": "https://shadcn-vue.com/schema/registry-item.json",
+  "name": "descriptions",
+  "type": "registry:ui",
+  "title": "描述列表",
+  "description": "详情页 2–4 列只读键值对展示，支持网格描边、一键复制与插槽覆写。",
+  "dependencies": [],
+  "registryDependencies": [
+    "/r/styles.json",
+    "/r/cx.json",
+    "/r/qingicon.json"
+  ],
+  "files": [
+    {
+      "path": "src/components/descriptions/Descriptions.vue",
+      "type": "registry:ui",
+      "target": "src/components/descriptions/Descriptions.vue",
+      "content": "<script setup lang=\"ts\">\nimport { ref } from \"vue\";\nimport QiIcon from \"@/components/icon/QiIcon.vue\";\nimport { cx } from \"@/lib/cx\";\nimport type { DescriptionItem } from \"./types\";\n\n/**\n * Descriptions —— 详情页只读键值对列表。\n *\n * 用于合同基本信息、开票资料、商机主体等 2–3 列结构化字段展示。\n * 支持 bordered（网格描边，适合单据打印/审阅）与默认无框态；单条支持一键复制与插槽覆写。\n */\nwithDefaults(\n  defineProps<{\n    items: DescriptionItem[];\n    /** 大屏列数，小屏自动降为 1–2 列。 */\n    columns?: 1 | 2 | 3 | 4;\n    /** 带网格描边与标签浅底色，适合财务/合同单据。 */\n    bordered?: boolean;\n    size?: \"md\" | \"sm\";\n  }>(),\n  { columns: 3, bordered: false, size: \"md\" },\n);\n\nconst copiedKey = ref<string | null>(null);\n\nconst GRID_COLS: Record<number, string> = {\n  1: \"grid-cols-1\",\n  2: \"grid-cols-1 sm:grid-cols-2\",\n  3: \"grid-cols-1 sm:grid-cols-2 lg:grid-cols-3\",\n  4: \"grid-cols-1 sm:grid-cols-2 lg:grid-cols-4\",\n};\n\nconst SPAN_CLASS: Record<number, string> = {\n  1: \"\",\n  2: \"sm:col-span-2\",\n  3: \"sm:col-span-2 lg:col-span-3\",\n  4: \"sm:col-span-2 lg:col-span-4\",\n};\n\nasync function copyValue(id: string, val: string | number | undefined) {\n  if (val == null || val === \"\") return;\n  try {\n    await navigator.clipboard.writeText(String(val));\n    copiedKey.value = id;\n    setTimeout(() => {\n      if (copiedKey.value === id) copiedKey.value = null;\n    }, 1600);\n  } catch {\n    /* 剪贴板不可用时静默忽略 */\n  }\n}\n</script>\n\n<template>\n  <dl\n    data-slot=\"descriptions\"\n    :class=\"\n      cx(\n        'grid w-full',\n        GRID_COLS[columns],\n        bordered\n          ? 'overflow-hidden rounded-2xl border border-separator-border bg-background-primary-default'\n          : size === 'sm'\n            ? 'gap-x-5 gap-y-3'\n            : 'gap-x-6 gap-y-4',\n      )\n    \"\n  >\n    <div\n      v-for=\"(item, index) in items\"\n      :key=\"item.key ?? `${item.label}-${index}`\"\n      :class=\"\n        cx(\n          'flex min-w-0 flex-col',\n          SPAN_CLASS[item.span ?? 1],\n          bordered\n            ? cx(\n                'border-b border-r border-separator-border last:border-b-0',\n                size === 'sm' ? 'gap-0.5 px-3 py-2.5' : 'gap-1 px-4 py-3',\n              )\n            : 'gap-1',\n        )\n      \"\n    >\n      <dt class=\"truncate text-caption-1-regular text-text-tertiary\">\n        {{ item.label }}\n      </dt>\n      <dd\n        :class=\"\n          cx(\n            'flex min-w-0 items-center gap-1.5 text-text-primary',\n            size === 'sm' ? 'text-body-2-medium' : 'text-body-medium',\n            item.mono && 'tabular-nums',\n          )\n        \"\n      >\n        <span class=\"min-w-0 flex-1 break-words\">\n          <slot :name=\"item.key ? `value-${item.key}` : undefined\" :item=\"item\">\n            {{ item.value ?? \"—\" }}\n          </slot>\n        </span>\n        <button\n          v-if=\"item.copyable && item.value != null && item.value !== ''\"\n          type=\"button\"\n          :aria-label=\"`复制${item.label}`\"\n          :title=\"`复制${item.label}`\"\n          class=\"inline-flex size-6 shrink-0 cursor-pointer items-center justify-center rounded-md text-foreground-icon-tertiary transition-colors hover:bg-background-secondary-default hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus-ring\"\n          @click=\"copyValue(item.key ?? String(index), item.value)\"\n        >\n          <QiIcon\n            :name=\"copiedKey === (item.key ?? String(index)) ? 'QiCharCheck' : 'QiCopy'\"\n            :cls=\"cx('size-3.5', copiedKey === (item.key ?? String(index)) && 'text-status-lime-text')\"\n          />\n        </button>\n      </dd>\n    </div>\n  </dl>\n</template>\n"
+    },
+    {
+      "path": "src/components/descriptions/types.ts",
+      "type": "registry:ui",
+      "target": "src/components/descriptions/types.ts",
+      "content": "export interface DescriptionItem {\n  /** 唯一标识，同时用作 #value-<key> 插槽名。 */\n  key?: string;\n  label: string;\n  value?: string | number;\n  /** 占几列（1–4），默认 1。 */\n  span?: 1 | 2 | 3 | 4;\n  /** 是否显示一键复制按钮（合同号、税号、银行账号等常用）。 */\n  copyable?: boolean;\n  /** 等宽数字/编码排版。 */\n  mono?: boolean;\n}\n"
+    }
+  ],
+  "meta": {
+    "dir": "descriptions",
+    "icon": "QiFileText",
+    "group": "基础组件",
+    "components": [
+      "Descriptions"
+    ],
+    "api": [
+      {
+        "component": "Descriptions",
+        "file": "src/components/descriptions/Descriptions.vue",
+        "props": [
+          {
+            "name": "items",
+            "type": "DescriptionItem[]",
+            "required": true,
+            "default": null,
+            "description": ""
+          },
+          {
+            "name": "columns",
+            "type": "1 | 2 | 3 | 4",
+            "required": false,
+            "default": "3",
+            "description": "大屏列数，小屏自动降为 1–2 列。"
+          },
+          {
+            "name": "bordered",
+            "type": "boolean",
+            "required": false,
+            "default": "false",
+            "description": "带网格描边与标签浅底色，适合财务/合同单据。"
+          },
+          {
+            "name": "size",
+            "type": "\"md\" | \"sm\"",
+            "required": false,
+            "default": "\"md\"",
+            "description": ""
+          }
+        ],
+        "types": {
+          "DescriptionItem": "{ key?: string; label: string; value?: string | number; span?: 1 | 2 | 3 | 4; copyable?: boolean; mono?: boolean; }"
+        },
+        "emits": [],
+        "slots": [
+          "item.key ? `value-${item.key}` : undefined"
+        ],
+        "vModel": false
+      }
+    ]
+  }
+}
