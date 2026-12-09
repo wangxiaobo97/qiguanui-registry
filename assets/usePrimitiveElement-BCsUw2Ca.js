@@ -1,0 +1,1 @@
+import{Rn as e,Wt as t,gt as n}from"./index-CiGoBSnb.js";function r(){let r=e();return{primitiveElement:r,currentElement:t(()=>n(r.value))}}export{r as t};

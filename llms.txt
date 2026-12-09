@@ -167,7 +167,7 @@ npx github:wangxiaobo97/qiguanui-registry outdated --src ./src # 本地与 regis
 - `providers?: AuthProvider[]` = () => [ { id: "wecom", label: "企业微信", icon: "QiCircleUser" }, { id: "feishu", label: "飞书登录", icon: "QiMail" }, ] — 底部第三方/企业协作登录方式，传空数组可隐藏。
 - `loading?: boolean` = false — 提交中禁用按钮并展示加载文案。
 - `showShader?: boolean` = true — 左栏是否启用 WebGL 流体着色器背景。
-- `cursorBloom?: boolean` = true — 鼠标在左栏滑动时是否绽放半透明花瓣并随指针渐隐消失。
+- `cursorWake?: boolean` = true — 鼠标在左栏滑动时是否划开流体背景并随指针离开渐隐合拢。
 - `showForgotPassword?: boolean` = true — 是否展示「忘记密码」入口及内置重置弹窗。
 - `showRegister?: boolean` = true — 是否展示底部注册/申请试用引导。
 - `defaultAccount?: string` = "" — 预填账号（适合演示环境）。
@@ -180,7 +180,7 @@ npx github:wangxiaobo97/qiguanui-registry outdated --src ./src # 本地与 regis
 - slots：`brand-extra`、`header-actions`、`footer-links`
 
 **AuthShader** `src/components/auth-page/AuthShader.vue`
-- `cursorBloom?: boolean` = true — 鼠标在品牌区滑动时，沿指针轨迹绽放并渐隐消失的光影花瓣效果。
+- `cursorWake?: boolean` = true — 鼠标在品牌区滑动时是否划开流体背景并随指针离开渐隐合拢。
 
 #### detail-page · 详情页
 
