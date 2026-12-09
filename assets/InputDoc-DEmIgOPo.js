@@ -1,0 +1,19 @@
+import{Gn as e,Gt as t,Kt as n,Qt as r,Rn as i,en as a,kn as o,m as s,mn as c,u as l}from"./index-onfG0EyH.js";import{t as u}from"./Input-DHPItFyk.js";import{t as d}from"./DocSection-BEFuAwur.js";import{t as f}from"./Preview-CHATm1CV.js";import{h as p,m,t as h}from"./InstallBlock-UH3xKVJH.js";import{t as g}from"./CodeBlock-BI7n2BUH.js";var _={class:`w-[320px]`},v={class:`w-[320px]`},y={class:`flex w-[520px] flex-col gap-3`},b={class:`w-[320px]`},x={class:`flex w-[320px] flex-col gap-3`},S=`把 src/components/input/Input.vue 与公共文件按路径复制进项目。`,C=`<Input
+  v-model="name"
+  label="客户名称"
+  hint="支持模糊匹配，回车即搜索"
+  placeholder="请输入客户名称"
+/>`,w=`<Input label="规则名称" placeholder="请输入" />              <!-- 36px，默认 -->
+<Input size="small" label="关键字" placeholder="客户、订单、规则" /> <!-- 32px -->`,T=`<Input v-model="keyword" leading-icon="QiSearch" placeholder="搜索客户…" />`,E=`<!-- 必填：标签后有星号 -->
+<Input label="规则名称" required placeholder="请输入规则名称" />
+
+<!-- 校验失败：边框转危险色，hint 换成错误文案 -->
+<Input
+  v-model="account"
+  label="对公账号"
+  invalid
+  hint="账号格式不正确，应为 12-19 位数字"
+/>
+
+<!-- 禁用 -->
+<Input v-model="code" disabled label="规则编号" />`,D=a({__name:`InputDoc`,setup(a){let D=s(`input`),O=i(``),k=i(``),A=i(`91320`),j=i(``),M=i(`R-2026-0413`);return(i,a)=>(c(),n(l,{slug:`input`,title:e(D).title,description:e(D).description},{default:o(()=>[r(p,{code:C,"install-command":S},{default:o(()=>[t(`div`,_,[r(u,{modelValue:O.value,"onUpdate:modelValue":a[0]||=e=>O.value=e,label:`客户名称`,hint:`支持模糊匹配，回车即搜索`,placeholder:`请输入客户名称`},null,8,[`modelValue`])])]),_:1}),r(h,{slug:`input`,deps:[]}),r(d,{title:`基础用法`,description:`标签、输入框、提示三件套，间距在组件内固定，不用外面再补 margin。`},{default:o(()=>[r(f,null,{default:o(()=>[t(`div`,v,[r(u,{modelValue:O.value,"onUpdate:modelValue":a[1]||=e=>O.value=e,label:`客户名称`,hint:`支持模糊匹配，回车即搜索`,placeholder:`请输入客户名称`},null,8,[`modelValue`])])]),_:1}),r(g,{code:C})]),_:1}),r(d,{title:`尺寸`,description:`两档：中号 36px（默认，表单主体）、小号 32px（工具栏与表格内联）。高度按 border-box 算，与 Button、Select、DatePicker 完全齐平。`},{default:o(()=>[r(f,null,{default:o(()=>[t(`div`,y,[r(u,{label:`规则名称`,placeholder:`请输入`}),r(u,{size:`small`,label:`关键字`,placeholder:`客户、订单、规则`})])]),_:1}),r(g,{code:w})]),_:1}),r(d,{title:`前置图标`,description:`leading-icon 传图标名，尺寸由组件按 size 注入；右侧要放按钮（清除、单位）用 #trailing 插槽。`},{default:o(()=>[r(f,null,{default:o(()=>[t(`div`,b,[r(u,{modelValue:k.value,"onUpdate:modelValue":a[2]||=e=>k.value=e,"leading-icon":`QiSearch`,placeholder:`搜索客户…`},null,8,[`modelValue`])])]),_:1}),r(g,{code:T})]),_:1}),r(d,{title:`必填、校验与禁用`,description:`required 在标签后加星号；invalid 把边框转成危险色，hint 正好复用成错误文案；disabled 压暗整块。`},{default:o(()=>[r(f,null,{default:o(()=>[t(`div`,x,[r(u,{modelValue:j.value,"onUpdate:modelValue":a[3]||=e=>j.value=e,label:`规则名称`,required:``,placeholder:`请输入规则名称`},null,8,[`modelValue`]),r(u,{modelValue:A.value,"onUpdate:modelValue":a[4]||=e=>A.value=e,label:`对公账号`,invalid:``,hint:`账号格式不正确，应为 12-19 位数字`},null,8,[`modelValue`]),r(u,{modelValue:M.value,"onUpdate:modelValue":a[5]||=e=>M.value=e,disabled:``,label:`规则编号`},null,8,[`modelValue`])])]),_:1}),r(g,{code:E})]),_:1}),r(d,{title:`Input`,description:`继承原生 input 的全部属性与事件，以下只列新增的。`},{default:o(()=>[r(m,{slug:`input`,component:`Input`,rows:[{name:`modelValue`,type:`string`,default:`""`,description:`输入值，配 v-model。`},{name:`label`,type:`string`,description:`上方标签；给了才有对应的 for/id 关联。`},{name:`hint`,type:`string`,description:`标签下方的说明，invalid 时当错误文案用。`},{name:`placeholder`,type:`string`,description:`占位文本。`},{name:`size`,type:`"medium" | "small"`,default:`"medium"`,description:`36 / 32 px 高。`},{name:`leadingIcon`,type:`string`,description:`前置图标名，取自 icons.json，尺寸按 size 注入。`},{name:`trailing 插槽`,type:`slot`,description:`右侧插槽，放清除按钮、单位或计数。`},{name:`invalid`,type:`boolean`,default:`false`,description:`校验失败态。`},{name:`required`,type:`boolean`,default:`false`,description:`标签后加星号，并透传给原生 input。`},{name:`disabled`,type:`boolean`,default:`false`,description:`禁用态。`}]})]),_:1})]),_:1},8,[`title`,`description`]))}});export{D as default};
