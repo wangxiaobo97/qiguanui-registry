@@ -4,9 +4,9 @@ import { onBeforeUnmount, onMounted, ref } from "vue";
 /**
  * Hero 背景流体着色器（参考 BoardUI Getting Started 的 Canvas Shader 方案）。
  *
- * - WebGL1 域扭曲（domain-warped fBm）流动丝绸光场，60fps 极低开销；
- * - 底层自带 CSS 渐变 poster，首帧零闪烁，不支持 WebGL 或开启减少动效时自动回落；
- * - 监听 html.dark 自动切换深/浅两套色板；
+ * - WebGL1 域扭曲 fBm + 流动光带（silk wave ribbons），肉眼清晰可见丝滑流动；
+ * - 底层自带流动 CSS 渐变 poster，首帧零闪烁，WebGL 不可用时同样有动态效果；
+ * - 监听 html.dark 自动平滑切换深/浅两套色板；
  * - IntersectionObserver 滚出视口自动暂停渲染，不浪费 GPU。
  */
 const canvasRef = ref<HTMLCanvasElement | null>(null);
@@ -22,7 +22,7 @@ void main() {
 `;
 
 const FRAG = `
-precision mediump float;
+precision highp float;
 varying vec2 v_uv;
 uniform float u_time;
 uniform vec2 u_res;
@@ -50,7 +50,7 @@ float fbm(vec2 p) {
   mat2 rot = mat2(0.8, 0.6, -0.6, 0.8);
   for (int i = 0; i < 4; i++) {
     v += a * noise(p);
-    p = rot * p * 1.95;
+    p = rot * p * 1.92;
     a *= 0.5;
   }
   return v;
@@ -58,57 +58,64 @@ float fbm(vec2 p) {
 
 void main() {
   vec2 aspect = vec2(u_res.x / max(u_res.y, 1.0), 1.0);
-  vec2 p = (v_uv - 0.5) * aspect * 1.65;
-  p += (u_mouse - 0.5) * 0.14;
+  vec2 uv = v_uv;
+  vec2 p = (uv - 0.5) * aspect * 1.45;
+  p += (u_mouse - 0.5) * 0.18;
 
-  float t = u_time * 0.14;
+  // 清晰可感的流动速度
+  float t = u_time * 0.52;
 
+  // 两层域扭曲，形成丝绸波浪结构
   vec2 q = vec2(
-    fbm(p + vec2(0.0, 0.0) + vec2(t * 0.6, -t * 0.4)),
-    fbm(p + vec2(5.2, 1.3) + vec2(-t * 0.5, t * 0.35))
+    fbm(p + vec2(t * 0.42, -t * 0.28)),
+    fbm(p + vec2(4.2, 1.7) + vec2(-t * 0.34, t * 0.26))
   );
 
   vec2 r = vec2(
-    fbm(p + 2.4 * q + vec2(1.7, 9.2) + vec2(t * 0.45, t * 0.25)),
-    fbm(p + 2.4 * q + vec2(8.3, 2.8) + vec2(-t * 0.35, -t * 0.4))
+    fbm(p + 2.2 * q + vec2(1.7, 9.2) + vec2(t * 0.38, t * 0.22)),
+    fbm(p + 2.2 * q + vec2(8.3, 2.8) + vec2(-t * 0.30, -t * 0.34))
   );
 
-  float f = fbm(p + 2.0 * r);
+  float f = fbm(p + 1.8 * r);
 
-  // 浅色色板：冰蓝底 + 天蓝丝带 + 轻青/淡紫高光
-  vec3 l_base = vec3(0.953, 0.973, 1.000);
-  vec3 l_c1   = vec3(0.835, 0.910, 0.996);
-  vec3 l_c2   = vec3(0.640, 0.805, 0.995);
-  vec3 l_c3   = vec3(0.765, 0.935, 0.990);
-  vec3 l_c4   = vec3(0.830, 0.815, 0.995);
+  // 叠加流动丝带波纹（让动态方向与波峰非常直观）
+  float wave1 = sin(p.x * 2.6 + p.y * 1.8 + f * 4.5 - t * 1.35) * 0.5 + 0.5;
+  float wave2 = sin(p.x * 1.9 - p.y * 2.4 + q.x * 4.0 + t * 1.05) * 0.5 + 0.5;
+  float ribbon = smoothstep(0.32, 0.88, wave1 * 0.62 + wave2 * 0.38);
 
-  vec3 lightCol = mix(l_base, l_c1, smoothstep(0.18, 0.68, f));
-  lightCol = mix(lightCol, l_c2, smoothstep(0.35, 0.85, q.x) * 0.55);
-  lightCol = mix(lightCol, l_c3, smoothstep(0.30, 0.82, r.y) * 0.48);
-  lightCol = mix(lightCol, l_c4, smoothstep(0.45, 0.92, r.x) * 0.36);
+  // 浅色色板：干净白蓝基底 + 鲜明品牌蓝/青/靛丝绸波浪
+  vec3 l_base  = vec3(0.955, 0.976, 1.000);
+  vec3 l_blue  = vec3(0.376, 0.647, 0.980); // #60A5FA
+  vec3 l_cyan  = vec3(0.220, 0.741, 0.973); // #38BDF8
+  vec3 l_indig = vec3(0.506, 0.549, 0.973); // #818CF8
+  vec3 l_crest = vec3(0.992, 0.996, 1.000);
 
-  // 顶部与中心柔和提亮，保证标题高对比度
-  float centerVeil = smoothstep(0.95, 0.05, length((v_uv - vec2(0.5, 0.32)) * vec2(1.1, 1.4)));
-  lightCol = mix(lightCol, vec3(0.985, 0.992, 1.0), centerVeil * 0.42);
+  vec3 lightCol = mix(l_base, l_blue, smoothstep(0.22, 0.78, f) * 0.46);
+  lightCol = mix(lightCol, l_cyan, smoothstep(0.30, 0.85, wave1) * 0.34);
+  lightCol = mix(lightCol, l_indig, smoothstep(0.35, 0.88, wave2) * 0.28);
+  lightCol = mix(lightCol, l_crest, pow(ribbon, 2.4) * 0.45);
 
-  // 暗色色板：深海蓝底 + 品牌蓝光带 + 青/靛微光
-  vec3 d_base = vec3(0.055, 0.082, 0.145);
-  vec3 d_c1   = vec3(0.095, 0.165, 0.335);
-  vec3 d_c2   = vec3(0.145, 0.388, 0.922);
-  vec3 d_c3   = vec3(0.055, 0.460, 0.620);
-  vec3 d_c4   = vec3(0.290, 0.245, 0.680);
+  // 仅在标题文字小区域保留轻微可读性柔光，不冲淡周围动效
+  float titleHalo = smoothstep(0.46, 0.0, length((uv - vec2(0.5, 0.68)) * vec2(1.0, 2.2)));
+  lightCol = mix(lightCol, vec3(0.985, 0.992, 1.0), titleHalo * 0.28);
 
-  vec3 darkCol = mix(d_base, d_c1, smoothstep(0.18, 0.72, f));
-  darkCol = mix(darkCol, d_c2, smoothstep(0.38, 0.88, q.x) * 0.42);
-  darkCol = mix(darkCol, d_c3, smoothstep(0.32, 0.84, r.y) * 0.34);
-  darkCol = mix(darkCol, d_c4, smoothstep(0.48, 0.92, r.x) * 0.28);
+  // 暗色色板：深海夜蓝 + 流动电光蓝/青/紫光带
+  vec3 d_base  = vec3(0.043, 0.067, 0.125);
+  vec3 d_blue  = vec3(0.145, 0.388, 0.922); // #2563EB
+  vec3 d_cyan  = vec3(0.024, 0.714, 0.831); // #06B6D4
+  vec3 d_indig = vec3(0.388, 0.400, 0.945); // #6366F1
+
+  vec3 darkCol = mix(d_base, d_blue, smoothstep(0.20, 0.78, f) * 0.58);
+  darkCol = mix(darkCol, d_cyan, smoothstep(0.32, 0.86, wave1) * 0.38);
+  darkCol = mix(darkCol, d_indig, smoothstep(0.35, 0.88, wave2) * 0.36);
+  darkCol += vec3(0.12, 0.22, 0.38) * pow(ribbon, 2.6) * 0.45;
 
   vec3 col = mix(lightCol, darkCol, u_dark);
 
-  // 底部向容器底色柔和过渡
-  float bottomFade = smoothstep(0.0, 0.28, v_uv.y);
-  vec3 edgeCol = mix(vec3(0.937, 0.965, 1.0), vec3(0.067, 0.094, 0.153), u_dark);
-  col = mix(edgeCol, col, 0.45 + 0.55 * bottomFade);
+  // 底部轻微向卡片底色衔接
+  float bottomFade = smoothstep(0.0, 0.16, uv.y);
+  vec3 edgeCol = mix(vec3(0.937, 0.965, 1.0), vec3(0.055, 0.082, 0.145), u_dark);
+  col = mix(edgeCol, col, 0.65 + 0.35 * bottomFade);
 
   gl_FragColor = vec4(col, 1.0);
 }
@@ -217,8 +224,8 @@ onMounted(() => {
     if (!visible) return;
 
     darkCurrent += (darkTarget - darkCurrent) * 0.08;
-    mouseX += (mouseTargetX - mouseX) * 0.05;
-    mouseY += (mouseTargetY - mouseY) * 0.05;
+    mouseX += (mouseTargetX - mouseX) * 0.06;
+    mouseY += (mouseTargetY - mouseY) * 0.06;
 
     gl.uniform1f(uTime, (now - start) * 0.001);
     gl.uniform2f(uRes, canvas.width, canvas.height);
@@ -265,17 +272,35 @@ onBeforeUnmount(() => {
 <style scoped>
 .qg-shader-poster {
   background:
-    radial-gradient(62% 70% at 18% 12%, color-mix(in srgb, var(--color-accent-400) 28%, transparent), transparent 72%),
-    radial-gradient(58% 66% at 84% 18%, color-mix(in srgb, var(--color-status-cyan-text) 22%, transparent), transparent 72%),
-    radial-gradient(64% 60% at 52% 96%, color-mix(in srgb, var(--color-status-purple-text) 18%, transparent), transparent 74%),
+    radial-gradient(62% 72% at 18% 12%, color-mix(in srgb, var(--color-accent-400) 42%, transparent), transparent 70%),
+    radial-gradient(58% 68% at 84% 18%, color-mix(in srgb, var(--color-status-cyan-text) 34%, transparent), transparent 70%),
+    radial-gradient(64% 62% at 52% 96%, color-mix(in srgb, var(--color-status-purple-text) 28%, transparent), transparent 72%),
     var(--color-accent-50);
+  background-size: 160% 160%;
+  animation: qg-poster-flow 10s ease-in-out infinite alternate;
 }
 
 :global(.dark) .qg-shader-poster {
   background:
-    radial-gradient(62% 70% at 18% 12%, color-mix(in srgb, var(--color-accent-500) 30%, transparent), transparent 72%),
-    radial-gradient(58% 66% at 84% 18%, color-mix(in srgb, var(--color-status-cyan-text) 22%, transparent), transparent 72%),
-    radial-gradient(64% 60% at 52% 96%, color-mix(in srgb, var(--color-status-purple-text) 20%, transparent), transparent 74%),
-    #0e1525;
+    radial-gradient(62% 72% at 18% 12%, color-mix(in srgb, var(--color-accent-500) 44%, transparent), transparent 70%),
+    radial-gradient(58% 68% at 84% 18%, color-mix(in srgb, var(--color-status-cyan-text) 34%, transparent), transparent 70%),
+    radial-gradient(64% 62% at 52% 96%, color-mix(in srgb, var(--color-status-purple-text) 30%, transparent), transparent 72%),
+    #0b1120;
+  background-size: 160% 160%;
+}
+
+@keyframes qg-poster-flow {
+  0% {
+    background-position: 0% 0%;
+  }
+  100% {
+    background-position: 100% 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .qg-shader-poster {
+    animation: none;
+  }
 }
 </style>
