@@ -11,7 +11,7 @@
 ```bash
 npx github:wangxiaobo97/qiguanui-registry add record-table app-shell --src ./src
 npx github:wangxiaobo97/qiguanui-registry add button table toast --src ./src
-npx github:wangxiaobo97/qiguanui-registry list                 # 58 个组件的名字与一句话
+npx github:wangxiaobo97/qiguanui-registry list                 # 59 个组件的名字与一句话
 npx github:wangxiaobo97/qiguanui-registry info table           # 文件清单 + 依赖 + 每个 props 的类型与默认值
 npx github:wangxiaobo97/qiguanui-registry list-icons 搜索       # 图标名（55 个，Qi 前缀）
 npx github:wangxiaobo97/qiguanui-registry outdated --src ./src # 本地与 registry 的差异（可更新/已改/缺失）
@@ -46,15 +46,16 @@ npx github:wangxiaobo97/qiguanui-registry outdated --src ./src # 本地与 regis
 9. 纯图标按钮有两种，无障碍名写法不同：`<IconButton icon="QiSearch" label="搜索" />` 用 **`label`**；`<Button icon-only leading-icon="QiSearch" aria-label="搜索" />` 用 **`aria-label`**。把 `aria-label` 写到 IconButton 上不报错，但读屏读不到 —— 这类错上线后才被发现。
 10. `Tooltip` 依赖根上的 `TooltipProvider`（管延迟与互斥）。漏了不是样式问题，是 inject 阶段直接抛错 —— 在 App.vue 或布局根上包一次即可，不要每个 Tooltip 各包一层，那样会丢掉相邻提示之间的延迟共享。
 
-## 3. 组件清单（58：应用层 10 + 基础 48）
+## 3. 组件清单（59：应用层 11 + 基础 48）
 
 格式：`name` 标题 — 一句话 — 目录
 
 分两层。**应用层**是拼好的页面构件：装 `record-table` 这一条，工具栏、多选、分页、窄屏卡片就都有了，它依赖的基础组件会自动带上。**基础组件**是零件，需要自己拼。没有「必须用应用层」的规定，但页面里重复写第三遍工具栏时，就该换成应用层了。
 
-### 3.1 应用层（10）
+### 3.1 应用层（11）
 
 - `app-shell` 应用外壳 — 侧栏、顶栏与底部标签栏三处导航读同一份数组，1024 以下自动换底栏；侧栏可收到 64 只留图标。 — src/components/app-shell
+- `auth-page` 企业登录页 — 双栏企业认证页：左栏内置 WebGL 流体着色器品牌区与指标卡，右栏集成密码、验证码 OTP 与企业 SSO。 — src/components/auth-page
 - `detail-page` 详情页 — 头部身份卡：标题、状态徽标、关键数字与主操作，正文用插槽往下排。 — src/components/detail-page
 - `editable-table` 可编辑子表 — 合同标的、报销/付款明细行内录入，支持增删行、自动小计与底部合计行。 — src/components/editable-table
 - `empty-state` 空状态 — 没有数据时说清是没建过还是筛选没命中，并留一个能点的下一步。 — src/components/empty-state
@@ -121,7 +122,7 @@ npx github:wangxiaobo97/qiguanui-registry outdated --src ./src # 本地与 regis
 `props` 行格式：`名字?: 类型 = 默认值 — 说明`（`?` 表示可选）。源码里抽的，与文件一致。
 一个目录里可能有多个组件，**props 不通用**，按组件分开看。
 
-### 4.1 应用层（10）
+### 4.1 应用层（11）
 
 #### app-shell · 应用外壳
 
@@ -146,6 +147,39 @@ npx github:wangxiaobo97/qiguanui-registry outdated --src ./src # 本地与 regis
 - 类型：`NavGroup` = { label: string; items: NavEntry[]; }；`NavEntry` = { name: string; label: string; icon: string; badge?: number; href?: string; }；`ShellBrand` = { mark: string; name: string; sub?: string; href?: string; }；`ShellUser` = { name: string; role?: string; initials?: string; }
 - emits：`update:collapsed`(boolean)、`open-search`
 - slots：`brand`、`sidebar-footer`、`sidebar-actions`、`search`、`actions`、`default`
+
+#### auth-page · 企业登录页
+
+文件：`src/components/auth-page/AuthPage.vue`、`src/components/auth-page/AuthShader.vue`、`src/components/auth-page/types.ts`
+内部依赖：tabs, input, input-otp, checkbox, button, divider, chip, modal
+
+**AuthPage** `src/components/auth-page/AuthPage.vue`
+- `brand?: AuthBrand` = () => ({ mark: "Q", name: "Qiguan UI", sub: "企业级运营控制台", badge: "企业版" }) — 品牌信息（左栏顶部与移动端左上角）。
+- `headline?: string` = "让商机、合同与财务对账，\n在同一个工作台顺畅流转" — 左栏主标语，支持换行符 `\n`。
+- `description?: string` = "覆盖客户台账、漏斗看板、合同审批与应收核销全链路，一套语义化设计规范开箱即用。" — 左栏副标题说明。
+- `highlightsTitle?: string` = "实时运营概览" — 左栏指标预览卡标题。
+- `highlightsStatus?: string` = "系统运行正常" — 左栏指标卡右上角状态标签。
+- `highlights?: AuthHighlight[]` = () => [] — 左栏指标卡的 3 项关键数字，不传则不展示卡片。
+- `trustItems?: AuthTrustItem[]` = () => [ { icon: "QiLock", label: "ISO 27001 / 等保三级" }, { icon: "QiCircleCheck", label: "支持 SAML / OIDC 单点登录" }, { icon: "QiArchive", label: "支持私有化部署" }, ] — 左栏底部安全/合规背书条目。
+- `title?: string` = "欢迎登录" — 右栏表单主标题。
+- `subtitle?: string` = "输入企业账号或手机号进入运营控制台" — 右栏表单副标题。
+- `modes?: "password" | "sms" | "sso"[]` = () => ["password", "sms", "sso"] — 启用的登录模式，默认全部三种。
+- `providers?: AuthProvider[]` = () => [ { id: "wecom", label: "企业微信", icon: "QiCircleUser" }, { id: "feishu", label: "飞书登录", icon: "QiMail" }, ] — 底部第三方/企业协作登录方式，传空数组可隐藏。
+- `loading?: boolean` = false — 提交中禁用按钮并展示加载文案。
+- `showShader?: boolean` = true — 左栏是否启用 WebGL 流体着色器背景。
+- `showForgotPassword?: boolean` = true — 是否展示「忘记密码」入口及内置重置弹窗。
+- `showRegister?: boolean` = true — 是否展示底部注册/申请试用引导。
+- `defaultAccount?: string` = "" — 预填账号（适合演示环境）。
+- `defaultPassword?: string` = "" — 预填密码（适合演示环境）。
+- `defaultPhone?: string` = "" — 预填手机号。
+- `defaultTenant?: string` = "" — 预填租户编码。
+- `copyright?: string` = "© 2026 Qiguan UI" — 页脚版权文案。
+- 类型：`AuthBrand` = { mark?: string; name: string; sub?: string; badge?: string; href?: string; }；`AuthHighlight` = { label: string; value: string; hint?: string; tone?: "default" | "lime" | "accent"; }；`AuthTrustItem` = { icon: string; label: string; }；`AuthProvider` = { id: string; label: string; icon?: string; }
+- emits：`submit`(AuthSubmitPayload)、`send-code`(phone: string)、`provider-login`(providerId: string)、`forgot-password`(email: string)、`register`
+- slots：`brand-extra`、`header-actions`、`footer-links`
+
+**AuthShader** `src/components/auth-page/AuthShader.vue`
+- props：无（内容走插槽）
 
 #### detail-page · 详情页
 
@@ -1064,6 +1098,7 @@ npx github:wangxiaobo97/qiguanui-registry outdated --src ./src # 本地与 regis
 每个组件族的全部文件正文（含 props、默认值、内部依赖）在 registry 里，可直接整段读：
 
 - app-shell: `/r/app-shell.json`
+- auth-page: `/r/auth-page.json`
 - detail-page: `/r/detail-page.json`
 - editable-table: `/r/editable-table.json`
 - empty-state: `/r/empty-state.json`

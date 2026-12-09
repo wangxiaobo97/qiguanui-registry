@@ -434,6 +434,13 @@ export const APPLICATION: DocEntry[] = [
       "合同标的、报销/付款明细行内录入，支持增删行、自动小计与底部合计行。",
     icon: "QiFileExcel",
   },
+  {
+    name: "auth-page",
+    title: "企业登录页",
+    description:
+      "双栏企业认证页：左栏内置 WebGL 流体着色器品牌区与指标卡，右栏集成密码、验证码 OTP 与企业 SSO。",
+    icon: "QiLock",
+  },
 ];
 
 /** 基础组件 + 应用层。文档站的上下页、检索都按这个顺序走。 */

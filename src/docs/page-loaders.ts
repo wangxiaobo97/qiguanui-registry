@@ -60,6 +60,7 @@ export const PAGE_LOADERS: Record<string, () => Promise<{ default: Component }>>
   "tree-view": () => import("./pages/TreeViewDoc.vue"),
   "tooltip": () => import("./pages/TooltipDoc.vue"),
   "app-shell": () => import("./pages/AppShellDoc.vue"),
+  "auth-page": () => import("./pages/AuthPageDoc.vue"),
   "detail-page": () => import("./pages/DetailPageDoc.vue"),
   "empty-state": () => import("./pages/EmptyStateDoc.vue"),
   "editable-table": () => import("./pages/EditableTableDoc.vue"),

@@ -1,7 +1,7 @@
 {
-  "generatedAt": "2026-12-09T09:01:35.363Z",
+  "generatedAt": "2026-12-09T09:07:53.063Z",
   "base": "",
-  "total": 58,
+  "total": 59,
   "items": [
     {
       "name": "app-shell",
@@ -157,6 +157,228 @@
         "badge",
         "breadcrumb",
         "kbd"
+      ]
+    },
+    {
+      "name": "auth-page",
+      "title": "企业登录页",
+      "description": "双栏企业认证页：左栏内置 WebGL 流体着色器品牌区与指标卡，右栏集成密码、验证码 OTP 与企业 SSO。",
+      "icon": "QiLock",
+      "group": "应用组件",
+      "dir": "src/components/auth-page",
+      "files": [
+        "src/components/auth-page/AuthPage.vue",
+        "src/components/auth-page/AuthShader.vue",
+        "src/components/auth-page/types.ts"
+      ],
+      "components": [
+        "AuthPage",
+        "AuthShader"
+      ],
+      "api": [
+        {
+          "component": "AuthPage",
+          "file": "src/components/auth-page/AuthPage.vue",
+          "props": [
+            {
+              "name": "brand",
+              "type": "AuthBrand",
+              "required": false,
+              "default": "() => ({ mark: \"Q\", name: \"Qiguan UI\", sub: \"企业级运营控制台\", badge: \"企业版\" })",
+              "description": "品牌信息（左栏顶部与移动端左上角）。"
+            },
+            {
+              "name": "headline",
+              "type": "string",
+              "required": false,
+              "default": "\"让商机、合同与财务对账，\\n在同一个工作台顺畅流转\"",
+              "description": "左栏主标语，支持换行符 `\\n`。"
+            },
+            {
+              "name": "description",
+              "type": "string",
+              "required": false,
+              "default": "\"覆盖客户台账、漏斗看板、合同审批与应收核销全链路，一套语义化设计规范开箱即用。\"",
+              "description": "左栏副标题说明。"
+            },
+            {
+              "name": "highlightsTitle",
+              "type": "string",
+              "required": false,
+              "default": "\"实时运营概览\"",
+              "description": "左栏指标预览卡标题。"
+            },
+            {
+              "name": "highlightsStatus",
+              "type": "string",
+              "required": false,
+              "default": "\"系统运行正常\"",
+              "description": "左栏指标卡右上角状态标签。"
+            },
+            {
+              "name": "highlights",
+              "type": "AuthHighlight[]",
+              "required": false,
+              "default": "() => []",
+              "description": "左栏指标卡的 3 项关键数字，不传则不展示卡片。"
+            },
+            {
+              "name": "trustItems",
+              "type": "AuthTrustItem[]",
+              "required": false,
+              "default": "() => [ { icon: \"QiLock\", label: \"ISO 27001 / 等保三级\" }, { icon: \"QiCircleCheck\", label: \"支持 SAML / OIDC 单点登录\" }, { icon: \"QiArchive\", label: \"支持私有化部署\" }, ]",
+              "description": "左栏底部安全/合规背书条目。"
+            },
+            {
+              "name": "title",
+              "type": "string",
+              "required": false,
+              "default": "\"欢迎登录\"",
+              "description": "右栏表单主标题。"
+            },
+            {
+              "name": "subtitle",
+              "type": "string",
+              "required": false,
+              "default": "\"输入企业账号或手机号进入运营控制台\"",
+              "description": "右栏表单副标题。"
+            },
+            {
+              "name": "modes",
+              "type": "\"password\" | \"sms\" | \"sso\"[]",
+              "required": false,
+              "default": "() => [\"password\", \"sms\", \"sso\"]",
+              "description": "启用的登录模式，默认全部三种。"
+            },
+            {
+              "name": "providers",
+              "type": "AuthProvider[]",
+              "required": false,
+              "default": "() => [ { id: \"wecom\", label: \"企业微信\", icon: \"QiCircleUser\" }, { id: \"feishu\", label: \"飞书登录\", icon: \"QiMail\" }, ]",
+              "description": "底部第三方/企业协作登录方式，传空数组可隐藏。"
+            },
+            {
+              "name": "loading",
+              "type": "boolean",
+              "required": false,
+              "default": "false",
+              "description": "提交中禁用按钮并展示加载文案。"
+            },
+            {
+              "name": "showShader",
+              "type": "boolean",
+              "required": false,
+              "default": "true",
+              "description": "左栏是否启用 WebGL 流体着色器背景。"
+            },
+            {
+              "name": "showForgotPassword",
+              "type": "boolean",
+              "required": false,
+              "default": "true",
+              "description": "是否展示「忘记密码」入口及内置重置弹窗。"
+            },
+            {
+              "name": "showRegister",
+              "type": "boolean",
+              "required": false,
+              "default": "true",
+              "description": "是否展示底部注册/申请试用引导。"
+            },
+            {
+              "name": "defaultAccount",
+              "type": "string",
+              "required": false,
+              "default": "\"\"",
+              "description": "预填账号（适合演示环境）。"
+            },
+            {
+              "name": "defaultPassword",
+              "type": "string",
+              "required": false,
+              "default": "\"\"",
+              "description": "预填密码（适合演示环境）。"
+            },
+            {
+              "name": "defaultPhone",
+              "type": "string",
+              "required": false,
+              "default": "\"\"",
+              "description": "预填手机号。"
+            },
+            {
+              "name": "defaultTenant",
+              "type": "string",
+              "required": false,
+              "default": "\"\"",
+              "description": "预填租户编码。"
+            },
+            {
+              "name": "copyright",
+              "type": "string",
+              "required": false,
+              "default": "\"© 2026 Qiguan UI\"",
+              "description": "页脚版权文案。"
+            }
+          ],
+          "types": {
+            "AuthBrand": "{ mark?: string; name: string; sub?: string; badge?: string; href?: string; }",
+            "AuthHighlight": "{ label: string; value: string; hint?: string; tone?: \"default\" | \"lime\" | \"accent\"; }",
+            "AuthTrustItem": "{ icon: string; label: string; }",
+            "AuthProvider": "{ id: string; label: string; icon?: string; }"
+          },
+          "emits": [
+            {
+              "name": "submit",
+              "payload": "AuthSubmitPayload"
+            },
+            {
+              "name": "send-code",
+              "payload": "phone: string"
+            },
+            {
+              "name": "provider-login",
+              "payload": "providerId: string"
+            },
+            {
+              "name": "forgot-password",
+              "payload": "email: string"
+            },
+            {
+              "name": "register",
+              "payload": "—"
+            }
+          ],
+          "slots": [
+            "brand-extra",
+            "header-actions",
+            "footer-links"
+          ],
+          "vModel": false
+        },
+        {
+          "component": "AuthShader",
+          "file": "src/components/auth-page/AuthShader.vue",
+          "props": [],
+          "types": {},
+          "emits": [],
+          "slots": [],
+          "vModel": false
+        }
+      ],
+      "dependencies": [],
+      "registryDependencies": [
+        "styles",
+        "cx",
+        "qingicon",
+        "tabs",
+        "input",
+        "input-otp",
+        "checkbox",
+        "button",
+        "divider",
+        "chip",
+        "modal"
       ]
     },
     {

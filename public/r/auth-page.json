@@ -1,0 +1,241 @@
+{
+  "$schema": "https://shadcn-vue.com/schema/registry-item.json",
+  "name": "auth-page",
+  "type": "registry:ui",
+  "title": "企业登录页",
+  "description": "双栏企业认证页：左栏内置 WebGL 流体着色器品牌区与指标卡，右栏集成密码、验证码 OTP 与企业 SSO。",
+  "dependencies": [],
+  "registryDependencies": [
+    "/r/styles.json",
+    "/r/cx.json",
+    "/r/qingicon.json",
+    "/r/tabs.json",
+    "/r/input.json",
+    "/r/input-otp.json",
+    "/r/checkbox.json",
+    "/r/button.json",
+    "/r/divider.json",
+    "/r/chip.json",
+    "/r/modal.json"
+  ],
+  "files": [
+    {
+      "path": "src/components/auth-page/AuthPage.vue",
+      "type": "registry:ui",
+      "target": "src/components/auth-page/AuthPage.vue",
+      "content": "<script setup lang=\"ts\">\nimport { computed, onBeforeUnmount, ref } from \"vue\";\nimport AuthShader from \"./AuthShader.vue\";\nimport Tabs from \"@/components/tabs/Tabs.vue\";\nimport Input from \"@/components/input/Input.vue\";\nimport InputOtp from \"@/components/input-otp/InputOtp.vue\";\nimport Checkbox from \"@/components/checkbox/Checkbox.vue\";\nimport Button from \"@/components/button/Button.vue\";\nimport Divider from \"@/components/divider/Divider.vue\";\nimport Chip from \"@/components/chip/Chip.vue\";\nimport Modal from \"@/components/modal/Modal.vue\";\nimport QiIcon from \"@/components/icon/QiIcon.vue\";\nimport { cx } from \"@/lib/cx\";\nimport type {\n  AuthBrand,\n  AuthHighlight,\n  AuthMode,\n  AuthProvider,\n  AuthSubmitPayload,\n  AuthTrustItem,\n} from \"./types\";\n\n/**\n * AuthPage —— 企业级双栏登录页组件。\n *\n * 左栏内置 WebGL 流体着色器品牌区、磨砂业务指标卡与安全背书；\n * 右栏内置账号密码、手机验证码（InputOtp）、企业 SSO 三模式切换，\n * 附带找回密码弹窗与企业微信/飞书等快捷登录入口。\n *\n * 100% 走语义 token，不依赖文档站或外部路由库，复制进任意 Vue 3 项目即可使用。\n */\nconst props = withDefaults(\n  defineProps<{\n    /** 品牌信息（左栏顶部与移动端左上角）。 */\n    brand?: AuthBrand;\n    /** 左栏主标语，支持换行符 `\\n`。 */\n    headline?: string;\n    /** 左栏副标题说明。 */\n    description?: string;\n    /** 左栏指标预览卡标题。 */\n    highlightsTitle?: string;\n    /** 左栏指标卡右上角状态标签。 */\n    highlightsStatus?: string;\n    /** 左栏指标卡的 3 项关键数字，不传则不展示卡片。 */\n    highlights?: AuthHighlight[];\n    /** 左栏底部安全/合规背书条目。 */\n    trustItems?: AuthTrustItem[];\n    /** 右栏表单主标题。 */\n    title?: string;\n    /** 右栏表单副标题。 */\n    subtitle?: string;\n    /** 启用的登录模式，默认全部三种。 */\n    modes?: AuthMode[];\n    /** 底部第三方/企业协作登录方式，传空数组可隐藏。 */\n    providers?: AuthProvider[];\n    /** 提交中禁用按钮并展示加载文案。 */\n    loading?: boolean;\n    /** 左栏是否启用 WebGL 流体着色器背景。 */\n    showShader?: boolean;\n    /** 是否展示「忘记密码」入口及内置重置弹窗。 */\n    showForgotPassword?: boolean;\n    /** 是否展示底部注册/申请试用引导。 */\n    showRegister?: boolean;\n    /** 预填账号（适合演示环境）。 */\n    defaultAccount?: string;\n    /** 预填密码（适合演示环境）。 */\n    defaultPassword?: string;\n    /** 预填手机号。 */\n    defaultPhone?: string;\n    /** 预填租户编码。 */\n    defaultTenant?: string;\n    /** 页脚版权文案。 */\n    copyright?: string;\n  }>(),\n  {\n    brand: () => ({ mark: \"Q\", name: \"Qiguan UI\", sub: \"企业级运营控制台\", badge: \"企业版\" }),\n    headline: \"让商机、合同与财务对账，\\n在同一个工作台顺畅流转\",\n    description: \"覆盖客户台账、漏斗看板、合同审批与应收核销全链路，一套语义化设计规范开箱即用。\",\n    highlightsTitle: \"实时运营概览\",\n    highlightsStatus: \"系统运行正常\",\n    highlights: () => [],\n    trustItems: () => [\n      { icon: \"QiLock\", label: \"ISO 27001 / 等保三级\" },\n      { icon: \"QiCircleCheck\", label: \"支持 SAML / OIDC 单点登录\" },\n      { icon: \"QiArchive\", label: \"支持私有化部署\" },\n    ],\n    title: \"欢迎登录\",\n    subtitle: \"输入企业账号或手机号进入运营控制台\",\n    modes: () => [\"password\", \"sms\", \"sso\"],\n    providers: () => [\n      { id: \"wecom\", label: \"企业微信\", icon: \"QiCircleUser\" },\n      { id: \"feishu\", label: \"飞书登录\", icon: \"QiMail\" },\n    ],\n    loading: false,\n    showShader: true,\n    showForgotPassword: true,\n    showRegister: true,\n    defaultAccount: \"\",\n    defaultPassword: \"\",\n    defaultPhone: \"\",\n    defaultTenant: \"\",\n    copyright: \"© 2026 Qiguan UI\",\n  },\n);\n\nconst emit = defineEmits<{\n  submit: [AuthSubmitPayload];\n  \"send-code\": [phone: string];\n  \"provider-login\": [providerId: string];\n  \"forgot-password\": [email: string];\n  register: [];\n}>();\n\nconst MODE_LABELS: Record<AuthMode, string> = {\n  password: \"账号密码\",\n  sms: \"验证码登录\",\n  sso: \"企业 SSO\",\n};\n\nconst tabs = computed(() => props.modes.map((m) => ({ value: m, label: MODE_LABELS[m] })));\nconst activeMode = ref<string>(props.modes[0] ?? \"password\");\n\nconst account = ref(props.defaultAccount);\nconst password = ref(props.defaultPassword);\nconst showPassword = ref(false);\nconst remember = ref(true);\n\nconst phone = ref(props.defaultPhone);\nconst otp = ref(\"\");\nconst countdown = ref(0);\nlet timer: number | null = null;\n\nconst tenant = ref(props.defaultTenant);\n\nconst forgotOpen = ref(false);\nconst resetEmail = ref(props.defaultAccount);\n\nconst headlineLines = computed(() => props.headline.split(\"\\n\"));\n\nfunction onSendCode() {\n  if (countdown.value > 0) return;\n  emit(\"send-code\", phone.value);\n  countdown.value = 60;\n  timer = window.setInterval(() => {\n    countdown.value -= 1;\n    if (countdown.value <= 0 && timer !== null) {\n      window.clearInterval(timer);\n      timer = null;\n    }\n  }, 1000);\n}\n\nonBeforeUnmount(() => {\n  if (timer !== null) window.clearInterval(timer);\n});\n\nfunction onSubmit() {\n  const mode = activeMode.value as AuthMode;\n  if (mode === \"password\") {\n    emit(\"submit\", { mode, account: account.value, password: password.value, remember: remember.value });\n  } else if (mode === \"sms\") {\n    emit(\"submit\", { mode, phone: phone.value, otp: otp.value });\n  } else {\n    emit(\"submit\", { mode, tenant: tenant.value });\n  }\n}\n\nfunction onForgotSubmit() {\n  emit(\"forgot-password\", resetEmail.value);\n  forgotOpen.value = false;\n}\n</script>\n\n<template>\n  <div\n    data-slot=\"auth-page\"\n    class=\"grid min-h-screen grid-cols-1 bg-background-primary-default lg:grid-cols-[minmax(0,1.08fr)_minmax(440px,0.92fr)]\"\n  >\n    <!-- 左栏：品牌视觉区 -->\n    <aside class=\"hidden p-4 lg:flex\">\n      <div\n        class=\"relative isolate flex w-full flex-col justify-between overflow-hidden rounded-3xl border border-border-button-default bg-accent-50 p-10 dark:bg-accent-950/60\"\n      >\n        <AuthShader v-if=\"showShader\" />\n\n        <!-- 顶部品牌标识 -->\n        <div class=\"relative z-10 flex items-center justify-between gap-3\">\n          <component\n            :is=\"brand.href ? 'a' : 'div'\"\n            :href=\"brand.href\"\n            class=\"flex items-center gap-2.5\"\n          >\n            <span\n              class=\"flex size-9 items-center justify-center rounded-xl bg-accent-600 text-body-semibold text-white shadow-xs\"\n            >\n              {{ brand.mark ?? brand.name.slice(0, 1) }}\n            </span>\n            <div class=\"flex flex-col\">\n              <span class=\"text-body-semibold text-text-primary\">{{ brand.name }}</span>\n              <span v-if=\"brand.sub\" class=\"text-caption-2-regular text-text-secondary\">{{ brand.sub }}</span>\n            </div>\n          </component>\n          <Chip v-if=\"brand.badge\" size=\"sm\" color=\"blue\">{{ brand.badge }}</Chip>\n        </div>\n\n        <!-- 中部主张 + 业务指标预览卡 -->\n        <div class=\"relative z-10 my-auto flex max-w-lg flex-col gap-6 py-8\">\n          <div class=\"flex flex-col gap-3\">\n            <h2 class=\"text-title-1-semibold leading-tight text-text-primary\">\n              <template v-for=\"(line, i) in headlineLines\" :key=\"i\">\n                {{ line }}<br v-if=\"i < headlineLines.length - 1\" />\n              </template>\n            </h2>\n            <p v-if=\"description\" class=\"text-body-regular text-text-secondary\">\n              {{ description }}\n            </p>\n          </div>\n\n          <slot name=\"brand-extra\">\n            <div\n              v-if=\"highlights.length > 0\"\n              class=\"flex flex-col gap-4 rounded-2xl border border-border-button-default bg-background-primary-default/85 p-5 shadow-xs backdrop-blur-md\"\n            >\n              <div class=\"flex items-center justify-between\">\n                <span class=\"text-body-2-medium text-text-primary\">{{ highlightsTitle }}</span>\n                <Chip v-if=\"highlightsStatus\" size=\"xs\" color=\"lime\">{{ highlightsStatus }}</Chip>\n              </div>\n\n              <div class=\"grid grid-cols-3 gap-3\">\n                <div\n                  v-for=\"item in highlights\"\n                  :key=\"item.label\"\n                  class=\"flex flex-col gap-1 rounded-xl border border-separator-border bg-background-primary-default/90 p-3\"\n                >\n                  <span class=\"text-caption-1-regular text-text-tertiary\">{{ item.label }}</span>\n                  <span class=\"text-headline-semibold tabular-nums text-text-primary\">{{ item.value }}</span>\n                  <span\n                    v-if=\"item.hint\"\n                    :class=\"\n                      cx(\n                        'text-caption-2-medium',\n                        item.tone === 'lime'\n                          ? 'text-status-lime-text'\n                          : item.tone === 'accent'\n                            ? 'text-accent-600 dark:text-accent-400'\n                            : 'text-text-secondary',\n                      )\n                    \"\n                  >\n                    {{ item.hint }}\n                  </span>\n                </div>\n              </div>\n            </div>\n          </slot>\n        </div>\n\n        <!-- 底部企业安全背书 -->\n        <div\n          v-if=\"trustItems.length > 0\"\n          class=\"relative z-10 flex flex-wrap items-center gap-x-5 gap-y-2 text-caption-1-regular text-text-secondary\"\n        >\n          <span v-for=\"t in trustItems\" :key=\"t.label\" class=\"inline-flex items-center gap-1.5\">\n            <QiIcon :name=\"t.icon\" cls=\"size-3.5 text-accent-600 dark:text-accent-400\" />\n            {{ t.label }}\n          </span>\n        </div>\n      </div>\n    </aside>\n\n    <!-- 右栏：认证表单区 -->\n    <main class=\"flex flex-col justify-between px-6 py-6 sm:px-10\">\n      <header class=\"flex items-center justify-between gap-3\">\n        <component\n          :is=\"brand.href ? 'a' : 'div'\"\n          :href=\"brand.href\"\n          class=\"flex items-center gap-2 lg:invisible\"\n        >\n          <span class=\"flex size-8 items-center justify-center rounded-lg bg-accent-600 text-body-2-semibold text-white\">\n            {{ brand.mark ?? brand.name.slice(0, 1) }}\n          </span>\n          <span class=\"text-body-semibold text-text-primary\">{{ brand.name }}</span>\n        </component>\n\n        <div class=\"flex items-center gap-2\">\n          <slot name=\"header-actions\" />\n        </div>\n      </header>\n\n      <section class=\"mx-auto flex w-full max-w-[384px] flex-col gap-6 py-8\">\n        <div class=\"flex flex-col gap-1.5\">\n          <h1 class=\"text-title-1-semibold text-text-primary\">{{ title }}</h1>\n          <p v-if=\"subtitle\" class=\"text-body-2-regular text-text-secondary\">{{ subtitle }}</p>\n        </div>\n\n        <Tabs v-model=\"activeMode\" :tabs=\"tabs\">\n          <template #password>\n            <form class=\"flex flex-col gap-4 pt-1\" @submit.prevent=\"onSubmit\">\n              <Input\n                v-model=\"account\"\n                label=\"企业邮箱 / 账号\"\n                leading-icon=\"QiMail\"\n                placeholder=\"name@company.com\"\n                autocomplete=\"username\"\n              />\n\n              <div class=\"relative\">\n                <Input\n                  v-model=\"password\"\n                  label=\"登录密码\"\n                  :type=\"showPassword ? 'text' : 'password'\"\n                  leading-icon=\"QiLock\"\n                  placeholder=\"请输入登录密码\"\n                  autocomplete=\"current-password\"\n                />\n                <button\n                  type=\"button\"\n                  :aria-label=\"showPassword ? '隐藏密码' : '显示密码'\"\n                  class=\"absolute right-2.5 top-[30px] flex size-7 cursor-pointer items-center justify-center rounded-md text-foreground-icon-tertiary transition-colors hover:text-text-primary\"\n                  @click=\"showPassword = !showPassword\"\n                >\n                  <QiIcon :name=\"showPassword ? 'QiEyeOff' : 'QiEye'\" cls=\"size-4\" />\n                </button>\n              </div>\n\n              <div class=\"flex items-center justify-between gap-2\">\n                <Checkbox v-model=\"remember\">7 天内免登录</Checkbox>\n                <button\n                  v-if=\"showForgotPassword\"\n                  type=\"button\"\n                  class=\"cursor-pointer text-body-2-medium text-accent-600 hover:underline dark:text-accent-400\"\n                  @click=\"forgotOpen = true\"\n                >\n                  忘记密码？\n                </button>\n              </div>\n\n              <Button type=\"submit\" class=\"mt-1 w-full\" :disabled=\"loading\">\n                {{ loading ? \"正在验证身份…\" : \"登录控制台\" }}\n              </Button>\n            </form>\n          </template>\n\n          <template #sms>\n            <form class=\"flex flex-col gap-4 pt-1\" @submit.prevent=\"onSubmit\">\n              <div class=\"flex items-end gap-2\">\n                <div class=\"min-w-0 flex-1\">\n                  <Input\n                    v-model=\"phone\"\n                    label=\"企业绑定手机号\"\n                    leading-icon=\"QiUser\"\n                    placeholder=\"请输入 11 位手机号\"\n                  />\n                </div>\n                <Button variant=\"secondary\" class=\"shrink-0\" :disabled=\"countdown > 0\" @click=\"onSendCode\">\n                  {{ countdown > 0 ? `${countdown}s 后重发` : \"获取验证码\" }}\n                </Button>\n              </div>\n\n              <div class=\"flex flex-col gap-1.5\">\n                <span class=\"text-body-medium text-text-primary\">6 位短信验证码</span>\n                <InputOtp\n                  v-model=\"otp\"\n                  :length=\"6\"\n                  :group-every=\"3\"\n                  aria-label=\"短信验证码\"\n                  @complete=\"onSubmit\"\n                />\n                <span class=\"pt-1 text-caption-1-regular text-text-tertiary\">\n                  输入完整 6 位验证码后将自动提交校验\n                </span>\n              </div>\n\n              <Button type=\"submit\" class=\"mt-1 w-full\" :disabled=\"loading\">\n                {{ loading ? \"正在校验…\" : \"验证并登录\" }}\n              </Button>\n            </form>\n          </template>\n\n          <template #sso>\n            <form class=\"flex flex-col gap-4 pt-1\" @submit.prevent=\"onSubmit\">\n              <Input\n                v-model=\"tenant\"\n                label=\"企业租户编码\"\n                leading-icon=\"QiArchive\"\n                placeholder=\"例如：qiguan-east\"\n                hint=\"将跳转至您所在企业的统一身份认证中心（IdP）完成登录\"\n              />\n              <Button type=\"submit\" class=\"mt-1 w-full\" trailing-icon=\"QiArrowRight\" :disabled=\"loading\">\n                {{ loading ? \"正在跳转 IdP…\" : \"前往企业单点登录\" }}\n              </Button>\n            </form>\n          </template>\n        </Tabs>\n\n        <template v-if=\"providers.length > 0\">\n          <Divider>或使用企业协作账号</Divider>\n\n          <div class=\"grid grid-cols-2 gap-2.5\">\n            <Button\n              v-for=\"p in providers\"\n              :key=\"p.id\"\n              variant=\"secondary\"\n              :leading-icon=\"p.icon\"\n              @click=\"emit('provider-login', p.id)\"\n            >\n              {{ p.label }}\n            </Button>\n          </div>\n        </template>\n\n        <p v-if=\"showRegister\" class=\"text-center text-caption-1-regular text-text-tertiary\">\n          还没有企业空间？\n          <button\n            type=\"button\"\n            class=\"cursor-pointer font-medium text-accent-600 hover:underline dark:text-accent-400\"\n            @click=\"emit('register')\"\n          >\n            申请开通试用\n          </button>\n        </p>\n      </section>\n\n      <footer class=\"flex flex-wrap items-center justify-between gap-2 text-caption-1-regular text-text-tertiary\">\n        <span>{{ copyright }}</span>\n        <div class=\"flex items-center gap-4\">\n          <slot name=\"footer-links\" />\n        </div>\n      </footer>\n    </main>\n\n    <!-- 找回密码弹窗 -->\n    <Modal\n      v-model:open=\"forgotOpen\"\n      title=\"重置登录密码\"\n      description=\"输入绑定的企业邮箱，我们将发送一封 15 分钟内有效的密码重置链接。\"\n      size=\"sm\"\n    >\n      <Input v-model=\"resetEmail\" label=\"企业邮箱\" leading-icon=\"QiMail\" placeholder=\"name@company.com\" />\n      <template #footer>\n        <Button variant=\"secondary\" @click=\"forgotOpen = false\">取消</Button>\n        <Button variant=\"primary\" @click=\"onForgotSubmit\">发送重置链接</Button>\n      </template>\n    </Modal>\n  </div>\n</template>\n"
+    },
+    {
+      "path": "src/components/auth-page/AuthShader.vue",
+      "type": "registry:ui",
+      "target": "src/components/auth-page/AuthShader.vue",
+      "content": "<script setup lang=\"ts\">\nimport { onBeforeUnmount, onMounted, ref } from \"vue\";\n\n/**\n * Hero 背景流体着色器（参考 BoardUI Getting Started 的 Canvas Shader 方案）。\n *\n * - WebGL1 域扭曲 fBm + 流动光带（silk wave ribbons），肉眼清晰可见丝滑流动；\n * - 底层自带流动 CSS 渐变 poster，首帧零闪烁，WebGL 不可用时同样有动态效果；\n * - 监听 html.dark 自动平滑切换深/浅两套色板；\n * - IntersectionObserver 滚出视口自动暂停渲染，不浪费 GPU。\n */\nconst canvasRef = ref<HTMLCanvasElement | null>(null);\nconst ready = ref(false);\n\nconst VERT = `\nattribute vec2 a_pos;\nvarying vec2 v_uv;\nvoid main() {\n  v_uv = a_pos * 0.5 + 0.5;\n  gl_Position = vec4(a_pos, 0.0, 1.0);\n}\n`;\n\nconst FRAG = `\nprecision highp float;\nvarying vec2 v_uv;\nuniform float u_time;\nuniform vec2 u_res;\nuniform vec2 u_mouse;\nuniform float u_dark;\n\nfloat hash(vec2 p) {\n  return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453123);\n}\n\nfloat noise(vec2 p) {\n  vec2 i = floor(p);\n  vec2 f = fract(p);\n  vec2 u = f * f * (3.0 - 2.0 * f);\n  return mix(\n    mix(hash(i + vec2(0.0, 0.0)), hash(i + vec2(1.0, 0.0)), u.x),\n    mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), u.x),\n    u.y\n  );\n}\n\nfloat fbm(vec2 p) {\n  float v = 0.0;\n  float a = 0.5;\n  mat2 rot = mat2(0.8, 0.6, -0.6, 0.8);\n  for (int i = 0; i < 4; i++) {\n    v += a * noise(p);\n    p = rot * p * 1.92;\n    a *= 0.5;\n  }\n  return v;\n}\n\nvoid main() {\n  vec2 aspect = vec2(u_res.x / max(u_res.y, 1.0), 1.0);\n  vec2 uv = v_uv;\n  vec2 p = (uv - 0.5) * aspect * 1.45;\n  p += (u_mouse - 0.5) * 0.18;\n\n  // 清晰可感的流动速度\n  float t = u_time * 0.52;\n\n  // 两层域扭曲，形成丝绸波浪结构\n  vec2 q = vec2(\n    fbm(p + vec2(t * 0.42, -t * 0.28)),\n    fbm(p + vec2(4.2, 1.7) + vec2(-t * 0.34, t * 0.26))\n  );\n\n  vec2 r = vec2(\n    fbm(p + 2.2 * q + vec2(1.7, 9.2) + vec2(t * 0.38, t * 0.22)),\n    fbm(p + 2.2 * q + vec2(8.3, 2.8) + vec2(-t * 0.30, -t * 0.34))\n  );\n\n  float f = fbm(p + 1.8 * r);\n\n  // 叠加流动丝带波纹（让动态方向与波峰非常直观）\n  float wave1 = sin(p.x * 2.6 + p.y * 1.8 + f * 4.5 - t * 1.35) * 0.5 + 0.5;\n  float wave2 = sin(p.x * 1.9 - p.y * 2.4 + q.x * 4.0 + t * 1.05) * 0.5 + 0.5;\n  float ribbon = smoothstep(0.32, 0.88, wave1 * 0.62 + wave2 * 0.38);\n\n  // 浅色色板：干净白蓝基底 + 鲜明品牌蓝/青/靛丝绸波浪\n  vec3 l_base  = vec3(0.955, 0.976, 1.000);\n  vec3 l_blue  = vec3(0.376, 0.647, 0.980); // #60A5FA\n  vec3 l_cyan  = vec3(0.220, 0.741, 0.973); // #38BDF8\n  vec3 l_indig = vec3(0.506, 0.549, 0.973); // #818CF8\n  vec3 l_crest = vec3(0.992, 0.996, 1.000);\n\n  vec3 lightCol = mix(l_base, l_blue, smoothstep(0.22, 0.78, f) * 0.46);\n  lightCol = mix(lightCol, l_cyan, smoothstep(0.30, 0.85, wave1) * 0.34);\n  lightCol = mix(lightCol, l_indig, smoothstep(0.35, 0.88, wave2) * 0.28);\n  lightCol = mix(lightCol, l_crest, pow(ribbon, 2.4) * 0.45);\n\n  // 仅在标题文字小区域保留轻微可读性柔光，不冲淡周围动效\n  float titleHalo = smoothstep(0.46, 0.0, length((uv - vec2(0.5, 0.68)) * vec2(1.0, 2.2)));\n  lightCol = mix(lightCol, vec3(0.985, 0.992, 1.0), titleHalo * 0.28);\n\n  // 暗色色板：深海夜蓝 + 流动电光蓝/青/紫光带\n  vec3 d_base  = vec3(0.043, 0.067, 0.125);\n  vec3 d_blue  = vec3(0.145, 0.388, 0.922); // #2563EB\n  vec3 d_cyan  = vec3(0.024, 0.714, 0.831); // #06B6D4\n  vec3 d_indig = vec3(0.388, 0.400, 0.945); // #6366F1\n\n  vec3 darkCol = mix(d_base, d_blue, smoothstep(0.20, 0.78, f) * 0.58);\n  darkCol = mix(darkCol, d_cyan, smoothstep(0.32, 0.86, wave1) * 0.38);\n  darkCol = mix(darkCol, d_indig, smoothstep(0.35, 0.88, wave2) * 0.36);\n  darkCol += vec3(0.12, 0.22, 0.38) * pow(ribbon, 2.6) * 0.45;\n\n  vec3 col = mix(lightCol, darkCol, u_dark);\n\n  // 底部轻微向卡片底色衔接\n  float bottomFade = smoothstep(0.0, 0.16, uv.y);\n  vec3 edgeCol = mix(vec3(0.937, 0.965, 1.0), vec3(0.055, 0.082, 0.145), u_dark);\n  col = mix(edgeCol, col, 0.65 + 0.35 * bottomFade);\n\n  gl_FragColor = vec4(col, 1.0);\n}\n`;\n\nlet raf = 0;\nlet cleanup: (() => void) | null = null;\n\nonMounted(() => {\n  const canvas = canvasRef.value;\n  if (!canvas) return;\n  if (window.matchMedia(\"(prefers-reduced-motion: reduce)\").matches) return;\n\n  const gl = canvas.getContext(\"webgl\", { alpha: false, antialias: false, powerPreference: \"low-power\" });\n  if (!gl) return;\n\n  const compile = (type: number, src: string) => {\n    const shader = gl.createShader(type);\n    if (!shader) return null;\n    gl.shaderSource(shader, src);\n    gl.compileShader(shader);\n    if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) {\n      gl.deleteShader(shader);\n      return null;\n    }\n    return shader;\n  };\n\n  const vs = compile(gl.VERTEX_SHADER, VERT);\n  const fs = compile(gl.FRAGMENT_SHADER, FRAG);\n  if (!vs || !fs) return;\n\n  const prog = gl.createProgram();\n  if (!prog) return;\n  gl.attachShader(prog, vs);\n  gl.attachShader(prog, fs);\n  gl.linkProgram(prog);\n  if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) {\n    gl.deleteProgram(prog);\n    return;\n  }\n\n  const buf = gl.createBuffer();\n  gl.bindBuffer(gl.ARRAY_BUFFER, buf);\n  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, -1, 1, 1, -1, 1, 1]), gl.STATIC_DRAW);\n\n  const aPos = gl.getAttribLocation(prog, \"a_pos\");\n  gl.enableVertexAttribArray(aPos);\n  gl.vertexAttribPointer(aPos, 2, gl.FLOAT, false, 0, 0);\n\n  const uTime = gl.getUniformLocation(prog, \"u_time\");\n  const uRes = gl.getUniformLocation(prog, \"u_res\");\n  const uMouse = gl.getUniformLocation(prog, \"u_mouse\");\n  const uDark = gl.getUniformLocation(prog, \"u_dark\");\n\n  let darkTarget = document.documentElement.classList.contains(\"dark\") ? 1 : 0;\n  let darkCurrent = darkTarget;\n  let mouseTargetX = 0.5;\n  let mouseTargetY = 0.5;\n  let mouseX = 0.5;\n  let mouseY = 0.5;\n  let visible = true;\n\n  const resize = () => {\n    const rect = canvas.getBoundingClientRect();\n    const dpr = Math.min(window.devicePixelRatio || 1, 1.5);\n    const w = Math.max(1, Math.round(rect.width * dpr));\n    const h = Math.max(1, Math.round(rect.height * dpr));\n    if (canvas.width !== w || canvas.height !== h) {\n      canvas.width = w;\n      canvas.height = h;\n      gl.viewport(0, 0, w, h);\n    }\n  };\n\n  const ro = new ResizeObserver(resize);\n  ro.observe(canvas);\n  resize();\n\n  const mo = new MutationObserver(() => {\n    darkTarget = document.documentElement.classList.contains(\"dark\") ? 1 : 0;\n  });\n  mo.observe(document.documentElement, { attributes: true, attributeFilter: [\"class\"] });\n\n  const io = new IntersectionObserver(\n    (entries) => {\n      visible = entries[0]?.isIntersecting ?? true;\n    },\n    { threshold: 0 },\n  );\n  io.observe(canvas);\n\n  const onPointerMove = (e: PointerEvent) => {\n    const rect = canvas.getBoundingClientRect();\n    if (!rect.width || !rect.height) return;\n    mouseTargetX = Math.min(1, Math.max(0, (e.clientX - rect.left) / rect.width));\n    mouseTargetY = Math.min(1, Math.max(0, 1 - (e.clientY - rect.top) / rect.height));\n  };\n  window.addEventListener(\"pointermove\", onPointerMove, { passive: true });\n\n  const start = performance.now();\n  gl.useProgram(prog);\n\n  const draw = (now: number) => {\n    raf = requestAnimationFrame(draw);\n    if (!visible) return;\n\n    darkCurrent += (darkTarget - darkCurrent) * 0.08;\n    mouseX += (mouseTargetX - mouseX) * 0.06;\n    mouseY += (mouseTargetY - mouseY) * 0.06;\n\n    gl.uniform1f(uTime, (now - start) * 0.001);\n    gl.uniform2f(uRes, canvas.width, canvas.height);\n    gl.uniform2f(uMouse, mouseX, mouseY);\n    gl.uniform1f(uDark, darkCurrent);\n    gl.drawArrays(gl.TRIANGLES, 0, 6);\n\n    if (!ready.value) ready.value = true;\n  };\n\n  raf = requestAnimationFrame(draw);\n\n  cleanup = () => {\n    cancelAnimationFrame(raf);\n    ro.disconnect();\n    mo.disconnect();\n    io.disconnect();\n    window.removeEventListener(\"pointermove\", onPointerMove);\n    gl.deleteBuffer(buf);\n    gl.deleteProgram(prog);\n    gl.deleteShader(vs);\n    gl.deleteShader(fs);\n  };\n});\n\nonBeforeUnmount(() => {\n  cleanup?.();\n  cleanup = null;\n});\n</script>\n\n<template>\n  <div aria-hidden=\"true\" class=\"pointer-events-none absolute inset-0 z-0 overflow-hidden select-none\">\n    <div class=\"qg-shader-poster absolute inset-0\" />\n    <canvas\n      ref=\"canvasRef\"\n      aria-hidden=\"true\"\n      class=\"absolute inset-0 size-full transition-opacity duration-500\"\n      :class=\"ready ? 'opacity-100' : 'opacity-0'\"\n    />\n  </div>\n</template>\n\n<style scoped>\n.qg-shader-poster {\n  background:\n    radial-gradient(62% 72% at 18% 12%, color-mix(in srgb, var(--color-accent-400) 42%, transparent), transparent 70%),\n    radial-gradient(58% 68% at 84% 18%, color-mix(in srgb, var(--color-status-cyan-text) 34%, transparent), transparent 70%),\n    radial-gradient(64% 62% at 52% 96%, color-mix(in srgb, var(--color-status-purple-text) 28%, transparent), transparent 72%),\n    var(--color-accent-50);\n  background-size: 160% 160%;\n  animation: qg-poster-flow 10s ease-in-out infinite alternate;\n}\n\n:global(.dark) .qg-shader-poster {\n  background:\n    radial-gradient(62% 72% at 18% 12%, color-mix(in srgb, var(--color-accent-500) 44%, transparent), transparent 70%),\n    radial-gradient(58% 68% at 84% 18%, color-mix(in srgb, var(--color-status-cyan-text) 34%, transparent), transparent 70%),\n    radial-gradient(64% 62% at 52% 96%, color-mix(in srgb, var(--color-status-purple-text) 30%, transparent), transparent 72%),\n    #0b1120;\n  background-size: 160% 160%;\n}\n\n@keyframes qg-poster-flow {\n  0% {\n    background-position: 0% 0%;\n  }\n  100% {\n    background-position: 100% 100%;\n  }\n}\n\n@media (prefers-reduced-motion: reduce) {\n  .qg-shader-poster {\n    animation: none;\n  }\n}\n</style>\n"
+    },
+    {
+      "path": "src/components/auth-page/types.ts",
+      "type": "registry:ui",
+      "target": "src/components/auth-page/types.ts",
+      "content": "export type AuthMode = \"password\" | \"sms\" | \"sso\";\n\nexport type AuthBrand = {\n  mark?: string;\n  name: string;\n  sub?: string;\n  badge?: string;\n  href?: string;\n};\n\nexport type AuthHighlight = {\n  label: string;\n  value: string;\n  hint?: string;\n  tone?: \"default\" | \"lime\" | \"accent\";\n};\n\nexport type AuthTrustItem = {\n  icon: string;\n  label: string;\n};\n\nexport type AuthProvider = {\n  id: string;\n  label: string;\n  icon?: string;\n};\n\nexport type AuthSubmitPayload = {\n  mode: AuthMode;\n  account?: string;\n  password?: string;\n  remember?: boolean;\n  phone?: string;\n  otp?: string;\n  tenant?: string;\n};\n"
+    }
+  ],
+  "meta": {
+    "dir": "auth-page",
+    "icon": "QiLock",
+    "group": "应用组件",
+    "components": [
+      "AuthPage",
+      "AuthShader"
+    ],
+    "api": [
+      {
+        "component": "AuthPage",
+        "file": "src/components/auth-page/AuthPage.vue",
+        "props": [
+          {
+            "name": "brand",
+            "type": "AuthBrand",
+            "required": false,
+            "default": "() => ({ mark: \"Q\", name: \"Qiguan UI\", sub: \"企业级运营控制台\", badge: \"企业版\" })",
+            "description": "品牌信息（左栏顶部与移动端左上角）。"
+          },
+          {
+            "name": "headline",
+            "type": "string",
+            "required": false,
+            "default": "\"让商机、合同与财务对账，\\n在同一个工作台顺畅流转\"",
+            "description": "左栏主标语，支持换行符 `\\n`。"
+          },
+          {
+            "name": "description",
+            "type": "string",
+            "required": false,
+            "default": "\"覆盖客户台账、漏斗看板、合同审批与应收核销全链路，一套语义化设计规范开箱即用。\"",
+            "description": "左栏副标题说明。"
+          },
+          {
+            "name": "highlightsTitle",
+            "type": "string",
+            "required": false,
+            "default": "\"实时运营概览\"",
+            "description": "左栏指标预览卡标题。"
+          },
+          {
+            "name": "highlightsStatus",
+            "type": "string",
+            "required": false,
+            "default": "\"系统运行正常\"",
+            "description": "左栏指标卡右上角状态标签。"
+          },
+          {
+            "name": "highlights",
+            "type": "AuthHighlight[]",
+            "required": false,
+            "default": "() => []",
+            "description": "左栏指标卡的 3 项关键数字，不传则不展示卡片。"
+          },
+          {
+            "name": "trustItems",
+            "type": "AuthTrustItem[]",
+            "required": false,
+            "default": "() => [ { icon: \"QiLock\", label: \"ISO 27001 / 等保三级\" }, { icon: \"QiCircleCheck\", label: \"支持 SAML / OIDC 单点登录\" }, { icon: \"QiArchive\", label: \"支持私有化部署\" }, ]",
+            "description": "左栏底部安全/合规背书条目。"
+          },
+          {
+            "name": "title",
+            "type": "string",
+            "required": false,
+            "default": "\"欢迎登录\"",
+            "description": "右栏表单主标题。"
+          },
+          {
+            "name": "subtitle",
+            "type": "string",
+            "required": false,
+            "default": "\"输入企业账号或手机号进入运营控制台\"",
+            "description": "右栏表单副标题。"
+          },
+          {
+            "name": "modes",
+            "type": "\"password\" | \"sms\" | \"sso\"[]",
+            "required": false,
+            "default": "() => [\"password\", \"sms\", \"sso\"]",
+            "description": "启用的登录模式，默认全部三种。"
+          },
+          {
+            "name": "providers",
+            "type": "AuthProvider[]",
+            "required": false,
+            "default": "() => [ { id: \"wecom\", label: \"企业微信\", icon: \"QiCircleUser\" }, { id: \"feishu\", label: \"飞书登录\", icon: \"QiMail\" }, ]",
+            "description": "底部第三方/企业协作登录方式，传空数组可隐藏。"
+          },
+          {
+            "name": "loading",
+            "type": "boolean",
+            "required": false,
+            "default": "false",
+            "description": "提交中禁用按钮并展示加载文案。"
+          },
+          {
+            "name": "showShader",
+            "type": "boolean",
+            "required": false,
+            "default": "true",
+            "description": "左栏是否启用 WebGL 流体着色器背景。"
+          },
+          {
+            "name": "showForgotPassword",
+            "type": "boolean",
+            "required": false,
+            "default": "true",
+            "description": "是否展示「忘记密码」入口及内置重置弹窗。"
+          },
+          {
+            "name": "showRegister",
+            "type": "boolean",
+            "required": false,
+            "default": "true",
+            "description": "是否展示底部注册/申请试用引导。"
+          },
+          {
+            "name": "defaultAccount",
+            "type": "string",
+            "required": false,
+            "default": "\"\"",
+            "description": "预填账号（适合演示环境）。"
+          },
+          {
+            "name": "defaultPassword",
+            "type": "string",
+            "required": false,
+            "default": "\"\"",
+            "description": "预填密码（适合演示环境）。"
+          },
+          {
+            "name": "defaultPhone",
+            "type": "string",
+            "required": false,
+            "default": "\"\"",
+            "description": "预填手机号。"
+          },
+          {
+            "name": "defaultTenant",
+            "type": "string",
+            "required": false,
+            "default": "\"\"",
+            "description": "预填租户编码。"
+          },
+          {
+            "name": "copyright",
+            "type": "string",
+            "required": false,
+            "default": "\"© 2026 Qiguan UI\"",
+            "description": "页脚版权文案。"
+          }
+        ],
+        "types": {
+          "AuthBrand": "{ mark?: string; name: string; sub?: string; badge?: string; href?: string; }",
+          "AuthHighlight": "{ label: string; value: string; hint?: string; tone?: \"default\" | \"lime\" | \"accent\"; }",
+          "AuthTrustItem": "{ icon: string; label: string; }",
+          "AuthProvider": "{ id: string; label: string; icon?: string; }"
+        },
+        "emits": [
+          {
+            "name": "submit",
+            "payload": "AuthSubmitPayload"
+          },
+          {
+            "name": "send-code",
+            "payload": "phone: string"
+          },
+          {
+            "name": "provider-login",
+            "payload": "providerId: string"
+          },
+          {
+            "name": "forgot-password",
+            "payload": "email: string"
+          },
+          {
+            "name": "register",
+            "payload": "—"
+          }
+        ],
+        "slots": [
+          "brand-extra",
+          "header-actions",
+          "footer-links"
+        ],
+        "vModel": false
+      },
+      {
+        "component": "AuthShader",
+        "file": "src/components/auth-page/AuthShader.vue",
+        "props": [],
+        "types": {},
+        "emits": [],
+        "slots": [],
+        "vModel": false
+      }
+    ]
+  }
+}
