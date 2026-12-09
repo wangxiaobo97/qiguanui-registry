@@ -766,6 +766,7 @@ npx github:wangxiaobo97/qiguanui-registry outdated --src ./src # 本地与 regis
 - `modelValue?: string` = ""
 - `label?: string`
 - `disabled?: boolean` = false
+- `orientation?: "vertical" | "horizontal"` = "vertical" — 排列方向：默认纵向，表单两列并排时可切横向。
 - emits：`update:modelValue`(string)
 - slots：`default`
 - v-model：`modelValue` / `update:modelValue`

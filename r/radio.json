@@ -22,7 +22,7 @@
       "path": "src/components/radio/RadioGroup.vue",
       "type": "registry:ui",
       "target": "src/components/radio/RadioGroup.vue",
-      "content": "<script setup lang=\"ts\">\nimport { computed } from \"vue\";\nimport { RadioGroupRoot } from \"reka-ui\";\n\n/**\n * RadioGroup —— 一组 Radio 的容器：方向键切换、单选、表单取值。\n * 间距 gap-2，纵向。可选一行标签。\n */\nconst props = withDefaults(\n  defineProps<{ modelValue?: string; label?: string; disabled?: boolean }>(),\n  { modelValue: \"\", disabled: false },\n);\n\nconst emit = defineEmits<{ \"update:modelValue\": [string] }>();\n\nconst selected = computed({\n  get: () => props.modelValue,\n  set: (v: string) => emit(\"update:modelValue\", v),\n});\n</script>\n\n<template>\n  <RadioGroupRoot v-model=\"selected\" data-slot=\"radio-group\" :disabled=\"disabled\" class=\"flex flex-col gap-2\">\n    <span v-if=\"label\" class=\"text-body-medium text-text-primary\">{{ label }}</span>\n    <slot />\n  </RadioGroupRoot>\n</template>\n"
+      "content": "<script setup lang=\"ts\">\nimport { computed } from \"vue\";\nimport { RadioGroupRoot } from \"reka-ui\";\n\n/**\n * RadioGroup —— 一组 Radio 的容器：方向键切换、单选、表单取值。\n * 默认纵向（vertical），传入 `orientation=\"horizontal\"` 时横向并排并与表单输入框（h-9）基线对齐。\n */\nconst props = withDefaults(\n  defineProps<{\n    modelValue?: string;\n    label?: string;\n    disabled?: boolean;\n    /** 排列方向：默认纵向，表单两列并排时可切横向。 */\n    orientation?: \"vertical\" | \"horizontal\";\n  }>(),\n  { modelValue: \"\", disabled: false, orientation: \"vertical\" },\n);\n\nconst emit = defineEmits<{ \"update:modelValue\": [string] }>();\n\nconst selected = computed({\n  get: () => props.modelValue,\n  set: (v: string) => emit(\"update:modelValue\", v),\n});\n</script>\n\n<template>\n  <RadioGroupRoot\n    v-model=\"selected\"\n    data-slot=\"radio-group\"\n    :disabled=\"disabled\"\n    :orientation=\"orientation\"\n    :class=\"orientation === 'horizontal' ? 'flex flex-col gap-1' : 'flex flex-col gap-2'\"\n  >\n    <span v-if=\"label\" class=\"text-body-medium text-text-primary\">{{ label }}</span>\n    <div :class=\"orientation === 'horizontal' ? 'flex min-h-9 flex-wrap items-center gap-x-5 gap-y-2' : 'flex flex-col gap-2'\">\n      <slot />\n    </div>\n  </RadioGroupRoot>\n</template>\n"
     }
   ],
   "meta": {
@@ -98,6 +98,13 @@
             "required": false,
             "default": "false",
             "description": ""
+          },
+          {
+            "name": "orientation",
+            "type": "\"vertical\" | \"horizontal\"",
+            "required": false,
+            "default": "\"vertical\"",
+            "description": "排列方向：默认纵向，表单两列并排时可切横向。"
           }
         ],
         "types": {},
