@@ -92,25 +92,35 @@ const CODE_COMPONENT = "cp -r src/components/button src/components/icon 你的�
     title="开始使用"
     description="Qiguan UI 是源码资产，不是 npm 包。按你的处境选一条。"
   >
-    <!-- 横幅：浅蓝底 + 三张真实页面截图，底部裁切出去，像贴在卡片边缘上 -->
+    <!-- 横幅：流动极光底 + 点阵网格 + 三张真实页面截图，底部裁切出去 -->
     <section
-      class="mt-1 flex flex-col items-center gap-2 overflow-hidden rounded-3xl border border-border-button-default bg-accent-50 px-6 pt-9 dark:bg-accent-950/60"
+      class="qg-hero relative isolate mt-1 flex flex-col items-center gap-2 overflow-hidden rounded-3xl border border-border-button-default bg-accent-50 px-6 pt-9 dark:bg-accent-950/60"
     >
-      <span class="text-[11px] leading-4 tracking-[0.22em] text-accent-600 dark:text-accent-400">DESIGN SYSTEM</span>
-      <h2 class="text-title-1-semibold text-text-primary">后台管理系统的设计系统</h2>
-      <p class="text-headline-medium text-text-secondary">
+      <!-- 背景动效层：柔和极光光斑 + 径向渐隐点阵 -->
+      <div aria-hidden="true" class="pointer-events-none absolute inset-0 -z-10 overflow-hidden">
+        <div class="qg-hero-grid absolute inset-0" />
+        <div class="qg-hero-orb qg-hero-orb-1" />
+        <div class="qg-hero-orb qg-hero-orb-2" />
+        <div class="qg-hero-orb qg-hero-orb-3" />
+      </div>
+
+      <span class="relative z-10 text-[11px] leading-4 tracking-[0.22em] text-accent-600 dark:text-accent-400"
+        >DESIGN SYSTEM</span
+      >
+      <h2 class="relative z-10 text-title-1-semibold text-text-primary">后台管理系统的设计系统</h2>
+      <p class="relative z-10 text-center text-headline-medium text-text-secondary">
         {{ total }} 个组件 · 18 个页面模板 · 一套语义 token，源码直接复制进项目。
       </p>
 
       <!-- 截图固定高度、底部被卡片边缘裁掉 —— 参考站也是这个处理，露出一截比缩到完整更清楚 -->
-      <div class="mt-6 h-[170px] w-full overflow-hidden">
+      <div class="relative z-10 mt-6 h-[170px] w-full overflow-hidden">
         <div class="grid w-full grid-cols-3 items-start gap-1.5">
           <img
             v-for="shot in SHOTS"
             :key="shot.src"
             :src="shot.src"
             :alt="shot.alt"
-            class="w-full rounded-t-xl border border-border-button-default bg-background-primary-default shadow-sm"
+            class="w-full rounded-t-xl border border-border-button-default bg-background-primary-default shadow-sm transition-transform duration-300 ease-out hover:-translate-y-1"
           />
         </div>
       </div>
@@ -174,3 +184,91 @@ const CODE_COMPONENT = "cp -r src/components/button src/components/icon 你的�
     </DocSection>
   </GuidePage>
 </template>
+
+<style scoped>
+.qg-hero-grid {
+  background-image: radial-gradient(color-mix(in srgb, var(--color-accent-500) 18%, transparent) 1px, transparent 1px);
+  background-size: 22px 22px;
+  -webkit-mask-image: radial-gradient(ellipse 78% 72% at 50% 24%, #000 35%, transparent 100%);
+  mask-image: radial-gradient(ellipse 78% 72% at 50% 24%, #000 35%, transparent 100%);
+}
+
+.qg-hero-orb {
+  position: absolute;
+  border-radius: 9999px;
+  filter: blur(56px);
+  will-change: transform;
+}
+
+.qg-hero-orb-1 {
+  top: -72px;
+  left: -48px;
+  width: 300px;
+  height: 240px;
+  background: color-mix(in srgb, var(--color-accent-400) 34%, transparent);
+  animation: qg-hero-drift-1 14s ease-in-out infinite alternate;
+}
+
+.qg-hero-orb-2 {
+  top: -56px;
+  right: -40px;
+  width: 280px;
+  height: 220px;
+  background: color-mix(in srgb, var(--color-status-cyan-text) 24%, transparent);
+  animation: qg-hero-drift-2 17s ease-in-out infinite alternate;
+}
+
+.qg-hero-orb-3 {
+  bottom: -64px;
+  left: 34%;
+  width: 320px;
+  height: 200px;
+  background: color-mix(in srgb, var(--color-status-purple-text) 20%, transparent);
+  animation: qg-hero-drift-3 20s ease-in-out infinite alternate;
+}
+
+:global(.dark) .qg-hero-orb-1 {
+  background: color-mix(in srgb, var(--color-accent-500) 28%, transparent);
+}
+
+:global(.dark) .qg-hero-orb-2 {
+  background: color-mix(in srgb, var(--color-status-cyan-text) 20%, transparent);
+}
+
+:global(.dark) .qg-hero-orb-3 {
+  background: color-mix(in srgb, var(--color-status-purple-text) 18%, transparent);
+}
+
+@keyframes qg-hero-drift-1 {
+  0% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  100% {
+    transform: translate3d(68px, 34px, 0) scale(1.12);
+  }
+}
+
+@keyframes qg-hero-drift-2 {
+  0% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  100% {
+    transform: translate3d(-64px, 42px, 0) scale(1.08);
+  }
+}
+
+@keyframes qg-hero-drift-3 {
+  0% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  100% {
+    transform: translate3d(44px, -28px, 0) scale(1.14);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .qg-hero-orb {
+    animation: none;
+  }
+}
+</style>
