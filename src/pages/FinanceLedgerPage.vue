@@ -82,17 +82,17 @@ const totalUninvoiced = computed(() =>
 );
 
 const columns: TableColumn[] = [
-  { key: "id", label: "应收单号", width: "120px", sticky: "left", locked: true },
-  { key: "customer", label: "客户名称", width: "180px", sortable: true },
-  { key: "contract", label: "关联合同", width: "160px" },
-  { key: "phase", label: "期次", width: "120px" },
-  { key: "dueDate", label: "应收日期", width: "120px", sortable: true },
-  { key: "receivable", label: "应收金额", width: "130px", align: "right", sortable: true },
-  { key: "received", label: "已收金额", width: "130px", align: "right", sortable: true },
-  { key: "unpaid", label: "未收余额", width: "130px", align: "right", sortable: true },
-  { key: "invoiced", label: "开票状态", width: "100px" },
-  { key: "status", label: "回款状态", width: "100px", sortable: true },
-  { key: "actions", label: "操作", width: "110px", align: "right", sticky: "right", locked: true },
+  { key: "id", label: "应收单号", width: "108px", sticky: "left", locked: true },
+  { key: "customer", label: "客户名称", width: "152px", sortable: true },
+  { key: "contract", label: "关联合同", width: "140px" },
+  { key: "phase", label: "期次", width: "96px" },
+  { key: "dueDate", label: "应收日期", width: "108px", sortable: true },
+  { key: "receivable", label: "应收金额", width: "108px", align: "right", sortable: true },
+  { key: "received", label: "已收金额", width: "108px", align: "right", sortable: true },
+  { key: "unpaid", label: "未收余额", width: "108px", align: "right", sortable: true },
+  { key: "invoiced", label: "开票状态", width: "86px" },
+  { key: "status", label: "回款状态", width: "86px", sortable: true },
+  { key: "actions", label: "操作", width: "96px", align: "right", sticky: "right", locked: true },
 ];
 
 const tableRef = ref<InstanceType<typeof Table> | null>(null);
@@ -168,7 +168,7 @@ function chipColor(status: PayStatus) {
     <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
       <StatCard label="应收总额" :value="fmtMoney(totalReceivable)" hint="当前筛选口径" icon="QiTagVert" />
       <StatCard label="已收金额" :value="fmtMoney(totalReceived)" delta="+18.2%" trend="up" hint="较上月" icon="QiCircleCheck" />
-      <StatCard label="逾期未收" :value="fmtMoney(totalOverdue)" delta="-2 笔" trend="down" hint="需重点催收" icon="QiWarningAlert" />
+      <StatCard label="逾期未收" :value="fmtMoney(totalOverdue)" delta="2 笔待催收" trend="flat" hint="需重点跟进" icon="QiWarningAlert" />
       <StatCard label="待开票金额" :value="fmtMoney(totalUninvoiced)" hint="签约未开票" icon="QiFileText" />
     </div>
 
@@ -247,10 +247,12 @@ function chipColor(status: PayStatus) {
       </Table>
 
       <template #footer>
-        <span class="text-caption-1-regular text-text-tertiary tabular-nums">
+        <span class="whitespace-nowrap text-caption-1-regular text-text-tertiary tabular-nums">
           共 {{ filtered.length }} 笔应收记录
         </span>
-        <Pagination v-model:page="page" :total-pages="Math.max(1, Math.ceil(filtered.length / PAGE_SIZE))" />
+        <div class="shrink-0">
+          <Pagination v-model:page="page" :total-pages="Math.max(1, Math.ceil(filtered.length / PAGE_SIZE))" />
+        </div>
       </template>
     </Panel>
 

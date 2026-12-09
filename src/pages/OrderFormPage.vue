@@ -77,12 +77,12 @@ function initialLines(): Record<string, unknown>[] {
 const lineItems = ref<Record<string, unknown>[]>(initialLines());
 
 const lineColumns: EditableColumn[] = [
-  { key: "name", label: "产品 / 服务名称", type: "text", placeholder: "输入物料或服务项名称" },
+  { key: "name", label: "产品 / 服务名称", type: "text", width: "260px", placeholder: "输入物料或服务项名称" },
   {
     key: "unit",
     label: "单位",
     type: "select",
-    width: "96px",
+    width: "92px",
     options: [
       { value: "套/年", label: "套/年" },
       { value: "项", label: "项" },
@@ -90,14 +90,14 @@ const lineColumns: EditableColumn[] = [
       { value: "节点", label: "节点" },
     ],
   },
-  { key: "qty", label: "数量", type: "number", width: "86px", align: "right" },
-  { key: "price", label: "单价（元）", type: "number", width: "124px", align: "right" },
-  { key: "discount", label: "折扣(%)", type: "number", width: "90px", align: "right" },
+  { key: "qty", label: "数量", type: "number", width: "74px", align: "right" },
+  { key: "price", label: "单价（元）", type: "number", width: "110px", align: "right" },
+  { key: "discount", label: "折扣(%)", type: "number", width: "76px", align: "right" },
   {
     key: "subtotal",
     label: "小计",
     type: "readonly",
-    width: "136px",
+    width: "118px",
     align: "right",
     format: (row) => fmtMoney(rowAmount(row)),
   },
@@ -184,7 +184,7 @@ function submitOrder() {
 
 <template>
   <AppShell active="order-form" title="新建销售单据" crumb="客户与业财">
-    <div class="flex flex-col gap-5 pb-20">
+    <div class="flex flex-col gap-5 pb-4">
       <!-- 顶部单号与状态提示 -->
       <div class="flex flex-wrap items-center justify-between gap-3">
         <div class="flex flex-wrap items-center gap-2.5">
@@ -250,7 +250,7 @@ function submitOrder() {
                 placeholder="填写验收标准、违约说明或特殊开票要求…"
                 :rows="3"
               />
-              <div class="flex flex-col gap-3 border-t border-separator-border pt-4">
+              <div class="flex flex-col gap-4 border-t border-separator-border pt-4">
                 <div class="flex items-center justify-between gap-4">
                   <div class="flex flex-col">
                     <span class="text-body-2-medium text-text-primary">自动生成应收台账计划</span>
@@ -314,9 +314,9 @@ function submitOrder() {
       </div>
     </div>
 
-    <!-- 吸底操作条 -->
+    <!-- 底部操作条（自然收尾不遮挡表单字段） -->
     <div
-      class="sticky bottom-3 z-20 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-border-button-default bg-background-primary-default/95 px-4 py-3 shadow-sm backdrop-blur"
+      class="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-border-card bg-background-primary-default px-4 py-3"
     >
       <div class="flex items-center gap-3">
         <Chip size="sm" :color="ready ? 'lime' : 'yellow'">
@@ -328,7 +328,7 @@ function submitOrder() {
         </span>
       </div>
       <div class="flex items-center gap-2">
-        <Button variant="ghost" size="small" @click="resetForm">重置明细</Button>
+        <Button variant="secondary" size="small" @click="resetForm">重置明细</Button>
         <Button variant="secondary" size="small" @click="saveDraft">存为草稿</Button>
         <Button variant="primary" size="small" leading-icon="QiCircleCheck" @click="submitOrder">提交审批</Button>
       </div>

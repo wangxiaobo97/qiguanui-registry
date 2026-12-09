@@ -250,12 +250,12 @@ function linkOf(item: NavEntry) {
               v-if="search"
               type="button"
               aria-label="全局搜索"
-              class="hidden h-9 w-56 cursor-pointer items-center gap-2 rounded-full border border-border-button-default bg-background-primary-default px-3 text-left shadow-xs transition-colors duration-200 hover:border-border-button-hover hover:bg-background-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus-ring md:flex"
+              class="hidden h-9 w-64 cursor-pointer items-center gap-2 rounded-full border border-border-button-default bg-background-primary-default px-3 text-left shadow-xs transition-colors duration-200 hover:border-border-button-hover hover:bg-background-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus-ring md:flex"
               @click="emit('open-search')"
             >
               <QiIcon name="QiSearch" cls="size-4 shrink-0 text-text-tertiary" />
               <span class="min-w-0 flex-1 truncate text-body-2-regular text-text-tertiary">{{ searchPlaceholder }}</span>
-              <Kbd>⌘K</Kbd>
+              <Kbd class="shrink-0 px-1.5">⌘K</Kbd>
             </button>
           </slot>
 

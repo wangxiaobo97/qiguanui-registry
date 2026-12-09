@@ -206,16 +206,16 @@ const newScene = ref("账号安全");
     <Panel title="命中分布" description="近 30 天，按场景">
       <div class="flex flex-col gap-3">
         <div v-for="item in [
-          { label: '账号安全', value: 1796, tone: 'bg-accent-500' },
+          { label: '账号安全', value: 1284, tone: 'bg-accent-500' },
           { label: '团伙识别', value: 599, tone: 'bg-status-purple-text' },
           { label: '资金风险', value: 326, tone: 'bg-status-yellow-text' },
           { label: '交易风险', value: 234, tone: 'bg-status-lime-text' },
         ]" :key="item.label" class="flex items-center gap-3">
           <span class="w-20 shrink-0 text-caption-1-regular text-text-secondary">{{ item.label }}</span>
           <span class="h-2 min-w-0 flex-1 overflow-hidden rounded-full bg-background-tertiary-default">
-            <span :class="['block h-full rounded-full', item.tone]" :style="{ width: `${(item.value / 1796) * 100}%` }" />
+            <span :class="['block h-full rounded-full', item.tone]" :style="{ width: `${(item.value / 1284) * 100}%` }" />
           </span>
-          <span class="w-14 shrink-0 text-right text-caption-1-medium tabular-nums text-text-primary">{{ item.value }}</span>
+          <span class="w-14 shrink-0 text-right text-caption-1-medium tabular-nums text-text-primary">{{ item.value.toLocaleString('en-US') }}</span>
         </div>
       </div>
     </Panel>

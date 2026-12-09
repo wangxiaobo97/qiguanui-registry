@@ -50,7 +50,7 @@ const STAGE_META: Array<{
   { key: "需求", label: "需求澄清", dot: "indigo", defaultRate: 30 },
   { key: "方案", label: "方案评审", dot: "indigo", defaultRate: 55 },
   { key: "报价", label: "商务报价", dot: "yellow", defaultRate: 70 },
-  { key: "商务", label: "合同谈判", dot: "rose", defaultRate: 85 },
+  { key: "商务", label: "合同谈判", dot: "yellow", defaultRate: 85 },
   { key: "签约", label: "赢单签约", dot: "green", defaultRate: 100 },
 ];
 
@@ -251,6 +251,24 @@ function go(href: string) {
 <template>
   <AppShell active="pipeline" title="商机看板" crumb="客户与业财">
     <div class="flex flex-col gap-5">
+      <!-- 页面标题头 -->
+      <header class="flex flex-wrap items-end justify-between gap-3">
+        <div class="flex flex-col gap-1">
+          <h1 class="text-title-1-semibold text-text-primary">商机漏斗看板</h1>
+          <p class="text-body-2-regular text-text-secondary">
+            拖拽卡片跨阶段推进并实时重算加权营收，点击卡片查看详情或发起合同审批。
+          </p>
+        </div>
+        <div class="flex items-center gap-2">
+          <Button variant="secondary" leading-icon="QiFileText" @click="go('?view=tpl&t=order-form')">
+            新建单据
+          </Button>
+          <Button variant="primary" leading-icon="QiAdd" @click="createOpen = true">
+            新建商机
+          </Button>
+        </div>
+      </header>
+
       <!-- 漏斗 KPI -->
       <section class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <StatCard
@@ -275,14 +293,14 @@ function go(href: string) {
           icon="QiMedal"
         />
         <StatCard
-          label="跟进中商机"
+          label="进行中商机"
           :value="`${activeCount} 个`"
-          :hint="`共 ${filteredDeals.length} 条筛选结果`"
+          :hint="`含 ${filteredDeals.length - activeCount} 个已签约，共 ${filteredDeals.length} 条`"
           icon="QiCircleUser"
         />
       </section>
 
-      <!-- 筛选与操作栏 -->
+      <!-- 筛选栏 -->
       <section class="flex flex-wrap items-center gap-2.5">
         <SearchField
           v-model="query"
@@ -298,27 +316,16 @@ function go(href: string) {
           aria-label="筛选负责人"
           class="w-36"
         />
-        <span class="hidden text-caption-1-regular text-text-tertiary md:inline">
-          拖拽卡片可直接切换阶段，点击卡片查看详情
-        </span>
-        <div class="ms-auto flex items-center gap-2">
-          <Button variant="secondary" size="small" leading-icon="QiFileText" @click="go('?view=tpl&t=order-form')">
-            新建单据
-          </Button>
-          <Button variant="primary" size="small" leading-icon="QiAdd" @click="createOpen = true">
-            新建商机
-          </Button>
-        </div>
       </section>
 
       <!-- 五阶段看板 -->
-      <section class="flex gap-3.5 overflow-x-auto pb-2">
+      <section class="flex gap-3 overflow-x-auto pb-2">
         <div
           v-for="col in columns"
           :key="col.key"
           :class="
             cx(
-              'flex min-w-[268px] flex-1 flex-col rounded-2xl border bg-background-secondary-default/55 transition-colors',
+              'flex min-w-[216px] flex-1 flex-col rounded-2xl border bg-background-secondary-default/55 transition-colors',
               dragOverStage === col.key
                 ? 'border-accent-500 ring-2 ring-accent-500/20'
                 : 'border-border-button-default',

@@ -166,7 +166,7 @@ npx github:wangxiaobo97/qiguanui-registry outdated --src ./src # 本地与 regis
 #### editable-table · 可编辑子表
 
 文件：`src/components/editable-table/EditableTable.vue`、`src/components/editable-table/types.ts`
-内部依赖：button
+内部依赖：button, select
 
 **EditableTable** `src/components/editable-table/EditableTable.vue`
 - `columns: EditableColumn[]`
@@ -923,6 +923,7 @@ npx github:wangxiaobo97/qiguanui-registry outdated --src ./src # 本地与 regis
 - `density: "compact" | "default" | "comfortable"` — 当前行高密度。
 - `customized?: boolean` = false — 是否发生过列顺序、显隐、宽度或密度自定义（用于显示小红点提示）。
 - `mode?: "inline" | "toolbar"` = "inline" — inline = 贴在表头最右列；toolbar = 放在现有筛选栏最右侧。
+- `size?: "small" | "medium"` = "small" — toolbar 模式尺寸，与左侧筛选控件高度保持一致（medium = 36px，small = 32px）。
 - 类型：`TableColumn` = { key: string; label: string; width?: string; align?: "left" | "right" | "center"; sortable?: boolean; sortBy?: (row: Record<string, unknown>) => string | number; sticky?: boolean | "left" | "right"; hidden?: boolean; locked?: boolean; minWidth?: number; }
 - emits：`toggle`(key: string)、`reorder`(fromIndex: number, toIndex: number)、`update:density`(TableDensity)、`reset`
 

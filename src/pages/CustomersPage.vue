@@ -163,14 +163,14 @@ function openEdit(row: Customer) {
         其余动作收进「⋮」。全部塞进菜单会让每行都要点两次才能编辑。
       -->
       <template #cell-actions="{ row }">
-        <div class="flex items-center gap-2.5">
-          <IconButton icon="QiDeleteTrash" size="small" label="删除" />
+        <div class="flex items-center gap-2">
           <IconButton
             icon="QiPencil"
             size="small"
             label="编辑"
             @click="openEdit(row as Customer)"
           />
+          <IconButton icon="QiDeleteTrash" size="small" label="删除" />
           <Dropdown width="w-[168px]">
             <template #trigger>
               <!-- 触发器手写样式以对齐 IconButton small：

@@ -23,8 +23,10 @@ const props = withDefaults(
     customized?: boolean;
     /** inline = 贴在表头最右列；toolbar = 放在现有筛选栏最右侧。 */
     mode?: "inline" | "toolbar";
+    /** toolbar 模式尺寸，与左侧筛选控件高度保持一致（medium = 36px，small = 32px）。 */
+    size?: "small" | "medium";
   }>(),
-  { customized: false, mode: "inline" },
+  { customized: false, mode: "inline", size: "small" },
 );
 
 const emit = defineEmits<{
@@ -98,7 +100,8 @@ function onDrop(targetIdx: number) {
       :aria-label="`切换表格密度，当前${DENSITY_LABEL[density]}`"
       :class="
         cx(
-          'inline-flex h-8 cursor-pointer items-center gap-1 rounded-2lg border border-border-button-default bg-background-primary-default px-2 text-caption-1-medium text-text-secondary shadow-xs transition-colors',
+          'inline-flex cursor-pointer items-center gap-1 rounded-2lg border border-border-button-default bg-background-primary-default px-2.5 text-caption-1-medium text-text-secondary shadow-xs transition-colors',
+          size === 'medium' ? 'h-9' : 'h-8',
           'hover:border-border-button-hover hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus-ring',
           density !== 'default' && 'border-accent-500/40 text-accent-600',
         )
@@ -119,7 +122,10 @@ function onDrop(targetIdx: number) {
             cx(
               'relative inline-flex cursor-pointer items-center justify-center transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus-ring',
               mode === 'toolbar'
-                ? 'size-8 rounded-2lg border border-border-button-default bg-background-primary-default text-foreground-icon-secondary shadow-xs hover:border-border-button-hover hover:text-text-primary'
+                ? cx(
+                    'rounded-2lg border border-border-button-default bg-background-primary-default text-foreground-icon-secondary shadow-xs hover:border-border-button-hover hover:text-text-primary',
+                    size === 'medium' ? 'size-9' : 'size-8',
+                  )
                 : 'size-6 rounded-md text-text-tertiary opacity-60 hover:bg-background-primary-default hover:text-text-primary hover:opacity-100',
               open && 'opacity-100 text-accent-600',
             )
@@ -182,7 +188,7 @@ function onDrop(targetIdx: number) {
               <span class="text-caption-2-regular text-text-tertiary">拖拽调整先后</span>
             </div>
 
-            <ul class="flex max-h-60 flex-col gap-0.5 overflow-y-auto pr-0.5">
+            <ul class="flex max-h-72 flex-col gap-0.5 overflow-y-auto pr-0.5">
               <li
                 v-for="(col, idx) in columns"
                 :key="col.key"

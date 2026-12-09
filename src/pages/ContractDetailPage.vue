@@ -193,7 +193,14 @@ function downloadPdf() {
 
           <Panel title="分期回款计划" description="按合同总额自动拆分三期应收" flush>
             <div class="[&_.bui-table_thead_th]:border-t-0">
-              <Table :columns="scheduleCols" :rows="scheduleRows" :summary="scheduleSummary" row-key="id">
+              <Table
+                :columns="scheduleCols"
+                :rows="scheduleRows"
+                :summary="scheduleSummary"
+                :customizable="false"
+                :resizable="false"
+                row-key="id"
+              >
                 <template #cell-amount="{ row }">
                   <span class="tabular-nums">{{ fmtMoney(Number(row.amount)) }}</span>
                 </template>

@@ -162,6 +162,7 @@ const passthrough = computed(() =>
       <TableColumnSettings
         v-if="customizable && tableRef"
         mode="toolbar"
+        size="medium"
         class="shrink-0"
         :columns="tableRef.configurableColumns"
         :hidden-keys="tableRef.hiddenKeys"

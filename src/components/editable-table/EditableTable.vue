@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import Button from "@/components/button/Button.vue";
+import Select from "@/components/select/Select.vue";
 import QiIcon from "@/components/icon/QiIcon.vue";
 import { cx } from "@/lib/cx";
 import type { EditableColumn } from "./types";
@@ -70,7 +71,7 @@ function removeRow(index: number) {
         )
       "
     >
-      <table class="bui-table bui-table-sm">
+      <table class="bui-table [&_th.text-right]:pr-4 [&_td.text-right]:pr-2.5 [&_tfoot_td.text-right]:pr-4">
         <thead>
           <tr>
             <th
@@ -93,17 +94,15 @@ function removeRow(index: number) {
                   {{ col.format ? col.format(row) : (row[col.key] ?? "—") }}
                 </span>
 
-                <select
+                <Select
                   v-else-if="col.type === 'select'"
-                  :value="String(row[col.key] ?? '')"
+                  size="small"
+                  :model-value="String(row[col.key] ?? '')"
+                  :items="col.options ?? []"
                   :disabled="disabled"
-                  class="h-8 w-full min-w-[96px] rounded-2lg border border-border-button-default bg-background-primary-default px-2 text-body-2-medium text-text-primary shadow-xs outline-none transition-colors hover:border-border-button-hover focus:border-border-button-active focus:ring-2 focus:ring-border-focus-ring disabled:cursor-not-allowed disabled:opacity-60"
-                  @change="updateCell(rowIndex, col.key, ($event.target as HTMLSelectElement).value)"
-                >
-                  <option v-for="opt in col.options ?? []" :key="opt.value" :value="opt.value">
-                    {{ opt.label }}
-                  </option>
-                </select>
+                  class="min-w-[92px]"
+                  @update:model-value="(v) => updateCell(rowIndex, col.key, v)"
+                />
 
                 <input
                   v-else-if="col.type === 'number'"
@@ -113,7 +112,7 @@ function removeRow(index: number) {
                   :disabled="disabled"
                   :class="
                     cx(
-                      'h-8 w-full min-w-[84px] rounded-2lg border border-border-button-default bg-background-primary-default px-2 text-body-2-medium text-text-primary tabular-nums shadow-xs outline-none transition-colors hover:border-border-button-hover focus:border-border-button-active focus:ring-2 focus:ring-border-focus-ring disabled:cursor-not-allowed disabled:opacity-60',
+                      'h-8 w-full min-w-[76px] [appearance:textfield] rounded-2lg border border-border-button-default bg-background-primary-default px-2 text-body-2-medium text-text-primary tabular-nums shadow-xs outline-none transition-colors hover:border-border-button-hover focus:border-border-button-active focus:ring-2 focus:ring-border-focus-ring disabled:cursor-not-allowed disabled:opacity-60 [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none',
                       col.align === 'right' && 'text-right',
                     )
                   "

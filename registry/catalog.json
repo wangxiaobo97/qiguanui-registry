@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-09T08:37:57.241Z",
+  "generatedAt": "2026-12-09T08:55:24.322Z",
   "base": "",
   "total": 58,
   "items": [
@@ -355,7 +355,8 @@
         "styles",
         "cx",
         "qingicon",
-        "button"
+        "button",
+        "select"
       ]
     },
     {
@@ -4526,6 +4527,13 @@
               "required": false,
               "default": "\"inline\"",
               "description": "inline = 贴在表头最右列；toolbar = 放在现有筛选栏最右侧。"
+            },
+            {
+              "name": "size",
+              "type": "\"small\" | \"medium\"",
+              "required": false,
+              "default": "\"small\"",
+              "description": "toolbar 模式尺寸，与左侧筛选控件高度保持一致（medium = 36px，small = 32px）。"
             }
           ],
           "types": {
