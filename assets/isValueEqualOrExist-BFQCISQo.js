@@ -1,0 +1,1 @@
+import{t as e}from"./nullish-DHihWhf5.js";import{r as t}from"./VisuallyHidden-D1f-jTO7.js";function n(n,r){return e(n)?!1:Array.isArray(n)?n.some(e=>t(e,r)):t(n,r)}export{n as t};
