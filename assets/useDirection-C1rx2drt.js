@@ -1,1 +1,0 @@
-import{Rn as e,Wt as t,yt as n}from"./index-caox-f1m.js";function r(r){let i=n({dir:e(`ltr`)});return t(()=>r?.value||i.dir?.value||`ltr`)}export{r as t};
