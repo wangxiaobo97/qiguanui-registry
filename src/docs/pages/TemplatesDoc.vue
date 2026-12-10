@@ -13,11 +13,11 @@ import QiIcon from "@/components/icon/QiIcon.vue";
  * 这里不摆「即将上线」的空卡 —— 列表里出现点不开的条目，比少几条更糟。
  */
 const TEMPLATES: Array<{ slug: string; title: string; desc: string; href: string; icon?: string }> = [
-  { slug: "contract", title: "合同详情与审批", desc: "DetailPage + Descriptions + 审批时间线 + 可编辑标的明细 + 回款计划。", href: "?view=tpl&t=contract", icon: "QiFileText" },
-  { slug: "finance", title: "财务收付款台账", desc: "应收指标 + 账期区间筛选 + 左右固定列与合计行 + 回款核销抽屉。", href: "?view=tpl&t=finance", icon: "QiFileExcel" },
-  { slug: "pipeline", title: "商机漏斗看板", desc: "五阶段拖拽看板 + 实时加权营收 + 阶段详情抽屉与快速新建商机。", href: "?view=tpl&t=pipeline", icon: "QiChartColumn" },
-  { slug: "order-form", title: "新建单据（主子表）", desc: "主表信息 + 可编辑产品明细 + 税率折扣实时汇总 + 吸底审批条。", href: "?view=tpl&t=order-form", icon: "QiPencil" },
-  { slug: "login", title: "企业登录页", desc: "WebGL 流体品牌区 + 账号密码 / 手机验证码 / 企业 SSO 三模式登录。", href: "?view=tpl&t=login", icon: "QiLock" },
+  { slug: "contract", title: "合同详情与审批", desc: "DetailPage + Descriptions + 审批时间线 + 可编辑标的明细 + 回款计划。", href: "?view=tpl&t=contract" },
+  { slug: "finance", title: "财务收付款台账", desc: "应收指标 + 账期区间筛选 + 左右固定列与合计行 + 回款核销抽屉。", href: "?view=tpl&t=finance" },
+  { slug: "pipeline", title: "商机漏斗看板", desc: "五阶段拖拽看板 + 实时加权营收 + 阶段详情抽屉与快速新建商机。", href: "?view=tpl&t=pipeline" },
+  { slug: "order-form", title: "新建单据（主子表）", desc: "主表信息 + 可编辑产品明细 + 税率折扣实时汇总 + 吸底审批条。", href: "?view=tpl&t=order-form" },
+  { slug: "login", title: "企业登录页", desc: "WebGL 流体品牌区 + 账号密码 / 手机验证码 / 企业 SSO 三模式登录。", href: "?view=tpl&t=login" },
   { slug: "customers", title: "客户台账", desc: "筛选条 + 可分页台账 + 窄屏卡片列表。", href: "?view=tpl&t=customers" },
   { slug: "opportunity", title: "商机详情", desc: "状态头卡 + 阶段进度 + 描述卡。", href: "?view=tpl&t=opportunity" },
   { slug: "dashboard", title: "概览看板", desc: "KPI 卡 + 图表 + 待办表格。", href: "?view=tpl&t=dashboard" },

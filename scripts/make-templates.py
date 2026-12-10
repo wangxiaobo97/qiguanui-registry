@@ -35,6 +35,7 @@ PAGES = {
     # 「开始使用」页的横幅要用一张文档站截图，和模板图同一口径生成
     "docs": f"{BASE}/?view=docs&p=button",
     **{slug: f"{BASE}/?view=tpl&t={slug}" for slug in [
+        "contract", "finance", "pipeline", "order-form", "login",
         "workbench", "dashboard", "analytics", "opportunity", "rules",
         "strategies", "events", "inbox", "agents", "market", "icons", "settings",
         "form", "empty", "error", "mobile",
