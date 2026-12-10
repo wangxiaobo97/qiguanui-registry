@@ -1,0 +1,12 @@
+import{$t as e,An as t,Kn as n,Kt as r,Qt as i,h as a,hn as o,qt as s,tn as c,u as l}from"./index-BFqYPe-q.js";import{t as u}from"./Divider-D60N17EA.js";import{t as d}from"./DocSection-CRIl-MaN.js";import{t as f}from"./Preview-CqAQkZwW.js";import{m as p,p as m,t as h}from"./InstallBlock-CSeJQRim.js";import{t as g}from"./CodeBlock-BlH48_rT.js";var _={class:`flex w-[420px] flex-col gap-5`},v={class:`flex w-full flex-col gap-5`},y={class:`flex w-full flex-col gap-5`},b=`把 src/components/divider/Divider.vue 与公共文件按路径复制进项目。`,x=`<Divider />
+<Divider>今天</Divider>
+<Divider variant="fill">本季度累计回款 386 万</Divider>`,S=`<!-- 单线：一条发丝线，可带内容 -->
+<Divider />
+
+<!-- 双线：上下各一条，框住中间的内容 -->
+<Divider variant="double">已同步 12 条</Divider>
+
+<!-- 填充：次级底色铺一条 8px 的带 -->
+<Divider variant="fill">本季度累计回款 386 万</Divider>`,C=`<Divider align="start">今天</Divider>
+<Divider align="center">今天</Divider>
+<Divider align="end">今天</Divider>`,w=c({__name:`DividerDoc`,setup(c){let w=a(`divider`);return(a,c)=>(o(),s(l,{slug:`divider`,title:n(w).title,description:n(w).description},{default:t(()=>[e(p,{code:x,"install-command":b},{default:t(()=>[r(`div`,_,[e(u),e(u,null,{default:t(()=>[...c[0]||=[i(`今天`,-1)]]),_:1}),e(u,{variant:`fill`},{default:t(()=>[...c[1]||=[i(`本季度累计回款 386 万`,-1)]]),_:1})])]),_:1}),e(h,{slug:`divider`,deps:[]}),e(d,{title:`三种表面`,description:`单线最轻，用于分节；双线自带上下留白，适合把一段内容框出来；填充是 8px 的灰带，用来断开两个信息密集的区块。`},{default:t(()=>[e(f,null,{default:t(()=>[r(`div`,v,[e(u),e(u,{variant:`double`},{default:t(()=>[...c[2]||=[i(`已同步 12 条`,-1)]]),_:1}),e(u,{variant:`fill`},{default:t(()=>[...c[3]||=[i(`本季度累计回款 386 万`,-1)]]),_:1})])]),_:1}),e(g,{code:S})]),_:1}),e(d,{title:`内容对齐`,description:`只有单线需要对齐：start 只留右侧的线，end 只留左侧，center 两边都有。双线与填充的内容始终居中。`},{default:t(()=>[e(f,null,{default:t(()=>[r(`div`,y,[e(u,{align:`start`},{default:t(()=>[...c[4]||=[i(`今天`,-1)]]),_:1}),e(u,{align:`center`},{default:t(()=>[...c[5]||=[i(`今天`,-1)]]),_:1}),e(u,{align:`end`},{default:t(()=>[...c[6]||=[i(`今天`,-1)]]),_:1})])]),_:1}),e(g,{code:C})]),_:1}),e(d,{title:`Divider`,description:`没有内容时渲染成 role="separator" 的一条线。`},{default:t(()=>[e(m,{slug:`divider`,component:`Divider`,rows:[{name:`variant`,type:`"single" | "double" | "fill"`,default:`"single"`,description:`单线 / 双线 / 填充带。`},{name:`align`,type:`"start" | "center" | "end"`,default:`"center"`,description:`只对 single 生效，决定哪一侧留线。`},{name:`默认插槽`,type:`slot`,description:`中间的文字或紧凑控件。不传就是一条线。`}]})]),_:1})]),_:1},8,[`title`,`description`]))}});export{w as default};

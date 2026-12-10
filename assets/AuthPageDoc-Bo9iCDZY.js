@@ -1,0 +1,14 @@
+import{$t as e,An as t,Kn as n,Kt as r,Qt as i,a,c as o,h as s,hn as c,qt as l,tn as u,u as d}from"./index-BFqYPe-q.js";import{t as f}from"./AuthPage-BGjkmca3.js";import{t as p}from"./DocSection-CRIl-MaN.js";import{m,p as h,t as g}from"./InstallBlock-CSeJQRim.js";var _={class:`w-full overflow-hidden rounded-2xl border border-border-button-default`},v={class:`flex items-center justify-between rounded-2xl border border-border-button-default bg-background-secondary-default/50 px-4 py-3`},y={href:`?view=tpl&t=login`,target:`_blank`,rel:`noreferrer`},b=`npx github:wangxiaobo97/qiguanui-registry add auth-page --src ./src`,x=`<AuthPage
+  :brand="{ mark: 'Q', name: 'Qiguan UI', sub: 'Vue 3 + Tailwind v4 组件库', badge: 'v0.5 源码级' }"
+  highlights-title="Qiguan UI · 核心资产"
+  highlights-status="开箱即用"
+  :highlights="[
+    { label: '组件族', value: '59 个', hint: '420+ 语义 Props', tone: 'accent' },
+    { label: 'B 端模板', value: '23 套', hint: '业财 · 商机 · 风控' },
+    { label: '接入方式', value: '零锁定', hint: 'CLI + llms.txt', tone: 'lime' },
+  ]"
+  @submit="onLogin"
+  @send-code="onSendCode"
+  @provider-login="onProvider"
+  @forgot-password="onForgot"
+/>`,S=u({__name:`AuthPageDoc`,setup(u){let S=s(`auth-page`),C=[{label:`组件族`,value:`59 个`,hint:`420+ 语义 Props`,tone:`accent`},{label:`B 端模板`,value:`23 套`,hint:`业财 · 商机 · 风控`},{label:`接入方式`,value:`零锁定`,hint:`CLI + llms.txt`,tone:`lime`}];return(s,u)=>(c(),l(d,{slug:`auth-page`,title:n(S).title,description:n(S).description},{default:t(()=>[e(m,{code:x,"install-command":b},{default:t(()=>[r(`div`,_,[e(f,{class:`!min-h-[600px]`,brand:{mark:`Q`,name:`Qiguan UI`,sub:`Vue 3 + Tailwind v4 组件库`,badge:`v0.5 源码级`},"highlights-title":`Qiguan UI · 核心资产`,"highlights-status":`开箱即用`,highlights:C,"default-account":`wangxiaoyu@qiguan.io`,"default-password":`Qiguan@2026`,onSubmit:u[0]||=e=>n(a).success(`触发 ${e.mode} 登录`,{description:e.account||e.phone||e.tenant}),onSendCode:u[1]||=()=>n(a).success(`验证码已发送`),onProviderLogin:u[2]||=e=>n(a).info(`拉起 ${e} 登录`),onForgotPassword:u[3]||=e=>n(a).success(`已发送重置链接到 ${e}`),onRegister:u[4]||=()=>n(a).info(`触发试用申请`)})])]),_:1}),r(`div`,v,[u[6]||=r(`span`,{class:`text-body-2-regular text-text-secondary`},` 想看整屏双栏效果与暗色切换？打开独立整页演示。 `,-1),r(`a`,y,[e(o,{size:`small`,variant:`secondary`,"trailing-icon":`QiArrowRight`},{default:t(()=>[...u[5]||=[i(`整页预览`,-1)]]),_:1})])]),e(g,{slug:`auth-page`,deps:[`reka-ui`]}),e(p,{title:`为什么做成应用组件而不是只留一页模板`,description:`B 端产品的登录页都需要品牌视觉、三模式认证（密码 / 短信 OTP / 企业 SSO）、找回密码弹窗与协作账号入口。封装为 AuthPage 后，只需传业务 brand 与 highlights 并监听 @submit 即可直接落地，且内置的 AuthShader 随 .dark 自动切换深浅配色。`},{default:t(()=>[e(h,{slug:`auth-page`})]),_:1})]),_:1},8,[`title`,`description`]))}});export{S as default};
