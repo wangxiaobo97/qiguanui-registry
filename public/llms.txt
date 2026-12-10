@@ -180,7 +180,7 @@ npx github:wangxiaobo97/qiguanui-registry outdated --src ./src # 本地与 regis
 - slots：`brand-extra`、`header-actions`、`footer-links`
 
 **AuthShader** `src/components/auth-page/AuthShader.vue`
-- `cursorWake?: boolean` = true — 鼠标在品牌区滑动时是否划开流体背景并随指针离开渐隐合拢。
+- `cursorWake?: boolean` = true — 鼠标在品牌区滑动时是否以针尖 V 形划开流体背景并随指针离开渐隐合拢。
 
 #### detail-page · 详情页
 

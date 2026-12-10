@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-09T09:27:45.700Z",
+  "generatedAt": "2026-12-10T01:27:10.084Z",
   "items": [
     {
       "name": "app-shell",
@@ -338,7 +338,7 @@
               "type": "boolean",
               "required": false,
               "default": "true",
-              "description": "鼠标在品牌区滑动时是否划开流体背景并随指针离开渐隐合拢。"
+              "description": "鼠标在品牌区滑动时是否以针尖 V 形划开流体背景并随指针离开渐隐合拢。"
             }
           ],
           "types": {},
