@@ -1,1 +1,0 @@
-import{Gt as e,_t as t,zn as n}from"./index-BFqYPe-q.js";function r(){let r=n();return{primitiveElement:r,currentElement:e(()=>t(r.value))}}export{r as t};

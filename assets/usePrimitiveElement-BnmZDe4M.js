@@ -1,0 +1,1 @@
+import{Gt as e,_t as t,zn as n}from"./index-Dn-9gRP2.js";function r(){let r=n();return{primitiveElement:r,currentElement:e(()=>t(r.value))}}export{r as t};

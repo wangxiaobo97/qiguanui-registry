@@ -1,0 +1,1 @@
+import{Gt as e,bt as t,zn as n}from"./index-Dn-9gRP2.js";function r(r){let i=t({dir:n(`ltr`)});return e(()=>r?.value||i.dir?.value||`ltr`)}export{r as t};

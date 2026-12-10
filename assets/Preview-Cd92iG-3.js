@@ -1,0 +1,1 @@
+import{Yt as e,hn as t,tn as n,vn as r}from"./index-Dn-9gRP2.js";var i={class:`flex flex-wrap items-center justify-center gap-3 rounded-3xl border border-border-button-default p-8`},a=n({__name:`Preview`,setup(n){return(n,a)=>(t(),e(`div`,i,[r(n.$slots,`default`)]))}});export{a as t};
