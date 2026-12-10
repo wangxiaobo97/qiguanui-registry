@@ -76,9 +76,9 @@ void main() {
   vec2 uv = v_uv;
   vec2 uvA = uv * aspect;
 
-  // 连续轨迹线段：针尖极细（0.002）-> 后方利落张开为 V 形纯白/深空空白，无圆圈、无光晕，随后干净合拢
+  // 连续轨迹线段：指针处极细（0.008），拖动的尾巴慢慢向两侧放开成流动波纹（无纯白遮罩、无圆圈）
   vec2 partOffset = vec2(0.0);
-  float cutOpen = 0.0;
+  float rippleCrest = 0.0;
 
   for (int i = 0; i < 23; i++) {
     vec4 a = u_trail[i];
@@ -98,22 +98,19 @@ void main() {
         float age = 1.0 - life;
         float strength = mix(a.w, b.w, h);
 
-        // 前细后开再自然收口：针尖 0.002 -> 中后段张开到 0.072 -> 尾端平滑合拢至 0
-        float openCurve = pow(clamp(age / 0.52, 0.0, 1.0), 0.78);
-        float closeCurve = smoothstep(0.0, 0.42, life);
-        float halfWidth = mix(0.002, 0.072, openCurve) * closeCurve * (0.8 + 0.25 * strength);
+        float spread = mix(0.008, 0.145, pow(age, 0.78));
+        float env = smoothstep(0.0, 0.04, life) * pow(life, 1.45) * strength;
 
-        // 仅当切口存在宽度时才切开，避免尾部缩成圆点
-        if (halfWidth > 0.0015) {
-          vec2 dir = toP / max(dist, 0.0008);
-          float push = exp(-pow(dist / max(halfWidth * 1.5, 0.006), 2.0)) * closeCurve;
-          partOffset += dir * push * 0.24;
+        vec2 dir = toP / max(dist, 0.0008);
 
-          // 利落抗锯齿边缘：直接切出干净空白
-          float edge = 0.0045;
-          float inside = 1.0 - smoothstep(max(halfWidth - edge, 0.0), halfWidth + edge, dist);
-          cutOpen = max(cutOpen, inside);
-        }
+        float gauss = exp(-pow(dist / max(spread, 0.006), 2.0));
+        float ripple = sin(dist * 32.0 - age * 11.0) * 0.28 + 1.0;
+
+        float amp = mix(0.28, 0.92, pow(age, 0.65));
+        partOffset += dir * gauss * ripple * env * amp;
+
+        float waveHighlight = exp(-pow((dist - spread * 0.65) / max(spread * 0.45, 0.008), 2.0)) * env;
+        rippleCrest = max(rippleCrest, waveHighlight);
       }
     }
   }
@@ -173,9 +170,9 @@ void main() {
   vec3 edgeCol = mix(vec3(0.937, 0.965, 1.0), vec3(0.055, 0.082, 0.145), u_dark);
   col = mix(edgeCol, col, 0.65 + 0.35 * bottomFade);
 
-  // 最末层直接切出干净纯白/深空空白，利落无残留
-  vec3 blankCol = mix(vec3(1.000, 1.000, 1.000), vec3(0.043, 0.067, 0.125), u_dark);
-  col = mix(col, blankCol, cutOpen);
+  // 不做纯白遮罩，仅在被拨开的波纹脊线上增加轻微丝绸反光层次
+  vec3 sheenCol = mix(vec3(0.92, 0.97, 1.00), vec3(0.28, 0.62, 0.96), u_dark);
+  col = mix(col, sheenCol, rippleCrest * (u_dark > 0.5 ? 0.24 : 0.28));
 
   gl_FragColor = vec4(col, 1.0);
 }
