@@ -1,48 +1,19 @@
 <script setup lang="ts">
-import { computed, ref } from "vue";
-import Button from "@/components/button/Button.vue";
-import QiIcon from "@/components/icon/QiIcon.vue";
+import { ref } from "vue";
 import CodeBlock from "./CodeBlock.vue";
-import { getApi } from "./api";
+import CopyPageMenu from "./CopyPageMenu.vue";
 
 /**
- * 首屏示例 —— 固定 min-h-[327px]，左上角「预览 / 代码」，右上角复制。
+ * 首屏示例 —— 固定 min-h-[327px]，左上角「预览 / 代码」，右上角复制页面/安装菜单。
  *
  * 固定高度是必要的：切预览与代码时若高度自由变化，页面会跳，而这里正是首屏。
  */
-const props = defineProps<{
+defineProps<{
   code: string;
   installCommand: string;
 }>();
 
 const tab = ref<"preview" | "code">("preview");
-const copied = ref(false);
-
-/**
- * 「复制安装命令」复制的是一条能直接粘进终端跑的命令，而不是文件清单 ——
- * 手抄清单最容易漏 cx 或图标，而漏了不报编译错，只在运行时白屏。
- *
- * 组件名从文案里的 `src/components/<目录>/` 反查 api.json；查不到就退回原文案，
- * 这样不依赖每个页面再传一个 slug。
- */
-const addCommand = computed(() => {
-  const dir = props.installCommand.match(/src\/components\/([a-z0-9-]+)\//)?.[1];
-  if (!dir) return "";
-  const item = getApi(dir);
-  return item ? `node bin/qiguanui.mjs add ${item.name} --src 你的项目/src` : "";
-});
-
-const copyText = computed(() => addCommand.value || props.installCommand);
-
-async function copyCommand() {
-  try {
-    await navigator.clipboard.writeText(copyText.value);
-  } catch {
-    return;
-  }
-  copied.value = true;
-  setTimeout(() => (copied.value = false), 1800);
-}
 </script>
 
 <template>
@@ -74,9 +45,7 @@ async function copyCommand() {
       </div>
 
       <div class="flex flex-1 items-center justify-end gap-2">
-        <Button :leading-icon="copied ? 'QiCharCheck' : 'QiCopy'" @click="copyCommand">
-          {{ copied ? "已复制" : "复制安装命令" }}
-        </Button>
+        <CopyPageMenu :code="code" :install-command="installCommand" />
       </div>
     </div>
 

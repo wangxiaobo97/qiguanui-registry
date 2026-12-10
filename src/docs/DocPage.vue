@@ -1,6 +1,7 @@
 <script setup lang="ts">
-import { computed } from "vue";
+import { computed, provide } from "vue";
 import { ALL_ENTRIES, APPLICATION } from "./data";
+import { DOC_PAGE_KEY } from "./doc-context";
 
 /**
  * 组件页骨架：面包屑 → 标题 → 描述 → 内容 → 上下页。
@@ -12,6 +13,15 @@ import { ALL_ENTRIES, APPLICATION } from "./data";
  * 的下一页是 radio，而不是「没有下一页」。
  */
 const props = defineProps<{ slug: string; title: string; description: string }>();
+
+provide(
+  DOC_PAGE_KEY,
+  computed(() => ({
+    slug: props.slug,
+    title: props.title,
+    description: props.description,
+  })),
+);
 
 const index = computed(() => ALL_ENTRIES.findIndex((item) => item.name === props.slug));
 const prev = computed(() => (index.value > 0 ? ALL_ENTRIES[index.value - 1] : undefined));
