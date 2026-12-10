@@ -76,11 +76,9 @@ void main() {
   vec2 uv = v_uv;
   vec2 uvA = uv * aspect;
 
-  // 连续轨迹线段：针尖处极细（0.005），往后逐渐张开成 V 形裂口（~0.088），再自然合拢
+  // 连续轨迹线段：针尖极细（0.002）-> 后方利落张开为 V 形纯白/深空空白，无圆圈、无光晕，随后干净合拢
   vec2 partOffset = vec2(0.0);
   float cutOpen = 0.0;
-  float cutLip = 0.0;
-  float needleGlint = 0.0;
 
   for (int i = 0; i < 23; i++) {
     vec4 a = u_trail[i];
@@ -90,47 +88,31 @@ void main() {
       vec2 pb = b.xy * aspect;
       vec2 ab = pb - pa;
       float ab2 = dot(ab, ab);
-      // 跳过跨区域瞬移的断线段
       if (ab2 > 0.000004 && ab2 < 0.08) {
         float h = clamp(dot(uvA - pa, ab) / ab2, 0.0, 1.0);
         vec2 closest = pa + ab * h;
         vec2 toP = uvA - closest;
         float dist = length(toP);
 
-        // 段上插值的生命与强度
         float life = mix(a.z, b.z, h);
-        float age = 1.0 - life; // 0 = 针尖最前端，1 = 尾部完全消散
+        float age = 1.0 - life;
         float strength = mix(a.w, b.w, h);
 
-        // 前细后开：针尖 0.005 -> 中后段张开到 0.088
-        float openCurve = pow(clamp(age / 0.68, 0.0, 1.0), 0.72);
-        float halfWidth = mix(0.005, 0.088, openCurve) * (0.75 + 0.35 * strength);
+        // 前细后开再自然收口：针尖 0.002 -> 中后段张开到 0.072 -> 尾端平滑合拢至 0
+        float openCurve = pow(clamp(age / 0.52, 0.0, 1.0), 0.78);
+        float closeCurve = smoothstep(0.0, 0.42, life);
+        float halfWidth = mix(0.002, 0.072, openCurve) * closeCurve * (0.8 + 0.25 * strength);
 
-        // 能量包络：针尖立刻锋利起效，尾部平滑衰减合拢
-        float fade = smoothstep(0.0, 0.04, life) * pow(life, 1.35);
+        // 仅当切口存在宽度时才切开，避免尾部缩成圆点
+        if (halfWidth > 0.0015) {
+          vec2 dir = toP / max(dist, 0.0008);
+          float push = exp(-pow(dist / max(halfWidth * 1.5, 0.006), 2.0)) * closeCurve;
+          partOffset += dir * push * 0.24;
 
-        // 垂直于划痕方向的法向（把流体向划痕左右两侧推开）
-        vec2 dir = toP / max(dist, 0.0008);
-
-        // 排开场：裂口内部和边缘把流体向两侧推开
-        float push = exp(-pow(dist / max(halfWidth * 1.45, 0.004), 2.0)) * fade * strength;
-        // 针尖附近排开更集中锐利，后方排开更宽阔
-        float pushAmp = mix(0.18, 0.62, openCurve);
-        partOffset += dir * push * pushAmp;
-
-        // 裂口内部（被划开的清澈缝隙）
-        float inside = (1.0 - smoothstep(halfWidth * 0.32, halfWidth * 1.05, dist)) * fade * strength;
-        cutOpen = max(cutOpen, inside);
-
-        // 裂口两侧的水波隆起高光脊（V 形双唇）
-        float lipWidth = max(halfWidth * 0.36, 0.005);
-        float lip = exp(-pow((dist - halfWidth * 0.92) / lipWidth, 2.0)) * fade * strength;
-        cutLip = max(cutLip, lip);
-
-        // 针尖极细高光点
-        if (i == 0) {
-          float tip = exp(-dot(uvA - pa, uvA - pa) / (0.014 * 0.014)) * a.z * a.w;
-          needleGlint = max(needleGlint, tip);
+          // 利落抗锯齿边缘：直接切出干净空白
+          float edge = 0.0045;
+          float inside = 1.0 - smoothstep(max(halfWidth - edge, 0.0), halfWidth + edge, dist);
+          cutOpen = max(cutOpen, inside);
         }
       }
     }
@@ -171,11 +153,6 @@ void main() {
   lightCol = mix(lightCol, l_indig, smoothstep(0.35, 0.88, wave2) * 0.28);
   lightCol = mix(lightCol, l_crest, pow(ribbon, 2.4) * 0.45);
 
-  // 针尖划开的 V 形裂口：内部清透珠光白 + 两侧青蓝水波脊 + 针尖微光
-  lightCol = mix(lightCol, vec3(0.998, 1.000, 1.000), cutOpen * 0.78);
-  lightCol = mix(lightCol, vec3(0.220, 0.675, 0.985), cutLip * 0.42);
-  lightCol = mix(lightCol, vec3(1.000, 1.000, 1.000), needleGlint * 0.65);
-
   float titleHalo = smoothstep(0.46, 0.0, length((uv - vec2(0.5, 0.68)) * vec2(1.0, 2.2)));
   lightCol = mix(lightCol, vec3(0.985, 0.992, 1.0), titleHalo * 0.24);
 
@@ -190,16 +167,15 @@ void main() {
   darkCol = mix(darkCol, d_indig, smoothstep(0.35, 0.88, wave2) * 0.36);
   darkCol += vec3(0.12, 0.22, 0.38) * pow(ribbon, 2.6) * 0.45;
 
-  // 暗色 V 形裂口：内部深邃清透 + 两侧电光青蓝水波脊 + 针尖亮锋
-  darkCol = mix(darkCol, vec3(0.020, 0.040, 0.095), cutOpen * 0.72);
-  darkCol += vec3(0.22, 0.68, 0.96) * cutLip * 0.52;
-  darkCol += vec3(0.55, 0.85, 1.00) * needleGlint * 0.55;
-
   vec3 col = mix(lightCol, darkCol, u_dark);
 
   float bottomFade = smoothstep(0.0, 0.16, uv.y);
   vec3 edgeCol = mix(vec3(0.937, 0.965, 1.0), vec3(0.055, 0.082, 0.145), u_dark);
   col = mix(edgeCol, col, 0.65 + 0.35 * bottomFade);
+
+  // 最末层直接切出干净纯白/深空空白，利落无残留
+  vec3 blankCol = mix(vec3(1.000, 1.000, 1.000), vec3(0.043, 0.067, 0.125), u_dark);
+  col = mix(col, blankCol, cutOpen);
 
   gl_FragColor = vec4(col, 1.0);
 }
