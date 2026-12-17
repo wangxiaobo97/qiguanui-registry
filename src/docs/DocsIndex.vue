@@ -53,6 +53,12 @@ const appTotal = APPLICATION.length;
         <div class="flex flex-col gap-1 p-4">
           <div class="flex items-center gap-2">
             <span class="text-body-medium text-text-primary">{{ item.title }}</span>
+            <span
+              v-if="item.tag"
+              class="rounded-md bg-accent-50 px-1.5 py-px text-[10px] leading-4 font-semibold tracking-wide text-accent-600 uppercase dark:bg-accent-950 dark:text-accent-400"
+            >
+              {{ item.tag }}
+            </span>
             <code class="ms-auto font-mono text-[11px] text-text-tertiary">{{ item.name }}</code>
           </div>
           <p class="line-clamp-2 text-[13px] leading-5 text-text-secondary">{{ item.description }}</p>

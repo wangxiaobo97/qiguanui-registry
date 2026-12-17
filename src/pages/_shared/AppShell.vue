@@ -82,7 +82,7 @@ const NAV: NavGroupLike[] = [
     label: "其他",
     items: [
       { name: "market", label: "模板市场", icon: "QiArchive" },
-      { name: "icons", label: "图标库", icon: "QiImages" },
+      { name: "icons", label: "图标库", icon: "QiImages", tag: "NEW" },
       { name: "kit", label: "模块演示", icon: "QiRectangleKeyboard" },
       { name: "mobile", label: "移动端", icon: "QiPlay" },
     ],

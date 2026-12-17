@@ -5,7 +5,6 @@ import DocSection from "../DocSection.vue";
 import QiIcon from "@/components/icon/QiIcon.vue";
 import SearchField from "@/components/search-field/SearchField.vue";
 import Segmented from "@/components/segmented/Segmented.vue";
-import Chip from "@/components/chip/Chip.vue";
 import Button from "@/components/button/Button.vue";
 import EmptyState from "@/components/empty-state/EmptyState.vue";
 
@@ -35,11 +34,10 @@ const TEMPLATES: TemplateCard[] = [
   {
     slug: "ai-chat",
     title: "AI 问答助手",
-    desc: "多会话历史 + 模型与知识库切换 + 流式输出 + 可折叠思考过程与引用来源抽屉。",
+    desc: "独立全屏三栏 Bento 工作台 + 流式步骤卡与胶囊流光 + 产物/引用无框侧栏。",
     href: "?view=tpl&t=ai-chat",
     category: "workspace",
     categoryLabel: "协作与概览",
-    icon: "QiSearch",
     isNew: true,
   },
   {
@@ -49,7 +47,6 @@ const TEMPLATES: TemplateCard[] = [
     href: "?view=tpl&t=org",
     category: "governance",
     categoryLabel: "系统治理",
-    icon: "QiUser",
     isNew: true,
   },
   {
@@ -59,7 +56,6 @@ const TEMPLATES: TemplateCard[] = [
     href: "?view=tpl&t=approvals",
     category: "governance",
     categoryLabel: "系统治理",
-    icon: "QiCircleCheck",
     isNew: true,
   },
   {
@@ -69,7 +65,6 @@ const TEMPLATES: TemplateCard[] = [
     href: "?view=tpl&t=audit",
     category: "governance",
     categoryLabel: "系统治理",
-    icon: "QiLock",
     isNew: true,
   },
   { slug: "contract", title: "合同详情与审批", desc: "DetailPage + Descriptions + 审批时间线 + 可编辑标的明细 + 回款计划。", href: "?view=tpl&t=contract", category: "b2b", categoryLabel: "业财 CRM" },
@@ -90,7 +85,7 @@ const TEMPLATES: TemplateCard[] = [
   { slug: "agents", title: "多智能体", desc: "多智能体协作对话。", href: "?view=tpl&t=agents", category: "workspace", categoryLabel: "协作与概览" },
   { slug: "market", title: "模板市场", desc: "卡片网格的模板市场。", href: "?view=tpl&t=market", category: "workspace", categoryLabel: "协作与概览" },
   { slug: "kit", title: "模块演示", desc: "区块与表单组件的组合演示。", href: "?view=kit", category: "foundation", categoryLabel: "通用基础" },
-  { slug: "icons", title: "图标库", desc: "QingIcon 图标检索与复制。", href: "?view=tpl&t=icons", category: "foundation", categoryLabel: "通用基础" },
+  { slug: "icons", title: "图标库", desc: "70 个 QingIcon 企业常用图标检索与复制。", href: "?view=tpl&t=icons", category: "foundation", categoryLabel: "通用基础", isNew: true },
   { slug: "form", title: "新建规则（整页表单）", desc: "分五段的长表单，右栏常驻校验与影响面，底部吸底保存。", href: "?view=tpl&t=form", category: "risk", categoryLabel: "风控" },
   { slug: "empty", title: "空状态", desc: "首次无数据、搜不到、无权限三种空态。", href: "?view=tpl&t=empty", category: "foundation", categoryLabel: "通用基础" },
   { slug: "error", title: "错误页", desc: "404 / 403 / 网络失败，一页三态。", href: "?view=tpl&t=error", category: "foundation", categoryLabel: "通用基础" },
@@ -265,7 +260,12 @@ const MISSING = [
         <div class="flex flex-col gap-1 p-4">
           <div class="flex items-center gap-1.5">
             <p class="text-body-medium text-text-primary">{{ item.title }}</p>
-            <Chip v-if="item.isNew" size="small" color="blue">新增</Chip>
+            <span
+              v-if="item.isNew"
+              class="rounded-md bg-accent-50 px-1.5 py-px text-[10px] leading-4 font-semibold tracking-wide text-accent-600 uppercase dark:bg-accent-950 dark:text-accent-400"
+            >
+              NEW
+            </span>
             <QiIcon
               name="QiArrowRight"
               cls="size-3.5 text-text-tertiary opacity-0 transition-opacity group-hover:opacity-100"

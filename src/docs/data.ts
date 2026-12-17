@@ -14,6 +14,8 @@ export interface DocEntry {
   icon: string;
   /** 是否已经有手写文档页（没有的落到「待补」占位页） */
   written?: boolean;
+  /** 侧栏与总览卡片上的角标，如 "NEW" */
+  tag?: string;
 }
 
 export const COMPONENTS: DocEntry[] = [
@@ -92,8 +94,9 @@ export const COMPONENTS: DocEntry[] = [
     name: "combobox",
     title: "组合框",
     description:
-      "边打字边筛的下拉选择，列表贴整框宽度展开。",
+      "边打字边筛的下拉选择，支持多选芯片、一键清空与远程异步搜索。",
     icon: "QiChevronDown",
+    tag: "NEW",
   },
   {
     name: "command-palette",
@@ -211,8 +214,9 @@ export const COMPONENTS: DocEntry[] = [
     name: "pagination",
     title: "分页",
     description:
-      "页码、上一页与下一页，窄容器自动切紧凑版。",
+      "页码、总条数与每页条数切换，窄容器自动切紧凑版。",
     icon: "QiArrowLeftRight",
+    tag: "NEW",
   },
   {
     name: "popover",
@@ -227,6 +231,7 @@ export const COMPONENTS: DocEntry[] = [
     description:
       "行内二次确认气泡与命令式 confirm() 弹窗，用于删除、停用等高危操作。",
     icon: "QiCircleWarning",
+    tag: "NEW",
   },
   {
     name: "progress",
@@ -302,8 +307,9 @@ export const COMPONENTS: DocEntry[] = [
     name: "table",
     title: "表格",
     description:
-      "基础表格与排序、选择、空状态配合使用。",
+      "基础表格，支持列自定义、拖拽调宽、loading 骨架/遮罩与展开行。",
     icon: "QiArchive",
+    tag: "NEW",
   },
   {
     name: "tabs",
@@ -497,6 +503,7 @@ export const NAV_GROUPS: NavGroup[] = [
       icon: item.icon,
       demo: false,
       name: item.name,
+      tag: item.tag,
     })),
   },
   {
@@ -508,6 +515,7 @@ export const NAV_GROUPS: NavGroup[] = [
       // 全部组件都有文档页后，蓝点不再区分任何东西，整体关掉（与参考站同一判断）
       demo: false,
       name: item.name,
+      tag: item.tag,
     })),
   },
 ];

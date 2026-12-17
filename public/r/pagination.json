@@ -3,7 +3,7 @@
   "name": "pagination",
   "type": "registry:ui",
   "title": "分页",
-  "description": "页码、上一页与下一页，窄容器自动切紧凑版。",
+  "description": "页码、总条数与每页条数切换，窄容器自动切紧凑版。",
   "dependencies": [],
   "registryDependencies": [
     "/r/styles.json",

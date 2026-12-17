@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-17T09:18:24.214Z",
+  "generatedAt": "2026-12-17T09:25:20.526Z",
   "base": "",
   "total": 60,
   "items": [
@@ -2113,7 +2113,7 @@
     {
       "name": "combobox",
       "title": "组合框",
-      "description": "边打字边筛的下拉选择，列表贴整框宽度展开。",
+      "description": "边打字边筛的下拉选择，支持多选芯片、一键清空与远程异步搜索。",
       "icon": "QiChevronDown",
       "group": "基础组件",
       "dir": "src/components/combobox",
@@ -3601,7 +3601,7 @@
     {
       "name": "pagination",
       "title": "分页",
-      "description": "页码、上一页与下一页，窄容器自动切紧凑版。",
+      "description": "页码、总条数与每页条数切换，窄容器自动切紧凑版。",
       "icon": "QiArrowLeftRight",
       "group": "基础组件",
       "dir": "src/components/pagination",
@@ -4799,7 +4799,7 @@
     {
       "name": "table",
       "title": "表格",
-      "description": "基础表格与排序、选择、空状态配合使用。",
+      "description": "基础表格，支持列自定义、拖拽调宽、loading 骨架/遮罩与展开行。",
       "icon": "QiArchive",
       "group": "基础组件",
       "dir": "src/components/table",
