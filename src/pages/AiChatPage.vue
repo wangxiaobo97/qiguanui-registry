@@ -30,7 +30,38 @@ const messageListRef = ref<HTMLElement | null>(null);
 
 const contextOpen = ref(true);
 const contextExpanded = ref(false);
+const contextWidth = ref(410);
+const isResizingContext = ref(false);
 const contextTab = ref<"citations" | "artifacts">("artifacts");
+
+function startResizeContext(e: MouseEvent) {
+  e.preventDefault();
+  isResizingContext.value = true;
+  const startX = e.clientX;
+  const startW = contextWidth.value;
+  document.body.style.cursor = "col-resize";
+  document.body.style.userSelect = "none";
+
+  const onMove = (ev: MouseEvent) => {
+    const next = Math.min(620, Math.max(300, Math.round(startW - (ev.clientX - startX))));
+    contextWidth.value = next;
+    contextExpanded.value = next >= 500;
+  };
+  const onUp = () => {
+    isResizingContext.value = false;
+    document.body.style.cursor = "";
+    document.body.style.userSelect = "";
+    window.removeEventListener("mousemove", onMove);
+    window.removeEventListener("mouseup", onUp);
+  };
+  window.addEventListener("mousemove", onMove);
+  window.addEventListener("mouseup", onUp);
+}
+
+function toggleContextExpand() {
+  contextExpanded.value = !contextExpanded.value;
+  contextWidth.value = contextExpanded.value ? 540 : 410;
+}
 const activeCitationId = ref<string | null>(null);
 const activeArtifactId = ref<string | null>(null);
 
@@ -388,9 +419,24 @@ onBeforeUnmount(stopStreaming);
       />
     </main>
 
-    <!-- 3. 右侧纯白无框「产物/引用」面板（410px / 可加宽可收起） -->
+    <!-- 3. 右侧纯白无框「产物/引用」面板（中间间隙支持鼠标移入左右拖拽调宽） -->
     <template v-if="contextOpen">
-      <div class="hidden w-3 shrink-0 lg:block" aria-hidden="true" />
+      <div
+        role="separator"
+        aria-orientation="vertical"
+        title="左右拖动调整面板宽度，双击还原"
+        class="group/gutter hidden w-4 shrink-0 cursor-col-resize items-center justify-center lg:flex"
+        @mousedown="startResizeContext"
+        @dblclick="contextWidth = 410; contextExpanded = false"
+      >
+        <span
+          :class="
+            isResizingContext
+              ? 'h-16 w-1 rounded-full bg-accent-600 opacity-100 transition-all'
+              : 'h-11 w-1 rounded-full bg-accent-500 opacity-0 transition-all group-hover/gutter:opacity-100'
+          "
+        />
+      </div>
       <ChatContextPanel
         v-model:tab="contextTab"
         :citations="convCitations"
@@ -398,10 +444,11 @@ onBeforeUnmount(stopStreaming);
         :active-citation-id="activeCitationId"
         :active-artifact-id="activeArtifactId"
         :expanded="contextExpanded"
-        :class="contextExpanded ? 'hidden w-[540px] shrink-0 lg:flex' : 'hidden w-[410px] shrink-0 lg:flex'"
+        class="hidden shrink-0 lg:flex"
+        :style="{ width: `${contextWidth}px` }"
         @select-citation="activeCitationId = $event"
         @select-artifact="activeArtifactId = $event"
-        @toggle-expand="contextExpanded = !contextExpanded"
+        @toggle-expand="toggleContextExpand"
         @copy="copyText"
         @close="contextOpen = false"
       />

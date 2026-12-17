@@ -174,3 +174,45 @@
   outline: 2px dashed var(--color-accent-500);
   outline-offset: 2px;
 }
+
+/* 相邻卡片间隙：鼠标移入时浮现竖向拖拽调宽分割条 */
+.qg-split-grid {
+  position: relative;
+}
+
+.qg-split-gutter {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  z-index: 20;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  cursor: col-resize;
+  touch-action: none;
+}
+
+.qg-split-pill {
+  width: 4px;
+  height: 44px;
+  border-radius: 9999px;
+  background: var(--color-border-button-hover);
+  opacity: 0;
+  transform: scaleY(0.8);
+  transition: opacity 150ms ease, transform 150ms ease, background-color 150ms ease, height 150ms ease;
+}
+
+.qg-split-gutter:hover .qg-split-pill,
+.qg-split-gutter.is-dragging .qg-split-pill {
+  opacity: 1;
+  transform: scaleY(1);
+}
+
+.qg-split-gutter:hover .qg-split-pill {
+  background: var(--color-accent-500);
+}
+
+.qg-split-gutter.is-dragging .qg-split-pill {
+  height: 64px;
+  background: var(--color-accent-600);
+}
