@@ -63,8 +63,17 @@ const NAV: NavGroupLike[] = [
   {
     label: "协作",
     items: [
+      { name: "approvals", label: "审批中心", icon: "QiCircleCheck", badge: 4 },
       { name: "inbox", label: "通知中心", icon: "QiBell", badge: UNREAD_COUNT },
       { name: "agents", label: "多智能体", icon: "QiCharCheck" },
+    ],
+  },
+  {
+    label: "系统治理",
+    items: [
+      { name: "org", label: "组织与权限", icon: "QiUser" },
+      { name: "audit", label: "审计日志", icon: "QiLock" },
+      { name: "settings", label: "设置", icon: "QiPencil" },
     ],
   },
   {
@@ -72,7 +81,6 @@ const NAV: NavGroupLike[] = [
     items: [
       { name: "market", label: "模板市场", icon: "QiArchive" },
       { name: "icons", label: "图标库", icon: "QiImages" },
-      { name: "settings", label: "设置", icon: "QiPencil" },
       { name: "kit", label: "模块演示", icon: "QiRectangleKeyboard" },
       { name: "mobile", label: "移动端", icon: "QiPlay" },
     ],

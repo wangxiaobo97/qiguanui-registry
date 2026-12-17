@@ -1,10 +1,29 @@
 <script setup lang="ts">
-/** public 资源在子路径部署时也要能取到。 */
-const BASE = import.meta.env.BASE_URL;
-
+import { computed, ref } from "vue";
 import GuidePage from "../GuidePage.vue";
 import DocSection from "../DocSection.vue";
 import QiIcon from "@/components/icon/QiIcon.vue";
+import SearchField from "@/components/search-field/SearchField.vue";
+import Segmented from "@/components/segmented/Segmented.vue";
+import Chip from "@/components/chip/Chip.vue";
+import Button from "@/components/button/Button.vue";
+import EmptyState from "@/components/empty-state/EmptyState.vue";
+
+/** public 资源在子路径部署时也要能取到。 */
+const BASE = import.meta.env.BASE_URL;
+
+type TemplateCategory = "governance" | "b2b" | "risk" | "workspace" | "foundation";
+
+interface TemplateCard {
+  slug: string;
+  title: string;
+  desc: string;
+  href: string;
+  category: TemplateCategory;
+  categoryLabel: string;
+  icon?: string;
+  isNew?: boolean;
+}
 
 /**
  * 模板页。
@@ -12,33 +31,104 @@ import QiIcon from "@/components/icon/QiIcon.vue";
  * 每张卡点开就是那个页面本身，缩略图由 scripts/make-templates.py 截的真实页面。
  * 这里不摆「即将上线」的空卡 —— 列表里出现点不开的条目，比少几条更糟。
  */
-const TEMPLATES: Array<{ slug: string; title: string; desc: string; href: string; icon?: string }> = [
-  { slug: "contract", title: "合同详情与审批", desc: "DetailPage + Descriptions + 审批时间线 + 可编辑标的明细 + 回款计划。", href: "?view=tpl&t=contract" },
-  { slug: "finance", title: "财务收付款台账", desc: "应收指标 + 账期区间筛选 + 左右固定列与合计行 + 回款核销抽屉。", href: "?view=tpl&t=finance" },
-  { slug: "pipeline", title: "商机漏斗看板", desc: "五阶段拖拽看板 + 实时加权营收 + 阶段详情抽屉与快速新建商机。", href: "?view=tpl&t=pipeline" },
-  { slug: "order-form", title: "新建单据（主子表）", desc: "主表信息 + 可编辑产品明细 + 税率折扣实时汇总 + 吸底审批条。", href: "?view=tpl&t=order-form" },
-  { slug: "login", title: "企业登录页", desc: "WebGL 流体品牌区 + 账号密码 / 手机验证码 / 企业 SSO 三模式登录。", href: "?view=tpl&t=login" },
-  { slug: "customers", title: "客户台账", desc: "筛选条 + 可分页台账 + 窄屏卡片列表。", href: "?view=tpl&t=customers" },
-  { slug: "opportunity", title: "商机详情", desc: "状态头卡 + 阶段进度 + 描述卡。", href: "?view=tpl&t=opportunity" },
-  { slug: "dashboard", title: "概览看板", desc: "KPI 卡 + 图表 + 待办表格。", href: "?view=tpl&t=dashboard" },
-  { slug: "workbench", title: "工作台", desc: "带 KPI 与待办的工作台首页。", href: "?view=tpl&t=workbench" },
-  { slug: "rules", title: "规则台账", desc: "规则列表、启用开关与批量操作。", href: "?view=tpl&t=rules" },
-  { slug: "strategies", title: "策略台账", desc: "策略清单与风险等级分布。", href: "?view=tpl&t=strategies" },
-  { slug: "events", title: "风险事件", desc: "事件台账与处置状态追踪。", href: "?view=tpl&t=events" },
-  { slug: "analytics", title: "分析页", desc: "多图表组合的分析视图。", href: "?view=tpl&t=analytics" },
-  { slug: "inbox", title: "通知中心", desc: "左侧通知列表 + 右侧详情。", href: "?view=tpl&t=inbox" },
-  { slug: "settings", title: "设置页", desc: "分组设置项与开关。", href: "?view=tpl&t=settings" },
-  { slug: "agents", title: "多智能体", desc: "多智能体协作对话。", href: "?view=tpl&t=agents" },
-  { slug: "market", title: "模板市场", desc: "卡片网格的模板市场。", href: "?view=tpl&t=market" },
-  { slug: "kit", title: "模块演示", desc: "区块与表单组件的组合演示。", href: "?view=kit" },
-  { slug: "icons", title: "图标库", desc: "QingIcon 图标检索与复制。", href: "?view=tpl&t=icons" },
-  { slug: "form", title: "新建规则（整页表单）", desc: "分五段的长表单，右栏常驻校验与影响面，底部吸底保存。", href: "?view=tpl&t=form" },
-  { slug: "empty", title: "空状态", desc: "首次无数据、搜不到、无权限三种空态。", href: "?view=tpl&t=empty" },
-  { slug: "error", title: "错误页", desc: "404 / 403 / 网络失败，一页三态。", href: "?view=tpl&t=error" },
-  { slug: "mobile", title: "移动端布局", desc: "底栏、卡片列表、整页详情三屏参照。", href: "?view=tpl&t=mobile" },
+const TEMPLATES: TemplateCard[] = [
+  {
+    slug: "org",
+    title: "组织与权限管理（RBAC）",
+    desc: "左侧部门树 + 成员台账与启停开关 + 角色权限矩阵与数据范围配置。",
+    href: "?view=tpl&t=org",
+    category: "governance",
+    categoryLabel: "系统治理",
+    icon: "QiUser",
+    isNew: true,
+  },
+  {
+    slug: "approvals",
+    title: "审批中心",
+    desc: "待我审批 / 我发起 / 已处理 / 抄送四视图 + 批量同意 + 审批流时间线与批复抽屉。",
+    href: "?view=tpl&t=approvals",
+    category: "governance",
+    categoryLabel: "系统治理",
+    icon: "QiCircleCheck",
+    isNew: true,
+  },
+  {
+    slug: "audit",
+    title: "操作审计日志",
+    desc: "多维筛选 + 真实 CSV 导出 + 字段级变更前后 Diff 对比与 JSON 抽屉。",
+    href: "?view=tpl&t=audit",
+    category: "governance",
+    categoryLabel: "系统治理",
+    icon: "QiLock",
+    isNew: true,
+  },
+  { slug: "contract", title: "合同详情与审批", desc: "DetailPage + Descriptions + 审批时间线 + 可编辑标的明细 + 回款计划。", href: "?view=tpl&t=contract", category: "b2b", categoryLabel: "业财 CRM" },
+  { slug: "finance", title: "财务收付款台账", desc: "应收指标 + 账期区间筛选 + 左右固定列与合计行 + 回款核销抽屉。", href: "?view=tpl&t=finance", category: "b2b", categoryLabel: "业财 CRM" },
+  { slug: "pipeline", title: "商机漏斗看板", desc: "五阶段拖拽看板 + 实时加权营收 + 阶段详情抽屉与快速新建商机。", href: "?view=tpl&t=pipeline", category: "b2b", categoryLabel: "业财 CRM" },
+  { slug: "order-form", title: "新建单据（主子表）", desc: "主表信息 + 可编辑产品明细 + 税率折扣实时汇总 + 吸底审批条。", href: "?view=tpl&t=order-form", category: "b2b", categoryLabel: "业财 CRM" },
+  { slug: "login", title: "企业登录页", desc: "WebGL 流体品牌区 + 账号密码 / 手机验证码 / 企业 SSO 三模式登录。", href: "?view=tpl&t=login", category: "foundation", categoryLabel: "通用基础" },
+  { slug: "customers", title: "客户台账", desc: "筛选条 + 可分页台账 + 窄屏卡片列表。", href: "?view=tpl&t=customers", category: "b2b", categoryLabel: "业财 CRM" },
+  { slug: "opportunity", title: "商机详情", desc: "状态头卡 + 阶段进度 + 描述卡。", href: "?view=tpl&t=opportunity", category: "b2b", categoryLabel: "业财 CRM" },
+  { slug: "dashboard", title: "概览看板", desc: "KPI 卡 + 图表 + 待办表格。", href: "?view=tpl&t=dashboard", category: "workspace", categoryLabel: "协作与概览" },
+  { slug: "workbench", title: "工作台", desc: "带 KPI 与待办的工作台首页。", href: "?view=tpl&t=workbench", category: "workspace", categoryLabel: "协作与概览" },
+  { slug: "rules", title: "规则台账", desc: "规则列表、启用开关与批量操作。", href: "?view=tpl&t=rules", category: "risk", categoryLabel: "风控" },
+  { slug: "strategies", title: "策略台账", desc: "策略清单与风险等级分布。", href: "?view=tpl&t=strategies", category: "risk", categoryLabel: "风控" },
+  { slug: "events", title: "风险事件", desc: "事件台账与处置状态追踪。", href: "?view=tpl&t=events", category: "risk", categoryLabel: "风控" },
+  { slug: "analytics", title: "分析页", desc: "多图表组合的分析视图。", href: "?view=tpl&t=analytics", category: "workspace", categoryLabel: "协作与概览" },
+  { slug: "inbox", title: "通知中心", desc: "左侧通知列表 + 右侧详情。", href: "?view=tpl&t=inbox", category: "workspace", categoryLabel: "协作与概览" },
+  { slug: "settings", title: "设置页", desc: "分组设置项与开关。", href: "?view=tpl&t=settings", category: "governance", categoryLabel: "系统治理" },
+  { slug: "agents", title: "多智能体", desc: "多智能体协作对话。", href: "?view=tpl&t=agents", category: "workspace", categoryLabel: "协作与概览" },
+  { slug: "market", title: "模板市场", desc: "卡片网格的模板市场。", href: "?view=tpl&t=market", category: "workspace", categoryLabel: "协作与概览" },
+  { slug: "kit", title: "模块演示", desc: "区块与表单组件的组合演示。", href: "?view=kit", category: "foundation", categoryLabel: "通用基础" },
+  { slug: "icons", title: "图标库", desc: "QingIcon 图标检索与复制。", href: "?view=tpl&t=icons", category: "foundation", categoryLabel: "通用基础" },
+  { slug: "form", title: "新建规则（整页表单）", desc: "分五段的长表单，右栏常驻校验与影响面，底部吸底保存。", href: "?view=tpl&t=form", category: "risk", categoryLabel: "风控" },
+  { slug: "empty", title: "空状态", desc: "首次无数据、搜不到、无权限三种空态。", href: "?view=tpl&t=empty", category: "foundation", categoryLabel: "通用基础" },
+  { slug: "error", title: "错误页", desc: "404 / 403 / 网络失败，一页三态。", href: "?view=tpl&t=error", category: "foundation", categoryLabel: "通用基础" },
+  { slug: "mobile", title: "移动端布局", desc: "底栏、卡片列表、整页详情三屏参照。", href: "?view=tpl&t=mobile", category: "foundation", categoryLabel: "通用基础" },
 ];
 
+const category = ref("all");
+const query = ref("");
+
+const CATEGORY_ITEMS = [
+  { value: "all", label: `全部 (${TEMPLATES.length})` },
+  { value: "governance", label: "系统治理" },
+  { value: "b2b", label: "业财 CRM" },
+  { value: "risk", label: "风控" },
+  { value: "workspace", label: "协作与概览" },
+  { value: "foundation", label: "通用基础" },
+];
+
+const filteredTemplates = computed(() => {
+  const q = query.value.trim().toLowerCase();
+  return TEMPLATES.filter((item) => {
+    if (category.value !== "all" && item.category !== category.value) return false;
+    if (q && !`${item.title} ${item.desc} ${item.slug} ${item.categoryLabel}`.toLowerCase().includes(q)) return false;
+    return true;
+  });
+});
+
+function resetFilter() {
+  category.value = "all";
+  query.value = "";
+}
+
 const CHOICES = [
+  {
+    need: "组织架构与权限管理（RBAC）",
+    stack: "Tabs + TreeView + RecordTable + 权限矩阵 Checkbox + RadioGroup + Drawer",
+    ready: "组织与权限管理（RBAC）",
+  },
+  {
+    need: "跨业务统一审批中心",
+    stack: "StatCard + Tabs + RecordTable(批量) + Drawer(Descriptions + Timeline + Textarea)",
+    ready: "审批中心",
+  },
+  {
+    need: "操作审计与变更追踪",
+    stack: "DateRangePicker + 多维 Select + CSV 导出 + Drawer(字段 Diff / JSON)",
+    ready: "操作审计日志",
+  },
   {
     need: "合同详情与审批流",
     stack: "DetailPage + Descriptions + Timeline + EditableTable + Table(summary)",
@@ -117,16 +207,22 @@ const CHOICES = [
 ];
 
 const MISSING = [
-  { title: "暗色主题", desc: "tokens 里有 .dark 一档（文档站侧栏底部与登录页可切）；部分旧模板页固定亮色，作为逐像素对照设计稿的基准。" },
-  { title: "打印与导出", desc: "台账导出只有按钮；打印样式表（A4、隐藏侧栏）还没做。" },
+  { title: "暗色主题", desc: "tokens 里有 .dark 一档（文档站侧栏底部与模板侧栏均可切）；部分旧模板页固定亮色，作为逐像素对照设计稿的基准。" },
+  { title: "打印样式表", desc: "操作审计页已支持真实 CSV 导出；A4 打印样式表（自动隐藏侧栏与操作列）待补。" },
 ];
 </script>
 
 <template>
-  <GuidePage crumb="基础规范" title="模板" description="仓库里在用的页面，预览可直接操作。">
-    <div class="grid grid-cols-1 gap-4 pt-6 sm:grid-cols-2 xl:grid-cols-3">
+  <GuidePage crumb="基础规范" title="模板" description="仓库里在用的 26 个企业级页面，支持按业务分类检索，点开即可直接交互。">
+    <!-- 分类筛选与关键词搜索 -->
+    <div class="flex flex-wrap items-center justify-between gap-3 pt-6">
+      <Segmented v-model="category" :items="CATEGORY_ITEMS" />
+      <SearchField v-model="query" placeholder="搜索模板名称、组件或场景…" size="small" class="w-full sm:w-64" />
+    </div>
+
+    <div v-if="filteredTemplates.length > 0" class="grid grid-cols-1 gap-4 pt-4 sm:grid-cols-2 xl:grid-cols-3">
       <a
-        v-for="item in TEMPLATES"
+        v-for="item in filteredTemplates"
         :key="item.slug"
         :href="item.href"
         target="_blank"
@@ -154,6 +250,7 @@ const MISSING = [
         <div class="flex flex-col gap-1 p-4">
           <div class="flex items-center gap-1.5">
             <p class="text-body-medium text-text-primary">{{ item.title }}</p>
+            <Chip v-if="item.isNew" size="small" color="blue">新增</Chip>
             <QiIcon
               name="QiArrowRight"
               cls="size-3.5 text-text-tertiary opacity-0 transition-opacity group-hover:opacity-100"
@@ -163,6 +260,16 @@ const MISSING = [
           <p class="text-body-2-regular text-text-secondary">{{ item.desc }}</p>
         </div>
       </a>
+    </div>
+
+    <div v-else class="pt-6">
+      <EmptyState
+        icon="QiSearch"
+        title="没有匹配的模板"
+        description="换个关键词或切换回「全部」分类查看所有页面。"
+      >
+        <Button variant="secondary" size="small" @click="resetFilter">重置筛选</Button>
+      </EmptyState>
     </div>
 
     <DocSection title="怎么选">
