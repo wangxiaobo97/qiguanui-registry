@@ -63,6 +63,14 @@ export const COMPONENTS: DocEntry[] = [
     written: true,
   },
   {
+    name: "calendar",
+    title: "日程日历",
+    description:
+      "全月视图日程日历，支持日期选择、今日跳转与多色事件徽标。",
+    icon: "QiCalendar",
+    tag: "NEW",
+  },
+  {
     name: "carousel",
     title: "轮播",
     description:
@@ -248,6 +256,22 @@ export const COMPONENTS: DocEntry[] = [
     icon: "QiCircleCheck",
   },
   {
+    name: "rate",
+    title: "评分",
+    description:
+      "星级满意度评分，支持悬停预览、分级文案与只读展示。",
+    icon: "QiMedal",
+    tag: "NEW",
+  },
+  {
+    name: "result",
+    title: "结果反馈",
+    description:
+      "操作完成、警告或失败后的标准结果页块，支持附加动作与明细卡片。",
+    icon: "QiCircleCheck",
+    tag: "NEW",
+  },
+  {
     name: "search-field",
     title: "搜索框",
     description:
@@ -295,6 +319,14 @@ export const COMPONENTS: DocEntry[] = [
     description:
       "旋转的加载标识，用于按钮内或区块加载。",
     icon: "QiLoader",
+  },
+  {
+    name: "steps",
+    title: "步骤条",
+    description:
+      "横向或纵向流程进度条，支持完成/进行/错误态与点击跳转。",
+    icon: "QiArrowRight",
+    tag: "NEW",
   },
   {
     name: "switch",
@@ -359,6 +391,14 @@ export const COMPONENTS: DocEntry[] = [
     description:
       "悬停或聚焦时出现的简短说明，不承载交互元素。",
     icon: "QiInformation",
+  },
+  {
+    name: "transfer",
+    title: "穿梭框",
+    description:
+      "双栏批量分配穿梭框，支持左右搜索、全选与双向移入移出。",
+    icon: "QiArrowLeftRight",
+    tag: "NEW",
   },
   {
     name: "tree-view",

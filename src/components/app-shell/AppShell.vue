@@ -287,8 +287,9 @@ function linkOf(item: NavEntry) {
             <span class="absolute right-1.5 top-1.5 size-1.5 rounded-full bg-status-rose-text" />
           </button>
 
-          <span class="mx-1 hidden h-5 w-px bg-separator-border sm:block" />
-          <Avatar v-if="user" size="md" color="blue" :initials="user.initials ?? user.name.slice(0, 1)" />
+          <!-- 宽屏侧栏底部已有完整用户块，仅在无侧栏的窄屏（< lg）在顶栏显示头像，避免同一屏出现两个头像 -->
+          <span v-if="user" class="mx-1 hidden h-5 w-px bg-separator-border sm:block lg:hidden" />
+          <Avatar v-if="user" size="md" color="blue" :initials="user.initials ?? user.name.slice(0, 1)" class="lg:hidden" />
         </div>
       </header>
 

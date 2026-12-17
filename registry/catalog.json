@@ -1,7 +1,7 @@
 {
-  "generatedAt": "2026-12-17T09:32:24.147Z",
+  "generatedAt": "2026-12-17T09:39:46.052Z",
   "base": "",
-  "total": 60,
+  "total": 65,
   "items": [
     {
       "name": "app-shell",
@@ -1817,6 +1817,63 @@
         "styles",
         "cx",
         "qingicon"
+      ]
+    },
+    {
+      "name": "calendar",
+      "title": "日程日历",
+      "description": "全月视图日程日历，支持日期选择、今日跳转与多色事件徽标。",
+      "icon": "QiCalendar",
+      "group": "基础组件",
+      "dir": "src/components/calendar",
+      "files": [
+        "src/components/calendar/Calendar.vue"
+      ],
+      "components": [
+        "Calendar"
+      ],
+      "api": [
+        {
+          "component": "Calendar",
+          "file": "src/components/calendar/Calendar.vue",
+          "props": [
+            {
+              "name": "modelValue",
+              "type": "string",
+              "required": false,
+              "default": "\"2026-12-17\"",
+              "description": "选中日期，格式 YYYY-MM-DD。"
+            },
+            {
+              "name": "events",
+              "type": "CalendarEvent[]",
+              "required": false,
+              "default": "() => []",
+              "description": ""
+            }
+          ],
+          "types": {
+            "CalendarEvent": "{ id: string; date: string; title: string; tone?: \"blue\" | \"emerald\" | \"amber\" | \"rose\" | \"violet\"; }"
+          },
+          "emits": [
+            {
+              "name": "update:modelValue",
+              "payload": "string"
+            },
+            {
+              "name": "select",
+              "payload": "string"
+            }
+          ],
+          "slots": [],
+          "vModel": true
+        }
+      ],
+      "dependencies": [],
+      "registryDependencies": [
+        "styles",
+        "cx",
+        "button"
       ]
     },
     {
@@ -4140,6 +4197,151 @@
       ]
     },
     {
+      "name": "rate",
+      "title": "评分",
+      "description": "星级满意度评分，支持悬停预览、分级文案与只读展示。",
+      "icon": "QiMedal",
+      "group": "基础组件",
+      "dir": "src/components/rate",
+      "files": [
+        "src/components/rate/Rate.vue"
+      ],
+      "components": [
+        "Rate"
+      ],
+      "api": [
+        {
+          "component": "Rate",
+          "file": "src/components/rate/Rate.vue",
+          "props": [
+            {
+              "name": "modelValue",
+              "type": "number",
+              "required": false,
+              "default": "0",
+              "description": ""
+            },
+            {
+              "name": "max",
+              "type": "number",
+              "required": false,
+              "default": "5",
+              "description": ""
+            },
+            {
+              "name": "readonly",
+              "type": "boolean",
+              "required": false,
+              "default": "false",
+              "description": ""
+            },
+            {
+              "name": "disabled",
+              "type": "boolean",
+              "required": false,
+              "default": "false",
+              "description": ""
+            },
+            {
+              "name": "size",
+              "type": "\"sm\" | \"md\" | \"lg\"",
+              "required": false,
+              "default": "\"md\"",
+              "description": ""
+            },
+            {
+              "name": "texts",
+              "type": "string[]",
+              "required": false,
+              "default": null,
+              "description": ""
+            }
+          ],
+          "types": {},
+          "emits": [
+            {
+              "name": "update:modelValue",
+              "payload": "number"
+            },
+            {
+              "name": "change",
+              "payload": "number"
+            }
+          ],
+          "slots": [],
+          "vModel": true
+        }
+      ],
+      "dependencies": [],
+      "registryDependencies": [
+        "styles",
+        "cx"
+      ]
+    },
+    {
+      "name": "result",
+      "title": "结果反馈",
+      "description": "操作完成、警告或失败后的标准结果页块，支持附加动作与明细卡片。",
+      "icon": "QiCircleCheck",
+      "group": "基础组件",
+      "dir": "src/components/result",
+      "files": [
+        "src/components/result/Result.vue"
+      ],
+      "components": [
+        "Result"
+      ],
+      "api": [
+        {
+          "component": "Result",
+          "file": "src/components/result/Result.vue",
+          "props": [
+            {
+              "name": "status",
+              "type": "\"success\" | \"info\" | \"warning\" | \"error\"",
+              "required": false,
+              "default": "\"success\"",
+              "description": ""
+            },
+            {
+              "name": "title",
+              "type": "string",
+              "required": true,
+              "default": null,
+              "description": ""
+            },
+            {
+              "name": "description",
+              "type": "string",
+              "required": false,
+              "default": null,
+              "description": ""
+            },
+            {
+              "name": "icon",
+              "type": "string",
+              "required": false,
+              "default": null,
+              "description": ""
+            }
+          ],
+          "types": {},
+          "emits": [],
+          "slots": [
+            "extra",
+            "default"
+          ],
+          "vModel": false
+        }
+      ],
+      "dependencies": [],
+      "registryDependencies": [
+        "styles",
+        "cx",
+        "qingicon"
+      ]
+    },
+    {
       "name": "search-field",
       "title": "搜索框",
       "description": "带搜索图标与清除按钮的查询输入，用于列表页顶部筛选。",
@@ -4719,6 +4921,77 @@
       "registryDependencies": [
         "styles",
         "cx"
+      ]
+    },
+    {
+      "name": "steps",
+      "title": "步骤条",
+      "description": "横向或纵向流程进度条，支持完成/进行/错误态与点击跳转。",
+      "icon": "QiArrowRight",
+      "group": "基础组件",
+      "dir": "src/components/steps",
+      "files": [
+        "src/components/steps/Steps.vue"
+      ],
+      "components": [
+        "Steps"
+      ],
+      "api": [
+        {
+          "component": "Steps",
+          "file": "src/components/steps/Steps.vue",
+          "props": [
+            {
+              "name": "items",
+              "type": "StepItem[]",
+              "required": true,
+              "default": null,
+              "description": ""
+            },
+            {
+              "name": "current",
+              "type": "number",
+              "required": false,
+              "default": "0",
+              "description": "当前激活步骤下标（从 0 开始）。"
+            },
+            {
+              "name": "direction",
+              "type": "\"horizontal\" | \"vertical\"",
+              "required": false,
+              "default": "\"horizontal\"",
+              "description": ""
+            },
+            {
+              "name": "clickable",
+              "type": "boolean",
+              "required": false,
+              "default": "false",
+              "description": ""
+            }
+          ],
+          "types": {
+            "StepItem": "{ title: string; description?: string; status?: \"wait\" | \"process\" | \"finish\" | \"error\"; }"
+          },
+          "emits": [
+            {
+              "name": "update:current",
+              "payload": "number"
+            },
+            {
+              "name": "change",
+              "payload": "number"
+            }
+          ],
+          "slots": [],
+          "vModel": false
+        }
+      ],
+      "dependencies": [],
+      "registryDependencies": [
+        "styles",
+        "cx",
+        "qingicon"
       ]
     },
     {
@@ -5712,6 +5985,79 @@
       "registryDependencies": [
         "styles",
         "cx"
+      ]
+    },
+    {
+      "name": "transfer",
+      "title": "穿梭框",
+      "description": "双栏批量分配穿梭框，支持左右搜索、全选与双向移入移出。",
+      "icon": "QiArrowLeftRight",
+      "group": "基础组件",
+      "dir": "src/components/transfer",
+      "files": [
+        "src/components/transfer/Transfer.vue"
+      ],
+      "components": [
+        "Transfer"
+      ],
+      "api": [
+        {
+          "component": "Transfer",
+          "file": "src/components/transfer/Transfer.vue",
+          "props": [
+            {
+              "name": "modelValue",
+              "type": "string[]",
+              "required": true,
+              "default": null,
+              "description": ""
+            },
+            {
+              "name": "items",
+              "type": "TransferItem[]",
+              "required": true,
+              "default": null,
+              "description": ""
+            },
+            {
+              "name": "titles",
+              "type": "[string, string]",
+              "required": false,
+              "default": "() => [\"备选项\", \"已选项\"]",
+              "description": ""
+            },
+            {
+              "name": "searchable",
+              "type": "boolean",
+              "required": false,
+              "default": "true",
+              "description": ""
+            }
+          ],
+          "types": {
+            "TransferItem": "{ key: string; label: string; description?: string; disabled?: boolean; }"
+          },
+          "emits": [
+            {
+              "name": "update:modelValue",
+              "payload": "string[]"
+            },
+            {
+              "name": "change",
+              "payload": "string[]"
+            }
+          ],
+          "slots": [],
+          "vModel": true
+        }
+      ],
+      "dependencies": [],
+      "registryDependencies": [
+        "styles",
+        "cx",
+        "checkbox",
+        "search-field",
+        "button"
       ]
     },
     {

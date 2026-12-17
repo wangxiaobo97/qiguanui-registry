@@ -66,7 +66,9 @@ const NAV: NavGroupLike[] = [
   {
     label: "协作",
     items: [
-      { name: "ai-chat", label: "AI 问答", icon: "QiSearch", tag: "NEW" },
+      { name: "ai-chat", label: "AI 问答", icon: "QiSparkles", tag: "NEW" },
+      { name: "tickets", label: "工单支持", icon: "QiMessage", tag: "NEW" },
+      { name: "schedule", label: "排班与日程", icon: "QiCalendar", tag: "NEW" },
       { name: "approvals", label: "审批中心", icon: "QiCircleCheck", badge: 4, tag: "NEW" },
       { name: "inbox", label: "通知中心", icon: "QiBell", badge: UNREAD_COUNT },
       { name: "agents", label: "多智能体", icon: "QiCharCheck" },
@@ -77,7 +79,9 @@ const NAV: NavGroupLike[] = [
     items: [
       { name: "org", label: "组织与权限", icon: "QiUser", tag: "NEW" },
       { name: "audit", label: "审计日志", icon: "QiLock", tag: "NEW" },
-      { name: "settings", label: "设置", icon: "QiPencil" },
+      { name: "import-wizard", label: "批量导入", icon: "QiUpload", tag: "NEW" },
+      { name: "dictionary", label: "数据字典", icon: "QiDatabase", tag: "NEW" },
+      { name: "settings", label: "设置", icon: "QiGear" },
     ],
   },
   {

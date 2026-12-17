@@ -19,6 +19,11 @@ import RecordTable from "../src/components/record-table/RecordTable.vue";
 import Combobox from "../src/components/combobox/Combobox.vue";
 import Pagination from "../src/components/pagination/Pagination.vue";
 import Popconfirm from "../src/components/popconfirm/Popconfirm.vue";
+import Steps from "../src/components/steps/Steps.vue";
+import Result from "../src/components/result/Result.vue";
+import Rate from "../src/components/rate/Rate.vue";
+import Transfer from "../src/components/transfer/Transfer.vue";
+import Calendar from "../src/components/calendar/Calendar.vue";
 import { confirm, resolveConfirm, useConfirmState } from "../src/components/popconfirm/confirm";
 import { toast } from "../src/components/toast/store";
 
@@ -559,5 +564,38 @@ describe("P0 核心组件增强（Combobox / Pagination / Table / Popconfirm / Q
       const w = mount(QiIcon, { props: { name } });
       expect(w.find("svg").exists()).toBe(true);
     }
+  });
+
+  it("Steps / Result / Rate / Transfer / Calendar 核心交互正常", async () => {
+    const steps = mount(Steps, {
+      props: { current: 1, clickable: true, items: [{ title: "上传" }, { title: "映射" }, { title: "完成" }] },
+    });
+    await steps.findAll("button")[2].trigger("click");
+    expect(steps.emitted("update:current")?.[0]).toEqual([2]);
+
+    const res = mount(Result, { props: { status: "success", title: "导入完成", description: "写入 126 条" } });
+    expect(res.text()).toContain("导入完成");
+
+    const rate = mount(Rate, { props: { modelValue: 3, texts: ["差", "较差", "一般", "满意", "极好"] } });
+    await rate.findAll("button")[4].trigger("click");
+    expect(rate.emitted("update:modelValue")?.[0]).toEqual([5]);
+
+    const transfer = mount(Transfer, {
+      props: {
+        modelValue: ["a"],
+        items: [
+          { key: "a", label: "已选项A" },
+          { key: "b", label: "备选项B" },
+        ],
+      },
+    });
+    expect(transfer.text()).toContain("已选项A");
+    expect(transfer.text()).toContain("备选项B");
+
+    const cal = mount(Calendar, {
+      props: { modelValue: "2026-12-17", events: [{ id: "e1", date: "2026-12-17", title: "评审会" }] },
+    });
+    expect(cal.text()).toContain("2026 年 12 月");
+    expect(cal.text()).toContain("评审会");
   });
 });

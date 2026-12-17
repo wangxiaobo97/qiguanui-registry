@@ -41,6 +41,42 @@ const TEMPLATES: TemplateCard[] = [
     isNew: true,
   },
   {
+    slug: "import-wizard",
+    title: "批量导入与任务中心",
+    desc: "4 步 Steps 向导（上传/字段映射/校验展开行/Result 回执）+ 近期任务气泡确认。",
+    href: "?view=tpl&t=import-wizard",
+    category: "governance",
+    categoryLabel: "系统治理",
+    isNew: true,
+  },
+  {
+    slug: "tickets",
+    title: "工单与客户支持中心",
+    desc: "多选 Combobox 标签筛选 + Table 加载/展开行 SLA 步骤条 + Rate 满意度评分 + 命令式关闭确认。",
+    href: "?view=tpl&t=tickets",
+    category: "workspace",
+    categoryLabel: "协作与概览",
+    isNew: true,
+  },
+  {
+    slug: "dictionary",
+    title: "数据字典与参数管理",
+    desc: "左分组右台账 + Transfer 穿梭框批量授权生效模块 + Popconfirm 气泡删除 + 每页条数分页。",
+    href: "?view=tpl&t=dictionary",
+    category: "governance",
+    categoryLabel: "系统治理",
+    isNew: true,
+  },
+  {
+    slug: "schedule",
+    title: "团队排班与拜访日程",
+    desc: "全月视图 Calendar 日历 + 右侧当日议程面板 + 新建日程抽屉与气泡取消。",
+    href: "?view=tpl&t=schedule",
+    category: "workspace",
+    categoryLabel: "协作与概览",
+    isNew: true,
+  },
+  {
     slug: "org",
     title: "组织与权限管理（RBAC）",
     desc: "左侧部门树 + 成员台账与启停开关 + 角色权限矩阵与数据范围配置。",
@@ -223,7 +259,7 @@ const MISSING = [
 </script>
 
 <template>
-  <GuidePage crumb="基础规范" title="模板" description="仓库里在用的 27 个企业级页面，支持按业务分类检索，点开即可直接交互。">
+  <GuidePage crumb="基础规范" title="模板" description="仓库里在用的 31 个企业级页面，支持按业务分类检索，点开即可直接交互。">
     <!-- 分类筛选与关键词搜索 -->
     <div class="flex flex-wrap items-center justify-between gap-3 pt-6">
       <Segmented v-model="category" :items="CATEGORY_ITEMS" />

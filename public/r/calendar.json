@@ -1,0 +1,66 @@
+{
+  "$schema": "https://shadcn-vue.com/schema/registry-item.json",
+  "name": "calendar",
+  "type": "registry:ui",
+  "title": "日程日历",
+  "description": "全月视图日程日历，支持日期选择、今日跳转与多色事件徽标。",
+  "dependencies": [],
+  "registryDependencies": [
+    "/r/styles.json",
+    "/r/cx.json",
+    "/r/button.json"
+  ],
+  "files": [
+    {
+      "path": "src/components/calendar/Calendar.vue",
+      "type": "registry:ui",
+      "target": "src/components/calendar/Calendar.vue",
+      "content": "<script setup lang=\"ts\">\nimport { computed, ref } from \"vue\";\nimport Button from \"@/components/button/Button.vue\";\nimport { cx } from \"@/lib/cx\";\n\n/**\n * Calendar —— 月视图日程日历，支持日期选中、今日快捷跳转与彩色日程徽标。\n *\n *   <Calendar v-model=\"selectedDate\" :events=\"events\" />\n */\nexport interface CalendarEvent {\n  id: string;\n  date: string; // YYYY-MM-DD\n  title: string;\n  tone?: \"blue\" | \"emerald\" | \"amber\" | \"rose\" | \"violet\";\n}\n\nconst props = withDefaults(\n  defineProps<{\n    /** 选中日期，格式 YYYY-MM-DD。 */\n    modelValue?: string;\n    events?: CalendarEvent[];\n  }>(),\n  {\n    modelValue: \"2026-12-17\",\n    events: () => [],\n  },\n);\n\nconst emit = defineEmits<{\n  \"update:modelValue\": [string];\n  select: [string];\n}>();\n\nfunction parseDate(iso: string) {\n  const [y, m, d] = iso.split(\"-\").map(Number);\n  return { year: y || 2026, month: (m || 12) - 1, day: d || 17 };\n}\n\nfunction fmt(y: number, m: number, d: number) {\n  return `${y}-${String(m + 1).padStart(2, \"0\")}-${String(d).padStart(2, \"0\")}`;\n}\n\nconst init = parseDate(props.modelValue);\nconst viewYear = ref(init.year);\nconst viewMonth = ref(init.month);\n\nconst WEEKDAYS = [\"一\", \"二\", \"三\", \"四\", \"五\", \"六\", \"日\"];\n\nconst eventsByDate = computed(() => {\n  const map = new Map<string, CalendarEvent[]>();\n  for (const ev of props.events) {\n    const list = map.get(ev.date) ?? [];\n    list.push(ev);\n    map.set(ev.date, list);\n  }\n  return map;\n});\n\nconst cells = computed(() => {\n  const firstDay = new Date(viewYear.value, viewMonth.value, 1);\n  const startOffset = (firstDay.getDay() + 6) % 7; // 周一为首列\n  const daysInMonth = new Date(viewYear.value, viewMonth.value + 1, 0).getDate();\n  const prevMonthDays = new Date(viewYear.value, viewMonth.value, 0).getDate();\n\n  const out: { iso: string; day: number; inMonth: boolean }[] = [];\n  for (let i = startOffset - 1; i >= 0; i--) {\n    const d = prevMonthDays - i;\n    const prevM = viewMonth.value === 0 ? 11 : viewMonth.value - 1;\n    const prevY = viewMonth.value === 0 ? viewYear.value - 1 : viewYear.value;\n    out.push({ iso: fmt(prevY, prevM, d), day: d, inMonth: false });\n  }\n  for (let d = 1; d <= daysInMonth; d++) {\n    out.push({ iso: fmt(viewYear.value, viewMonth.value, d), day: d, inMonth: true });\n  }\n  const rest = 42 - out.length;\n  for (let d = 1; d <= rest; d++) {\n    const nextM = viewMonth.value === 11 ? 0 : viewMonth.value + 1;\n    const nextY = viewMonth.value === 11 ? viewYear.value + 1 : viewYear.value;\n    out.push({ iso: fmt(nextY, nextM, d), day: d, inMonth: false });\n  }\n  return out;\n});\n\nconst TONE_CLASS: Record<NonNullable<CalendarEvent[\"tone\"]>, string> = {\n  blue: \"bg-accent-50 text-accent-700 dark:bg-accent-950/60 dark:text-accent-300\",\n  emerald: \"bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300\",\n  amber: \"bg-amber-50 text-amber-700 dark:bg-amber-950/60 dark:text-amber-300\",\n  rose: \"bg-red-50 text-red-700 dark:bg-red-950/60 dark:text-red-300\",\n  violet: \"bg-violet-50 text-violet-700 dark:bg-violet-950/60 dark:text-violet-300\",\n};\n\nfunction stepMonth(delta: number) {\n  const next = new Date(viewYear.value, viewMonth.value + delta, 1);\n  viewYear.value = next.getFullYear();\n  viewMonth.value = next.getMonth();\n}\n\nfunction goToday() {\n  viewYear.value = 2026;\n  viewMonth.value = 11;\n  pick(\"2026-12-17\");\n}\n\nfunction pick(iso: string) {\n  emit(\"update:modelValue\", iso);\n  emit(\"select\", iso);\n}\n</script>\n\n<template>\n  <section\n    data-slot=\"calendar\"\n    class=\"flex flex-col overflow-hidden rounded-2xl border border-border-button-default bg-background-primary-default\"\n  >\n    <header class=\"flex items-center justify-between gap-2 border-b border-separator-border px-4 py-3\">\n      <h3 class=\"text-body-medium font-semibold tabular-nums text-text-primary\">\n        {{ viewYear }} 年 {{ viewMonth + 1 }} 月\n      </h3>\n      <div class=\"flex items-center gap-1.5\">\n        <Button variant=\"secondary\" size=\"small\" @click=\"goToday\">今天</Button>\n        <Button variant=\"secondary\" size=\"small\" icon-only leading-icon=\"QiChevronLeft\" aria-label=\"上一月\" @click=\"stepMonth(-1)\" />\n        <Button variant=\"secondary\" size=\"small\" icon-only leading-icon=\"QiChevronRight\" aria-label=\"下一月\" @click=\"stepMonth(1)\" />\n      </div>\n    </header>\n\n    <div class=\"grid grid-cols-7 border-b border-separator-border bg-background-muted/60 text-center\">\n      <span v-for=\"w in WEEKDAYS\" :key=\"w\" class=\"py-2 text-caption-1-medium text-text-tertiary\">周{{ w }}</span>\n    </div>\n\n    <div class=\"grid grid-cols-7 divide-x divide-y divide-separator-border/70\">\n      <button\n        v-for=\"cell in cells\"\n        :key=\"cell.iso\"\n        type=\"button\"\n        :class=\"\n          cx(\n            'flex min-h-[78px] cursor-pointer flex-col gap-1 p-1.5 text-left transition-colors hover:bg-background-muted/70',\n            !cell.inMonth && 'bg-background-muted/30 text-text-tertiary',\n            cell.iso === modelValue && 'bg-accent-50/40 ring-1 ring-inset ring-accent-500 dark:bg-accent-950/30',\n          )\n        \"\n        @click=\"pick(cell.iso)\"\n      >\n        <span\n          :class=\"\n            cx(\n              'flex size-6 items-center justify-center rounded-full text-caption-1-medium tabular-nums',\n              cell.iso === '2026-12-17'\n                ? 'bg-accent-600 text-text-white'\n                : cell.inMonth\n                  ? 'text-text-primary'\n                  : 'text-text-tertiary',\n            )\n          \"\n        >\n          {{ cell.day }}\n        </span>\n\n        <div class=\"flex flex-col gap-0.5\">\n          <span\n            v-for=\"ev in (eventsByDate.get(cell.iso) ?? []).slice(0, 2)\"\n            :key=\"ev.id\"\n            :class=\"cx('truncate rounded px-1 py-0.5 text-[10px] leading-3 font-medium', TONE_CLASS[ev.tone ?? 'blue'])\"\n          >\n            {{ ev.title }}\n          </span>\n          <span\n            v-if=\"(eventsByDate.get(cell.iso)?.length ?? 0) > 2\"\n            class=\"px-1 text-[10px] text-text-tertiary\"\n          >\n            +{{ (eventsByDate.get(cell.iso)?.length ?? 0) - 2 }} 更多\n          </span>\n        </div>\n      </button>\n    </div>\n  </section>\n</template>\n"
+    }
+  ],
+  "meta": {
+    "dir": "calendar",
+    "icon": "QiCalendar",
+    "group": "基础组件",
+    "components": [
+      "Calendar"
+    ],
+    "api": [
+      {
+        "component": "Calendar",
+        "file": "src/components/calendar/Calendar.vue",
+        "props": [
+          {
+            "name": "modelValue",
+            "type": "string",
+            "required": false,
+            "default": "\"2026-12-17\"",
+            "description": "选中日期，格式 YYYY-MM-DD。"
+          },
+          {
+            "name": "events",
+            "type": "CalendarEvent[]",
+            "required": false,
+            "default": "() => []",
+            "description": ""
+          }
+        ],
+        "types": {
+          "CalendarEvent": "{ id: string; date: string; title: string; tone?: \"blue\" | \"emerald\" | \"amber\" | \"rose\" | \"violet\"; }"
+        },
+        "emits": [
+          {
+            "name": "update:modelValue",
+            "payload": "string"
+          },
+          {
+            "name": "select",
+            "payload": "string"
+          }
+        ],
+        "slots": [],
+        "vModel": true
+      }
+    ]
+  }
+}

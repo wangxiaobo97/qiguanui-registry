@@ -1,0 +1,80 @@
+{
+  "$schema": "https://shadcn-vue.com/schema/registry-item.json",
+  "name": "steps",
+  "type": "registry:ui",
+  "title": "步骤条",
+  "description": "横向或纵向流程进度条，支持完成/进行/错误态与点击跳转。",
+  "dependencies": [],
+  "registryDependencies": [
+    "/r/styles.json",
+    "/r/cx.json",
+    "/r/qingicon.json"
+  ],
+  "files": [
+    {
+      "path": "src/components/steps/Steps.vue",
+      "type": "registry:ui",
+      "target": "src/components/steps/Steps.vue",
+      "content": "<script setup lang=\"ts\">\nimport QiIcon from \"@/components/icon/QiIcon.vue\";\nimport { cx } from \"@/lib/cx\";\n\n/**\n * Steps —— 流程步骤条，支持横向与纵向、自定义状态与可选点击跳转。\n *\n *   <Steps :current=\"1\" :items=\"[{ title: '上传文件' }, { title: '字段映射' }, { title: '校验预览' }]\" />\n */\nexport interface StepItem {\n  title: string;\n  description?: string;\n  status?: \"wait\" | \"process\" | \"finish\" | \"error\";\n}\n\nconst props = withDefaults(\n  defineProps<{\n    items: StepItem[];\n    /** 当前激活步骤下标（从 0 开始）。 */\n    current?: number;\n    direction?: \"horizontal\" | \"vertical\";\n    clickable?: boolean;\n  }>(),\n  {\n    current: 0,\n    direction: \"horizontal\",\n    clickable: false,\n  },\n);\n\nconst emit = defineEmits<{\n  \"update:current\": [number];\n  change: [number];\n}>();\n\nfunction resolveStatus(item: StepItem, index: number): \"wait\" | \"process\" | \"finish\" | \"error\" {\n  if (item.status) return item.status;\n  if (index < props.current) return \"finish\";\n  if (index === props.current) return \"process\";\n  return \"wait\";\n}\n\nfunction onStepClick(index: number) {\n  if (!props.clickable) return;\n  emit(\"update:current\", index);\n  emit(\"change\", index);\n}\n</script>\n\n<template>\n  <ol\n    data-slot=\"steps\"\n    :class=\"\n      cx(\n        'flex w-full',\n        direction === 'vertical' ? 'flex-col gap-4' : 'flex-col gap-3 sm:flex-row sm:items-start sm:gap-0',\n      )\n    \"\n  >\n    <li\n      v-for=\"(item, idx) in items\"\n      :key=\"item.title\"\n      :class=\"\n        cx(\n          'relative flex min-w-0',\n          direction === 'vertical' ? 'items-start gap-3' : 'flex-1 items-start gap-2.5 sm:flex-col sm:gap-2',\n        )\n      \"\n    >\n      <div\n        :class=\"\n          cx(\n            'flex items-center',\n            direction === 'horizontal' ? 'sm:w-full' : 'flex-col',\n          )\n        \"\n      >\n        <button\n          type=\"button\"\n          :disabled=\"!clickable\"\n          :class=\"\n            cx(\n              'flex size-7 shrink-0 items-center justify-center rounded-full text-caption-1-medium transition-colors',\n              clickable ? 'cursor-pointer' : 'cursor-default',\n              resolveStatus(item, idx) === 'finish' && 'bg-accent-50 text-accent-600 dark:bg-accent-950/70 dark:text-accent-400',\n              resolveStatus(item, idx) === 'process' && 'bg-accent-600 text-text-white shadow-xs',\n              resolveStatus(item, idx) === 'error' && 'bg-status-rose-background text-status-rose-text',\n              resolveStatus(item, idx) === 'wait' && 'border border-border-button-default bg-background-primary-default text-text-tertiary',\n            )\n          \"\n          @click=\"onStepClick(idx)\"\n        >\n          <QiIcon v-if=\"resolveStatus(item, idx) === 'finish'\" name=\"QiCharCheck\" cls=\"size-3.5\" />\n          <QiIcon v-else-if=\"resolveStatus(item, idx) === 'error'\" name=\"QiCharMultiply\" cls=\"size-3.5\" />\n          <span v-else class=\"tabular-nums\">{{ idx + 1 }}</span>\n        </button>\n\n        <!-- 横向连接线 -->\n        <span\n          v-if=\"direction === 'horizontal' && idx < items.length - 1\"\n          aria-hidden=\"true\"\n          :class=\"\n            cx(\n              'mx-3 hidden h-px flex-1 sm:block',\n              idx < current ? 'bg-accent-500' : 'bg-separator-border',\n            )\n          \"\n        />\n      </div>\n\n      <div class=\"flex min-w-0 flex-col gap-0.5 sm:pr-4\">\n        <span\n          :class=\"\n            cx(\n              'text-body-2-medium',\n              resolveStatus(item, idx) === 'error'\n                ? 'text-text-error-primary'\n                : resolveStatus(item, idx) === 'wait'\n                  ? 'text-text-tertiary'\n                  : 'text-text-primary',\n            )\n          \"\n        >\n          {{ item.title }}\n        </span>\n        <span v-if=\"item.description\" class=\"text-caption-1-regular text-text-secondary\">\n          {{ item.description }}\n        </span>\n      </div>\n    </li>\n  </ol>\n</template>\n"
+    }
+  ],
+  "meta": {
+    "dir": "steps",
+    "icon": "QiArrowRight",
+    "group": "基础组件",
+    "components": [
+      "Steps"
+    ],
+    "api": [
+      {
+        "component": "Steps",
+        "file": "src/components/steps/Steps.vue",
+        "props": [
+          {
+            "name": "items",
+            "type": "StepItem[]",
+            "required": true,
+            "default": null,
+            "description": ""
+          },
+          {
+            "name": "current",
+            "type": "number",
+            "required": false,
+            "default": "0",
+            "description": "当前激活步骤下标（从 0 开始）。"
+          },
+          {
+            "name": "direction",
+            "type": "\"horizontal\" | \"vertical\"",
+            "required": false,
+            "default": "\"horizontal\"",
+            "description": ""
+          },
+          {
+            "name": "clickable",
+            "type": "boolean",
+            "required": false,
+            "default": "false",
+            "description": ""
+          }
+        ],
+        "types": {
+          "StepItem": "{ title: string; description?: string; status?: \"wait\" | \"process\" | \"finish\" | \"error\"; }"
+        },
+        "emits": [
+          {
+            "name": "update:current",
+            "payload": "number"
+          },
+          {
+            "name": "change",
+            "payload": "number"
+          }
+        ],
+        "slots": [],
+        "vModel": false
+      }
+    ]
+  }
+}

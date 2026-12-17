@@ -1,0 +1,72 @@
+{
+  "$schema": "https://shadcn-vue.com/schema/registry-item.json",
+  "name": "result",
+  "type": "registry:ui",
+  "title": "结果反馈",
+  "description": "操作完成、警告或失败后的标准结果页块，支持附加动作与明细卡片。",
+  "dependencies": [],
+  "registryDependencies": [
+    "/r/styles.json",
+    "/r/cx.json",
+    "/r/qingicon.json"
+  ],
+  "files": [
+    {
+      "path": "src/components/result/Result.vue",
+      "type": "registry:ui",
+      "target": "src/components/result/Result.vue",
+      "content": "<script setup lang=\"ts\">\nimport QiIcon from \"@/components/icon/QiIcon.vue\";\nimport { cx } from \"@/lib/cx\";\n\n/**\n * Result —— 操作结果反馈页块：提交成功、批量导入完成、权限受限或异常兜底。\n *\n *   <Result status=\"success\" title=\"批量导入完成\" description=\"成功写入 124 条客户记录。\">\n *     <template #extra><Button>查看台账</Button></template>\n *   </Result>\n */\nconst props = withDefaults(\n  defineProps<{\n    status?: \"success\" | \"info\" | \"warning\" | \"error\";\n    title: string;\n    description?: string;\n    icon?: string;\n  }>(),\n  {\n    status: \"success\",\n  },\n);\n\nconst STATUS_META = {\n  success: { icon: \"QiCircleCheck\", wrap: \"bg-emerald-50 text-emerald-600 dark:bg-emerald-950/60 dark:text-emerald-400\" },\n  info: { icon: \"QiInformation\", wrap: \"bg-accent-50 text-accent-600 dark:bg-accent-950/60 dark:text-accent-400\" },\n  warning: { icon: \"QiWarningAlert\", wrap: \"bg-amber-50 text-amber-600 dark:bg-amber-950/60 dark:text-amber-400\" },\n  error: { icon: \"QiCircleWarning\", wrap: \"bg-red-50 text-red-600 dark:bg-red-950/60 dark:text-red-400\" },\n} as const;\n</script>\n\n<template>\n  <section\n    data-slot=\"result\"\n    class=\"flex flex-col items-center justify-center gap-4 px-6 py-10 text-center\"\n  >\n    <span :class=\"cx('flex size-14 items-center justify-center rounded-2xl', STATUS_META[props.status].wrap)\">\n      <QiIcon :name=\"icon ?? STATUS_META[props.status].icon\" cls=\"size-7\" />\n    </span>\n\n    <div class=\"flex max-w-md flex-col gap-1.5\">\n      <h2 class=\"text-title-2-semibold text-text-primary\">{{ title }}</h2>\n      <p v-if=\"description\" class=\"text-body-2-regular leading-relaxed text-text-secondary\">\n        {{ description }}\n      </p>\n    </div>\n\n    <div v-if=\"$slots.extra\" class=\"flex flex-wrap items-center justify-center gap-2.5 pt-1\">\n      <slot name=\"extra\" />\n    </div>\n\n    <div\n      v-if=\"$slots.default\"\n      class=\"mt-2 w-full max-w-xl rounded-2xl border border-separator-border bg-background-muted p-4 text-left\"\n    >\n      <slot />\n    </div>\n  </section>\n</template>\n"
+    }
+  ],
+  "meta": {
+    "dir": "result",
+    "icon": "QiCircleCheck",
+    "group": "基础组件",
+    "components": [
+      "Result"
+    ],
+    "api": [
+      {
+        "component": "Result",
+        "file": "src/components/result/Result.vue",
+        "props": [
+          {
+            "name": "status",
+            "type": "\"success\" | \"info\" | \"warning\" | \"error\"",
+            "required": false,
+            "default": "\"success\"",
+            "description": ""
+          },
+          {
+            "name": "title",
+            "type": "string",
+            "required": true,
+            "default": null,
+            "description": ""
+          },
+          {
+            "name": "description",
+            "type": "string",
+            "required": false,
+            "default": null,
+            "description": ""
+          },
+          {
+            "name": "icon",
+            "type": "string",
+            "required": false,
+            "default": null,
+            "description": ""
+          }
+        ],
+        "types": {},
+        "emits": [],
+        "slots": [
+          "extra",
+          "default"
+        ],
+        "vModel": false
+      }
+    ]
+  }
+}

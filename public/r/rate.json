@@ -1,0 +1,91 @@
+{
+  "$schema": "https://shadcn-vue.com/schema/registry-item.json",
+  "name": "rate",
+  "type": "registry:ui",
+  "title": "评分",
+  "description": "星级满意度评分，支持悬停预览、分级文案与只读展示。",
+  "dependencies": [],
+  "registryDependencies": [
+    "/r/styles.json",
+    "/r/cx.json"
+  ],
+  "files": [
+    {
+      "path": "src/components/rate/Rate.vue",
+      "type": "registry:ui",
+      "target": "src/components/rate/Rate.vue",
+      "content": "<script setup lang=\"ts\">\nimport { computed, ref } from \"vue\";\nimport { cx } from \"@/lib/cx\";\n\n/**\n * Rate —— 星级满意度评分，支持悬停预览、只读展示与分级文案。\n *\n *   <Rate v-model=\"score\" :texts=\"['极差', '较差', '一般', '满意', '非常满意']\" />\n */\nconst props = withDefaults(\n  defineProps<{\n    modelValue?: number;\n    max?: number;\n    readonly?: boolean;\n    disabled?: boolean;\n    size?: \"sm\" | \"md\" | \"lg\";\n    texts?: string[];\n  }>(),\n  {\n    modelValue: 0,\n    max: 5,\n    readonly: false,\n    disabled: false,\n    size: \"md\",\n  },\n);\n\nconst emit = defineEmits<{\n  \"update:modelValue\": [number];\n  change: [number];\n}>();\n\nconst hoverValue = ref<number | null>(null);\nconst displayValue = computed(() => hoverValue.value ?? props.modelValue);\nconst currentText = computed(() => {\n  if (!props.texts?.length || displayValue.value <= 0) return \"\";\n  return props.texts[Math.min(props.texts.length - 1, Math.ceil(displayValue.value) - 1)] ?? \"\";\n});\n\nconst iconSize = computed(() => (props.size === \"sm\" ? \"size-4\" : props.size === \"lg\" ? \"size-6\" : \"size-5\"));\n\nfunction pick(n: number) {\n  if (props.readonly || props.disabled) return;\n  emit(\"update:modelValue\", n);\n  emit(\"change\", n);\n}\n</script>\n\n<template>\n  <div\n    data-slot=\"rate\"\n    role=\"radiogroup\"\n    aria-label=\"评分\"\n    class=\"inline-flex items-center gap-1\"\n    @mouseleave=\"hoverValue = null\"\n  >\n    <button\n      v-for=\"n in max\"\n      :key=\"n\"\n      type=\"button\"\n      role=\"radio\"\n      :aria-checked=\"modelValue === n\"\n      :aria-label=\"`${n} 星`\"\n      :disabled=\"disabled || readonly\"\n      :class=\"\n        cx(\n          'inline-flex items-center justify-center rounded-md p-0.5 transition-transform outline-none focus-visible:ring-2 focus-visible:ring-border-focus-ring',\n          !readonly && !disabled ? 'cursor-pointer hover:scale-110' : 'cursor-default',\n          disabled && 'opacity-50',\n        )\n      \"\n      @mouseenter=\"!readonly && !disabled && (hoverValue = n)\"\n      @click=\"pick(n)\"\n    >\n      <svg\n        viewBox=\"0 0 24 24\"\n        :class=\"cx(iconSize, n <= displayValue ? 'fill-amber-400 text-amber-400' : 'fill-none text-text-disabled')\"\n        stroke=\"currentColor\"\n        stroke-width=\"1.8\"\n        stroke-linejoin=\"round\"\n        aria-hidden=\"true\"\n      >\n        <path d=\"M12 3.5l2.7 5.5 6 .9-4.3 4.2 1 6-5.4-2.8-5.4 2.8 1-6-4.3-4.2 6-.9L12 3.5z\" />\n      </svg>\n    </button>\n\n    <span v-if=\"currentText\" class=\"ms-1.5 text-caption-1-medium text-text-secondary\">\n      {{ currentText }}\n    </span>\n  </div>\n</template>\n"
+    }
+  ],
+  "meta": {
+    "dir": "rate",
+    "icon": "QiMedal",
+    "group": "基础组件",
+    "components": [
+      "Rate"
+    ],
+    "api": [
+      {
+        "component": "Rate",
+        "file": "src/components/rate/Rate.vue",
+        "props": [
+          {
+            "name": "modelValue",
+            "type": "number",
+            "required": false,
+            "default": "0",
+            "description": ""
+          },
+          {
+            "name": "max",
+            "type": "number",
+            "required": false,
+            "default": "5",
+            "description": ""
+          },
+          {
+            "name": "readonly",
+            "type": "boolean",
+            "required": false,
+            "default": "false",
+            "description": ""
+          },
+          {
+            "name": "disabled",
+            "type": "boolean",
+            "required": false,
+            "default": "false",
+            "description": ""
+          },
+          {
+            "name": "size",
+            "type": "\"sm\" | \"md\" | \"lg\"",
+            "required": false,
+            "default": "\"md\"",
+            "description": ""
+          },
+          {
+            "name": "texts",
+            "type": "string[]",
+            "required": false,
+            "default": null,
+            "description": ""
+          }
+        ],
+        "types": {},
+        "emits": [
+          {
+            "name": "update:modelValue",
+            "payload": "number"
+          },
+          {
+            "name": "change",
+            "payload": "number"
+          }
+        ],
+        "slots": [],
+        "vModel": true
+      }
+    ]
+  }
+}
