@@ -1,0 +1,146 @@
+{
+  "$schema": "https://shadcn-vue.com/schema/registry-item.json",
+  "name": "form-page",
+  "type": "registry:ui",
+  "title": "表单页",
+  "description": "整页表单的骨架：带序号的表单分组、可选的右栏与吸底保存条。",
+  "dependencies": [],
+  "registryDependencies": [
+    "/r/styles.json",
+    "/r/cx.json",
+    "/r/qingicon.json",
+    "/r/button.json"
+  ],
+  "files": [
+    {
+      "path": "src/components/form-page/FormPage.vue",
+      "type": "registry:ui",
+      "target": "src/components/form-page/FormPage.vue",
+      "content": "<script setup lang=\"ts\">\nimport Button from \"@/components/button/Button.vue\";\nimport QiIcon from \"@/components/icon/QiIcon.vue\";\nimport { cx } from \"@/lib/cx\";\n\n/**\n * 整页表单：标题区 + 左栏分组 + 可选的右栏 + 吸底保存条。\n *\n * 为什么有 `#aside`：长表单的校验结果和「预计影响」这类联动数字，滚到第 3 段\n * 就看不见了，用户改一个阈值不知道会发生什么。右栏跟着滚动区一起 sticky，\n * 填一个数就能看到结果 —— 这是整页表单相对抽屉的唯一优势，不利用就别用整页。\n *\n * 保存条吸在底部而不是浮在右上角：5 段以上的表单，提交按钮离最后一个输入框\n * 太远，每次都要回头找。\n */\nconst props = withDefaults(\n  defineProps<{\n    title: string;\n    description?: string;\n    backHref?: string;\n    backLabel?: string;\n    /** 主按钮文案。 */\n    submitLabel?: string;\n    /** 次按钮文案；传空字符串可以只留一个按钮。 */\n    cancelLabel?: string;\n    /** 主按钮是否禁用（校验未通过时用）。 */\n    submitDisabled?: boolean;\n  }>(),\n  { backLabel: \"返回\", submitLabel: \"保存\", cancelLabel: \"取消\", submitDisabled: false },\n);\n\nvoid props;\n\nconst emit = defineEmits<{ submit: []; cancel: [] }>();\n</script>\n\n<template>\n  <div class=\"flex flex-col gap-5\">\n    <header class=\"flex flex-wrap items-end justify-between gap-3\">\n      <div class=\"flex min-w-0 flex-col gap-1\">\n        <a\n          v-if=\"backHref\"\n          :href=\"backHref\"\n          class=\"inline-flex w-fit items-center gap-1 rounded-md text-caption-1-medium text-text-tertiary transition-colors hover:text-text-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus-ring\"\n        >\n          <QiIcon name=\"QiArrowLeft\" cls=\"size-3.5 shrink-0\" />\n          {{ backLabel }}\n        </a>\n        <h1 class=\"text-title-1-semibold text-text-primary\">{{ title }}</h1>\n        <p v-if=\"description\" class=\"text-body-2-regular text-text-secondary\">{{ description }}</p>\n      </div>\n\n      <div v-if=\"$slots.actions\" class=\"flex items-center gap-2\">\n        <slot name=\"actions\" />\n      </div>\n    </header>\n\n    <div :class=\"cx('grid grid-cols-1 gap-5', $slots.aside && 'lg:grid-cols-[minmax(0,1fr)_320px]')\">\n      <div class=\"flex min-w-0 flex-col gap-5\">\n        <slot />\n      </div>\n\n      <aside v-if=\"$slots.aside\" class=\"flex min-w-0 flex-col gap-5\">\n        <slot name=\"aside\" />\n      </aside>\n    </div>\n\n    <div\n      class=\"sticky bottom-0 z-20 -mx-4 flex flex-wrap items-center justify-between gap-3 border-t border-separator-border bg-background-page px-4 py-3 lg:-mx-6 lg:px-6\"\n    >\n      <div class=\"min-w-0 flex-1\">\n        <slot name=\"note\">\n          <span class=\"text-caption-1-regular text-text-tertiary\">带 * 的为必填项</span>\n        </slot>\n      </div>\n\n      <div class=\"flex items-center gap-2\">\n        <Button v-if=\"cancelLabel\" variant=\"secondary\" @click=\"emit('cancel')\">{{ cancelLabel }}</Button>\n        <Button :disabled=\"submitDisabled\" @click=\"emit('submit')\">{{ submitLabel }}</Button>\n      </div>\n    </div>\n  </div>\n</template>\n"
+    },
+    {
+      "path": "src/components/form-page/FormSection.vue",
+      "type": "registry:ui",
+      "target": "src/components/form-page/FormSection.vue",
+      "content": "<script setup lang=\"ts\">\n/**\n * 整页表单里的分组卡。\n *\n * 与 Panel 的差别只有标题行：标题左边带序号，内边距给 20（Panel 是 16）。\n * 长表单从上往下滚时，序号是唯一能让人知道自己填到第几段的东西；控件比表格\n * 矮，内边距窄了会挤成一团。\n */\nwithDefaults(\n  defineProps<{\n    title: string;\n    description?: string;\n    /** 序号，从 1 开始；不传则不画。 */\n    index?: number;\n  }>(),\n  { index: 0 },\n);\n</script>\n\n<template>\n  <section class=\"rounded-2xl border border-border-card bg-background-primary-default\">\n    <header class=\"flex items-start gap-3 border-b border-separator-border px-5 py-3.5\">\n      <span\n        v-if=\"index\"\n        class=\"mt-px flex size-5 shrink-0 items-center justify-center rounded-md bg-background-inner-default text-caption-1-semibold tabular-nums text-text-secondary\"\n        >{{ index }}</span\n      >\n      <div class=\"flex min-w-0 flex-col gap-0.5\">\n        <p class=\"text-body-medium text-text-primary\">{{ title }}</p>\n        <p v-if=\"description\" class=\"text-caption-1-regular text-text-tertiary\">{{ description }}</p>\n      </div>\n      <div class=\"ms-auto flex shrink-0 items-center gap-2\">\n        <slot name=\"action\" />\n      </div>\n    </header>\n\n    <div class=\"px-5 py-5\">\n      <slot />\n    </div>\n  </section>\n</template>\n"
+    }
+  ],
+  "meta": {
+    "dir": "form-page",
+    "icon": "QiPencil",
+    "group": "应用组件",
+    "components": [
+      "FormPage",
+      "FormSection"
+    ],
+    "api": [
+      {
+        "component": "FormPage",
+        "file": "src/components/form-page/FormPage.vue",
+        "props": [
+          {
+            "name": "title",
+            "type": "string",
+            "required": true,
+            "default": null,
+            "description": ""
+          },
+          {
+            "name": "description",
+            "type": "string",
+            "required": false,
+            "default": null,
+            "description": ""
+          },
+          {
+            "name": "backHref",
+            "type": "string",
+            "required": false,
+            "default": null,
+            "description": ""
+          },
+          {
+            "name": "backLabel",
+            "type": "string",
+            "required": false,
+            "default": "\"返回\"",
+            "description": ""
+          },
+          {
+            "name": "submitLabel",
+            "type": "string",
+            "required": false,
+            "default": "\"保存\"",
+            "description": "主按钮文案。"
+          },
+          {
+            "name": "cancelLabel",
+            "type": "string",
+            "required": false,
+            "default": "\"取消\"",
+            "description": "次按钮文案；传空字符串可以只留一个按钮。"
+          },
+          {
+            "name": "submitDisabled",
+            "type": "boolean",
+            "required": false,
+            "default": "false",
+            "description": "主按钮是否禁用（校验未通过时用）。"
+          }
+        ],
+        "types": {},
+        "emits": [
+          {
+            "name": "submit",
+            "payload": "—"
+          },
+          {
+            "name": "cancel",
+            "payload": "—"
+          }
+        ],
+        "slots": [
+          "actions",
+          "default",
+          "aside",
+          "note"
+        ],
+        "vModel": false
+      },
+      {
+        "component": "FormSection",
+        "file": "src/components/form-page/FormSection.vue",
+        "props": [
+          {
+            "name": "title",
+            "type": "string",
+            "required": true,
+            "default": null,
+            "description": ""
+          },
+          {
+            "name": "description",
+            "type": "string",
+            "required": false,
+            "default": null,
+            "description": ""
+          },
+          {
+            "name": "index",
+            "type": "number",
+            "required": false,
+            "default": "0",
+            "description": "序号，从 1 开始；不传则不画。"
+          }
+        ],
+        "types": {},
+        "emits": [],
+        "slots": [
+          "action",
+          "default"
+        ],
+        "vModel": false
+      }
+    ]
+  }
+}

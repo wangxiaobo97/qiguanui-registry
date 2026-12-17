@@ -1,0 +1,77 @@
+{
+  "$schema": "https://shadcn-vue.com/schema/registry-item.json",
+  "name": "avatar",
+  "type": "registry:ui",
+  "title": "头像",
+  "description": "有图显示图片、无图显示首字母，四档尺寸与四种底色。",
+  "dependencies": [],
+  "registryDependencies": [
+    "/r/styles.json",
+    "/r/cx.json"
+  ],
+  "files": [
+    {
+      "path": "src/components/avatar/Avatar.vue",
+      "type": "registry:ui",
+      "target": "src/components/avatar/Avatar.vue",
+      "content": "<script setup lang=\"ts\">\nimport { computed, onBeforeUnmount, ref, watch } from \"vue\";\nimport { cx } from \"@/lib/cx\";\n\n/**\n * Avatar —— 对应 React 版 components/base/avatar。\n *\n * 尺寸（Figma 实测）：xs 20 / sm 24 / md 32 / lg 36。\n * 有 src 时渲染图片，否则显示首字母；图片加载失败要能回落到首字母 ——\n * React 版为此加了预加载探测，这里同样做，否则会露出浏览器的破损图标。\n */\nconst props = withDefaults(\n  defineProps<{\n    size?: \"xs\" | \"sm\" | \"md\" | \"lg\";\n    color?: \"neutral\" | \"blue\" | \"lime\" | \"pink\";\n    /** 图片地址。给了就优先于首字母。 */\n    src?: string;\n    alt?: string;\n    /** 回落到首字母时可省。 */\n    initials?: string;\n  }>(),\n  { size: \"md\", color: \"neutral\" },\n);\n\nconst SIZE = {\n  xs: \"size-5 text-[10px] leading-[15px] font-semibold\",\n  sm: \"size-6 text-caption-1-semibold tracking-normal\",\n  md: \"size-8 text-headline-semibold\",\n  lg: \"size-9 text-[18px] leading-6 font-semibold\",\n};\n\nconst COLOR = {\n  neutral: \"bg-avatar-neutral-background text-text-secondary\",\n  blue: \"bg-status-blue-background text-status-blue-text\",\n  lime: \"bg-status-lime-background text-status-lime-text\",\n  // React 版叫 pink，语义色里这一档叫 rose，取同一份变量。\n  pink: \"bg-status-rose-background text-status-rose-text\",\n};\n\n/** 加载失败的地址。同一个 src 只判一次，换图后重新给机会。 */\nconst failedSrc = ref<string | null>(null);\nlet probe: HTMLImageElement | null = null;\n\nwatch(\n  () => props.src,\n  (src) => {\n    failedSrc.value = null;\n    probe = null;\n    if (!src) return;\n\n    // 主动探一次：loading=\"lazy\" 的图在首屏之外不会立刻发请求，\n    // 只靠 img 的 error 事件会晚很久才触发。\n    const img = new Image();\n    img.onerror = () => {\n      if (probe === img) failedSrc.value = src;\n    };\n    img.src = src;\n    probe = img;\n  },\n  { immediate: true },\n);\n\nonBeforeUnmount(() => {\n  probe = null;\n});\n\nconst showImage = computed(() => Boolean(props.src) && failedSrc.value !== props.src);\n</script>\n\n<template>\n  <span\n    data-slot=\"avatar\"\n    :class=\"\n      cx(\n        'inline-flex shrink-0 select-none items-center justify-center overflow-hidden rounded-full text-center align-middle',\n        'transition-[width,height,font-size] duration-200 ease',\n        SIZE[size],\n        COLOR[color],\n      )\n    \"\n  >\n    <img\n      v-if=\"showImage\"\n      :src=\"src\"\n      :alt=\"alt ?? ''\"\n      loading=\"lazy\"\n      decoding=\"async\"\n      class=\"size-full object-cover\"\n      @error=\"failedSrc = src ?? null\"\n    />\n    <slot v-else>{{ initials }}</slot>\n  </span>\n</template>\n"
+    }
+  ],
+  "meta": {
+    "dir": "avatar",
+    "icon": "QiUser",
+    "group": "基础组件",
+    "components": [
+      "Avatar"
+    ],
+    "api": [
+      {
+        "component": "Avatar",
+        "file": "src/components/avatar/Avatar.vue",
+        "props": [
+          {
+            "name": "size",
+            "type": "\"xs\" | \"sm\" | \"md\" | \"lg\"",
+            "required": false,
+            "default": "\"md\"",
+            "description": ""
+          },
+          {
+            "name": "color",
+            "type": "\"neutral\" | \"blue\" | \"lime\" | \"pink\"",
+            "required": false,
+            "default": "\"neutral\"",
+            "description": ""
+          },
+          {
+            "name": "src",
+            "type": "string",
+            "required": false,
+            "default": null,
+            "description": "图片地址。给了就优先于首字母。"
+          },
+          {
+            "name": "alt",
+            "type": "string",
+            "required": false,
+            "default": null,
+            "description": ""
+          },
+          {
+            "name": "initials",
+            "type": "string",
+            "required": false,
+            "default": null,
+            "description": "回落到首字母时可省。"
+          }
+        ],
+        "types": {},
+        "emits": [],
+        "slots": [
+          "default"
+        ],
+        "vModel": false
+      }
+    ]
+  }
+}

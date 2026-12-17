@@ -1,0 +1,143 @@
+{
+  "$schema": "https://shadcn-vue.com/schema/registry-item.json",
+  "name": "textarea",
+  "type": "registry:ui",
+  "title": "多行输入",
+  "description": "可自适应高度的多行文本域，沿用输入框的标签与错误态。",
+  "dependencies": [],
+  "registryDependencies": [
+    "/r/styles.json",
+    "/r/cx.json"
+  ],
+  "files": [
+    {
+      "path": "src/components/textarea/Textarea.vue",
+      "type": "registry:ui",
+      "target": "src/components/textarea/Textarea.vue",
+      "content": "<script setup lang=\"ts\">\nimport { computed, nextTick, onMounted, ref, watch } from \"vue\";\nimport { cx } from \"@/lib/cx\";\n\n/**\n * Textarea —— 对应 React 版 components/base/textarea。\n *\n * 与 Input 共用一套外壳配方：rounded-2lg、白底 + 1px 描边 + shadow-xs，\n * 内边距 8 + 控件 4 = 12px 到文字（small 是 10px），所以上下相邻的输入框\n * 和文本域左右边缘对齐。\n *\n * 比单行输入多出来的四件事：\n *   rows        静息高度（默认 3 行）\n *   autoResize  随内容逐行长高，到 maxRows 封顶后转滚动\n *   resize      原生拖拽把手，autoResize 打开时强制关掉\n *   showCount   与 maxLength 配合的计数器\n *\n *   <Textarea v-model=\"note\" label=\"备注\" :rows=\"4\" show-count :max-length=\"280\" />\n */\nconst props = withDefaults(\n  defineProps<{\n    modelValue?: string;\n    label?: string;\n    hint?: string;\n    placeholder?: string;\n    size?: \"medium\" | \"small\";\n    rows?: number;\n    autoResize?: boolean;\n    maxRows?: number;\n    resize?: \"none\" | \"vertical\";\n    maxLength?: number;\n    showCount?: boolean;\n    disabled?: boolean;\n    invalid?: boolean;\n    required?: boolean;\n  }>(),\n  {\n    modelValue: \"\",\n    rows: 3,\n    autoResize: false,\n    resize: \"vertical\",\n    showCount: false,\n    disabled: false,\n    invalid: false,\n    required: false,\n  },\n);\n\ndefineOptions({ inheritAttrs: false });\n\nconst emit = defineEmits<{ \"update:modelValue\": [string] }>();\n\nconst field = ref<HTMLTextAreaElement | null>(null);\n\n/** 样式未解析时的兜底行高（text-body-medium 是 14/20）。 */\nconst FALLBACK_LINE_HEIGHT = 20;\n\n/**\n * 从 0 开始量，才能缩小也能长高。读实际行高而不是写死，是为了让调用方\n * 用 class 改字号时，行数上下限依然成立。\n */\nfunction fit() {\n  const el = field.value;\n  if (!el) return;\n\n  if (!props.autoResize) {\n    el.style.height = \"\";\n    el.style.maxHeight = \"\";\n    el.style.overflowY = \"\";\n    return;\n  }\n\n  const line = parseFloat(getComputedStyle(el).lineHeight) || FALLBACK_LINE_HEIGHT;\n  const ceiling = props.maxRows ? props.maxRows * line : Infinity;\n  el.style.height = \"0px\";\n  const next = Math.max(el.scrollHeight, props.rows * line);\n  el.style.height = `${Math.min(next, ceiling)}px`;\n  el.style.maxHeight = props.maxRows ? `${ceiling}px` : \"\";\n  el.style.overflowY = next > ceiling ? \"auto\" : \"hidden\";\n}\n\nonMounted(fit);\nwatch(() => [props.modelValue, props.autoResize, props.rows, props.maxRows], () => nextTick(fit));\n\nconst count = computed(() => props.modelValue.length);\n\nconst shell = computed(() =>\n  cx(\n    \"relative flex w-full flex-col rounded-2lg\",\n    \"border border-border-button-default bg-background-primary-default shadow-xs text-foreground-icon-tertiary\",\n    \"transition-[background-color,border-color,box-shadow,color] duration-200 ease\",\n    props.size === \"medium\" ? \"p-2\" : \"px-1.5 py-2\",\n    props.disabled\n      ? \"cursor-not-allowed bg-background-primary-disabled text-text-tertiary shadow-none\"\n      : \"hover:border-border-button-hover hover:bg-background-primary-hover\",\n    props.invalid && \"border-border-error-default bg-background-tertiary-error text-foreground-icon-error\",\n    !props.disabled && !props.invalid && \"focus-within:ring-2 focus-within:ring-border-focus-ring\",\n  ),\n);\n\nconst resizeClass = computed(() => (props.autoResize || props.resize === \"none\" ? \"resize-none\" : \"resize-y\"));\n\nfunction onInput(event: Event) {\n  fit();\n  emit(\"update:modelValue\", (event.target as HTMLTextAreaElement).value);\n}\n</script>\n\n<template>\n  <!-- $attrs 里带了 class，必须显式接到外层：只落在 textarea 上时，\n       调用方写的 col-span-2 / w-[320px] 只会改变输入区，外壳宽度不动。 -->\n  <div class=\"flex w-full flex-col gap-1\" :class=\"$attrs.class\">\n    <label v-if=\"label\" :for=\"$attrs.id as string | undefined\" class=\"text-body-medium text-text-primary\">\n      {{ label }}\n      <span v-if=\"required\" class=\"text-body-medium text-text-error-primary\">*</span>\n    </label>\n\n    <div :class=\"shell\">\n      <textarea\n        ref=\"field\"\n        v-bind=\"$attrs\"\n        :value=\"modelValue\"\n        :rows=\"rows\"\n        :placeholder=\"placeholder\"\n        :maxlength=\"maxLength\"\n        :disabled=\"disabled\"\n        :aria-invalid=\"invalid || undefined\"\n        :aria-required=\"required || undefined\"\n        :class=\"\n          cx(\n            'block w-full min-w-0 border-0 bg-transparent p-0 px-1 font-sans text-body-medium text-text-primary outline-none',\n            'placeholder:text-text-tertiary focus:placeholder:text-text-primary',\n            'disabled:cursor-not-allowed disabled:text-input-disabled-text disabled:placeholder:text-input-disabled-text',\n            'aria-invalid:placeholder:text-text-error-placeholder',\n            resizeClass,\n          )\n        \"\n        @input=\"onInput\"\n      />\n    </div>\n\n    <div v-if=\"hint || showCount\" class=\"flex w-full items-start justify-between gap-3\">\n      <span v-if=\"hint\" :class=\"cx('pt-px text-caption-1-medium', invalid ? 'text-text-error-primary' : 'text-text-secondary')\">\n        {{ hint }}\n      </span>\n      <span v-else />\n      <span\n        v-if=\"showCount\"\n        :class=\"cx('ml-auto shrink-0 pt-px text-caption-1-medium tabular-nums', invalid ? 'text-text-error-primary' : 'text-text-tertiary')\"\n      >\n        {{ maxLength ? `${count}/${maxLength}` : count }}\n      </span>\n    </div>\n  </div>\n</template>\n"
+    }
+  ],
+  "meta": {
+    "dir": "textarea",
+    "icon": "QiAlignLeft",
+    "group": "基础组件",
+    "components": [
+      "Textarea"
+    ],
+    "api": [
+      {
+        "component": "Textarea",
+        "file": "src/components/textarea/Textarea.vue",
+        "props": [
+          {
+            "name": "modelValue",
+            "type": "string",
+            "required": false,
+            "default": "\"\"",
+            "description": ""
+          },
+          {
+            "name": "label",
+            "type": "string",
+            "required": false,
+            "default": null,
+            "description": ""
+          },
+          {
+            "name": "hint",
+            "type": "string",
+            "required": false,
+            "default": null,
+            "description": ""
+          },
+          {
+            "name": "placeholder",
+            "type": "string",
+            "required": false,
+            "default": null,
+            "description": ""
+          },
+          {
+            "name": "size",
+            "type": "\"medium\" | \"small\"",
+            "required": false,
+            "default": null,
+            "description": ""
+          },
+          {
+            "name": "rows",
+            "type": "number",
+            "required": false,
+            "default": "3",
+            "description": ""
+          },
+          {
+            "name": "autoResize",
+            "type": "boolean",
+            "required": false,
+            "default": "false",
+            "description": ""
+          },
+          {
+            "name": "maxRows",
+            "type": "number",
+            "required": false,
+            "default": null,
+            "description": ""
+          },
+          {
+            "name": "resize",
+            "type": "\"none\" | \"vertical\"",
+            "required": false,
+            "default": "\"vertical\"",
+            "description": ""
+          },
+          {
+            "name": "maxLength",
+            "type": "number",
+            "required": false,
+            "default": null,
+            "description": ""
+          },
+          {
+            "name": "showCount",
+            "type": "boolean",
+            "required": false,
+            "default": "false",
+            "description": ""
+          },
+          {
+            "name": "disabled",
+            "type": "boolean",
+            "required": false,
+            "default": "false",
+            "description": ""
+          },
+          {
+            "name": "invalid",
+            "type": "boolean",
+            "required": false,
+            "default": "false",
+            "description": ""
+          },
+          {
+            "name": "required",
+            "type": "boolean",
+            "required": false,
+            "default": "false",
+            "description": ""
+          }
+        ],
+        "types": {},
+        "emits": [
+          {
+            "name": "update:modelValue",
+            "payload": "string"
+          }
+        ],
+        "slots": [],
+        "vModel": true
+      }
+    ]
+  }
+}

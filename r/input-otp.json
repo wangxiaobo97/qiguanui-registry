@@ -1,0 +1,91 @@
+{
+  "$schema": "https://shadcn-vue.com/schema/registry-item.json",
+  "name": "input-otp",
+  "type": "registry:ui",
+  "title": "验证码输入",
+  "description": "一位一格的验证码输入，支持粘贴与系统自动填充。",
+  "dependencies": [],
+  "registryDependencies": [
+    "/r/styles.json",
+    "/r/cx.json"
+  ],
+  "files": [
+    {
+      "path": "src/components/input-otp/InputOtp.vue",
+      "type": "registry:ui",
+      "target": "src/components/input-otp/InputOtp.vue",
+      "content": "<script setup lang=\"ts\">\nimport { computed, ref } from \"vue\";\nimport { cx } from \"@/lib/cx\";\n\n/**\n * InputOtp —— 对应 React 版 components/base/input-otp。\n *\n * 难点不在样式，而在「看着像 N 个输入框，其实是一个值」，两个视图每个方向都得同步：\n *   输入     填一格并前进\n *   退格     清当前格；当前格已空才后退\n *   左右键   只移动光标，不改值\n *   粘贴     从光标位置起铺开\n *   系统填充 一次性把整串塞进当前格 —— 所以每格都收多位（maxLength=length）\n *\n * 数字用等宽字体：比例字里 1 明显比 8 窄，一排固定格子会看着歪。\n */\nconst props = withDefaults(\n  defineProps<{\n    modelValue?: string;\n    length?: number;\n    disabled?: boolean;\n    invalid?: boolean;\n    /** 每多少位插一个空隙，比如 3 → 000 000。 */\n    groupEvery?: number;\n    ariaLabel?: string;\n  }>(),\n  { modelValue: undefined, length: 6, disabled: false, invalid: false, ariaLabel: \"验证码\" },\n);\n\nconst emit = defineEmits<{\n  \"update:modelValue\": [string];\n  complete: [string];\n}>();\n\nconst DIGITS_ONLY = /\\D/g;\nconst internal = ref(\"\");\nconst controlled = computed(() => props.modelValue !== undefined);\n\nconst code = computed(() =>\n  (controlled.value ? (props.modelValue ?? \"\") : internal.value).replace(DIGITS_ONLY, \"\").slice(0, props.length),\n);\n\nfunction commit(next: string) {\n  const clean = next.replace(DIGITS_ONLY, \"\").slice(0, props.length);\n  if (!controlled.value) internal.value = clean;\n  emit(\"update:modelValue\", clean);\n  if (clean.length === props.length) emit(\"complete\", clean);\n}\n\nconst boxes = ref<Array<HTMLInputElement | null>>([]);\n\nfunction setBox(el: Element | { $el?: Element } | null, index: number) {\n  boxes.value[index] = (el as HTMLInputElement) ?? null;\n}\n\nfunction focusBox(index: number) {\n  const target = boxes.value[Math.max(0, Math.min(index, props.length - 1))];\n  target?.focus();\n  target?.select();\n}\n\n/** 从 index 起写入一串数字，输入与系统填充都走这里。 */\nfunction writeFrom(index: number, digits: string) {\n  const clean = digits.replace(DIGITS_ONLY, \"\");\n  if (clean === \"\") return;\n\n  const chars = code.value.padEnd(props.length, \" \").split(\"\");\n  for (let offset = 0; offset < clean.length && index + offset < props.length; offset += 1) {\n    chars[index + offset] = clean[offset];\n  }\n  commit(chars.join(\"\").trimEnd());\n  focusBox(index + clean.length);\n}\n\nfunction onKeydown(event: KeyboardEvent, index: number) {\n  if (event.key === \"Backspace\") {\n    event.preventDefault();\n    const chars = code.value.padEnd(props.length, \" \").split(\"\");\n    if (code.value[index]) {\n      // 清当前格；只有当前格已空时才后退 —— 这样按住退格的手感才对。\n      chars[index] = \" \";\n      commit(chars.join(\"\").trimEnd());\n      return;\n    }\n    chars[Math.max(0, index - 1)] = \" \";\n    commit(chars.join(\"\").trimEnd());\n    focusBox(index - 1);\n    return;\n  }\n\n  if (event.key === \"ArrowLeft\") {\n    event.preventDefault();\n    focusBox(index - 1);\n  } else if (event.key === \"ArrowRight\") {\n    event.preventDefault();\n    focusBox(index + 1);\n  }\n}\n\nfunction onPaste(event: ClipboardEvent, index: number) {\n  event.preventDefault();\n  writeFrom(index, event.clipboardData?.getData(\"text\") ?? \"\");\n}\n\nfunction onInput(event: Event, index: number) {\n  const el = event.target as HTMLInputElement;\n  writeFrom(index, el.value);\n  // 非数字被过滤后 DOM 里还留着它，单靠 :value 不会重设（值没变）。\n  el.value = code.value[index] ?? \"\";\n}\n</script>\n\n<template>\n  <div\n    data-slot=\"input-otp\"\n    role=\"group\"\n    :aria-label=\"ariaLabel\"\n    class=\"flex items-center gap-2\"\n  >\n    <div\n      v-for=\"(_, index) in length\"\n      :key=\"index\"\n      :class=\"cx('flex items-center', groupEvery && index > 0 && index % groupEvery === 0 && 'ml-3')\"\n    >\n      <input\n        :ref=\"(el) => setBox(el as Element | null, index)\"\n        :value=\"code[index] ?? ''\"\n        type=\"text\"\n        inputmode=\"numeric\"\n        autocomplete=\"one-time-code\"\n        :maxlength=\"length\"\n        :disabled=\"disabled\"\n        :aria-label=\"`第 ${index + 1} 位，共 ${length} 位`\"\n        :aria-invalid=\"invalid || undefined\"\n        :class=\"\n          cx(\n            'size-12 rounded-2lg text-center font-mono text-title-3-medium tabular-nums',\n            'bg-background-primary-default text-text-primary',\n            'border border-border-button-default shadow-xs',\n            'transition-[background-color,border-color,box-shadow] duration-150 ease outline-none',\n            'hover:border-border-button-hover',\n            'focus:border-border-focus-ring focus:ring-2 focus:ring-border-focus-ring',\n            invalid &&\n              'border-border-error-default bg-background-tertiary-error text-foreground-icon-error hover:border-border-error-default',\n            disabled &&\n              'cursor-not-allowed bg-background-primary-disabled text-text-tertiary shadow-none',\n          )\n        \"\n        @input=\"onInput($event, index)\"\n        @keydown=\"onKeydown($event, index)\"\n        @paste=\"onPaste($event, index)\"\n        @focus=\"($event.target as HTMLInputElement).select()\"\n      />\n    </div>\n  </div>\n</template>\n"
+    }
+  ],
+  "meta": {
+    "dir": "input-otp",
+    "icon": "QiCharCheck",
+    "group": "基础组件",
+    "components": [
+      "InputOtp"
+    ],
+    "api": [
+      {
+        "component": "InputOtp",
+        "file": "src/components/input-otp/InputOtp.vue",
+        "props": [
+          {
+            "name": "modelValue",
+            "type": "string",
+            "required": false,
+            "default": "undefined",
+            "description": ""
+          },
+          {
+            "name": "length",
+            "type": "number",
+            "required": false,
+            "default": "6",
+            "description": ""
+          },
+          {
+            "name": "disabled",
+            "type": "boolean",
+            "required": false,
+            "default": "false",
+            "description": ""
+          },
+          {
+            "name": "invalid",
+            "type": "boolean",
+            "required": false,
+            "default": "false",
+            "description": ""
+          },
+          {
+            "name": "groupEvery",
+            "type": "number",
+            "required": false,
+            "default": null,
+            "description": "每多少位插一个空隙，比如 3 → 000 000。"
+          },
+          {
+            "name": "ariaLabel",
+            "type": "string",
+            "required": false,
+            "default": "\"验证码\"",
+            "description": ""
+          }
+        ],
+        "types": {},
+        "emits": [
+          {
+            "name": "update:modelValue",
+            "payload": "string"
+          },
+          {
+            "name": "complete",
+            "payload": "string"
+          }
+        ],
+        "slots": [],
+        "vModel": true
+      }
+    ]
+  }
+}

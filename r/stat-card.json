@@ -1,0 +1,83 @@
+{
+  "$schema": "https://shadcn-vue.com/schema/registry-item.json",
+  "name": "stat-card",
+  "type": "registry:ui",
+  "title": "指标卡",
+  "description": "一个数字、一条变化量，涨跌色按中文语境（涨红跌绿），缺省不给假方向。",
+  "dependencies": [],
+  "registryDependencies": [
+    "/r/styles.json",
+    "/r/cx.json",
+    "/r/qingicon.json"
+  ],
+  "files": [
+    {
+      "path": "src/components/stat-card/StatCard.vue",
+      "type": "registry:ui",
+      "target": "src/components/stat-card/StatCard.vue",
+      "content": "<script setup lang=\"ts\">\nimport QiIcon from \"@/components/icon/QiIcon.vue\";\nimport { cx } from \"@/lib/cx\";\n\n/**\n * KPI 卡。四个数字并排时，只有数值本身需要大字号 —— 标签和变化量都压到\n * caption，眼睛才能一眼扫到 128 万，而不是先读到「较上期」。\n *\n * 涨跌色按中文语境：涨用 rose、跌用 lime。图标只是方向的辅助，颜色才是\n * 主要信号，所以 `trend` 不传时不画箭头也不上色 —— 有些指标（当前在线数）\n * 本来就没有方向，硬给一个绿色箭头是假的。\n */\nwithDefaults(\n  defineProps<{\n    label: string;\n    /** 已经格式化好的值。卡不认识业务单位，别在这里传数字。 */\n    value: string;\n    /** 变化量文案，如「+12.4%」；不传就不画这一行。 */\n    delta?: string;\n    trend?: \"up\" | \"down\" | \"flat\";\n    hint?: string;\n    /** 图标名，见 components/icon/icons.json。 */\n    icon?: string;\n  }>(),\n  { trend: \"flat\" },\n);\n</script>\n\n<template>\n  <div class=\"flex flex-col gap-3 rounded-2xl border border-border-card bg-background-primary-default p-4\">\n    <div class=\"flex items-center justify-between gap-2\">\n      <span class=\"truncate text-body-2-regular text-text-secondary\">{{ label }}</span>\n      <span\n        v-if=\"icon\"\n        class=\"flex size-7 shrink-0 items-center justify-center rounded-lg bg-background-inner-default\"\n      >\n        <QiIcon :name=\"icon\" cls=\"size-4 text-foreground-icon-secondary\" />\n      </span>\n    </div>\n\n    <p class=\"text-title-2-semibold tabular-nums text-text-primary\">{{ value }}</p>\n\n    <div class=\"flex items-center gap-1.5\">\n      <template v-if=\"delta\">\n        <span\n          :class=\"\n            cx(\n              'inline-flex items-center gap-0.5 text-caption-1-medium tabular-nums',\n              trend === 'up'\n                ? 'text-status-rose-text'\n                : trend === 'down'\n                  ? 'text-status-lime-text'\n                  : 'text-text-tertiary',\n            )\n          \"\n        >\n          <QiIcon\n            v-if=\"trend !== 'flat'\"\n            :name=\"trend === 'up' ? 'QiArrowUp' : 'QiArrowDown'\"\n            cls=\"size-3 shrink-0\"\n          />\n          {{ delta }}\n        </span>\n        <span v-if=\"hint\" class=\"truncate text-caption-1-regular text-text-tertiary\">{{ hint }}</span>\n      </template>\n      <span v-else-if=\"hint\" class=\"truncate text-caption-1-regular text-text-tertiary\">{{ hint }}</span>\n    </div>\n  </div>\n</template>\n"
+    }
+  ],
+  "meta": {
+    "dir": "stat-card",
+    "icon": "QiChartColumn",
+    "group": "应用组件",
+    "components": [
+      "StatCard"
+    ],
+    "api": [
+      {
+        "component": "StatCard",
+        "file": "src/components/stat-card/StatCard.vue",
+        "props": [
+          {
+            "name": "label",
+            "type": "string",
+            "required": true,
+            "default": null,
+            "description": ""
+          },
+          {
+            "name": "value",
+            "type": "string",
+            "required": true,
+            "default": null,
+            "description": "已经格式化好的值。卡不认识业务单位，别在这里传数字。"
+          },
+          {
+            "name": "delta",
+            "type": "string",
+            "required": false,
+            "default": null,
+            "description": "变化量文案，如「+12.4%」；不传就不画这一行。"
+          },
+          {
+            "name": "trend",
+            "type": "\"up\" | \"down\" | \"flat\"",
+            "required": false,
+            "default": "\"flat\"",
+            "description": ""
+          },
+          {
+            "name": "hint",
+            "type": "string",
+            "required": false,
+            "default": null,
+            "description": ""
+          },
+          {
+            "name": "icon",
+            "type": "string",
+            "required": false,
+            "default": null,
+            "description": "图标名，见 components/icon/icons.json。"
+          }
+        ],
+        "types": {},
+        "emits": [],
+        "slots": [],
+        "vModel": false
+      }
+    ]
+  }
+}

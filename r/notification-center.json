@@ -1,0 +1,95 @@
+{
+  "$schema": "https://shadcn-vue.com/schema/registry-item.json",
+  "name": "notification-center",
+  "type": "registry:ui",
+  "title": "通知中心",
+  "description": "搜索、全部/未读筛选与列表，已读状态受控，详情交给插槽。",
+  "dependencies": [],
+  "registryDependencies": [
+    "/r/styles.json",
+    "/r/cx.json",
+    "/r/button.json",
+    "/r/chip.json",
+    "/r/input.json"
+  ],
+  "files": [
+    {
+      "path": "src/components/notification-center/NotificationCenter.vue",
+      "type": "registry:ui",
+      "target": "src/components/notification-center/NotificationCenter.vue",
+      "content": "<script setup lang=\"ts\">\nimport { computed, ref } from \"vue\";\nimport Button from \"@/components/button/Button.vue\";\nimport Chip from \"@/components/chip/Chip.vue\";\nimport Input from \"@/components/input/Input.vue\";\nimport { cx } from \"@/lib/cx\";\nimport type { NotificationItem } from \"./types\";\n\n/**\n * 通知中心的左栏：搜索 + 全部/未读 + 列表。\n *\n * 已读状态是**受控**的：组件只发 `read`，改不改由使用方决定。原因很实际 ——\n * 已读要落库、要同步到铃铛的角标，组件内部改一份本地状态，和服务端那份就是\n * 两个真相，刷新后未读数会跳回去。\n *\n * 列表不整行变灰表示已读：灰底会让时间戳读不清，而时间恰恰是通知里最需要\n * 扫的信息。只用左侧圆点和标题字重区分。\n */\nconst props = withDefaults(\n  defineProps<{\n    items: NotificationItem[];\n    /** 当前打开的条目 id，配合 `v-model`。 */\n    modelValue?: string;\n    searchPlaceholder?: string;\n    /** 列表最大高度，超出滚动。 */\n    maxHeight?: string;\n    /** 是否显示「全部已读」按钮。 */\n    markAll?: boolean;\n  }>(),\n  { modelValue: \"\", searchPlaceholder: \"搜索通知\", maxHeight: \"560px\", markAll: true },\n);\n\nconst emit = defineEmits<{\n  \"update:modelValue\": [string];\n  /** 点开某条：使用方据此标已读。 */\n  read: [string];\n  \"mark-all\": [];\n}>();\n\nconst keyword = ref(\"\");\nconst tab = ref<\"all\" | \"unread\">(\"all\");\n\nconst unreadCount = computed(() => props.items.filter((item) => item.unread).length);\n\nconst list = computed(() => {\n  const kw = keyword.value.trim();\n  return props.items.filter((item) => {\n    const hitTab = tab.value === \"all\" || item.unread;\n    const hitKw = !kw || item.title.includes(kw) || (item.body ?? \"\").includes(kw);\n    return hitTab && hitKw;\n  });\n});\n\nfunction open(item: NotificationItem) {\n  emit(\"update:modelValue\", item.id);\n  if (item.unread) emit(\"read\", item.id);\n}\n</script>\n\n<template>\n  <section class=\"flex flex-col overflow-hidden rounded-2xl border border-border-card bg-background-primary-default\">\n    <div class=\"flex flex-col gap-3 border-b border-separator-border p-3\">\n      <Input v-model=\"keyword\" :placeholder=\"searchPlaceholder\" leading-icon=\"QiSearch\" size=\"small\" />\n\n      <div class=\"flex items-center justify-between gap-2\">\n        <div class=\"flex items-center gap-1\">\n          <button\n            v-for=\"option in [\n              { value: 'all', label: '全部' },\n              { value: 'unread', label: '未读' },\n            ]\"\n            :key=\"option.value\"\n            type=\"button\"\n            :aria-pressed=\"tab === option.value\"\n            :class=\"\n              cx(\n                'h-7 cursor-pointer rounded-lg px-2.5 text-caption-1-medium transition-colors',\n                tab === option.value\n                  ? 'bg-background-secondary-default text-text-primary'\n                  : 'text-text-tertiary hover:text-text-primary',\n              )\n            \"\n            @click=\"tab = option.value as 'all' | 'unread'\"\n          >\n            {{ option.label }}<template v-if=\"option.value === 'unread' && unreadCount\"> {{ unreadCount }}</template>\n          </button>\n        </div>\n\n        <div class=\"flex items-center gap-2\">\n          <Button v-if=\"markAll && unreadCount > 0\" size=\"xs\" variant=\"secondary\" @click=\"emit('mark-all')\">\n            全部已读\n          </Button>\n          <span class=\"text-caption-1-regular text-text-tertiary\">{{ list.length }} 条</span>\n        </div>\n      </div>\n    </div>\n\n    <ul class=\"flex min-h-0 flex-1 flex-col overflow-y-auto\" :style=\"{ maxHeight }\">\n      <li v-for=\"item in list\" :key=\"item.id\">\n        <button\n          type=\"button\"\n          :aria-current=\"item.id === modelValue ? 'true' : undefined\"\n          :class=\"\n            cx(\n              'flex w-full cursor-pointer gap-2.5 border-b border-separator-border px-3 py-3 text-left transition-colors last:border-b-0',\n              item.id === modelValue ? 'bg-background-secondary-default' : 'hover:bg-background-tertiary-default',\n            )\n          \"\n          @click=\"open(item)\"\n        >\n          <span class=\"mt-1.5 flex w-2 shrink-0 justify-center\">\n            <span v-if=\"item.unread\" class=\"size-2 rounded-full bg-accent-500\" />\n          </span>\n          <span class=\"flex min-w-0 flex-1 flex-col gap-1\">\n            <span class=\"flex items-start justify-between gap-2\">\n              <span\n                :class=\"\n                  cx(\n                    'min-w-0 flex-1 truncate text-body-2-regular',\n                    item.unread ? 'font-medium text-text-primary' : 'text-text-secondary',\n                  )\n                \"\n              >\n                {{ item.title }}\n              </span>\n              <span class=\"shrink-0 text-caption-1-regular text-text-tertiary\">{{ item.time }}</span>\n            </span>\n            <span v-if=\"item.body\" class=\"line-clamp-2 text-caption-1-regular text-text-tertiary\">{{ item.body }}</span>\n            <span v-if=\"item.tag\" class=\"flex items-center gap-1.5\">\n              <Chip :color=\"item.tagColor ?? 'neutral'\" variant=\"caption\">{{ item.tag }}</Chip>\n            </span>\n          </span>\n        </button>\n      </li>\n\n      <li v-if=\"list.length === 0\" class=\"px-4 py-10 text-center\">\n        <span class=\"text-body-2-regular text-text-tertiary\">\n          {{ tab === \"unread\" ? \"没有未读通知\" : \"没有匹配的通知\" }}\n        </span>\n      </li>\n    </ul>\n  </section>\n</template>\n"
+    },
+    {
+      "path": "src/components/notification-center/types.ts",
+      "type": "registry:ui",
+      "target": "src/components/notification-center/types.ts",
+      "content": "/** 通知中心的一条。 */\nexport type NotificationItem = {\n  id: string;\n  title: string;\n  /** 列表里显示两行，详情由使用方的 `#detail` 插槽渲染。 */\n  body?: string;\n  /** 相对时间文案，如「2 分钟前」。组件不解析时间戳。 */\n  time: string;\n  unread?: boolean;\n  /** 来源标签，如「规则引擎」。 */\n  tag?: string;\n  tagColor?: \"lime\" | \"rose\" | \"yellow\" | \"cyan\" | \"blue\" | \"purple\" | \"neutral\" | \"gray\" | \"soft\";\n};\n"
+    }
+  ],
+  "meta": {
+    "dir": "notification-center",
+    "icon": "QiBell",
+    "group": "应用组件",
+    "components": [
+      "NotificationCenter"
+    ],
+    "api": [
+      {
+        "component": "NotificationCenter",
+        "file": "src/components/notification-center/NotificationCenter.vue",
+        "props": [
+          {
+            "name": "items",
+            "type": "NotificationItem[]",
+            "required": true,
+            "default": null,
+            "description": ""
+          },
+          {
+            "name": "modelValue",
+            "type": "string",
+            "required": false,
+            "default": "\"\"",
+            "description": "当前打开的条目 id，配合 `v-model`。"
+          },
+          {
+            "name": "searchPlaceholder",
+            "type": "string",
+            "required": false,
+            "default": "\"搜索通知\"",
+            "description": ""
+          },
+          {
+            "name": "maxHeight",
+            "type": "string",
+            "required": false,
+            "default": "\"560px\"",
+            "description": "列表最大高度，超出滚动。"
+          },
+          {
+            "name": "markAll",
+            "type": "boolean",
+            "required": false,
+            "default": "true",
+            "description": "是否显示「全部已读」按钮。"
+          }
+        ],
+        "types": {
+          "NotificationItem": "{ id: string; title: string; body?: string; time: string; unread?: boolean; tag?: string; tagColor?: \"lime\" | \"rose\" | \"yellow\" | \"cyan\" | \"blue\" | \"purple\" | \"neutral\" | \"gray\" | \"soft\"; }"
+        },
+        "emits": [
+          {
+            "name": "update:modelValue",
+            "payload": "string"
+          },
+          {
+            "name": "mark-all",
+            "payload": "—"
+          }
+        ],
+        "slots": [],
+        "vModel": true
+      }
+    ]
+  }
+}

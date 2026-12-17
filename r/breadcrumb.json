@@ -1,0 +1,95 @@
+{
+  "$schema": "https://shadcn-vue.com/schema/registry-item.json",
+  "name": "breadcrumb",
+  "type": "registry:ui",
+  "title": "面包屑",
+  "description": "层级路径导航，支持链接、按钮与当前页三种形态。",
+  "dependencies": [],
+  "registryDependencies": [
+    "/r/styles.json",
+    "/r/cx.json",
+    "/r/qingicon.json"
+  ],
+  "files": [
+    {
+      "path": "src/components/breadcrumb/Breadcrumb.vue",
+      "type": "registry:ui",
+      "target": "src/components/breadcrumb/Breadcrumb.vue",
+      "content": "<script setup lang=\"ts\">\n/**\n * Breadcrumb —— 对应 React 版 components/base/breadcrumb。\n *\n * Figma: dashboard 1 面包屑（3731:3011）：每级 caption-1-medium，\n * 分隔符是 12px 的 chevron，颜色 text/tertiary，级间 10px。\n *\n * 分隔符交给 CSS，而不是让每个 BreadcrumbItem 自己判断「我是不是第一个」——\n * 组合式用法在 Vue 里拿不到兄弟数量，用 `li + li::before` 反而更稳，\n * 也不会因为条件渲染插错位置。窄容器下整条可横向滚动，滚动条藏起来。\n *\n *   <Breadcrumb>\n *     <BreadcrumbItem href=\"/\" icon=\"QiArchive\">工作台</BreadcrumbItem>\n *     <BreadcrumbItem href=\"/customers\">客户</BreadcrumbItem>\n *     <BreadcrumbItem current>中电鸿信</BreadcrumbItem>\n *   </Breadcrumb>\n */\nwithDefaults(defineProps<{ label?: string }>(), { label: \"Breadcrumb\" });\n</script>\n\n<template>\n  <nav\n    data-slot=\"breadcrumb\"\n    :aria-label=\"label\"\n    class=\"flex w-full items-center overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden\"\n  >\n    <ol class=\"qg-crumb flex items-center gap-2.5 px-1\">\n      <slot />\n    </ol>\n  </nav>\n</template>\n\n<style scoped>\n/* 相邻项之间的 chevron：用 mask 取形状、background 取颜色，跟 currentColor 解耦，\n   这样分隔符颜色不会跟着某一级文字的 hover 变。\n   选择器必须走 :deep —— <li> 是 BreadcrumbItem 的根节点，不携带本组件的\n   scope 属性，普通的 `.qg-crumb > li` 一条都匹配不到（踩过一次）。 */\n.qg-crumb :deep(li + li)::before {\n  content: \"\";\n  flex-shrink: 0;\n  width: 12px;\n  height: 12px;\n  /* 列表的 gap 已经给了箭头左侧 10px，右侧自己补，两侧才等宽。 */\n  margin-right: 10px;\n  background-color: var(--color-text-tertiary);\n  -webkit-mask: var(--qg-chevron) center / 12px 12px no-repeat;\n  mask: var(--qg-chevron) center / 12px 12px no-repeat;\n}\n\n.qg-crumb {\n  --qg-chevron: url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 6l6 6-6 6'/%3E%3C/svg%3E\");\n}\n</style>\n"
+    },
+    {
+      "path": "src/components/breadcrumb/BreadcrumbItem.vue",
+      "type": "registry:ui",
+      "target": "src/components/breadcrumb/BreadcrumbItem.vue",
+      "content": "<script setup lang=\"ts\">\nimport { computed } from \"vue\";\nimport { cx } from \"@/lib/cx\";\nimport QiIcon from \"@/components/icon/QiIcon.vue\";\n\n/**\n * BreadcrumbItem —— 面包屑的一级。\n *\n * 给 href 就是链接，不给 href 但有 click 就是按钮，都不给就是纯文字；\n * current 标记当前页（aria-current=\"page\"，不可交互，颜色更深一档）。\n */\nconst props = withDefaults(\n  defineProps<{\n    href?: string;\n    /** 当前页：不交互，颜色用 text/secondary。 */\n    current?: boolean;\n    /** 前置图标名，16px，跟随本级颜色。 */\n    icon?: string;\n  }>(),\n  { current: false },\n);\n\nconst emit = defineEmits<{ click: [MouseEvent] }>();\n\nconst interactiveClass = computed(() =>\n  cx(\n    \"-mx-1 flex items-center gap-1.5 rounded-md px-1 py-0.5 text-caption-1-medium whitespace-nowrap text-text-tertiary\",\n    \"transition-colors duration-150 ease outline-none\",\n    \"hover:bg-background-primary-hover hover:text-text-secondary\",\n    \"focus-visible:ring-2 focus-visible:ring-border-focus-ring\",\n  ),\n);\n</script>\n\n<template>\n  <li\n    v-if=\"current\"\n    data-slot=\"breadcrumb-item\"\n    aria-current=\"page\"\n    class=\"flex items-center gap-1.5 whitespace-nowrap text-caption-1-medium text-text-secondary\"\n  >\n    <QiIcon v-if=\"icon\" :name=\"icon\" cls=\"size-4 shrink-0\" />\n    <slot />\n  </li>\n\n  <li v-else data-slot=\"breadcrumb-item\" class=\"flex items-center\">\n    <a v-if=\"href\" :href=\"href\" :class=\"interactiveClass\">\n      <QiIcon v-if=\"icon\" :name=\"icon\" cls=\"size-4 shrink-0\" />\n      <slot />\n    </a>\n    <button v-else type=\"button\" :class=\"cx('cursor-pointer', interactiveClass)\" @click=\"emit('click', $event)\">\n      <QiIcon v-if=\"icon\" :name=\"icon\" cls=\"size-4 shrink-0\" />\n      <slot />\n    </button>\n  </li>\n</template>\n"
+    }
+  ],
+  "meta": {
+    "dir": "breadcrumb",
+    "icon": "QiChevronRight",
+    "group": "基础组件",
+    "components": [
+      "Breadcrumb",
+      "BreadcrumbItem"
+    ],
+    "api": [
+      {
+        "component": "Breadcrumb",
+        "file": "src/components/breadcrumb/Breadcrumb.vue",
+        "props": [
+          {
+            "name": "label",
+            "type": "string",
+            "required": false,
+            "default": "\"Breadcrumb\"",
+            "description": ""
+          }
+        ],
+        "types": {},
+        "emits": [],
+        "slots": [
+          "default"
+        ],
+        "vModel": false
+      },
+      {
+        "component": "BreadcrumbItem",
+        "file": "src/components/breadcrumb/BreadcrumbItem.vue",
+        "props": [
+          {
+            "name": "href",
+            "type": "string",
+            "required": false,
+            "default": null,
+            "description": ""
+          },
+          {
+            "name": "current",
+            "type": "boolean",
+            "required": false,
+            "default": "false",
+            "description": "当前页：不交互，颜色用 text/secondary。"
+          },
+          {
+            "name": "icon",
+            "type": "string",
+            "required": false,
+            "default": null,
+            "description": "前置图标名，16px，跟随本级颜色。"
+          }
+        ],
+        "types": {},
+        "emits": [
+          {
+            "name": "click",
+            "payload": "MouseEvent"
+          }
+        ],
+        "slots": [
+          "default"
+        ],
+        "vModel": false
+      }
+    ]
+  }
+}

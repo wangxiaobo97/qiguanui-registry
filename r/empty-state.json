@@ -1,0 +1,71 @@
+{
+  "$schema": "https://shadcn-vue.com/schema/registry-item.json",
+  "name": "empty-state",
+  "type": "registry:ui",
+  "title": "空状态",
+  "description": "没有数据时说清是没建过还是筛选没命中，并留一个能点的下一步。",
+  "dependencies": [],
+  "registryDependencies": [
+    "/r/styles.json",
+    "/r/cx.json",
+    "/r/qingicon.json"
+  ],
+  "files": [
+    {
+      "path": "src/components/empty-state/EmptyState.vue",
+      "type": "registry:ui",
+      "target": "src/components/empty-state/EmptyState.vue",
+      "content": "<script setup lang=\"ts\">\nimport QiIcon from \"@/components/icon/QiIcon.vue\";\n\n/**\n * 空状态：没有数据时，说清楚「为什么空」和「下一步能做什么」。\n *\n * 不画插画。后台系统的空态多半出现在筛选之后，一张大图只会把重试按钮推走；\n * 图标 + 一句原因 + 一个动作，是这类页面里唯一能被读完的组合。\n *\n * 缺省标题写「还没有内容」而不是「暂无数据」—— 后者在筛选场景里是错的\n * （数据是有的，只是没命中），页面应该自己传更准的标题。\n */\nwithDefaults(\n  defineProps<{\n    /** 图标名，见 components/icon/icons.json。 */\n    icon?: string;\n    title: string;\n    /** 一句话说明：是没建过，还是筛选没命中。 */\n    description?: string;\n    /** 紧凑版：放在卡片或列表内部时用，上下留白减半。 */\n    compact?: boolean;\n  }>(),\n  { icon: \"QiArchive\", compact: false },\n);\n</script>\n\n<template>\n  <div\n    :class=\"[\n      'flex flex-col items-center justify-center gap-2 text-center',\n      compact ? 'px-4 py-8' : 'px-4 py-14',\n    ]\"\n  >\n    <span class=\"flex size-10 shrink-0 items-center justify-center rounded-xl bg-background-inner-default\">\n      <QiIcon :name=\"icon\" cls=\"size-5 text-foreground-icon-secondary\" />\n    </span>\n\n    <p class=\"text-body-medium text-text-primary\">{{ title }}</p>\n    <p v-if=\"description\" class=\"max-w-[360px] text-caption-1-regular leading-5 text-text-tertiary\">\n      {{ description }}\n    </p>\n\n    <div v-if=\"$slots.default\" class=\"mt-2 flex flex-wrap items-center justify-center gap-2\">\n      <slot />\n    </div>\n  </div>\n</template>\n"
+    }
+  ],
+  "meta": {
+    "dir": "empty-state",
+    "icon": "QiFile",
+    "group": "应用组件",
+    "components": [
+      "EmptyState"
+    ],
+    "api": [
+      {
+        "component": "EmptyState",
+        "file": "src/components/empty-state/EmptyState.vue",
+        "props": [
+          {
+            "name": "icon",
+            "type": "string",
+            "required": false,
+            "default": "\"QiArchive\"",
+            "description": "图标名，见 components/icon/icons.json。"
+          },
+          {
+            "name": "title",
+            "type": "string",
+            "required": true,
+            "default": null,
+            "description": ""
+          },
+          {
+            "name": "description",
+            "type": "string",
+            "required": false,
+            "default": null,
+            "description": "一句话说明：是没建过，还是筛选没命中。"
+          },
+          {
+            "name": "compact",
+            "type": "boolean",
+            "required": false,
+            "default": "false",
+            "description": "紧凑版：放在卡片或列表内部时用，上下留白减半。"
+          }
+        ],
+        "types": {},
+        "emits": [],
+        "slots": [
+          "default"
+        ],
+        "vModel": false
+      }
+    ]
+  }
+}

@@ -1,0 +1,85 @@
+{
+  "$schema": "https://shadcn-vue.com/schema/registry-item.json",
+  "name": "drawer",
+  "type": "registry:ui",
+  "title": "抽屉",
+  "description": "从屏幕边缘滑入的面板，与弹窗共用焦点与关闭行为。",
+  "dependencies": [
+    "reka-ui@^2.12.0"
+  ],
+  "registryDependencies": [
+    "/r/styles.json",
+    "/r/cx.json"
+  ],
+  "files": [
+    {
+      "path": "src/components/drawer/Drawer.vue",
+      "type": "registry:ui",
+      "target": "src/components/drawer/Drawer.vue",
+      "content": "<script setup lang=\"ts\">\nimport { computed } from \"vue\";\nimport { DialogClose, DialogContent, DialogOverlay, DialogPortal, DialogRoot, DialogTitle } from \"reka-ui\";\nimport { cx } from \"@/lib/cx\";\n\n/**\n * Drawer —— 对应 React 版 components/base/drawer。\n *\n * 与 Modal 同一个 Dialog 内核（焦点陷阱、Esc 关闭、点遮罩关闭都会带回触发器），\n * 只是面板贴边、带位移动效：从哪条边进来就滑哪条边，面板本体离视口 12px、\n * 圆角 3xl、surface 与 Modal 一致。\n *\n *   <Drawer v-model:open=\"filterOpen\" title=\"筛选\" placement=\"end\" size=\"md\">\n *     <p>…</p>\n *     <template #footer><Button>应用</Button></template>\n *   </Drawer>\n */\nconst props = withDefaults(\n  defineProps<{\n    open?: boolean;\n    title?: string;\n    /** 从哪条边进来。 */\n    placement?: \"start\" | \"end\" | \"top\" | \"bottom\";\n    /** 侧边抽屉的宽度：320 / 400 / 600。 */\n    size?: \"sm\" | \"md\" | \"lg\";\n    /** 没有 title 时的可访问名。 */\n    ariaLabel?: string;\n  }>(),\n  { open: false, placement: \"end\", size: \"md\", ariaLabel: \"抽屉\" },\n);\n\nconst emit = defineEmits<{ \"update:open\": [boolean] }>();\n\nconst isOpen = computed({\n  get: () => props.open,\n  set: (v: boolean) => emit(\"update:open\", v),\n});\n\nconst SIDE_SIZE = {\n  sm: \"max-w-[320px]\",\n  md: \"max-w-[400px]\",\n  lg: \"max-w-[600px]\",\n};\n\n/** calc 里的空格在 Tailwind 任意值里要写成下划线，否则整条声明无效。 */\nconst EDGE = {\n  end: \"inset-y-2 right-2 sm:inset-y-3 sm:right-3 h-auto data-[state=closed]:translate-x-[calc(100%_+_24px)]\",\n  start: \"inset-y-2 left-2 sm:inset-y-3 sm:left-3 h-auto data-[state=closed]:-translate-x-[calc(100%_+_24px)]\",\n  top: \"inset-x-2 top-2 sm:inset-x-3 sm:top-3 max-h-[85vh] data-[state=closed]:-translate-y-[calc(100%_+_24px)]\",\n  bottom: \"inset-x-2 bottom-2 sm:inset-x-3 sm:bottom-3 max-h-[85vh] data-[state=closed]:translate-y-[calc(100%_+_24px)]\",\n};\n\nconst panelClass = computed(() =>\n  cx(\n    \"fixed z-[101] flex w-[calc(100vw_-_16px)] flex-col overflow-clip rounded-3xl border border-separator-border bg-background-full shadow-xs outline-none sm:w-[calc(100vw_-_24px)]\",\n    \"transition-transform duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] data-[state=open]:translate-x-0 data-[state=open]:translate-y-0\",\n    EDGE[props.placement],\n    props.placement === \"start\" || props.placement === \"end\" ? SIDE_SIZE[props.size] : \"\",\n  ),\n);\n</script>\n\n<template>\n  <DialogRoot v-model:open=\"isOpen\">\n    <DialogPortal>\n      <DialogOverlay\n        class=\"fixed inset-0 z-[100] bg-black/40 transition-opacity duration-300 ease-out data-[state=closed]:opacity-0\"\n      />\n\n      <DialogContent :class=\"panelClass\">\n        <div class=\"flex items-start justify-between gap-4 px-6 pt-6\">\n          <DialogTitle :class=\"title ? 'text-title-3-semibold text-text-primary' : 'sr-only'\">\n            {{ title ?? ariaLabel }}\n          </DialogTitle>\n          <DialogClose\n            class=\"cursor-pointer rounded-sm p-1 text-foreground-icon-secondary outline-none transition-colors hover:bg-background-secondary-hover focus-visible:ring-2 focus-visible:ring-border-focus-ring\"\n            aria-label=\"关闭\"\n          >\n            <svg viewBox=\"0 0 16 16\" fill=\"none\" class=\"size-4\" aria-hidden=\"true\">\n              <path d=\"M4 4L12 12M12 4L4 12\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" />\n            </svg>\n          </DialogClose>\n        </div>\n\n        <div class=\"min-h-0 flex-1 overflow-y-auto px-6 pt-4\">\n          <slot />\n        </div>\n\n        <div v-if=\"$slots.footer\" class=\"flex items-center justify-end gap-2 px-6 pb-6 pt-6\">\n          <slot name=\"footer\" />\n        </div>\n        <div v-else class=\"pb-6\" />\n      </DialogContent>\n    </DialogPortal>\n  </DialogRoot>\n</template>\n"
+    }
+  ],
+  "meta": {
+    "dir": "drawer",
+    "icon": "QiArrowRight",
+    "group": "基础组件",
+    "components": [
+      "Drawer"
+    ],
+    "api": [
+      {
+        "component": "Drawer",
+        "file": "src/components/drawer/Drawer.vue",
+        "props": [
+          {
+            "name": "open",
+            "type": "boolean",
+            "required": false,
+            "default": "false",
+            "description": ""
+          },
+          {
+            "name": "title",
+            "type": "string",
+            "required": false,
+            "default": null,
+            "description": ""
+          },
+          {
+            "name": "placement",
+            "type": "\"start\" | \"end\" | \"top\" | \"bottom\"",
+            "required": false,
+            "default": "\"end\"",
+            "description": "从哪条边进来。"
+          },
+          {
+            "name": "size",
+            "type": "\"sm\" | \"md\" | \"lg\"",
+            "required": false,
+            "default": "\"md\"",
+            "description": "侧边抽屉的宽度：320 / 400 / 600。"
+          },
+          {
+            "name": "ariaLabel",
+            "type": "string",
+            "required": false,
+            "default": "\"抽屉\"",
+            "description": "没有 title 时的可访问名。"
+          }
+        ],
+        "types": {},
+        "emits": [
+          {
+            "name": "update:open",
+            "payload": "boolean"
+          }
+        ],
+        "slots": [
+          "default",
+          "footer"
+        ],
+        "vModel": false
+      }
+    ]
+  }
+}

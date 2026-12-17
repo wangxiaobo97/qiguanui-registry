@@ -1,0 +1,111 @@
+{
+  "$schema": "https://shadcn-vue.com/schema/registry-item.json",
+  "name": "tree-view",
+  "type": "registry:ui",
+  "title": "树形视图",
+  "description": "嵌套目录的展开、选中与键盘导航，可画连接线。",
+  "dependencies": [],
+  "registryDependencies": [
+    "/r/styles.json",
+    "/r/cx.json",
+    "/r/qingicon.json"
+  ],
+  "files": [
+    {
+      "path": "src/components/tree-view/TreeView.vue",
+      "type": "registry:ui",
+      "target": "src/components/tree-view/TreeView.vue",
+      "content": "<script setup lang=\"ts\">\nimport { computed, ref, watch } from \"vue\";\nimport QiIcon from \"@/components/icon/QiIcon.vue\";\nimport { cx } from \"@/lib/cx\";\nimport type { TreeNode } from \"./types\";\n\n/**\n * TreeView —— 嵌套目录与结构化内容。\n *\n *   <TreeView :items=\"files\" @select=\"open\" />\n *   <TreeView :items=\"files\" multiple v-model=\"checked\" />   受控多选\n *\n * 行高 36（sm 32），缩进每层 20px；展开折叠靠左侧箭头，点行是选中。\n * 方向键上下走可见行，右展开、左收起 —— 与文件管理器的手感一致。\n * 多选时点一行是「加上 / 去掉」，选中行右侧出现对勾 —— 只有背景色的话，\n * 一屏几十行里分不清是当前焦点还是已勾选。\n */\n\nconst props = withDefaults(\n  defineProps<{\n    items: TreeNode[];\n    size?: \"sm\" | \"md\";\n    /** 连接父子行的竖线与弯钩。 */\n    showGuides?: boolean;\n    /** 默认展开的节点 id。 */\n    defaultExpanded?: string[];\n    label?: string;\n    /** 多选：点一行是加上或去掉。 */\n    multiple?: boolean;\n    /**\n     * 受控选中值。单选给字符串，多选给数组；不传时组件自己管。\n     * 类型放宽成联合是因为多选只能是数组、单选只能是字符串，\n     * 分成两个 prop 会让「切 multiple」变成一次 API 迁移。\n     */\n    modelValue?: string | string[];\n  }>(),\n  { size: \"md\", showGuides: true, defaultExpanded: () => [], label: \"目录\", multiple: false },\n);\n\nconst emit = defineEmits<{\n  select: [string];\n  toggle: [string, boolean];\n  \"update:modelValue\": [string | string[]];\n}>();\n\nconst expanded = ref(new Set<string>(props.defaultExpanded));\nconst activeId = ref<string | null>(null);\n\n/** 非受控时的选中值。单选也存成数组，出口再按 multiple 决定给字符串还是数组。 */\nconst inner = ref<string[]>([]);\n\nconst selectedIds = computed<string[]>(() => {\n  const value = props.modelValue;\n  if (Array.isArray(value)) return value;\n  if (typeof value === \"string\") return value ? [value] : [];\n  return inner.value;\n});\n\nconst isSelected = (id: string) => selectedIds.value.includes(id);\n\nwatch(\n  () => props.defaultExpanded,\n  (ids) => (expanded.value = new Set(ids)),\n);\n\nconst hasChildren = (node: TreeNode) => Boolean(node.children?.length);\n\n/** 拍平可见行，顺带记下「这一行是不是父级的最后一个」—— guides 靠它收尾。 */\ntype Row = {\n  node: TreeNode;\n  level: number;\n  isLast: boolean;\n  /** 每层祖先是否还有后续兄弟：决定那条竖线要不要继续往下画。 */\n  ancestors: { open: boolean }[];\n};\n\nfunction flatten(nodes: TreeNode[], level = 1, ancestors: { open: boolean }[] = []): Row[] {\n  return nodes.flatMap((node, index) => {\n    const isLast = index === nodes.length - 1;\n    const row: Row = { node, level, isLast, ancestors };\n    const kids = expanded.value.has(node.id) && hasChildren(node)\n      ? flatten(node.children!, level + 1, [...ancestors, { open: !isLast }])\n      : [];\n    return [row, ...kids];\n  });\n}\n\nconst rows = computed(() => flatten(props.items));\n\nfunction toggle(node: TreeNode) {\n  if (!hasChildren(node)) return;\n  const next = new Set(expanded.value);\n  if (next.has(node.id)) next.delete(node.id);\n  else next.add(node.id);\n  expanded.value = next;\n  emit(\"toggle\", node.id, next.has(node.id));\n}\n\nfunction pick(node: TreeNode) {\n  if (node.disabled) return;\n  const current = selectedIds.value;\n  const next: string[] = props.multiple\n    ? current.includes(node.id)\n      ? current.filter((id) => id !== node.id)\n      : [...current, node.id]\n    : [node.id];\n\n  inner.value = next;\n  activeId.value = node.id;\n  emit(\"update:modelValue\", props.multiple ? next : (next[0] ?? \"\"));\n  emit(\"select\", node.id);\n}\n\nconst rowIndex = (id: string) => rows.value.findIndex((row) => row.node.id === id);\n\nfunction focusRow(id: string | null) {\n  if (!id) return;\n  const el = document.querySelector<HTMLElement>(`[data-tree-row=\"${id}\"]`);\n  el?.focus();\n  activeId.value = id;\n}\n\nfunction onKeydown(event: KeyboardEvent, row: Row) {\n  const index = rowIndex(row.node.id);\n  if (event.key === \"ArrowDown\") {\n    event.preventDefault();\n    focusRow(rows.value[index + 1]?.node.id ?? null);\n  } else if (event.key === \"ArrowUp\") {\n    event.preventDefault();\n    focusRow(rows.value[index - 1]?.node.id ?? null);\n  } else if (event.key === \"ArrowRight\") {\n    event.preventDefault();\n    if (hasChildren(row.node) && !expanded.value.has(row.node.id)) toggle(row.node);\n    else focusRow(rows.value[index + 1]?.node.id ?? null);\n  } else if (event.key === \"ArrowLeft\") {\n    event.preventDefault();\n    if (hasChildren(row.node) && expanded.value.has(row.node.id)) toggle(row.node);\n    else {\n      // 回到上一层的父行：往上找第一条 level 更小的。\n      const parent = [...rows.value.slice(0, index)].reverse().find((r) => r.level < row.level);\n      focusRow(parent?.node.id ?? null);\n    }\n  } else if (event.key === \"Enter\" || event.key === \" \") {\n    event.preventDefault();\n    pick(row.node);\n  }\n}\n\nconst INDENT = 20;\nconst indentStyle = (level: number) => ({ paddingInlineStart: `${8 + (level - 1) * INDENT}px` });\n\nconst iconOf = (row: Row) => {\n  if (row.node.icon === null) return null;\n  if (row.node.icon) return expanded.value.has(row.node.id) && row.node.expandedIcon ? row.node.expandedIcon : row.node.icon;\n  if (hasChildren(row.node)) return expanded.value.has(row.node.id) ? \"QiFolderOpen\" : \"QiFolder\";\n  return \"QiFile\";\n};\n</script>\n\n<template>\n  <div\n    role=\"tree\"\n    :aria-label=\"label\"\n    :aria-multiselectable=\"multiple ? 'true' : undefined\"\n    :data-size=\"size\"\n    :class=\"\n      cx(\n        'flex w-full min-w-0 flex-col rounded-3xl border border-border-button-default bg-background-primary-default p-2 outline-none',\n        'data-[size=sm]:gap-0',\n      )\n    \"\n  >\n    <div\n      v-for=\"row in rows\"\n      :key=\"row.node.id\"\n      :data-tree-row=\"row.node.id\"\n      role=\"treeitem\"\n      tabindex=\"0\"\n      :aria-level=\"row.level\"\n      :aria-expanded=\"hasChildren(row.node) ? expanded.has(row.node.id) : undefined\"\n      :aria-selected=\"isSelected(row.node.id)\"\n      :aria-disabled=\"row.node.disabled || undefined\"\n      :class=\"\n        cx(\n          'relative flex min-w-0 cursor-pointer items-center gap-2 rounded-xl pe-2 text-body-regular text-text-primary outline-none',\n          'transition-[background-color,color,box-shadow] duration-150',\n          size === 'sm' ? 'min-h-8 text-body-2-regular' : 'min-h-9',\n          (isSelected(row.node.id) || activeId === row.node.id) && 'bg-dropdown-item-hover-background',\n          'hover:bg-dropdown-item-hover-background',\n          'focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-border-focus-ring',\n          row.node.disabled && 'cursor-default text-text-placeholder',\n        )\n      \"\n      :style=\"indentStyle(row.level)\"\n      @click=\"pick(row.node)\"\n      @keydown=\"onKeydown($event, row)\"\n    >\n      <!--\n        连接线：更高层的祖先画贯穿竖线（父层那条交给肘，不再重复画），\n        本行画一只「└」把线折到自己的内容起点。\n      -->\n      <template v-if=\"showGuides && row.level > 1\">\n        <span\n          v-for=\"(ancestor, ai) in row.ancestors.slice(0, -1)\"\n          v-show=\"ancestor.open\"\n          :key=\"`g-${ai}`\"\n          class=\"pointer-events-none absolute top-0 h-full w-px bg-separator-border\"\n          :style=\"{ left: `${8 + ai * INDENT + 10}px` }\"\n        />\n        <span\n          class=\"pointer-events-none absolute top-0 h-1/2 w-2 rounded-bl-[4px] border-b border-l border-separator-border\"\n          :style=\"{ left: `${8 + (row.level - 2) * INDENT + 10}px` }\"\n        />\n      </template>\n\n      <span class=\"flex shrink-0 items-center gap-1\">\n        <button\n          v-if=\"hasChildren(row.node)\"\n          type=\"button\"\n          tabindex=\"-1\"\n          :aria-label=\"expanded.has(row.node.id) ? '收起' : '展开'\"\n          class=\"flex size-5 shrink-0 cursor-pointer items-center justify-center rounded-md text-foreground-icon-tertiary outline-none transition-colors hover:text-foreground-icon-primary focus-visible:ring-2 focus-visible:ring-border-focus-ring\"\n          @click.stop=\"toggle(row.node)\"\n        >\n          <QiIcon\n            name=\"QiChevronRight\"\n            :cls=\"\n              cx(\n                'size-4 opacity-50 transition-transform duration-150',\n                expanded.has(row.node.id) && 'rotate-90',\n              )\n            \"\n          />\n        </button>\n        <span v-else aria-hidden=\"true\" :class=\"row.level > 1 ? 'h-5 w-2 shrink-0' : 'h-5 w-5 shrink-0'\" />\n\n        <QiIcon\n          v-if=\"iconOf(row)\"\n          :name=\"iconOf(row)!\"\n          :cls=\"\n            cx(\n              'size-4 shrink-0 opacity-50',\n              hasChildren(row.node) ? 'text-foreground-icon-primary' : 'text-foreground-icon-secondary',\n            )\n          \"\n        />\n      </span>\n\n      <span class=\"min-w-0 flex-1 truncate text-start\">{{ row.node.label }}</span>\n\n      <span v-if=\"row.node.trailing\" class=\"ms-auto shrink-0 text-caption-1-regular text-text-tertiary\">\n        {{ row.node.trailing }}\n      </span>\n\n      <!--\n        多选选中态：只靠背景色分不清「当前焦点」与「已勾选」，补一个对勾。\n        放在 trailing 之后而不是之前 —— 勾选状态在切换时，右侧的字节数/条数不该跟着左右跳。\n      -->\n      <QiIcon\n        v-if=\"multiple && isSelected(row.node.id)\"\n        name=\"QiCharCheck\"\n        :cls=\"cx('size-4 shrink-0 text-text-primary', !row.node.trailing && 'ms-auto')\"\n      />\n    </div>\n  </div>\n</template>\n"
+    },
+    {
+      "path": "src/components/tree-view/types.ts",
+      "type": "registry:ui",
+      "target": "src/components/tree-view/types.ts",
+      "content": "/** 树的一行：id 唯一且稳定，children 递归。 */\nexport type TreeNode = {\n  id: string;\n  label: string;\n  /** 叶子默认文件图标，分支默认文件夹图标；传 null 不显示。 */\n  icon?: string | null;\n  /** 展开时替换的图标，比如打开的文件夹。 */\n  expandedIcon?: string;\n  /** 行尾的浅色附注，比如大小或数量。 */\n  trailing?: string;\n  disabled?: boolean;\n  children?: TreeNode[];\n};\n"
+    }
+  ],
+  "meta": {
+    "dir": "tree-view",
+    "icon": "QiMenu",
+    "group": "基础组件",
+    "components": [
+      "TreeView"
+    ],
+    "api": [
+      {
+        "component": "TreeView",
+        "file": "src/components/tree-view/TreeView.vue",
+        "props": [
+          {
+            "name": "items",
+            "type": "TreeNode[]",
+            "required": true,
+            "default": null,
+            "description": ""
+          },
+          {
+            "name": "size",
+            "type": "\"sm\" | \"md\"",
+            "required": false,
+            "default": "\"md\"",
+            "description": ""
+          },
+          {
+            "name": "showGuides",
+            "type": "boolean",
+            "required": false,
+            "default": "true",
+            "description": "连接父子行的竖线与弯钩。"
+          },
+          {
+            "name": "defaultExpanded",
+            "type": "string[]",
+            "required": false,
+            "default": "() => []",
+            "description": "默认展开的节点 id。"
+          },
+          {
+            "name": "label",
+            "type": "string",
+            "required": false,
+            "default": "\"目录\"",
+            "description": ""
+          },
+          {
+            "name": "multiple",
+            "type": "boolean",
+            "required": false,
+            "default": "false",
+            "description": "多选：点一行是加上或去掉。"
+          },
+          {
+            "name": "modelValue",
+            "type": "string | string[]",
+            "required": false,
+            "default": null,
+            "description": "受控选中值。单选给字符串，多选给数组；不传时组件自己管。 类型放宽成联合是因为多选只能是数组、单选只能是字符串， 分成两个 prop 会让「切 multiple」变成一次 API 迁移。"
+          }
+        ],
+        "types": {
+          "TreeNode": "{ id: string; label: string; icon?: string | null; expandedIcon?: string; trailing?: string; disabled?: boolean; children?: TreeNode[]; }"
+        },
+        "emits": [
+          {
+            "name": "select",
+            "payload": "string"
+          },
+          {
+            "name": "toggle",
+            "payload": "string, boolean"
+          },
+          {
+            "name": "update:modelValue",
+            "payload": "string | string[]"
+          }
+        ],
+        "slots": [],
+        "vModel": true
+      }
+    ]
+  }
+}

@@ -1,0 +1,106 @@
+{
+  "$schema": "https://shadcn-vue.com/schema/registry-item.json",
+  "name": "detail-page",
+  "type": "registry:ui",
+  "title": "详情页",
+  "description": "头部身份卡：标题、状态徽标、关键数字与主操作，正文用插槽往下排。",
+  "dependencies": [],
+  "registryDependencies": [
+    "/r/styles.json",
+    "/r/cx.json",
+    "/r/qingicon.json",
+    "/r/chip.json"
+  ],
+  "files": [
+    {
+      "path": "src/components/detail-page/DetailPage.vue",
+      "type": "registry:ui",
+      "target": "src/components/detail-page/DetailPage.vue",
+      "content": "<script setup lang=\"ts\">\nimport Chip from \"@/components/chip/Chip.vue\";\nimport QiIcon from \"@/components/icon/QiIcon.vue\";\nimport type { DetailBadge, DetailStat } from \"./types\";\n\n/**\n * 详情页头卡：是谁 → 什么状态 → 关键数字 → 能做什么。\n *\n * 详情页最难的不是信息不够，而是信息平铺。头卡只放「第一眼要判断的四件事」：\n * 标题、状态、两到四个数字、主操作。剩下的字段一律留在下面分组的卡片里，\n * 否则头卡会变成长表单，扫读就失效了。\n *\n * `#tabs` 故意放在头卡外面：标签栏属于页面，不属于「这张卡」，\n * 塞进卡里会让下一条分隔线和卡片的描边挤在一起。\n */\nwithDefaults(\n  defineProps<{\n    title: string;\n    /** 标题下一行，通常拼「客户 · 编号 · 更新时间」。 */\n    subtitle?: string;\n    /** 左侧方形标识里的字，取名称首字。 */\n    avatarText?: string;\n    badges?: DetailBadge[];\n    /** 头卡底部的数字行，2 个或 4 个最好看。 */\n    stats?: DetailStat[];\n    /** 返回上一级的链接；不传则不画返回行。 */\n    backHref?: string;\n    backLabel?: string;\n  }>(),\n  { badges: () => [], stats: () => [], backLabel: \"返回\" },\n);\n</script>\n\n<template>\n  <div class=\"flex flex-col gap-5\">\n    <a\n      v-if=\"backHref\"\n      :href=\"backHref\"\n      class=\"inline-flex w-fit items-center gap-1 rounded-md text-caption-1-medium text-text-tertiary transition-colors hover:text-text-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus-ring\"\n    >\n      <QiIcon name=\"QiArrowLeft\" cls=\"size-3.5 shrink-0\" />\n      {{ backLabel }}\n    </a>\n\n    <section class=\"flex flex-col gap-4 rounded-2xl border border-border-card bg-background-primary-default p-5\">\n      <div class=\"flex flex-wrap items-start justify-between gap-4\">\n        <div class=\"flex min-w-0 items-start gap-3\">\n          <span\n            v-if=\"avatarText\"\n            class=\"flex size-11 shrink-0 items-center justify-center rounded-xl bg-background-secondary-default text-title-3-semibold text-text-secondary\"\n          >\n            {{ avatarText }}\n          </span>\n\n          <div class=\"flex min-w-0 flex-col gap-1\">\n            <div class=\"flex flex-wrap items-center gap-2\">\n              <h1 class=\"text-title-2-semibold text-text-primary\">{{ title }}</h1>\n              <slot name=\"badges\">\n                <Chip\n                  v-for=\"badge in badges\"\n                  :key=\"badge.label\"\n                  :color=\"badge.color ?? 'neutral'\"\n                  variant=\"caption\"\n                >\n                  {{ badge.label }}\n                </Chip>\n              </slot>\n            </div>\n            <p v-if=\"subtitle\" class=\"text-body-2-regular text-text-secondary\">{{ subtitle }}</p>\n          </div>\n        </div>\n\n        <div v-if=\"$slots.actions\" class=\"flex items-center gap-2\">\n          <slot name=\"actions\" />\n        </div>\n      </div>\n\n      <div\n        v-if=\"stats.length || $slots.stats\"\n        class=\"grid grid-cols-2 gap-4 border-t border-separator-border pt-4 md:grid-cols-4\"\n      >\n        <slot name=\"stats\">\n          <div v-for=\"stat in stats\" :key=\"stat.label\" class=\"flex min-w-0 flex-col gap-0.5\">\n            <span class=\"text-caption-1-regular text-text-tertiary\">{{ stat.label }}</span>\n            <span class=\"flex items-center gap-1.5\">\n              <QiIcon v-if=\"stat.icon\" :name=\"stat.icon\" cls=\"size-4 shrink-0 text-foreground-icon-secondary\" />\n              <span class=\"truncate text-title-3-semibold tabular-nums text-text-primary\">{{ stat.value }}</span>\n            </span>\n          </div>\n        </slot>\n      </div>\n    </section>\n\n    <slot name=\"tabs\" />\n\n    <slot />\n  </div>\n</template>\n"
+    },
+    {
+      "path": "src/components/detail-page/types.ts",
+      "type": "registry:ui",
+      "target": "src/components/detail-page/types.ts",
+      "content": "/** 详情页头卡的数据形状。 */\nexport type DetailBadge = {\n  label: string;\n  color?: \"lime\" | \"rose\" | \"yellow\" | \"cyan\" | \"blue\" | \"purple\" | \"neutral\" | \"gray\" | \"soft\";\n};\n\nexport type DetailStat = {\n  label: string;\n  /** 已经格式化好的值，卡不认识业务单位。 */\n  value: string;\n  /** 图标名，见 components/icon/icons.json。 */\n  icon?: string;\n};\n"
+    }
+  ],
+  "meta": {
+    "dir": "detail-page",
+    "icon": "QiTagVert",
+    "group": "应用组件",
+    "components": [
+      "DetailPage"
+    ],
+    "api": [
+      {
+        "component": "DetailPage",
+        "file": "src/components/detail-page/DetailPage.vue",
+        "props": [
+          {
+            "name": "title",
+            "type": "string",
+            "required": true,
+            "default": null,
+            "description": ""
+          },
+          {
+            "name": "subtitle",
+            "type": "string",
+            "required": false,
+            "default": null,
+            "description": "标题下一行，通常拼「客户 · 编号 · 更新时间」。"
+          },
+          {
+            "name": "avatarText",
+            "type": "string",
+            "required": false,
+            "default": null,
+            "description": "左侧方形标识里的字，取名称首字。"
+          },
+          {
+            "name": "badges",
+            "type": "DetailBadge[]",
+            "required": false,
+            "default": "() => []",
+            "description": ""
+          },
+          {
+            "name": "stats",
+            "type": "DetailStat[]",
+            "required": false,
+            "default": "() => []",
+            "description": "头卡底部的数字行，2 个或 4 个最好看。"
+          },
+          {
+            "name": "backHref",
+            "type": "string",
+            "required": false,
+            "default": null,
+            "description": "返回上一级的链接；不传则不画返回行。"
+          },
+          {
+            "name": "backLabel",
+            "type": "string",
+            "required": false,
+            "default": "\"返回\"",
+            "description": ""
+          }
+        ],
+        "types": {
+          "DetailBadge": "{ label: string; color?: \"lime\" | \"rose\" | \"yellow\" | \"cyan\" | \"blue\" | \"purple\" | \"neutral\" | \"gray\" | \"soft\"; }",
+          "DetailStat": "{ label: string; value: string; icon?: string; }"
+        },
+        "emits": [],
+        "slots": [
+          "badges",
+          "actions",
+          "stats",
+          "tabs",
+          "default"
+        ],
+        "vModel": false
+      }
+    ]
+  }
+}
