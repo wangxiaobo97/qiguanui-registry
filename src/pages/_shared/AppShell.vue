@@ -64,6 +64,7 @@ const NAV: NavGroupLike[] = [
   {
     label: "协作",
     items: [
+      { name: "ai-chat", label: "AI 问答", icon: "QiSearch", tag: "NEW" },
       { name: "approvals", label: "审批中心", icon: "QiCircleCheck", badge: 4, tag: "NEW" },
       { name: "inbox", label: "通知中心", icon: "QiBell", badge: UNREAD_COUNT },
       { name: "agents", label: "多智能体", icon: "QiCharCheck" },

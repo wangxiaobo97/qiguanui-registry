@@ -33,6 +33,16 @@ interface TemplateCard {
  */
 const TEMPLATES: TemplateCard[] = [
   {
+    slug: "ai-chat",
+    title: "AI 问答助手",
+    desc: "多会话历史 + 模型与知识库切换 + 流式输出 + 可折叠思考过程与引用来源抽屉。",
+    href: "?view=tpl&t=ai-chat",
+    category: "workspace",
+    categoryLabel: "协作与概览",
+    icon: "QiSearch",
+    isNew: true,
+  },
+  {
     slug: "org",
     title: "组织与权限管理（RBAC）",
     desc: "左侧部门树 + 成员台账与启停开关 + 角色权限矩阵与数据范围配置。",
@@ -114,6 +124,11 @@ function resetFilter() {
 }
 
 const CHOICES = [
+  {
+    need: "企业 AI 知识库问答 / Copilot",
+    stack: "会话侧栏 Panel + 模型 Select + 流式消息流 + 可折叠思考过程 + 引用 Drawer",
+    ready: "AI 问答助手",
+  },
   {
     need: "组织架构与权限管理（RBAC）",
     stack: "Tabs + TreeView + RecordTable + 权限矩阵 Checkbox + RadioGroup + Drawer",
@@ -213,7 +228,7 @@ const MISSING = [
 </script>
 
 <template>
-  <GuidePage crumb="基础规范" title="模板" description="仓库里在用的 26 个企业级页面，支持按业务分类检索，点开即可直接交互。">
+  <GuidePage crumb="基础规范" title="模板" description="仓库里在用的 27 个企业级页面，支持按业务分类检索，点开即可直接交互。">
     <!-- 分类筛选与关键词搜索 -->
     <div class="flex flex-wrap items-center justify-between gap-3 pt-6">
       <Segmented v-model="category" :items="CATEGORY_ITEMS" />

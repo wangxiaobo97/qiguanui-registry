@@ -23,6 +23,7 @@ const TEMPLATE_LOADERS: Record<string, () => Promise<Component>> = {
   events: () => import("@/pages/EventsPage.vue"),
   inbox: () => import("@/pages/InboxPage.vue"),
   approvals: () => import("@/pages/ApprovalCenterPage.vue"),
+  "ai-chat": () => import("@/pages/AiChatPage.vue"),
   agents: () => import("@/pages/AgentsPage.vue"),
   org: () => import("@/pages/OrgPermissionsPage.vue"),
   audit: () => import("@/pages/AuditLogsPage.vue"),
