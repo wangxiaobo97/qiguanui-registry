@@ -1,10 +1,14 @@
 {
-  "generatedAt": "2026-12-17T02:00:31.767Z",
+  "generatedAt": "2026-12-17T02:04:30.839Z",
   "items": [
     {
       "name": "app-shell",
       "title": "应用外壳",
       "dir": "src/components/app-shell",
+      "files": [
+        "src/components/app-shell/AppShell.vue",
+        "src/components/app-shell/types.ts"
+      ],
       "components": [
         {
           "component": "AppShell",
@@ -149,6 +153,11 @@
       "name": "auth-page",
       "title": "企业登录页",
       "dir": "src/components/auth-page",
+      "files": [
+        "src/components/auth-page/AuthPage.vue",
+        "src/components/auth-page/AuthShader.vue",
+        "src/components/auth-page/types.ts"
+      ],
       "components": [
         {
           "component": "AuthPage",
@@ -360,6 +369,10 @@
       "name": "detail-page",
       "title": "详情页",
       "dir": "src/components/detail-page",
+      "files": [
+        "src/components/detail-page/DetailPage.vue",
+        "src/components/detail-page/types.ts"
+      ],
       "components": [
         {
           "component": "DetailPage",
@@ -435,6 +448,10 @@
       "name": "editable-table",
       "title": "可编辑子表",
       "dir": "src/components/editable-table",
+      "files": [
+        "src/components/editable-table/EditableTable.vue",
+        "src/components/editable-table/types.ts"
+      ],
       "components": [
         {
           "component": "EditableTable",
@@ -525,6 +542,9 @@
       "name": "empty-state",
       "title": "空状态",
       "dir": "src/components/empty-state",
+      "files": [
+        "src/components/empty-state/EmptyState.vue"
+      ],
       "components": [
         {
           "component": "EmptyState",
@@ -572,6 +592,9 @@
       "name": "filter-bar",
       "title": "筛选栏",
       "dir": "src/components/filter-bar",
+      "files": [
+        "src/components/filter-bar/FilterBar.vue"
+      ],
       "components": [
         {
           "component": "FilterBar",
@@ -607,6 +630,10 @@
       "name": "form-page",
       "title": "表单页",
       "dir": "src/components/form-page",
+      "files": [
+        "src/components/form-page/FormPage.vue",
+        "src/components/form-page/FormSection.vue"
+      ],
       "components": [
         {
           "component": "FormPage",
@@ -721,6 +748,10 @@
       "name": "notification-center",
       "title": "通知中心",
       "dir": "src/components/notification-center",
+      "files": [
+        "src/components/notification-center/NotificationCenter.vue",
+        "src/components/notification-center/types.ts"
+      ],
       "components": [
         {
           "component": "NotificationCenter",
@@ -784,6 +815,9 @@
       "name": "panel",
       "title": "内容卡",
       "dir": "src/components/panel",
+      "files": [
+        "src/components/panel/Panel.vue"
+      ],
       "components": [
         {
           "component": "Panel",
@@ -834,6 +868,9 @@
       "name": "record-table",
       "title": "台账表",
       "dir": "src/components/record-table",
+      "files": [
+        "src/components/record-table/RecordTable.vue"
+      ],
       "components": [
         {
           "component": "RecordTable",
@@ -981,6 +1018,9 @@
       "name": "stat-card",
       "title": "指标卡",
       "dir": "src/components/stat-card",
+      "files": [
+        "src/components/stat-card/StatCard.vue"
+      ],
       "components": [
         {
           "component": "StatCard",
@@ -1040,6 +1080,11 @@
       "name": "accordion",
       "title": "折叠面板",
       "dir": "src/components/accordion",
+      "files": [
+        "src/components/accordion/Accordion.vue",
+        "src/components/accordion/AccordionItem.vue",
+        "src/components/accordion/types.ts"
+      ],
       "components": [
         {
           "component": "Accordion",
@@ -1146,6 +1191,9 @@
       "name": "announcement",
       "title": "公告",
       "dir": "src/components/announcement",
+      "files": [
+        "src/components/announcement/Announcement.vue"
+      ],
       "components": [
         {
           "component": "Announcement",
@@ -1221,6 +1269,9 @@
       "name": "avatar",
       "title": "头像",
       "dir": "src/components/avatar",
+      "files": [
+        "src/components/avatar/Avatar.vue"
+      ],
       "components": [
         {
           "component": "Avatar",
@@ -1275,6 +1326,10 @@
       "name": "badge",
       "title": "徽标",
       "dir": "src/components/badge",
+      "files": [
+        "src/components/badge/Badge.vue",
+        "src/components/badge/StatusDot.vue"
+      ],
       "components": [
         {
           "component": "Badge",
@@ -1318,6 +1373,10 @@
       "name": "breadcrumb",
       "title": "面包屑",
       "dir": "src/components/breadcrumb",
+      "files": [
+        "src/components/breadcrumb/Breadcrumb.vue",
+        "src/components/breadcrumb/BreadcrumbItem.vue"
+      ],
       "components": [
         {
           "component": "Breadcrumb",
@@ -1382,6 +1441,11 @@
       "name": "button",
       "title": "按钮",
       "dir": "src/components/button",
+      "files": [
+        "src/components/button/Button.vue",
+        "src/components/button/CloseButton.vue",
+        "src/components/button/IconButton.vue"
+      ],
       "components": [
         {
           "component": "Button",
@@ -1526,6 +1590,10 @@
       "name": "carousel",
       "title": "轮播",
       "dir": "src/components/carousel",
+      "files": [
+        "src/components/carousel/Carousel.vue",
+        "src/components/carousel/CarouselItem.vue"
+      ],
       "components": [
         {
           "component": "Carousel",
@@ -1599,6 +1667,9 @@
       "name": "checkbox",
       "title": "复选框",
       "dir": "src/components/checkbox",
+      "files": [
+        "src/components/checkbox/Checkbox.vue"
+      ],
       "components": [
         {
           "component": "Checkbox",
@@ -1644,6 +1715,9 @@
       "name": "chip",
       "title": "标签",
       "dir": "src/components/chip",
+      "files": [
+        "src/components/chip/Chip.vue"
+      ],
       "components": [
         {
           "component": "Chip",
@@ -1677,6 +1751,9 @@
       "name": "color-picker",
       "title": "取色器",
       "dir": "src/components/color-picker",
+      "files": [
+        "src/components/color-picker/ColorPicker.vue"
+      ],
       "components": [
         {
           "component": "ColorPicker",
@@ -1755,6 +1832,9 @@
       "name": "combobox",
       "title": "组合框",
       "dir": "src/components/combobox",
+      "files": [
+        "src/components/combobox/Combobox.vue"
+      ],
       "components": [
         {
           "component": "Combobox",
@@ -1863,6 +1943,9 @@
       "name": "command-palette",
       "title": "命令面板",
       "dir": "src/components/command-palette",
+      "files": [
+        "src/components/command-palette/CommandPalette.vue"
+      ],
       "components": [
         {
           "component": "CommandPalette",
@@ -1933,6 +2016,11 @@
       "name": "context-menu",
       "title": "右键菜单",
       "dir": "src/components/context-menu",
+      "files": [
+        "src/components/context-menu/ContextMenu.vue",
+        "src/components/context-menu/ContextMenuList.vue",
+        "src/components/context-menu/types.ts"
+      ],
       "components": [
         {
           "component": "ContextMenu",
@@ -1997,6 +2085,9 @@
       "name": "date-picker",
       "title": "日期选择",
       "dir": "src/components/date-picker",
+      "files": [
+        "src/components/date-picker/DatePicker.vue"
+      ],
       "components": [
         {
           "component": "DatePicker",
@@ -2075,6 +2166,9 @@
       "name": "date-range-picker",
       "title": "日期区间",
       "dir": "src/components/date-range-picker",
+      "files": [
+        "src/components/date-range-picker/DateRangePicker.vue"
+      ],
       "components": [
         {
           "component": "DateRangePicker",
@@ -2148,6 +2242,10 @@
       "name": "descriptions",
       "title": "描述列表",
       "dir": "src/components/descriptions",
+      "files": [
+        "src/components/descriptions/Descriptions.vue",
+        "src/components/descriptions/types.ts"
+      ],
       "components": [
         {
           "component": "Descriptions",
@@ -2204,6 +2302,9 @@
       "name": "divider",
       "title": "分隔线",
       "dir": "src/components/divider",
+      "files": [
+        "src/components/divider/Divider.vue"
+      ],
       "components": [
         {
           "component": "Divider",
@@ -2237,6 +2338,9 @@
       "name": "drawer",
       "title": "抽屉",
       "dir": "src/components/drawer",
+      "files": [
+        "src/components/drawer/Drawer.vue"
+      ],
       "components": [
         {
           "component": "Drawer",
@@ -2297,6 +2401,10 @@
       "name": "dropdown",
       "title": "下拉菜单",
       "dir": "src/components/dropdown",
+      "files": [
+        "src/components/dropdown/Dropdown.vue",
+        "src/components/dropdown/DropdownItem.vue"
+      ],
       "components": [
         {
           "component": "Dropdown",
@@ -2364,6 +2472,9 @@
       "name": "file-upload",
       "title": "文件上传",
       "dir": "src/components/file-upload",
+      "files": [
+        "src/components/file-upload/FileUpload.vue"
+      ],
       "components": [
         {
           "component": "FileUpload",
@@ -2400,6 +2511,9 @@
       "name": "input",
       "title": "输入框",
       "dir": "src/components/input",
+      "files": [
+        "src/components/input/Input.vue"
+      ],
       "components": [
         {
           "component": "Input",
@@ -2502,6 +2616,9 @@
       "name": "input-otp",
       "title": "验证码输入",
       "dir": "src/components/input-otp",
+      "files": [
+        "src/components/input-otp/InputOtp.vue"
+      ],
       "components": [
         {
           "component": "InputOtp",
@@ -2570,6 +2687,9 @@
       "name": "kbd",
       "title": "快捷键",
       "dir": "src/components/kbd",
+      "files": [
+        "src/components/kbd/Kbd.vue"
+      ],
       "components": [
         {
           "component": "Kbd",
@@ -2588,6 +2708,9 @@
       "name": "meter",
       "title": "量表",
       "dir": "src/components/meter",
+      "files": [
+        "src/components/meter/Meter.vue"
+      ],
       "components": [
         {
           "component": "Meter",
@@ -2668,6 +2791,9 @@
       "name": "modal",
       "title": "模态框",
       "dir": "src/components/modal",
+      "files": [
+        "src/components/modal/Modal.vue"
+      ],
       "components": [
         {
           "component": "Modal",
@@ -2715,6 +2841,9 @@
       "name": "notification",
       "title": "通知",
       "dir": "src/components/notification",
+      "files": [
+        "src/components/notification/Notification.vue"
+      ],
       "components": [
         {
           "component": "Notification",
@@ -2813,6 +2942,9 @@
       "name": "number-field",
       "title": "数字输入",
       "dir": "src/components/number-field",
+      "files": [
+        "src/components/number-field/NumberField.vue"
+      ],
       "components": [
         {
           "component": "NumberField",
@@ -2919,6 +3051,9 @@
       "name": "pagination",
       "title": "分页",
       "dir": "src/components/pagination",
+      "files": [
+        "src/components/pagination/Pagination.vue"
+      ],
       "components": [
         {
           "component": "Pagination",
@@ -2966,6 +3101,9 @@
       "name": "popover",
       "title": "气泡层",
       "dir": "src/components/popover",
+      "files": [
+        "src/components/popover/Popover.vue"
+      ],
       "components": [
         {
           "component": "Popover",
@@ -3048,6 +3186,10 @@
       "name": "progress",
       "title": "进度条",
       "dir": "src/components/progress",
+      "files": [
+        "src/components/progress/Progress.vue",
+        "src/components/progress/ProgressTrack.vue"
+      ],
       "components": [
         {
           "component": "Progress",
@@ -3145,6 +3287,10 @@
       "name": "radio",
       "title": "单选框",
       "dir": "src/components/radio",
+      "files": [
+        "src/components/radio/Radio.vue",
+        "src/components/radio/RadioGroup.vue"
+      ],
       "components": [
         {
           "component": "Radio",
@@ -3237,6 +3383,9 @@
       "name": "search-field",
       "title": "搜索框",
       "dir": "src/components/search-field",
+      "files": [
+        "src/components/search-field/SearchField.vue"
+      ],
       "components": [
         {
           "component": "SearchField",
@@ -3330,6 +3479,9 @@
       "name": "segmented",
       "title": "分段控件",
       "dir": "src/components/segmented",
+      "files": [
+        "src/components/segmented/Segmented.vue"
+      ],
       "components": [
         {
           "component": "Segmented",
@@ -3373,6 +3525,9 @@
       "name": "select",
       "title": "下拉选择",
       "dir": "src/components/select",
+      "files": [
+        "src/components/select/Select.vue"
+      ],
       "components": [
         {
           "component": "Select",
@@ -3460,6 +3615,10 @@
       "name": "skeleton",
       "title": "骨架屏",
       "dir": "src/components/skeleton",
+      "files": [
+        "src/components/skeleton/Skeleton.vue",
+        "src/components/skeleton/SkeletonText.vue"
+      ],
       "components": [
         {
           "component": "Skeleton",
@@ -3517,6 +3676,9 @@
       "name": "slider",
       "title": "滑块",
       "dir": "src/components/slider",
+      "files": [
+        "src/components/slider/Slider.vue"
+      ],
       "components": [
         {
           "component": "Slider",
@@ -3588,6 +3750,10 @@
       "name": "social-button",
       "title": "第三方登录",
       "dir": "src/components/social-button",
+      "files": [
+        "src/components/social-button/SocialButton.vue",
+        "src/components/social-button/social.json"
+      ],
       "components": [
         {
           "component": "SocialButton",
@@ -3671,6 +3837,9 @@
       "name": "spinner",
       "title": "加载指示",
       "dir": "src/components/spinner",
+      "files": [
+        "src/components/spinner/Spinner.vue"
+      ],
       "components": [
         {
           "component": "Spinner",
@@ -3709,6 +3878,9 @@
       "name": "switch",
       "title": "开关",
       "dir": "src/components/switch",
+      "files": [
+        "src/components/switch/Switch.vue"
+      ],
       "components": [
         {
           "component": "Switch",
@@ -3768,6 +3940,11 @@
       "name": "table",
       "title": "表格",
       "dir": "src/components/table",
+      "files": [
+        "src/components/table/Table.vue",
+        "src/components/table/TableColumnSettings.vue",
+        "src/components/table/types.ts"
+      ],
       "components": [
         {
           "component": "Table",
@@ -3969,6 +4146,9 @@
       "name": "tabs",
       "title": "标签页",
       "dir": "src/components/tabs",
+      "files": [
+        "src/components/tabs/Tabs.vue"
+      ],
       "components": [
         {
           "component": "Tabs",
@@ -4007,6 +4187,11 @@
       "name": "tag",
       "title": "标签组",
       "dir": "src/components/tag",
+      "files": [
+        "src/components/tag/Tag.vue",
+        "src/components/tag/TagGroup.vue",
+        "src/components/tag/types.ts"
+      ],
       "components": [
         {
           "component": "Tag",
@@ -4124,6 +4309,9 @@
       "name": "textarea",
       "title": "多行输入",
       "dir": "src/components/textarea",
+      "files": [
+        "src/components/textarea/Textarea.vue"
+      ],
       "components": [
         {
           "component": "Textarea",
@@ -4244,6 +4432,9 @@
       "name": "time-field",
       "title": "时间输入",
       "dir": "src/components/time-field",
+      "files": [
+        "src/components/time-field/TimeField.vue"
+      ],
       "components": [
         {
           "component": "TimeField",
@@ -4329,6 +4520,10 @@
       "name": "timeline",
       "title": "时间线",
       "dir": "src/components/timeline",
+      "files": [
+        "src/components/timeline/Timeline.vue",
+        "src/components/timeline/types.ts"
+      ],
       "components": [
         {
           "component": "Timeline",
@@ -4364,6 +4559,11 @@
       "name": "toast",
       "title": "轻提示",
       "dir": "src/components/toast",
+      "files": [
+        "src/components/toast/ToastCard.vue",
+        "src/components/toast/Toaster.vue",
+        "src/components/toast/store.ts"
+      ],
       "components": [
         {
           "component": "ToastCard",
@@ -4459,6 +4659,9 @@
       "name": "tooltip",
       "title": "文字提示",
       "dir": "src/components/tooltip",
+      "files": [
+        "src/components/tooltip/Tooltip.vue"
+      ],
       "components": [
         {
           "component": "Tooltip",
@@ -4514,6 +4717,10 @@
       "name": "tree-view",
       "title": "树形视图",
       "dir": "src/components/tree-view",
+      "files": [
+        "src/components/tree-view/TreeView.vue",
+        "src/components/tree-view/types.ts"
+      ],
       "components": [
         {
           "component": "TreeView",

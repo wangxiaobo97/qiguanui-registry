@@ -19,6 +19,15 @@ const headings = ref<{ id: string; text: string }[]>([]);
 const active = ref("");
 let observer: IntersectionObserver | null = null;
 let mutation: MutationObserver | null = null;
+let rafId: number | null = null;
+
+function scheduleScan() {
+  if (rafId !== null) return;
+  rafId = window.requestAnimationFrame(() => {
+    rafId = null;
+    void scan();
+  });
+}
 
 async function scan() {
   await nextTick();
@@ -58,15 +67,16 @@ onMounted(() => {
   const main = document.querySelector("main");
   if (main) {
     mutation = new MutationObserver(() => {
-      void scan();
+      scheduleScan();
     });
     mutation.observe(main, { childList: true, subtree: true });
   }
   void scan();
 });
 
-watch(() => props.page, scan);
+watch(() => props.page, scheduleScan);
 onBeforeUnmount(() => {
+  if (rafId !== null) window.cancelAnimationFrame(rafId);
   observer?.disconnect();
   mutation?.disconnect();
 });

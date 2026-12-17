@@ -60,7 +60,9 @@ const page = computed(() => PAGES[current.value]);
 <template>
   <DocsShell :current="current" @navigate="go">
     <DocsIndex v-if="current === 'index'" />
-    <component :is="page" v-else-if="page" />
+    <KeepAlive v-else-if="page" :max="15">
+      <component :is="page" :key="current" />
+    </KeepAlive>
     <PlaceholderDoc v-else :slug="current" />
   </DocsShell>
 </template>

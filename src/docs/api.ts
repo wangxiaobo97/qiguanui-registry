@@ -31,6 +31,7 @@ export interface ApiItem {
   name: string;
   title: string;
   dir: string;
+  files?: string[];
   components: ApiComponent[];
 }
 

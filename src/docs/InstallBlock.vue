@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed } from "vue";
 import CodeBlock from "./CodeBlock.vue";
+import { getApi } from "./api";
 
 /**
  * 安装区。
@@ -24,8 +25,6 @@ const props = withDefaults(
   { files: () => [], deps: () => [], tokensPath: "../styles/tokens.css" },
 );
 
-const ALL = import.meta.glob("../components/**/*.{vue,json,ts}");
-
 /** 每个组件页都要一起复制的公共文件，缺一个都跑不起来。 */
 const SHARED = [
   "src/components/icon/QiIcon.vue",
@@ -40,10 +39,8 @@ const SHARED = [
 const fileList = computed(() => {
   if (props.files.length) return props.files;
   if (!props.slug) return SHARED;
-  const own = Object.keys(ALL)
-    .filter((key) => key.includes(`/components/${props.slug}/`))
-    .map((key) => key.replace(/^\.\.\//, "src/"))
-    .sort();
+  const api = getApi(props.slug);
+  const own = (api?.files ?? api?.components.map((c) => c.file) ?? []).slice().sort();
   return [...own, ...SHARED];
 });
 

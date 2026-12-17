@@ -590,6 +590,7 @@ function main() {
           name: item.name,
           title: item.title,
           dir: item.dir,
+          files: item.files,
           components: item.api.map((c) => ({
             component: c.component,
             file: c.file,
