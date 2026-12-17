@@ -1,9 +1,6 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, ref } from "vue";
-import AppShell from "./_shared/AppShell.vue";
-import IconButton from "@/components/button/IconButton.vue";
 import QiIcon from "@/components/icon/QiIcon.vue";
-import { cx } from "@/lib/cx";
 import { toast } from "@/components/toast/store";
 import ChatSidebar from "./ai-chat/ChatSidebar.vue";
 import ChatContextPanel from "./ai-chat/ChatContextPanel.vue";
@@ -22,7 +19,7 @@ import {
 
 const conversations = ref<Conversation[]>(createInitialConversations());
 const activeConvId = ref(conversations.value[0].id);
-const convQuery = ref("");
+const sidebarOpen = ref(true);
 const model = ref("qiguan-pro");
 const reasoning = ref<ReasoningLevel>("medium");
 const useKnowledgeBase = ref(true);
@@ -32,7 +29,8 @@ const isStreaming = ref(false);
 const messageListRef = ref<HTMLElement | null>(null);
 
 const contextOpen = ref(true);
-const contextTab = ref<"citations" | "artifacts">("citations");
+const contextExpanded = ref(false);
+const contextTab = ref<"citations" | "artifacts">("artifacts");
 const activeCitationId = ref<string | null>(null);
 const activeArtifactId = ref<string | null>(null);
 
@@ -58,14 +56,11 @@ const convArtifacts = computed<ArtifactCard[]>(() =>
     .map((m) => m.artifact as ArtifactCard),
 );
 
-const contextTokensK = computed(() => {
+const contextPercent = computed(() => {
   const chars = activeConv.value.messages.reduce((sum, m) => sum + m.content.length, 0);
-  const base = useKnowledgeBase.value ? 12.4 : 2.1;
-  return Number((base + chars * 0.015 + attachments.value.length * 4.2).toFixed(1));
+  const base = useKnowledgeBase.value ? 18 : 6;
+  return Math.min(96, Math.round(base + chars * 0.04 + attachments.value.length * 7));
 });
-
-const contextPercent = computed(() => Math.min(96, Math.max(4, Math.round((contextTokensK.value / 128) * 100))));
-const contextLabel = computed(() => `${contextTokensK.value}k / 128k`);
 
 function scrollToBottom() {
   nextTick(() => {
@@ -89,7 +84,7 @@ function stopStreaming() {
 function createNewChat() {
   stopStreaming();
   const id = `conv-${Date.now()}`;
-  conversations.value.unshift({ id, title: "新对话", group: "今天", updatedAt: "刚刚", messages: [] });
+  conversations.value.unshift({ id, title: "新对话", folder: "业财与风控项目", timeTag: "刚刚", messages: [] });
   activeConvId.value = id;
   draft.value = "";
 }
@@ -107,22 +102,16 @@ function deleteConv(id: string) {
   toast.success("已删除会话");
 }
 
-function clearCurrent() {
-  stopStreaming();
-  activeConv.value.messages = [];
-  toast.info("已清空当前对话记录");
-}
-
 function sendPrompt(rawText?: string) {
   const text = (rawText ?? draft.value).trim();
   if (!text || isStreaming.value) return;
 
   const conv = activeConv.value;
   if (conv.messages.length === 0) conv.title = text.length > 18 ? `${text.slice(0, 18)}…` : text;
-  conv.updatedAt = "刚刚";
+  conv.timeTag = "刚刚";
 
   const attachedNote = attachments.value.length ? `\n\n[已附文件：${attachments.value.join("、")}]` : "";
-  conv.messages.push({ id: `u-${Date.now()}`, role: "user", content: text + attachedNote, time: "刚刚" });
+  conv.messages.push({ id: `u-${Date.now()}`, role: "user", content: text + attachedNote });
   draft.value = "";
   attachments.value = [];
   scrollToBottom();
@@ -132,7 +121,6 @@ function sendPrompt(rawText?: string) {
     id: `a-${Date.now() + 1}`,
     role: "assistant",
     content: "",
-    time: "刚刚",
     thinkingSteps: reply.steps.map((label, i) => ({ id: `st-${i}`, label, status: i === 0 ? "running" : "pending" })),
     thinkingSeconds: 0.1,
     thinkingOpen: true,
@@ -145,7 +133,7 @@ function sendPrompt(rawText?: string) {
   conv.messages.push(aiMsg);
   isStreaming.value = true;
 
-  const stepIntervalMs = model.value === "qiguan-fast" ? 280 : reasoning.value === "high" ? 520 : 380;
+  const stepIntervalMs = model.value === "qiguan-fast" ? 300 : reasoning.value === "high" ? 550 : 420;
   const totalThinkMs = stepIntervalMs * reply.steps.length;
   const startedAt = Date.now();
 
@@ -172,6 +160,7 @@ function sendPrompt(rawText?: string) {
         scrollToBottom();
         if (cursor >= full.length) {
           stopStreaming();
+          if (reply.artifact) activeArtifactId.value = reply.artifact.id;
           scrollToBottom();
         }
       }, 24);
@@ -199,8 +188,8 @@ async function copyText(text: string) {
 
 function toggleFeedback(msg: ChatMessage, type: "up" | "down") {
   msg.feedback = msg.feedback === type ? null : type;
-  if (msg.feedback === "up") toast.success("感谢反馈，已记录为优质回答");
-  else if (msg.feedback === "down") toast.info("已记录反馈，将用于优化检索质量");
+  if (msg.feedback === "up") toast.success("感谢反馈");
+  else if (msg.feedback === "down") toast.info("已记录反馈");
 }
 
 function openCitation(cite: Citation) {
@@ -225,139 +214,143 @@ onBeforeUnmount(stopStreaming);
 </script>
 
 <template>
-  <AppShell active="ai-chat" title="AI 问答" crumb="协作">
-    <div
-      :class="
-        cx(
-          'grid min-h-[640px] w-full grid-cols-1 gap-4 lg:h-[calc(100vh-112px)]',
-          contextOpen
-            ? 'lg:grid-cols-[260px_minmax(0,1fr)] xl:grid-cols-[260px_minmax(0,1fr)_320px]'
-            : 'lg:grid-cols-[260px_minmax(0,1fr)]',
-        )
-      "
-    >
-      <!-- 1. 左侧分组会话浮岛 -->
-      <ChatSidebar
-        :conversations="conversations"
-        :active-id="activeConv.id"
-        v-model:query="convQuery"
-        @select="activeConvId = $event"
-        @create="createNewChat"
-        @delete="deleteConv"
-      />
+  <!-- 独立全屏三栏 Bento 工作台（1:1 对照 BoardUI AiChatShell：纯白外画布 + 12px 边距） -->
+  <div class="flex h-screen w-screen overflow-hidden bg-background-full p-3">
+    <!-- 1. 左侧柔和浅灰浮岛会话栏（260px，可收起） -->
+    <ChatSidebar
+      v-if="sidebarOpen"
+      :conversations="conversations"
+      :active-id="activeConv.id"
+      class="mr-3 hidden md:flex"
+      @select="activeConvId = $event"
+      @create="createNewChat"
+      @delete="deleteConv"
+      @collapse="sidebarOpen = false"
+      @open-prompts="createNewChat"
+    />
 
-      <!-- 2. 中间柔和灰底对话浮岛 -->
-      <section
-        class="flex min-h-[560px] flex-col overflow-hidden rounded-3xl border border-separator-border bg-background-muted lg:min-h-0"
-      >
-        <header class="flex shrink-0 items-center justify-between gap-3 px-5 py-3.5">
-          <div class="flex min-w-0 items-center gap-2">
-            <h1 class="truncate text-body-medium text-text-primary">{{ activeConv.title }}</h1>
-            <span class="shrink-0 rounded-full bg-background-primary-default px-2 py-0.5 text-[11px] text-text-tertiary">
-              {{ activeConv.messages.length }} 条
-            </span>
+    <!-- 2. 中间柔和浅灰大浮岛对话区 -->
+    <main class="flex min-w-0 flex-1 flex-col overflow-hidden rounded-3xl bg-background-muted">
+      <!-- 顶部极简面包屑条（无底部分割线） -->
+      <header class="flex h-11 shrink-0 items-center justify-between gap-3 px-4 sm:px-6">
+        <div class="flex min-w-0 items-center gap-2 text-caption-1-regular text-text-tertiary">
+          <button
+            v-if="!sidebarOpen"
+            type="button"
+            aria-label="展开侧栏"
+            class="flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-lg text-text-secondary hover:bg-background-secondary-default hover:text-text-primary"
+            @click="sidebarOpen = true"
+          >
+            <QiIcon name="QiArrowRight" cls="size-4" />
+          </button>
+          <QiIcon name="QiFolder" cls="size-3.5 shrink-0" />
+          <span class="hidden shrink-0 sm:inline">{{ activeConv.folder ?? "全部会话" }}</span>
+          <QiIcon name="QiChevronRight" cls="hidden size-3 shrink-0 sm:inline" />
+          <span class="truncate font-medium text-text-primary">{{ activeConv.title }}</span>
+        </div>
+
+        <div class="flex shrink-0 items-center gap-1 text-text-tertiary">
+          <button
+            type="button"
+            aria-label="分享对话"
+            title="复制对话标题"
+            class="flex size-7 cursor-pointer items-center justify-center rounded-lg transition-colors hover:bg-background-secondary-default hover:text-text-primary"
+            @click="copyText(activeConv.title)"
+          >
+            <QiIcon name="QiCloudArrowUp" cls="size-3.5" />
+          </button>
+          <button
+            v-if="!contextOpen"
+            type="button"
+            aria-label="展开右侧面板"
+            title="展开引用/产物面板"
+            class="flex h-7 cursor-pointer items-center gap-1 rounded-lg px-2 text-caption-1-medium text-text-secondary transition-colors hover:bg-background-secondary-default hover:text-text-primary"
+            @click="contextOpen = true"
+          >
+            <QiIcon name="QiArchive" cls="size-3.5" />
+            <span>引用/产物</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- 消息流（内容较少时贴底排布，重心沉稳） -->
+      <div ref="messageListRef" class="flex min-h-0 flex-1 flex-col overflow-y-auto px-5 py-4 sm:px-8">
+        <div v-if="activeConv.messages.length === 0" class="my-auto mx-auto flex w-full max-w-2xl flex-col items-center gap-6 py-8">
+          <div class="flex flex-col items-center gap-2 text-center">
+            <h1 class="text-title-2-semibold text-text-primary">企管 AI 知识与业务助手</h1>
+            <p class="max-w-md text-body-2-regular text-text-secondary">
+              直接检索企业台账、风控规则与制度文档，回答均附可追溯引用与结构化产物。
+            </p>
           </div>
-          <div class="flex shrink-0 items-center gap-1.5">
-            <IconButton icon="QiDeleteTrash" size="small" label="清空当前对话" @click="clearCurrent" />
+
+          <div class="grid w-full grid-cols-1 gap-3 sm:grid-cols-2">
             <button
+              v-for="item in STARTER_PROMPTS"
+              :key="item.title"
               type="button"
-              :class="
-                cx(
-                  'inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-full border px-3 text-caption-1-medium transition-colors',
-                  contextOpen
-                    ? 'border-accent-400/50 bg-background-primary-default text-accent-600 shadow-xs'
-                    : 'border-separator-border bg-background-primary-default text-text-secondary hover:text-text-primary',
-                )
-              "
-              @click="contextOpen = !contextOpen"
+              class="flex cursor-pointer items-start gap-3 rounded-2xl border border-separator-border/60 bg-background-primary-default p-4 text-left shadow-xs transition-colors hover:border-border-button-hover"
+              @click="sendPrompt(item.title)"
             >
-              <QiIcon name="QiFileText" cls="size-3.5" />
-              <span>引用/产物</span>
-              <span class="font-mono text-[11px] text-text-tertiary">
-                {{ convCitations.length + convArtifacts.length }}
+              <span class="flex size-8 shrink-0 items-center justify-center rounded-xl bg-background-muted text-accent-600">
+                <QiIcon :name="item.icon" cls="size-4" />
               </span>
+              <div class="flex min-w-0 flex-col gap-0.5">
+                <span class="text-body-2-medium text-text-primary">{{ item.title }}</span>
+                <span class="text-caption-1-regular text-text-secondary">{{ item.desc }}</span>
+              </div>
             </button>
-          </div>
-        </header>
-
-        <!-- 消息流 -->
-        <div ref="messageListRef" class="min-h-0 flex-1 overflow-y-auto px-4 py-4 sm:px-6">
-          <div v-if="activeConv.messages.length === 0" class="mx-auto flex h-full max-w-2xl flex-col items-center justify-center gap-6 py-8">
-            <div class="flex flex-col items-center gap-2 text-center">
-              <span class="flex size-12 items-center justify-center rounded-2xl bg-background-primary-default text-accent-600 shadow-xs">
-                <QiIcon name="QiSearch" cls="size-6" />
-              </span>
-              <h2 class="text-title-2-semibold text-text-primary">企管 AI 知识与业务助手</h2>
-              <p class="max-w-md text-body-2-regular text-text-secondary">
-                支持直接检索企业台账、风控规则与制度文档，回答均附可追溯的引用与结构化产物。
-              </p>
-            </div>
-
-            <div class="grid w-full grid-cols-1 gap-3 sm:grid-cols-2">
-              <button
-                v-for="item in STARTER_PROMPTS"
-                :key="item.title"
-                type="button"
-                class="flex cursor-pointer items-start gap-3 rounded-2xl border border-separator-border bg-background-primary-default p-4 text-left shadow-xs transition-colors hover:border-border-button-hover"
-                @click="sendPrompt(item.title)"
-              >
-                <span class="flex size-8 shrink-0 items-center justify-center rounded-xl bg-background-muted text-accent-600">
-                  <QiIcon :name="item.icon" cls="size-4" />
-                </span>
-                <div class="flex min-w-0 flex-col gap-0.5">
-                  <span class="text-body-2-medium text-text-primary">{{ item.title }}</span>
-                  <span class="text-caption-1-regular text-text-secondary">{{ item.desc }}</span>
-                </div>
-              </button>
-            </div>
-          </div>
-
-          <div v-else class="mx-auto flex w-full max-w-3xl flex-col gap-6 pb-4">
-            <ChatMessageItem
-              v-for="msg in activeConv.messages"
-              :key="msg.id"
-              :msg="msg"
-              @toggle-thinking="msg.thinkingOpen = !msg.thinkingOpen"
-              @open-citation="openCitation"
-              @open-artifact="openArtifact"
-              @copy="copyText"
-              @feedback="toggleFeedback"
-              @regenerate="regenerate"
-            />
           </div>
         </div>
 
-        <!-- 底部悬浮胶囊输入条 -->
-        <ChatComposer
-          v-model:draft="draft"
-          v-model:model="model"
-          v-model:reasoning="reasoning"
-          v-model:use-knowledge-base="useKnowledgeBase"
-          :attachments="attachments"
-          :is-streaming="isStreaming"
-          :context-percent="contextPercent"
-          :context-label="contextLabel"
-          @send="sendPrompt()"
-          @stop="stopStreaming"
-          @add-attachment="addMockAttachment"
-          @remove-attachment="attachments.splice($event, 1)"
-          @quick-prompt="sendPrompt"
-        />
-      </section>
+        <div v-else class="mt-auto flex w-full flex-col gap-5 pb-2">
+          <ChatMessageItem
+            v-for="msg in activeConv.messages"
+            :key="msg.id"
+            :msg="msg"
+            @toggle-thinking="msg.thinkingOpen = !msg.thinkingOpen"
+            @open-citation="openCitation"
+            @open-artifact="openArtifact"
+            @copy="copyText"
+            @feedback="toggleFeedback"
+            @regenerate="regenerate"
+          />
+        </div>
+      </div>
 
-      <!-- 3. 右侧可折叠「引用/产物」浮岛 -->
+      <!-- 底部悬浮胶囊输入条 + 极简状态栏 -->
+      <ChatComposer
+        v-model:draft="draft"
+        v-model:model="model"
+        v-model:reasoning="reasoning"
+        v-model:use-knowledge-base="useKnowledgeBase"
+        :attachments="attachments"
+        :is-streaming="isStreaming"
+        :context-percent="contextPercent"
+        @send="sendPrompt()"
+        @stop="stopStreaming"
+        @add-attachment="addMockAttachment"
+        @remove-attachment="attachments.splice($event, 1)"
+        @quick-prompt="sendPrompt"
+      />
+    </main>
+
+    <!-- 3. 右侧纯白无框「产物/引用」面板（410px / 可加宽可收起） -->
+    <template v-if="contextOpen">
+      <div class="hidden w-3 shrink-0 lg:block" aria-hidden="true" />
       <ChatContextPanel
-        v-if="contextOpen"
         v-model:tab="contextTab"
         :citations="convCitations"
         :artifacts="convArtifacts"
         :active-citation-id="activeCitationId"
         :active-artifact-id="activeArtifactId"
+        :expanded="contextExpanded"
+        :class="contextExpanded ? 'hidden w-[540px] shrink-0 lg:flex' : 'hidden w-[410px] shrink-0 lg:flex'"
         @select-citation="activeCitationId = $event"
         @select-artifact="activeArtifactId = $event"
+        @toggle-expand="contextExpanded = !contextExpanded"
         @copy="copyText"
         @close="contextOpen = false"
       />
-    </div>
-  </AppShell>
+    </template>
+  </div>
 </template>

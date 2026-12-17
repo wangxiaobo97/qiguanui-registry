@@ -1,12 +1,11 @@
 <script setup lang="ts">
-import Avatar from "@/components/avatar/Avatar.vue";
-import IconButton from "@/components/button/IconButton.vue";
+import { computed } from "vue";
 import Spinner from "@/components/spinner/Spinner.vue";
 import QiIcon from "@/components/icon/QiIcon.vue";
 import { cx } from "@/lib/cx";
 import type { ArtifactCard, ChatMessage, Citation } from "./data";
 
-defineProps<{
+const props = defineProps<{
   msg: ChatMessage;
 }>();
 
@@ -19,171 +18,242 @@ const emit = defineEmits<{
   regenerate: [msg: ChatMessage];
 }>();
 
+const remainingSteps = computed(() => {
+  const steps = props.msg.thinkingSteps ?? [];
+  return steps.filter((s) => s.status !== "done").length;
+});
+
+const visibleCodeLines = computed(() => {
+  const code = props.msg.artifact?.code;
+  return code ? code.split("\n") : [];
+});
+
 function formatSeconds(sec?: number) {
   return (sec ?? 0).toFixed(1);
+}
+
+function artifactToText(art: ArtifactCard): string {
+  if (art.code) return art.code;
+  if (art.rows?.length) {
+    return [art.title, ...art.rows.map((r) => `${r.label}: ${r.value}${r.note ? ` (${r.note})` : ""}`)].join("\n");
+  }
+  return art.title;
 }
 </script>
 
 <template>
-  <!-- 用户消息：右对齐白色浮卡 -->
-  <div v-if="msg.role === 'user'" class="flex flex-col items-end gap-1">
+  <!-- 用户消息：右对齐纯白浮卡（无时间戳噪音） -->
+  <div v-if="msg.role === 'user'" class="flex justify-end">
     <div
-      class="max-w-[82%] whitespace-pre-line rounded-2xl border border-separator-border/80 bg-background-primary-default px-4 py-3 text-body-2-regular leading-relaxed text-text-primary shadow-xs sm:max-w-[74%]"
+      class="max-w-[72%] whitespace-pre-line rounded-2xl border border-separator-border/60 bg-background-primary-default px-4 py-3 text-body-2-regular leading-relaxed text-text-primary shadow-xs"
     >
       {{ msg.content }}
     </div>
-    <span class="px-1 text-[11px] text-text-tertiary">{{ msg.time }}</span>
   </div>
 
-  <!-- AI 回复：直接铺灰底不套外框，仅数据/代码卡用白卡 -->
-  <div v-else class="flex items-start gap-3">
-    <Avatar size="sm" color="blue" initials="AI" class="mt-0.5 shrink-0" />
+  <!-- AI 回复：直接铺灰底、无头像头、仅步骤卡与数据/代码卡用白卡 -->
+  <div v-else class="flex flex-col gap-3">
+    <!-- 流式思考态：BoardUI 风格白卡步骤清单 + 下方 Thinking 计时 -->
+    <template v-if="msg.thinkingSteps?.length && msg.phase === 'thinking'">
+      <div
+        class="w-full max-w-[380px] rounded-2xl border border-separator-border/70 bg-background-primary-default p-3 shadow-xs"
+      >
+        <div class="mb-2 flex items-center justify-between gap-2 px-1">
+          <div class="flex items-center gap-2 text-caption-1-medium text-text-primary">
+            <Spinner size="xs" />
+            <span>剩余 {{ Math.max(1, remainingSteps) }} 步</span>
+          </div>
+          <button
+            type="button"
+            aria-label="收起步骤"
+            class="flex size-5 cursor-pointer items-center justify-center rounded-md border border-separator-border text-text-tertiary hover:text-text-primary"
+            @click="emit('toggleThinking', msg)"
+          >
+            <QiIcon name="QiCharMinus" cls="size-3" />
+          </button>
+        </div>
 
-    <div class="flex min-w-0 flex-1 flex-col gap-2.5">
-      <div class="flex items-center gap-2 text-caption-1-regular text-text-tertiary">
-        <span class="font-medium text-text-primary">Qiguan AI</span>
-        <span>{{ msg.time }}</span>
-      </div>
-
-      <!-- 思考过程：流式实时显示步骤清单与耗时，完成后收起为「已思考 x.x s」 -->
-      <div v-if="msg.thinkingSteps?.length" class="flex flex-col gap-2">
-        <button
-          type="button"
-          class="inline-flex w-fit cursor-pointer items-center gap-1.5 rounded-full bg-background-primary-default/80 px-3 py-1 text-caption-1-medium text-text-secondary transition-colors hover:bg-background-primary-default hover:text-text-primary"
-          @click="emit('toggleThinking', msg)"
-        >
-          <Spinner v-if="msg.phase === 'thinking'" size="xs" />
-          <QiIcon v-else name="QiCircleCheck" cls="size-3.5 text-status-lime-text" />
-          <span>
-            {{
-              msg.phase === "thinking"
-                ? `正在思考 ${formatSeconds(msg.thinkingSeconds)} s`
-                : `已思考 ${formatSeconds(msg.thinkingSeconds)} s`
-            }}
-          </span>
-          <QiIcon
-            :name="msg.thinkingOpen || msg.phase === 'thinking' ? 'QiChevronUp' : 'QiChevronDown'"
-            cls="size-3 text-text-tertiary"
-          />
-        </button>
-
-        <ul
-          v-if="msg.phase === 'thinking' || msg.thinkingOpen"
-          class="flex flex-col gap-1.5 border-l-2 border-separator-border pl-3 text-caption-1-regular text-text-secondary"
-        >
-          <li v-for="step in msg.thinkingSteps" :key="step.id" class="flex items-center gap-2">
+        <ul class="flex flex-col gap-1">
+          <li
+            v-for="(step, idx) in msg.thinkingSteps"
+            :key="step.id"
+            :class="
+              cx(
+                'flex items-center gap-2 rounded-xl px-2.5 py-1.5 text-caption-1-regular transition-opacity',
+                step.status === 'running' && 'border border-separator-border bg-background-muted/60 font-medium text-text-primary',
+                step.status === 'done' && 'text-text-secondary',
+                step.status === 'pending' && (idx === msg.thinkingSteps.length - 1 ? 'text-text-tertiary opacity-45' : 'text-text-tertiary opacity-75'),
+              )
+            "
+          >
             <Spinner v-if="step.status === 'running'" size="xs" />
             <QiIcon v-else-if="step.status === 'done'" name="QiCircleCheck" cls="size-3.5 shrink-0 text-status-lime-text" />
-            <span v-else class="mx-1 size-1.5 shrink-0 rounded-full bg-text-disabled" />
-            <span :class="step.status === 'pending' ? 'text-text-tertiary' : 'text-text-secondary'">
-              {{ step.label }}
-            </span>
+            <span v-else class="size-3 shrink-0 rounded-full border border-dashed border-text-tertiary/60" />
+            <span class="truncate">{{ step.label }}</span>
           </li>
         </ul>
       </div>
 
-      <!-- 正文内容（无外框，直接铺灰底） -->
-      <div
-        v-if="msg.content || msg.phase === 'answering'"
-        class="whitespace-pre-line text-body-2-regular leading-relaxed text-text-primary"
-      >
-        {{ msg.content }}<span
-          v-if="msg.streaming && msg.phase === 'answering'"
-          class="ms-0.5 inline-block h-4 w-1.5 animate-pulse bg-accent-500 align-middle"
-        />
+      <div class="flex items-center gap-1.5 text-caption-1-regular text-text-tertiary">
+        <QiIcon name="QiLoader" cls="size-3.5 animate-spin" />
+        <span>正在思考</span>
+        <span class="font-mono tabular-nums">{{ formatSeconds(msg.thinkingSeconds) }}s</span>
       </div>
+    </template>
 
-      <!-- 仅数据 / 代码 / 草稿卡使用白卡 -->
-      <div
-        v-if="msg.artifact && !msg.streaming"
-        class="overflow-hidden rounded-2xl border border-separator-border bg-background-primary-default shadow-xs"
+    <!-- 思考完成后：极简可折叠「已思考 x.x s」 -->
+    <div v-else-if="msg.thinkingSteps?.length" class="flex flex-col gap-1.5">
+      <button
+        type="button"
+        class="inline-flex w-fit cursor-pointer items-center gap-1.5 text-caption-1-regular text-text-tertiary transition-colors hover:text-text-primary"
+        @click="emit('toggleThinking', msg)"
       >
-        <div class="flex items-center justify-between gap-2 border-b border-separator-border px-4 py-2.5">
-          <div class="min-w-0">
-            <p class="truncate text-body-2-medium text-text-primary">{{ msg.artifact.title }}</p>
-            <p v-if="msg.artifact.subtitle" class="truncate text-caption-1-regular text-text-tertiary">
-              {{ msg.artifact.subtitle }}
-            </p>
-          </div>
-          <div class="flex shrink-0 items-center gap-1">
-            <button
-              type="button"
-              class="cursor-pointer rounded-lg px-2 py-1 text-caption-1-medium text-accent-600 transition-colors hover:bg-accent-50 dark:hover:bg-accent-950/50"
-              @click="emit('openArtifact', msg.artifact)"
-            >
-              在侧栏查看
-            </button>
-          </div>
-        </div>
+        <QiIcon name="QiCircleCheck" cls="size-3.5 text-status-lime-text" />
+        <span>已思考 {{ formatSeconds(msg.thinkingSeconds) }}s</span>
+        <QiIcon :name="msg.thinkingOpen ? 'QiChevronUp' : 'QiChevronDown'" cls="size-3" />
+      </button>
 
-        <div v-if="msg.artifact.rows?.length" class="divide-y divide-separator-border px-4">
-          <div
-            v-for="row in msg.artifact.rows"
-            :key="row.label"
-            class="flex items-center justify-between gap-3 py-2.5"
+      <ul
+        v-if="msg.thinkingOpen"
+        class="flex flex-col gap-1 border-l border-separator-border pl-3 text-caption-1-regular text-text-secondary"
+      >
+        <li v-for="step in msg.thinkingSteps" :key="step.id" class="flex items-center gap-1.5">
+          <QiIcon name="QiCircleCheck" cls="size-3 shrink-0 text-status-lime-text" />
+          <span>{{ step.label }}</span>
+        </li>
+      </ul>
+    </div>
+
+    <!-- 正文（直接铺在浅灰底上，无外框） -->
+    <div
+      v-if="msg.content || msg.phase === 'answering'"
+      class="whitespace-pre-line text-body-2-regular leading-relaxed text-text-primary"
+    >
+      {{ msg.content }}<span
+        v-if="msg.streaming && msg.phase === 'answering'"
+        class="ms-0.5 inline-block h-4 w-1.5 animate-pulse bg-accent-500 align-middle"
+      />
+    </div>
+
+    <!-- 数据 / 代码 / 草稿白卡（BoardUI 风格顶栏 + 行号） -->
+    <div
+      v-if="msg.artifact && !msg.streaming"
+      class="overflow-hidden rounded-2xl border border-separator-border/70 bg-background-primary-default shadow-xs"
+    >
+      <div class="flex items-center justify-between gap-2 border-b border-separator-border/60 px-3.5 py-2">
+        <button
+          type="button"
+          class="flex min-w-0 cursor-pointer items-center gap-2 text-left hover:opacity-80"
+          @click="emit('openArtifact', msg.artifact)"
+        >
+          <span
+            class="shrink-0 rounded-md bg-violet-50 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-violet-600 dark:bg-violet-950/60 dark:text-violet-300"
           >
-            <div class="min-w-0">
-              <p class="truncate text-body-2-medium text-text-primary">{{ row.label }}</p>
-              <p v-if="row.note" class="truncate text-caption-1-regular text-text-tertiary">{{ row.note }}</p>
-            </div>
-            <span
-              :class="
-                cx(
-                  'shrink-0 font-mono text-body-2-medium',
-                  row.tone === 'danger' && 'text-text-error-primary',
-                  row.tone === 'accent' && 'text-accent-600',
-                  (!row.tone || row.tone === 'default') && 'text-text-primary',
-                )
-              "
-            >
-              {{ row.value }}
-            </span>
-          </div>
-        </div>
+            {{ msg.artifact.tag }}
+          </span>
+          <span class="truncate font-mono text-caption-1-medium text-text-primary">{{ msg.artifact.title }}</span>
+        </button>
 
-        <pre
-          v-else-if="msg.artifact.code"
-          class="overflow-x-auto whitespace-pre-wrap bg-background-muted/40 p-4 font-mono text-[12px] leading-relaxed text-text-secondary"
-        >{{ msg.artifact.code }}</pre>
+        <div class="flex shrink-0 items-center gap-2">
+          <span v-if="msg.artifact.meta" class="font-mono text-[11px] text-emerald-600 dark:text-emerald-400">
+            {{ msg.artifact.meta }}
+          </span>
+          <button
+            type="button"
+            aria-label="复制产物"
+            class="flex size-6 cursor-pointer items-center justify-center rounded-md text-text-tertiary transition-colors hover:bg-background-secondary-default hover:text-text-primary"
+            @click="emit('copy', artifactToText(msg.artifact))"
+          >
+            <QiIcon name="QiCopy" cls="size-3.5" />
+          </button>
+        </div>
       </div>
 
-      <!-- 引用来源胶囊 -->
-      <div v-if="msg.citations?.length && !msg.streaming" class="flex flex-wrap items-center gap-1.5 pt-0.5">
+      <div v-if="msg.artifact.rows?.length" class="divide-y divide-separator-border/60 px-4">
+        <div v-for="row in msg.artifact.rows" :key="row.label" class="flex items-center justify-between gap-3 py-2.5">
+          <div class="min-w-0">
+            <p class="truncate text-body-2-medium text-text-primary">{{ row.label }}</p>
+            <p v-if="row.note" class="truncate text-caption-1-regular text-text-tertiary">{{ row.note }}</p>
+          </div>
+          <span
+            :class="
+              cx(
+                'shrink-0 font-mono text-body-2-medium',
+                row.tone === 'danger' && 'text-text-error-primary',
+                row.tone === 'accent' && 'text-accent-600',
+                (!row.tone || row.tone === 'default') && 'text-text-primary',
+              )
+            "
+          >
+            {{ row.value }}
+          </span>
+        </div>
+      </div>
+
+      <div v-else-if="visibleCodeLines.length" class="overflow-x-auto px-3.5 py-3 font-mono text-[12px] leading-6">
+        <div v-for="(line, i) in visibleCodeLines" :key="i" class="flex gap-3">
+          <span class="w-4 shrink-0 select-none text-right text-text-tertiary/70">{{ i + 1 }}</span>
+          <span class="whitespace-pre-wrap break-words text-text-primary">{{ line }}</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- 引用胶囊 + 紧凑灰底小方钮操作条 -->
+    <div v-if="!msg.streaming" class="flex flex-wrap items-center justify-between gap-2 pt-0.5">
+      <div class="flex items-center gap-1.5">
+        <button
+          type="button"
+          aria-label="有帮助"
+          :class="
+            cx(
+              'flex size-7 cursor-pointer items-center justify-center rounded-lg bg-background-secondary-default/80 transition-colors hover:bg-background-secondary-hover',
+              msg.feedback === 'up' ? 'text-status-lime-text' : 'text-text-secondary',
+            )
+          "
+          @click="emit('feedback', msg, 'up')"
+        >
+          <QiIcon name="QiCircleCheck" cls="size-3.5" />
+        </button>
+        <button
+          type="button"
+          aria-label="需改进"
+          :class="
+            cx(
+              'flex size-7 cursor-pointer items-center justify-center rounded-lg bg-background-secondary-default/80 transition-colors hover:bg-background-secondary-hover',
+              msg.feedback === 'down' ? 'text-status-rose-text' : 'text-text-secondary',
+            )
+          "
+          @click="emit('feedback', msg, 'down')"
+        >
+          <QiIcon name="QiCircleWarning" cls="size-3.5" />
+        </button>
+        <button
+          type="button"
+          aria-label="复制回答"
+          class="flex size-7 cursor-pointer items-center justify-center rounded-lg bg-background-secondary-default/80 text-text-secondary transition-colors hover:bg-background-secondary-hover hover:text-text-primary"
+          @click="emit('copy', msg.content)"
+        >
+          <QiIcon name="QiCopy" cls="size-3.5" />
+        </button>
+        <button
+          type="button"
+          class="ms-1 cursor-pointer rounded-lg px-2 py-1 text-caption-1-regular text-text-tertiary transition-colors hover:bg-background-secondary-default/80 hover:text-text-primary"
+          @click="emit('regenerate', msg)"
+        >
+          重新生成
+        </button>
+      </div>
+
+      <div v-if="msg.citations?.length" class="flex flex-wrap items-center gap-1.5">
         <button
           v-for="(cite, idx) in msg.citations"
           :key="cite.id"
           type="button"
-          class="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-separator-border bg-background-primary-default px-2.5 py-0.5 text-caption-1-medium text-text-secondary transition-colors hover:border-accent-400 hover:text-accent-600"
+          class="inline-flex cursor-pointer items-center gap-1 rounded-full bg-background-primary-default px-2.5 py-0.5 text-[11px] font-medium text-text-secondary shadow-xs transition-colors hover:text-accent-600"
           @click="emit('openCitation', cite)"
         >
           <QiIcon name="QiFileText" cls="size-3 text-accent-600" />
           <span>[{{ idx + 1 }}] {{ cite.title }}</span>
-        </button>
-      </div>
-
-      <!-- 回答操作条 -->
-      <div v-if="!msg.streaming" class="flex items-center gap-1 pt-0.5">
-        <IconButton icon="QiCopy" size="small" label="复制回答" @click="emit('copy', msg.content)" />
-        <IconButton
-          icon="QiCircleCheck"
-          size="small"
-          label="有帮助"
-          :class="msg.feedback === 'up' && 'text-status-lime-text'"
-          @click="emit('feedback', msg, 'up')"
-        />
-        <IconButton
-          icon="QiCircleWarning"
-          size="small"
-          label="需改进"
-          :class="msg.feedback === 'down' && 'text-status-rose-text'"
-          @click="emit('feedback', msg, 'down')"
-        />
-        <button
-          type="button"
-          class="ms-1 cursor-pointer rounded-lg px-2 py-1 text-caption-1-medium text-text-tertiary transition-colors hover:bg-background-primary-default hover:text-text-primary"
-          @click="emit('regenerate', msg)"
-        >
-          重新生成
         </button>
       </div>
     </div>
