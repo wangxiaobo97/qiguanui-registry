@@ -1,0 +1,14 @@
+import{Ft as e,Pt as t,Ut as n,Vt as r,Xt as i,fn as a,sn as o}from"./vendor-reka-BeLN_CfF.js";import{t as s}from"./Meter-CHfzaUv4.js";import{n as c}from"./DocsView-Bj9yGE_g.js";import{t as l}from"./DocSection-CX3LxmC8.js";import{t as u}from"./Preview-CCvCzcCH.js";import{n as d,r as f,t as p}from"./InstallBlock-B-nX_zNH.js";import{t as m}from"./CodeBlock-C7hfI0xU.js";import{a as h}from"./data-BU6ijc6k.js";var g={class:`flex w-[420px] flex-col gap-5`},_={class:`flex w-full flex-col gap-5`},v={class:`w-full`},y=`把 src/components/meter/Meter.vue、progress/ProgressTrack.vue 与公共文件按路径复制进项目。`,b=`<Meter label="存储空间" :value="72" value-label="7.2 / 10 GB" />
+<Meter label="席位" :value="19" :max="20" tone="warning" />`,x=`<!-- 默认 accent：还没到需要提醒的程度 -->
+<Meter label="线索转化" :value="42" tone="success" />
+
+<!-- 快到上限：warning -->
+<Meter label="席位" :value="19" :max="20" tone="warning" />
+
+<!-- 已经越线：error -->
+<Meter label="接口额度" :value="96" tone="error" />`,S=`<Meter
+  label="存储空间"
+  :value="72"
+  value-label="7.2 / 10 GB"
+  description="超出后需要清理归档"
+/>`,C=n({__name:`MeterDoc`,setup(n){let C=h(`meter`);return(n,h)=>(i(),e(c,{slug:`meter`,title:a(C).title,description:a(C).description},{default:o(()=>[r(f,{code:b,"install-command":y},{default:o(()=>[t(`div`,g,[r(s,{label:`存储空间`,value:72,"value-label":`7.2 / 10 GB`}),r(s,{label:`席位`,value:19,max:20,tone:`warning`})])]),_:1}),r(p,{slug:`meter`,deps:[]}),r(l,{title:`色调跟着用量走`,description:`accent 是常态，success 表示余量充足，warning 提醒快到上限，error 表示已经越线。颜色不是装饰 —— 它承担了「还够不够」这层信息。`},{default:o(()=>[r(u,null,{default:o(()=>[t(`div`,_,[r(s,{label:`线索转化`,value:42,tone:`success`}),r(s,{label:`席位`,value:19,max:20,tone:`warning`}),r(s,{label:`接口额度`,value:96,tone:`error`})])]),_:1}),r(m,{code:x})]),_:1}),r(l,{title:`自定义数值与说明`,description:`默认显示百分比；有具体单位时用 value-label 直接写成人能读懂的那句话。说明文字在轨道下方，用来交代越线之后会发生什么。`},{default:o(()=>[r(u,null,{default:o(()=>[t(`div`,v,[r(s,{label:`存储空间`,value:72,"value-label":`7.2 / 10 GB`,description:`超出后需要清理归档`})])]),_:1}),r(m,{code:S})]),_:1}),r(l,{title:`Meter`,description:`与 Progress 共用同一条轨道，区别在语义：Meter 说「占了多少」。`},{default:o(()=>[r(d,{slug:`meter`,component:`Meter`,rows:[{name:`value`,type:`number`,default:`0`,description:`当前值。`},{name:`min / max`,type:`number`,default:`0 / 100`,description:`区间。percentage 由它们算出，超出自动夹到 0–100。`},{name:`label`,type:`string`,description:`左上角的名称。`},{name:`valueLabel`,type:`string`,description:`右上角的值。不传则显示百分比。`},{name:`showValueLabel`,type:`boolean`,description:`是否显示值。默认有 label 就显示。`},{name:`description`,type:`string`,description:`轨道下方的说明。`},{name:`tone`,type:`"accent" | "success" | "warning" | "error"`,default:`"accent"`,description:`填充色。`},{name:`size`,type:`"sm" | "md" | "lg"`,default:`"md"`,description:`轨道厚度 4 / 6 / 8px。`}]})]),_:1})]),_:1},8,[`title`,`description`]))}});export{C as default};
