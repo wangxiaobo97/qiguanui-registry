@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-17T02:04:30.839Z",
+  "generatedAt": "2026-12-17T02:10:25.452Z",
   "items": [
     {
       "name": "app-shell",
@@ -115,7 +115,7 @@
           ],
           "types": {
             "NavGroup": "{ label: string; items: NavEntry[]; }",
-            "NavEntry": "{ name: string; label: string; icon: string; badge?: number; href?: string; }",
+            "NavEntry": "{ name: string; label: string; icon: string; badge?: number; tag?: string; href?: string; }",
             "ShellBrand": "{ mark: string; name: string; sub?: string; href?: string; }",
             "ShellUser": "{ name: string; role?: string; initials?: string; }"
           },

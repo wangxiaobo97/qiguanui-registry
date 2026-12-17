@@ -1,8 +1,11 @@
 <script setup lang="ts">
-import { computed, ref, useTemplateRef } from "vue";
+import { computed, useAttrs, useTemplateRef } from "vue";
 import { cx } from "@/lib/cx";
 import QiIcon from "@/components/icon/QiIcon.vue";
 import CloseButton from "@/components/button/CloseButton.vue";
+
+defineOptions({ inheritAttrs: false });
+const attrs = useAttrs();
 
 /**
  * SearchField —— 对应 React 版 components/base/search-field。
@@ -66,7 +69,11 @@ function clear() {
 </script>
 
 <template>
-  <div data-slot="search-field" class="group flex w-full flex-col items-start gap-1">
+  <div
+    data-slot="search-field"
+    v-bind="{ ...attrs, class: undefined }"
+    :class="cx('group flex w-full flex-col items-start gap-1', attrs.class as string)"
+  >
     <label v-if="label" class="text-body-medium text-text-primary">{{ label }}</label>
 
     <div :class="shell">

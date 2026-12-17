@@ -1,5 +1,7 @@
 <script setup lang="ts">
-import { computed, ref, shallowRef, watch } from "vue";
+import { computed, ref, shallowRef, useAttrs, watch } from "vue";
+defineOptions({ inheritAttrs: false });
+const attrs = useAttrs();
 import { PopoverContent, PopoverPortal, PopoverRoot, PopoverTrigger } from "reka-ui";
 import { CalendarDate, getLocalTimeZone, parseDate, today } from "@internationalized/date";
 import QiIcon from "@/components/icon/QiIcon.vue";
@@ -171,7 +173,11 @@ function apply() {
 </script>
 
 <template>
-  <div data-slot="date-range-picker" class="inline-flex w-full flex-col gap-1">
+  <div
+    data-slot="date-range-picker"
+    v-bind="{ ...attrs, class: undefined }"
+    :class="cx('inline-flex w-full flex-col gap-1', attrs.class as string)"
+  >
     <span v-if="label" class="text-body-medium text-text-primary">{{ label }}</span>
 
     <PopoverRoot v-model:open="open">

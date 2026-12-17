@@ -28,7 +28,7 @@ defineProps<{
   crumb?: string;
 }>();
 
-type NavEntry = { name: string; label: string; icon: string; badge?: number };
+type NavEntry = { name: string; label: string; icon: string; badge?: number; tag?: string };
 type NavGroupLike = { label: string; items: NavEntry[] };
 
 const UNREAD_COUNT = NOTIFICATIONS.filter((item) => item.unread).length;
@@ -64,7 +64,7 @@ const NAV: NavGroupLike[] = [
   {
     label: "协作",
     items: [
-      { name: "approvals", label: "审批中心", icon: "QiCircleCheck", badge: 4 },
+      { name: "approvals", label: "审批中心", icon: "QiCircleCheck", badge: 4, tag: "NEW" },
       { name: "inbox", label: "通知中心", icon: "QiBell", badge: UNREAD_COUNT },
       { name: "agents", label: "多智能体", icon: "QiCharCheck" },
     ],
@@ -72,8 +72,8 @@ const NAV: NavGroupLike[] = [
   {
     label: "系统治理",
     items: [
-      { name: "org", label: "组织与权限", icon: "QiUser" },
-      { name: "audit", label: "审计日志", icon: "QiLock" },
+      { name: "org", label: "组织与权限", icon: "QiUser", tag: "NEW" },
+      { name: "audit", label: "审计日志", icon: "QiLock", tag: "NEW" },
       { name: "settings", label: "设置", icon: "QiPencil" },
     ],
   },

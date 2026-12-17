@@ -1,5 +1,7 @@
 <script setup lang="ts">
-import { computed } from "vue";
+import { computed, useAttrs } from "vue";
+defineOptions({ inheritAttrs: false });
+const attrs = useAttrs();
 import {
   ComboboxAnchor,
   ComboboxContent,
@@ -87,10 +89,11 @@ const inputClass = computed(() =>
   <ComboboxRoot
     v-model="value"
     data-slot="combobox"
+    v-bind="{ ...attrs, class: undefined }"
     :disabled="disabled"
     :ignore-filter="!filterable"
     :reset-search-term-on-blur="false"
-    class="group flex w-full flex-col gap-1"
+    :class="cx('group flex w-full flex-col gap-1', attrs.class as string)"
   >
     <label v-if="label" class="text-body-medium text-text-primary">
       {{ label }}

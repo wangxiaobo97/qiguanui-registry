@@ -1,5 +1,7 @@
 <script setup lang="ts">
-import { computed, nextTick, ref, watch } from "vue";
+import { computed, nextTick, ref, useAttrs, watch } from "vue";
+defineOptions({ inheritAttrs: false });
+const attrs = useAttrs();
 import QiIcon from "@/components/icon/QiIcon.vue";
 import { cx } from "@/lib/cx";
 
@@ -244,7 +246,11 @@ const segWidth = computed(() => (props.hourCycle === 12 ? "w-[2.2ch]" : "w-[2.4c
 </script>
 
 <template>
-  <div data-slot="time-field" class="group flex w-full flex-col gap-1">
+  <div
+    data-slot="time-field"
+    v-bind="{ ...attrs, class: undefined }"
+    :class="cx('group flex w-full flex-col gap-1', attrs.class as string)"
+  >
     <label v-if="label" class="text-body-medium text-text-primary">{{ label }}</label>
 
     <div :class="shell">

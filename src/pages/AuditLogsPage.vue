@@ -382,8 +382,8 @@ function exportCsv() {
       >
         <template #toolbar>
           <FilterBar>
-            <SearchField v-model="query" placeholder="搜请求 ID、操作人、目标或 IP" size="small" class="w-60" />
-            <DateRangePicker v-model="dateRange" size="small" placeholder="操作日期区间" />
+            <SearchField v-model="query" placeholder="搜请求 ID、操作人、目标或 IP" size="small" class="w-56" />
+            <DateRangePicker v-model="dateRange" size="small" placeholder="操作日期区间" class="w-52" />
             <Select v-model="moduleFilter" :items="MODULE_OPTIONS" size="small" class="w-32" />
             <Select v-model="riskFilter" :items="RISK_OPTIONS" size="small" class="w-32" />
             <Select v-model="resultFilter" :items="RESULT_OPTIONS" size="small" class="w-28" />

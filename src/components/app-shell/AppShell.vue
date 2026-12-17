@@ -170,7 +170,15 @@ function linkOf(item: NavEntry) {
             />
             <template v-if="!isCollapsed">
               <span class="truncate">{{ item.label }}</span>
-              <Badge v-if="item.badge" color="primary" class="ms-auto">{{ item.badge }}</Badge>
+              <span v-if="item.tag || item.badge" class="ms-auto flex shrink-0 items-center gap-1.5">
+                <span
+                  v-if="item.tag"
+                  class="rounded-md bg-accent-50 px-1.5 py-px text-[10px] leading-4 font-semibold tracking-wide text-accent-600 uppercase dark:bg-accent-950 dark:text-accent-400"
+                >
+                  {{ item.tag }}
+                </span>
+                <Badge v-if="item.badge" color="primary">{{ item.badge }}</Badge>
+              </span>
             </template>
             <!-- 收起后文字没了，未读数退化成一个小红点，否则这个信息就消失了 -->
             <span

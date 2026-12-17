@@ -13,6 +13,8 @@ export type NavEntry = {
   icon: string;
   /** 右侧计数徽标，0 或缺省时不画。 */
   badge?: number;
+  /** 右侧短文字标签，如 "NEW" / "BETA"。 */
+  tag?: string;
   /** 覆盖默认链接。不传时用 AppShell 的 href。 */
   href?: string;
 };

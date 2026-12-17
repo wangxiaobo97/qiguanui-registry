@@ -1,5 +1,7 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, ref, watch } from "vue";
+import { computed, onBeforeUnmount, ref, useAttrs, watch } from "vue";
+defineOptions({ inheritAttrs: false });
+const attrs = useAttrs();
 import Input from "@/components/input/Input.vue";
 import QiIcon from "@/components/icon/QiIcon.vue";
 import { cx } from "@/lib/cx";
@@ -130,7 +132,11 @@ const stepperClass = computed(() =>
 </script>
 
 <template>
-  <div data-slot="number-field" class="flex w-full flex-col items-start">
+  <div
+    data-slot="number-field"
+    v-bind="{ ...attrs, class: undefined }"
+    :class="cx('flex w-full flex-col items-start', attrs.class as string)"
+  >
     <Input
       :model-value="text"
       :label="label"

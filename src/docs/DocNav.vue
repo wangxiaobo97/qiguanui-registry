@@ -217,7 +217,13 @@ function preloadItem(item: NavItem) {
                 <template v-if="!compact">
                   <span class="truncate">{{ item.title }}</span>
                   <span
-                    v-if="item.demo"
+                    v-if="item.tag"
+                    class="ms-auto shrink-0 rounded-md bg-accent-50 px-1.5 py-px text-[10px] leading-4 font-semibold tracking-wide text-accent-600 uppercase dark:bg-accent-950 dark:text-accent-400"
+                  >
+                    {{ item.tag }}
+                  </span>
+                  <span
+                    v-else-if="item.demo"
                     aria-hidden="true"
                     class="ms-auto size-1.5 shrink-0 rounded-full bg-accent-500"
                   />

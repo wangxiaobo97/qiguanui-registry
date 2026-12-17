@@ -455,6 +455,8 @@ export interface NavItem {
   name?: string;
   /** 有手写文档页时在条目右侧点一个蓝点 */
   demo?: boolean;
+  /** 右侧短文字标签，如 "NEW" */
+  tag?: string;
 }
 
 export interface NavGroup {
@@ -477,7 +479,7 @@ export const NAV_GROUPS: NavGroup[] = [
       { href: "?view=docs&p=colors", title: "颜色", icon: "QiImages", name: "colors" },
       { href: "?view=docs&p=typography", title: "字体排版", icon: "QiAlignLeft", name: "typography" },
       { href: "?view=docs&p=index", title: "组件", icon: "QiArchive", name: "index" },
-      { href: "?view=docs&p=templates", title: "模板", icon: "QiFile", name: "templates" },
+      { href: "?view=docs&p=templates", title: "模板", icon: "QiFile", name: "templates", tag: "NEW" },
     ],
   },
   {

@@ -1,5 +1,7 @@
 <script setup lang="ts">
-import { computed, ref, watch } from "vue";
+import { computed, ref, useAttrs, watch } from "vue";
+defineOptions({ inheritAttrs: false });
+const attrs = useAttrs();
 import {
   CalendarCell,
   CalendarCellTrigger,
@@ -113,7 +115,7 @@ const cellClass = computed(() =>
 </script>
 
 <template>
-  <div class="flex w-full flex-col gap-1">
+  <div v-bind="{ ...attrs, class: undefined }" :class="cx('flex w-full flex-col gap-1', attrs.class as string)">
     <label v-if="label" class="text-body-medium text-text-primary">{{ label }}</label>
 
     <PopoverRoot v-model:open="open">
