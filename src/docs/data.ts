@@ -222,6 +222,13 @@ export const COMPONENTS: DocEntry[] = [
     icon: "QiInformation",
   },
   {
+    name: "popconfirm",
+    title: "气泡确认",
+    description:
+      "行内二次确认气泡与命令式 confirm() 弹窗，用于删除、停用等高危操作。",
+    icon: "QiCircleWarning",
+  },
+  {
     name: "progress",
     title: "进度条",
     description:

@@ -16,6 +16,10 @@ import FilterBar from "../src/components/filter-bar/FilterBar.vue";
 import FormPage from "../src/components/form-page/FormPage.vue";
 import NotificationCenter from "../src/components/notification-center/NotificationCenter.vue";
 import RecordTable from "../src/components/record-table/RecordTable.vue";
+import Combobox from "../src/components/combobox/Combobox.vue";
+import Pagination from "../src/components/pagination/Pagination.vue";
+import Popconfirm from "../src/components/popconfirm/Popconfirm.vue";
+import { confirm, resolveConfirm, useConfirmState } from "../src/components/popconfirm/confirm";
 import { toast } from "../src/components/toast/store";
 
 /**
@@ -483,5 +487,77 @@ describe("EmptyState", () => {
     const w = mount(EmptyState, { props: { title: "没有数据" } });
     expect(w.findAll("p")).toHaveLength(1);
     expect(w.text()).toContain("没有数据");
+  });
+});
+
+describe("P0 核心组件增强（Combobox / Pagination / Table / Popconfirm / QiIcon）", () => {
+  it("Combobox 支持多选芯片展示与一键清空", async () => {
+    const items = [
+      { value: "a", label: "风控策略" },
+      { value: "b", label: "财务台账" },
+      { value: "c", label: "合同审批" },
+    ];
+    const w = mount(Combobox, {
+      props: { modelValue: ["a", "b"], items, multiple: true, clearable: true, maxTagCount: 1 },
+    });
+    expect(w.text()).toContain("风控策略");
+    expect(w.text()).toContain("+1");
+    await w.find('button[aria-label="清空选择"]').trigger("click");
+    expect(w.emitted("update:modelValue")?.[0]).toEqual([[]]);
+    expect(w.emitted("clear")).toBeTruthy();
+  });
+
+  it("Pagination 支持总条数展示与每页条数切换并重置到第 1 页", async () => {
+    const w = mount(Pagination, {
+      props: { page: 3, totalPages: 10, total: 128, pageSize: 10, pageSizes: [10, 20, 50] },
+    });
+    expect(w.text()).toContain("共 128 条");
+    const select = w.find('select[aria-label="每页显示条数"]');
+    expect(select.exists()).toBe(true);
+    await select.setValue("20");
+    expect(w.emitted("update:pageSize")?.[0]).toEqual([20]);
+    expect(w.emitted("update:page")?.[0]).toEqual([1]);
+  });
+
+  it("Table 支持 loading 骨架行、加载遮罩与行展开", async () => {
+    const columns = [{ key: "name", label: "名称" }];
+    const loadingEmpty = mount(Table, { props: { columns, rows: [], loading: true, loadingRows: 3 } });
+    expect(loadingEmpty.findAll('[data-slot="table-skeleton-row"]')).toHaveLength(3);
+
+    const rows = [{ id: "1", name: "杭州禾木网络", detail: "逾期 17 天" }];
+    const loadingFilled = mount(Table, { props: { columns, rows, loading: true } });
+    expect(loadingFilled.find('[data-slot="table-loading"]').exists()).toBe(true);
+
+    const expandable = mount(Table, {
+      props: { columns, rows, expandable: true },
+      slots: { expanded: ({ row }: { row: Record<string, unknown> }) => `详情：${row.detail}` },
+    });
+    expect(expandable.find('[data-slot="table-expanded-row"]').exists()).toBe(false);
+    await expandable.find('button[aria-label="展开行详情"]').trigger("click");
+    expect(expandable.find('[data-slot="table-expanded-row"]').text()).toContain("详情：逾期 17 天");
+  });
+
+  it("Popconfirm 可挂载且命令式 confirm() 正确解析 true/false", async () => {
+    const w = mount(Popconfirm, {
+      props: { title: "确认删除？", confirmVariant: "danger" },
+      slots: { default: "<button>删除</button>" },
+    });
+    expect(w.text()).toContain("删除");
+
+    const p1 = confirm.danger("确认停用？", "不可撤销");
+    expect(useConfirmState().open).toBe(true);
+    resolveConfirm(true);
+    expect(await p1).toBe(true);
+
+    const p2 = confirm("继续？");
+    resolveConfirm(false);
+    expect(await p2).toBe(false);
+  });
+
+  it("新增企业常用 QiIcon 可正常渲染 SVG", () => {
+    for (const name of ["QiGear", "QiSparkles", "QiShield", "QiRefresh", "QiDatabase"]) {
+      const w = mount(QiIcon, { props: { name } });
+      expect(w.find("svg").exists()).toBe(true);
+    }
   });
 });

@@ -2,18 +2,13 @@
 import { computed, onBeforeUnmount, onMounted, ref } from "vue";
 import { cx } from "@/lib/cx";
 import Button from "@/components/button/Button.vue";
+import QiIcon from "@/components/icon/QiIcon.vue";
 
 /**
- * Pagination —— 对应 React 版 components/base/pagination。
- *
- * 上一页 / 下一页用 secondary small 按钮，页码是 32×32 的方格：当前页借
- * secondary 按钮的表面（白底 + 描边 + shadow/xs），其余是幽灵格、悬停浮灰。
- * 溢出折叠成首尾的省略号，围绕当前页开一个兄弟窗口。
- *
- * 窄于 420px 时切成紧凑版：按钮只剩图标、兄弟数归零。这样整行不会撑破容器
- * 把文字裁掉一半 —— React 版也是这么判的。
+ * Pagination —— 对应 React 版 components/base/pagination，补充 B 端每页条数与总数显示。
  *
  *   <Pagination v-model:page="page" :total-pages="12" />
+ *   <Pagination v-model:page="page" v-model:page-size="size" :page-sizes="[10, 20, 50]" :total="128" :total-pages="7" />
  */
 const props = withDefaults(
   defineProps<{
@@ -21,11 +16,22 @@ const props = withDefaults(
     totalPages: number;
     /** 当前页两侧各显示几个页码。默认 1。 */
     siblingCount?: number;
+    /** 可选：总条数，传入时在左侧展示「共 N 条」。 */
+    total?: number;
+    /** 可选：当前每页条数，配合 v-model:pageSize 与 pageSizes 使用。 */
+    pageSize?: number;
+    /** 可选：每页条数下拉选项（如 [10, 20, 50, 100]）。 */
+    pageSizes?: number[];
   }>(),
   { siblingCount: 1 },
 );
 
-const emit = defineEmits<{ "update:page": [number]; change: [number] }>();
+const emit = defineEmits<{
+  "update:page": [number];
+  change: [number];
+  "update:pageSize": [number];
+  "page-size-change": [number];
+}>();
 
 const nav = ref<HTMLElement | null>(null);
 const compact = ref(false);
@@ -51,7 +57,6 @@ function range(start: number, end: number): number[] {
 }
 
 function paginationRange(current: number, total: number, sibling: number): (number | typeof DOTS)[] {
-  // 首页 + 尾页 + 当前 + 两侧兄弟 + 两个省略号
   const totalPageNumbers = sibling * 2 + 5;
   if (totalPageNumbers >= total) return range(1, total);
 
@@ -67,10 +72,23 @@ function paginationRange(current: number, total: number, sibling: number): (numb
 
 const pages = computed(() => paginationRange(props.page, props.totalPages, compact.value ? 0 : props.siblingCount));
 
+const hasSizeSelector = computed(() => Boolean(props.pageSizes?.length && props.pageSize !== undefined));
+
 function go(next: number) {
   if (next < 1 || next > props.totalPages || next === props.page) return;
   emit("update:page", next);
   emit("change", next);
+}
+
+function onSizeChange(e: Event) {
+  const next = Number((e.target as HTMLSelectElement).value);
+  if (!Number.isFinite(next) || next === props.pageSize) return;
+  emit("update:pageSize", next);
+  emit("page-size-change", next);
+  if (props.page !== 1) {
+    emit("update:page", 1);
+    emit("change", 1);
+  }
 }
 
 /** 不加 transition：给底色/阴影做过渡会让上一个活动格淡出，翻页时看着像闪。 */
@@ -78,29 +96,30 @@ const cell = "flex size-8 shrink-0 items-center justify-center rounded-lg text-b
 </script>
 
 <template>
-  <!--
-    一页也画出来。分页器在页脚里回答的是「一共几页、现在第几页」，
-    不是「能不能翻」；只有一页就消失，页脚高度会跟着数据量跳一下，
-    翻页控件的落点也不稳定。没有页（totalPages 为 0）时才整块不渲染。
-  -->
   <nav
     v-if="totalPages > 0"
     ref="nav"
     data-slot="pagination"
     aria-label="Pagination"
-    class="flex w-full items-center justify-between gap-2"
+    class="flex w-full flex-wrap items-center justify-between gap-2"
   >
-    <Button
-      variant="secondary"
-      size="small"
-      :icon-only="compact"
-      leading-icon="QiArrowLeft"
-      :aria-label="compact ? '上一页' : undefined"
-      :disabled="page <= 1"
-      @click="go(page - 1)"
-    >
-      <template v-if="!compact">上一页</template>
-    </Button>
+    <div class="flex items-center gap-2">
+      <Button
+        variant="secondary"
+        size="small"
+        :icon-only="compact"
+        leading-icon="QiArrowLeft"
+        :aria-label="compact ? '上一页' : undefined"
+        :disabled="page <= 1"
+        @click="go(page - 1)"
+      >
+        <template v-if="!compact">上一页</template>
+      </Button>
+
+      <span v-if="total !== undefined && !compact" class="text-caption-1-regular tabular-nums text-text-tertiary">
+        共 {{ total }} 条
+      </span>
+    </div>
 
     <ul class="flex min-w-0 items-center gap-0.5">
       <li v-for="(item, i) in pages" :key="item === DOTS ? `dots-${i}` : item">
@@ -126,17 +145,31 @@ const cell = "flex size-8 shrink-0 items-center justify-center rounded-lg text-b
       </li>
     </ul>
 
-    <Button
-      variant="secondary"
-      size="small"
-      :icon-only="compact"
-      :leading-icon="compact ? 'QiArrowRight' : undefined"
-      :trailing-icon="compact ? undefined : 'QiArrowRight'"
-      :aria-label="compact ? '下一页' : undefined"
-      :disabled="page >= totalPages"
-      @click="go(page + 1)"
-    >
-      <template v-if="!compact">下一页</template>
-    </Button>
+    <div class="flex items-center gap-2">
+      <label v-if="hasSizeSelector && !compact" class="relative inline-flex items-center">
+        <select
+          :value="pageSize"
+          aria-label="每页显示条数"
+          class="h-8 cursor-pointer appearance-none rounded-lg border border-border-button-default bg-background-primary-default pl-2.5 pr-7 text-caption-1-medium text-text-secondary shadow-xs outline-none transition-colors hover:border-border-button-hover hover:text-text-primary focus-visible:ring-2 focus-visible:ring-border-focus-ring"
+          @change="onSizeChange"
+        >
+          <option v-for="s in pageSizes" :key="s" :value="s">{{ s }} 条/页</option>
+        </select>
+        <QiIcon name="QiChevronDown" cls="pointer-events-none absolute right-2 size-3.5 text-text-tertiary" />
+      </label>
+
+      <Button
+        variant="secondary"
+        size="small"
+        :icon-only="compact"
+        :leading-icon="compact ? 'QiArrowRight' : undefined"
+        :trailing-icon="compact ? undefined : 'QiArrowRight'"
+        :aria-label="compact ? '下一页' : undefined"
+        :disabled="page >= totalPages"
+        @click="go(page + 1)"
+      >
+        <template v-if="!compact">下一页</template>
+      </Button>
+    </div>
   </nav>
 </template>

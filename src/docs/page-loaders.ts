@@ -40,6 +40,7 @@ export const PAGE_LOADERS: Record<string, () => Promise<{ default: Component }>>
   "number-field": () => import("./pages/NumberFieldDoc.vue"),
   "pagination": () => import("./pages/PaginationDoc.vue"),
   "popover": () => import("./pages/PopoverDoc.vue"),
+  "popconfirm": () => import("./pages/PopconfirmDoc.vue"),
   "progress": () => import("./pages/ProgressDoc.vue"),
   "radio": () => import("./pages/RadioDoc.vue"),
   "search-field": () => import("./pages/SearchFieldDoc.vue"),

@@ -1,7 +1,8 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, ref, useAttrs, watch } from "vue";
+import { computed, onBeforeUnmount, ref, useAttrs, useSlots, watch } from "vue";
 import { cx } from "@/lib/cx";
 import QiIcon from "@/components/icon/QiIcon.vue";
+import Spinner from "@/components/spinner/Spinner.vue";
 import TableColumnSettings from "./TableColumnSettings.vue";
 import type { TableColumn, TableDensity } from "./types";
 
@@ -40,6 +41,14 @@ const props = withDefaults(
     inlineTrigger?: boolean;
     /** 持久化键名（如 "customers"），设置后列序/显隐/宽度/密度自动存入 localStorage。 */
     storageKey?: string;
+    /** 加载态：空数据时显示骨架行，已有数据时叠加半透明加载遮罩。 */
+    loading?: boolean;
+    /** 空数据加载态时的骨架行数，默认 5。 */
+    loadingRows?: number;
+    /** 是否开启行展开（也可直接传入 #expanded 插槽自动开启）。 */
+    expandable?: boolean;
+    /** 受控展开行 key 列表，配合 v-model:expandedKeys 使用。 */
+    expandedKeys?: (string | number)[];
   }>(),
   {
     rowKey: "id",
@@ -52,15 +61,21 @@ const props = withDefaults(
     resizable: true,
     inlineTrigger: true,
     storageKey: "",
+    loading: false,
+    loadingRows: 5,
+    expandable: false,
   },
 );
 
 const emit = defineEmits<{
   sort: [key: string];
   "update:density": [TableDensity];
+  "update:expandedKeys": [(string | number)[]];
+  "expand-change": [row: Record<string, unknown>, expanded: boolean];
 }>();
 
 const attrs = useAttrs();
+const slots = useSlots();
 /** 父级监听了 @sort 或传入了 sortKey 时，按受控排序模式运行，避免重复排两次。 */
 const isControlledSort = computed(() => Boolean(props.sortKey) || typeof attrs.onSort === "function");
 
@@ -306,6 +321,34 @@ const tableClass = computed(() =>
   ),
 );
 
+/* ───────────────────────── 展开行 ───────────────────────── */
+const hasExpand = computed(() => props.expandable || Boolean(slots.expanded));
+const internalExpanded = ref<(string | number)[]>([]);
+const activeExpanded = computed(() => props.expandedKeys ?? internalExpanded.value);
+
+function rowId(row: Record<string, unknown>): string | number {
+  const v = row[props.rowKey];
+  return typeof v === "number" ? v : String(v);
+}
+
+function isExpanded(row: Record<string, unknown>): boolean {
+  const id = rowId(row);
+  return activeExpanded.value.some((k) => String(k) === String(id));
+}
+
+function toggleExpand(row: Record<string, unknown>) {
+  const id = rowId(row);
+  const exists = isExpanded(row);
+  const next = exists
+    ? activeExpanded.value.filter((k) => String(k) !== String(id))
+    : [...activeExpanded.value, id];
+  internalExpanded.value = next;
+  emit("update:expandedKeys", next);
+  emit("expand-change", row, !exists);
+}
+
+const totalColSpan = computed(() => displayColumns.value.length + (hasExpand.value ? 1 : 0));
+
 defineExpose({
   configurableColumns,
   hiddenKeys,
@@ -315,14 +358,28 @@ defineExpose({
   reorderColumn,
   setDensity,
   resetCustomization,
+  toggleExpand,
 });
 </script>
 
 <template>
-  <div class="w-full overflow-x-auto">
+  <div class="relative w-full overflow-x-auto">
+    <!-- 已有数据时的半透明加载遮罩 -->
+    <div
+      v-if="loading && sortedRows.length > 0"
+      data-slot="table-loading"
+      class="absolute inset-0 z-20 flex items-center justify-center bg-background-primary-default/65 backdrop-blur-[1px]"
+    >
+      <div class="inline-flex items-center gap-2 rounded-full border border-border-button-default bg-background-primary-default px-3.5 py-1.5 text-caption-1-medium text-text-secondary shadow-sm">
+        <Spinner size="xs" />
+        <span>加载中…</span>
+      </div>
+    </div>
+
     <table :class="tableClass">
       <thead>
         <tr>
+          <th v-if="hasExpand" class="w-9 px-2" aria-label="展开" />
           <th
             v-for="(col, colIdx) in displayColumns"
             :key="col.key"
@@ -387,29 +444,62 @@ defineExpose({
         </tr>
       </thead>
       <tbody>
-        <tr
-          v-for="row in sortedRows"
-          :key="String(row[rowKey])"
-          :class="cx(hoverable && 'is-hoverable')"
-        >
-          <td
-            v-for="col in displayColumns"
-            :key="col.key"
-            :class="cx(alignClass(col.align), stickyClass(col.sticky))"
-          >
-            <slot :name="`cell-${col.key}`" :row="row">
-              {{ row[col.key] }}
-            </slot>
-          </td>
-        </tr>
-        <tr v-if="sortedRows.length === 0">
-          <td :colspan="displayColumns.length" class="py-10 text-center text-body-medium text-text-tertiary">
+        <!-- 空数据加载态：骨架占位行 -->
+        <template v-if="loading && sortedRows.length === 0">
+          <tr v-for="n in loadingRows" :key="`sk-${n}`" data-slot="table-skeleton-row">
+            <td v-if="hasExpand" class="w-9 px-2">
+              <span class="block size-4 animate-pulse rounded bg-background-secondary-default" />
+            </td>
+            <td v-for="col in displayColumns" :key="col.key">
+              <span class="block h-4 w-3/4 animate-pulse rounded bg-background-secondary-default" />
+            </td>
+          </tr>
+        </template>
+
+        <template v-else-if="sortedRows.length > 0">
+          <template v-for="row in sortedRows" :key="String(row[rowKey])">
+            <tr :class="cx(hoverable && 'is-hoverable')">
+              <td v-if="hasExpand" class="w-9 px-2">
+                <button
+                  type="button"
+                  :aria-expanded="isExpanded(row)"
+                  :aria-label="isExpanded(row) ? '收起行详情' : '展开行详情'"
+                  class="flex size-6 cursor-pointer items-center justify-center rounded-md text-text-tertiary transition-colors hover:bg-background-secondary-default hover:text-text-primary"
+                  @click.stop="toggleExpand(row)"
+                >
+                  <QiIcon
+                    name="QiChevronRight"
+                    :cls="cx('size-3.5 transition-transform duration-150', isExpanded(row) && 'rotate-90 text-text-primary')"
+                  />
+                </button>
+              </td>
+              <td
+                v-for="col in displayColumns"
+                :key="col.key"
+                :class="cx(alignClass(col.align), stickyClass(col.sticky))"
+              >
+                <slot :name="`cell-${col.key}`" :row="row">
+                  {{ row[col.key] }}
+                </slot>
+              </td>
+            </tr>
+            <tr v-if="hasExpand && isExpanded(row)" data-slot="table-expanded-row" class="bg-background-muted/60">
+              <td :colspan="totalColSpan" class="px-4 py-3">
+                <slot name="expanded" :row="row" />
+              </td>
+            </tr>
+          </template>
+        </template>
+
+        <tr v-else>
+          <td :colspan="totalColSpan" class="py-10 text-center text-body-medium text-text-tertiary">
             {{ emptyText }}
           </td>
         </tr>
       </tbody>
       <tfoot v-if="summary">
         <tr class="bui-table-summary">
+          <td v-if="hasExpand" />
           <td
             v-for="col in displayColumns"
             :key="col.key"

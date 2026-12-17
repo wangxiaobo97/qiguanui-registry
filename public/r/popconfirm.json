@@ -1,0 +1,147 @@
+{
+  "$schema": "https://shadcn-vue.com/schema/registry-item.json",
+  "name": "popconfirm",
+  "type": "registry:ui",
+  "title": "气泡确认",
+  "description": "行内二次确认气泡与命令式 confirm() 弹窗，用于删除、停用等高危操作。",
+  "dependencies": [],
+  "registryDependencies": [
+    "/r/styles.json",
+    "/r/cx.json",
+    "/r/qingicon.json",
+    "/r/modal.json",
+    "/r/button.json",
+    "/r/popover.json"
+  ],
+  "files": [
+    {
+      "path": "src/components/popconfirm/ConfirmDialog.vue",
+      "type": "registry:ui",
+      "target": "src/components/popconfirm/ConfirmDialog.vue",
+      "content": "<script setup lang=\"ts\">\nimport Modal from \"@/components/modal/Modal.vue\";\nimport Button from \"@/components/button/Button.vue\";\nimport QiIcon from \"@/components/icon/QiIcon.vue\";\nimport { cx } from \"@/lib/cx\";\nimport { resolveConfirm, useConfirmState } from \"./confirm\";\n\n/**\n * ConfirmDialog —— 命令式 `confirm()` 的渲染宿主，在应用根部挂一次即可。\n */\nconst state = useConfirmState();\n\nfunction onOpenChange(next: boolean) {\n  if (!next && state.open) resolveConfirm(false);\n}\n</script>\n\n<template>\n  <Modal :open=\"state.open\" size=\"sm\" @update:open=\"onOpenChange\">\n    <template #title>\n      <span class=\"flex items-center gap-2\">\n        <QiIcon\n          v-if=\"state.options.icon\"\n          :name=\"state.options.icon\"\n          :cls=\"\n            cx(\n              'size-5 shrink-0',\n              state.options.variant === 'danger' ? 'text-status-rose-text' : 'text-status-amber-text',\n            )\n          \"\n        />\n        <span>{{ state.options.title }}</span>\n      </span>\n    </template>\n\n    <p v-if=\"state.options.description\" class=\"text-body-2-regular leading-relaxed text-text-secondary\">\n      {{ state.options.description }}\n    </p>\n\n    <template #footer>\n      <Button variant=\"secondary\" @click=\"resolveConfirm(false)\">\n        {{ state.options.cancelText }}\n      </Button>\n      <Button :variant=\"state.options.variant\" @click=\"resolveConfirm(true)\">\n        {{ state.options.confirmText }}\n      </Button>\n    </template>\n  </Modal>\n</template>\n"
+    },
+    {
+      "path": "src/components/popconfirm/Popconfirm.vue",
+      "type": "registry:ui",
+      "target": "src/components/popconfirm/Popconfirm.vue",
+      "content": "<script setup lang=\"ts\">\nimport { ref } from \"vue\";\nimport Popover from \"@/components/popover/Popover.vue\";\nimport Button from \"@/components/button/Button.vue\";\nimport QiIcon from \"@/components/icon/QiIcon.vue\";\nimport { cx } from \"@/lib/cx\";\n\n/**\n * Popconfirm —— 气泡二次确认，挂在删除 / 停用 / 重置等行内高危操作旁。\n *\n *   <Popconfirm title=\"确认删除这条记录？\" confirm-variant=\"danger\" @confirm=\"onDelete\">\n *     <Button variant=\"secondary\" size=\"small\">删除</Button>\n *   </Popconfirm>\n */\nconst props = withDefaults(\n  defineProps<{\n    title?: string;\n    description?: string;\n    confirmText?: string;\n    cancelText?: string;\n    confirmVariant?: \"primary\" | \"danger\";\n    icon?: string;\n    side?: \"top\" | \"bottom\" | \"left\" | \"right\";\n    align?: \"start\" | \"center\" | \"end\";\n    disabled?: boolean;\n    /** 可选异步回调：返回 Promise 时确认按钮自动展示 loading 态直到完成。 */\n    beforeConfirm?: () => unknown | Promise<unknown>;\n  }>(),\n  {\n    title: \"确认执行此操作？\",\n    confirmText: \"确定\",\n    cancelText: \"取消\",\n    confirmVariant: \"primary\",\n    icon: \"QiCircleWarning\",\n    side: \"top\",\n    align: \"center\",\n    disabled: false,\n  },\n);\n\nconst emit = defineEmits<{\n  confirm: [];\n  cancel: [];\n}>();\n\nconst open = ref(false);\nconst loading = ref(false);\n\nfunction handleCancel() {\n  if (loading.value) return;\n  open.value = false;\n  emit(\"cancel\");\n}\n\nasync function handleConfirm() {\n  if (loading.value) return;\n  try {\n    if (props.beforeConfirm) {\n      loading.value = true;\n      await props.beforeConfirm();\n    }\n    emit(\"confirm\");\n    open.value = false;\n  } finally {\n    loading.value = false;\n  }\n}\n</script>\n\n<template>\n  <span v-if=\"disabled\" class=\"inline-flex\">\n    <slot />\n  </span>\n\n  <Popover\n    v-else\n    v-model:open=\"open\"\n    :side=\"side\"\n    :align=\"align\"\n    show-arrow\n    width=\"w-72\"\n    :close-on-outside=\"!loading\"\n  >\n    <template #trigger>\n      <slot />\n    </template>\n\n    <div data-slot=\"popconfirm\" class=\"flex items-start gap-2.5\">\n      <QiIcon\n        v-if=\"icon\"\n        :name=\"icon\"\n        :cls=\"cx('mt-0.5 size-4 shrink-0', confirmVariant === 'danger' ? 'text-status-rose-text' : 'text-status-amber-text')\"\n      />\n      <div class=\"flex min-w-0 flex-1 flex-col gap-1\">\n        <span class=\"text-body-medium text-text-primary\">{{ title }}</span>\n        <p v-if=\"description\" class=\"text-caption-1-regular leading-relaxed text-text-secondary\">\n          {{ description }}\n        </p>\n      </div>\n    </div>\n\n    <template #footer>\n      <Button variant=\"secondary\" size=\"small\" :disabled=\"loading\" @click=\"handleCancel\">\n        {{ cancelText }}\n      </Button>\n      <Button :variant=\"confirmVariant\" size=\"small\" :loading=\"loading\" @click=\"handleConfirm\">\n        {{ confirmText }}\n      </Button>\n    </template>\n  </Popover>\n</template>\n"
+    },
+    {
+      "path": "src/components/popconfirm/confirm.ts",
+      "type": "registry:ui",
+      "target": "src/components/popconfirm/confirm.ts",
+      "content": "import { reactive } from \"vue\";\n\n/**\n * 命令式二次确认：`await confirm({ title, description, variant: \"danger\" })`\n *\n * 与 `toast` 同源设计：模块级响应式状态 + 根部挂载一次 `<ConfirmDialog />`，\n * 业务代码里直接 `if (await confirm.danger(\"确认删除？\"))` 即可，无需手写布尔开关。\n */\nexport interface ConfirmOptions {\n  title: string;\n  description?: string;\n  confirmText?: string;\n  cancelText?: string;\n  variant?: \"primary\" | \"danger\";\n  icon?: string;\n}\n\ninterface ConfirmState {\n  open: boolean;\n  options: Required<Pick<ConfirmOptions, \"title\" | \"confirmText\" | \"cancelText\" | \"variant\">> &\n    Pick<ConfirmOptions, \"description\" | \"icon\">;\n  resolver: ((accepted: boolean) => void) | null;\n}\n\nconst state = reactive<ConfirmState>({\n  open: false,\n  options: {\n    title: \"\",\n    description: undefined,\n    confirmText: \"确定\",\n    cancelText: \"取消\",\n    variant: \"primary\",\n    icon: \"QiCircleWarning\",\n  },\n  resolver: null,\n});\n\nexport function useConfirmState() {\n  return state;\n}\n\nexport function resolveConfirm(accepted: boolean) {\n  const resolve = state.resolver;\n  state.resolver = null;\n  state.open = false;\n  resolve?.(accepted);\n}\n\nfunction openConfirm(input: string | ConfirmOptions): Promise<boolean> {\n  if (state.resolver) state.resolver(false);\n\n  const opts: ConfirmOptions = typeof input === \"string\" ? { title: input } : input;\n  state.options = {\n    title: opts.title,\n    description: opts.description,\n    confirmText: opts.confirmText ?? \"确定\",\n    cancelText: opts.cancelText ?? \"取消\",\n    variant: opts.variant ?? \"primary\",\n    icon: opts.icon ?? \"QiCircleWarning\",\n  };\n  state.open = true;\n\n  return new Promise<boolean>((resolve) => {\n    state.resolver = resolve;\n  });\n}\n\nexport interface ConfirmFn {\n  (input: string | ConfirmOptions): Promise<boolean>;\n  danger: (title: string, description?: string, confirmText?: string) => Promise<boolean>;\n}\n\nexport const confirm = openConfirm as ConfirmFn;\n\nconfirm.danger = (title, description, confirmText = \"确认删除\") =>\n  openConfirm({ title, description, confirmText, variant: \"danger\" });\n"
+    }
+  ],
+  "meta": {
+    "dir": "popconfirm",
+    "icon": "QiCircleWarning",
+    "group": "基础组件",
+    "components": [
+      "ConfirmDialog",
+      "Popconfirm"
+    ],
+    "api": [
+      {
+        "component": "ConfirmDialog",
+        "file": "src/components/popconfirm/ConfirmDialog.vue",
+        "props": [],
+        "types": {},
+        "emits": [],
+        "slots": [],
+        "vModel": false
+      },
+      {
+        "component": "Popconfirm",
+        "file": "src/components/popconfirm/Popconfirm.vue",
+        "props": [
+          {
+            "name": "title",
+            "type": "string",
+            "required": false,
+            "default": "\"确认执行此操作？\"",
+            "description": ""
+          },
+          {
+            "name": "description",
+            "type": "string",
+            "required": false,
+            "default": null,
+            "description": ""
+          },
+          {
+            "name": "confirmText",
+            "type": "string",
+            "required": false,
+            "default": "\"确定\"",
+            "description": ""
+          },
+          {
+            "name": "cancelText",
+            "type": "string",
+            "required": false,
+            "default": "\"取消\"",
+            "description": ""
+          },
+          {
+            "name": "confirmVariant",
+            "type": "\"primary\" | \"danger\"",
+            "required": false,
+            "default": "\"primary\"",
+            "description": ""
+          },
+          {
+            "name": "icon",
+            "type": "string",
+            "required": false,
+            "default": "\"QiCircleWarning\"",
+            "description": ""
+          },
+          {
+            "name": "side",
+            "type": "\"top\" | \"bottom\" | \"left\" | \"right\"",
+            "required": false,
+            "default": "\"top\"",
+            "description": ""
+          },
+          {
+            "name": "align",
+            "type": "\"start\" | \"center\" | \"end\"",
+            "required": false,
+            "default": "\"center\"",
+            "description": ""
+          },
+          {
+            "name": "disabled",
+            "type": "boolean",
+            "required": false,
+            "default": "false",
+            "description": ""
+          },
+          {
+            "name": "beforeConfirm",
+            "type": "() => unknown | Promise<unknown>",
+            "required": false,
+            "default": null,
+            "description": "可选异步回调：返回 Promise 时确认按钮自动展示 loading 态直到完成。"
+          }
+        ],
+        "types": {},
+        "emits": [
+          {
+            "name": "confirm",
+            "payload": "—"
+          },
+          {
+            "name": "cancel",
+            "payload": "—"
+          }
+        ],
+        "slots": [
+          "default"
+        ],
+        "vModel": false
+      }
+    ]
+  }
+}

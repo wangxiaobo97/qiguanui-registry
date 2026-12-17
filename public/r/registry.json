@@ -14,7 +14,7 @@
       "name": "qingicon",
       "type": "registry:lib",
       "title": "图标出口",
-      "description": "QiIcon.vue + icons.json。图形为 24 网格、线宽 2 的 SVG 字符串，共 55 个。"
+      "description": "QiIcon.vue + icons.json。图形为 24 网格、线宽 2 的 SVG 字符串，共 70 个。"
     },
     {
       "name": "styles",
@@ -255,6 +255,12 @@
       "type": "registry:ui",
       "title": "分页",
       "description": "页码、上一页与下一页，窄容器自动切紧凑版。"
+    },
+    {
+      "name": "popconfirm",
+      "type": "registry:ui",
+      "title": "气泡确认",
+      "description": "行内二次确认气泡与命令式 confirm() 弹窗，用于删除、停用等高危操作。"
     },
     {
       "name": "popover",

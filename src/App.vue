@@ -3,6 +3,7 @@ import { computed, defineAsyncComponent } from "vue";
 import type { Component } from "vue";
 import { TooltipProvider } from "reka-ui";
 import Toaster from "@/components/toast/Toaster.vue";
+import ConfirmDialog from "@/components/popconfirm/ConfirmDialog.vue";
 import { currentSearch, registerPrefetchers } from "@/lib/router";
 
 /** 文档站与模板页均按需异步加载，打开模板页不再同步拉取文档站代码。 */
@@ -69,5 +70,6 @@ const template = computed(() => TEMPLATES[params.value.get("t") ?? "workbench"] 
 
     <!-- 应用根部挂一次即可：多个 Toaster 同时存在时只有第一个画东西。 -->
     <Toaster position="bottom-end" />
+    <ConfirmDialog />
   </TooltipProvider>
 </template>

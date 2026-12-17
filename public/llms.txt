@@ -11,7 +11,7 @@
 ```bash
 npx github:wangxiaobo97/qiguanui-registry add record-table app-shell --src ./src
 npx github:wangxiaobo97/qiguanui-registry add button table toast --src ./src
-npx github:wangxiaobo97/qiguanui-registry list                 # 59 个组件的名字与一句话
+npx github:wangxiaobo97/qiguanui-registry list                 # 60 个组件的名字与一句话
 npx github:wangxiaobo97/qiguanui-registry info table           # 文件清单 + 依赖 + 每个 props 的类型与默认值
 npx github:wangxiaobo97/qiguanui-registry list-icons 搜索       # 图标名（55 个，Qi 前缀）
 npx github:wangxiaobo97/qiguanui-registry outdated --src ./src # 本地与 registry 的差异（可更新/已改/缺失）
@@ -36,7 +36,7 @@ npx github:wangxiaobo97/qiguanui-registry outdated --src ./src # 本地与 regis
 
 1. `@/` 就是 `src/`。**没有桶文件**，必须指到具体文件：`import Button from "@/components/button/Button.vue"`。目录导入会在构建期报错。
 2. SFC 默认导出，组件名 = 文件名。`import Button from ...` 不加花括号。
-3. 图标传**名字字符串**，不是组件引用。名字只有 icons.json 里那 55 个（Qi 前缀）。拼错会渲染成虚线空框，开发态控制台会打「[QiIcon] 缺图标」。不要靠猜，先跑 list-icons。
+3. 图标传**名字字符串**，不是组件引用。名字只有 icons.json 里那 70 个（Qi 前缀）。拼错会渲染成虚线空框，开发态控制台会打「[QiIcon] 缺图标」。不要靠猜，先跑 list-icons。
 4. `QiCancel` 是「方框加叉」。要纯 × 用 `QiCharMultiply`。不确定名字时先 `list-icons` 查，查不到就只写文字。
 5. `Table` 不是集合组件：给 `columns` 与 `rows`，单元格用 `#cell-<key>` 插槽。表头要放控件用 `#head-<key>`。
    **没有 `selectable` / `selection` / 分页 / 筛选 props，不要编。** 多选就是一列：`{ key: "select", label: "", width: "44px" }`，表头用 `#head-select` 放 Checkbox（`all` / `'indeterminate'` / `false` 三态），行用 `#cell-select` 放 Checkbox，选中态自己用 Set 存；翻页用 `Pagination`，切片在 computed 里做。
@@ -46,7 +46,7 @@ npx github:wangxiaobo97/qiguanui-registry outdated --src ./src # 本地与 regis
 9. 纯图标按钮有两种，无障碍名写法不同：`<IconButton icon="QiSearch" label="搜索" />` 用 **`label`**；`<Button icon-only leading-icon="QiSearch" aria-label="搜索" />` 用 **`aria-label`**。把 `aria-label` 写到 IconButton 上不报错，但读屏读不到 —— 这类错上线后才被发现。
 10. `Tooltip` 依赖根上的 `TooltipProvider`（管延迟与互斥）。漏了不是样式问题，是 inject 阶段直接抛错 —— 在 App.vue 或布局根上包一次即可，不要每个 Tooltip 各包一层，那样会丢掉相邻提示之间的延迟共享。
 
-## 3. 组件清单（59：应用层 11 + 基础 48）
+## 3. 组件清单（60：应用层 11 + 基础 49）
 
 格式：`name` 标题 — 一句话 — 目录
 
@@ -66,7 +66,7 @@ npx github:wangxiaobo97/qiguanui-registry outdated --src ./src # 本地与 regis
 - `record-table` 台账表 — 表格套上卡片与工具栏，含多选、全选三态、分页与窄屏卡片列表。 — src/components/record-table
 - `stat-card` 指标卡 — 一个数字、一条变化量，涨跌色按中文语境（涨红跌绿），缺省不给假方向。 — src/components/stat-card
 
-### 3.2 基础组件（48）
+### 3.2 基础组件（49）
 
 - `accordion` 折叠面板 — 可展开收起的若干区块，支持单开与多开模式。 — src/components/accordion
 - `announcement` 公告 — 带图标与关闭按钮的公告条，用于版本更新与重要提示。 — src/components/announcement
@@ -96,6 +96,7 @@ npx github:wangxiaobo97/qiguanui-registry outdated --src ./src # 本地与 regis
 - `notification` 通知 — 常驻的消息卡片，带状态、时间、动作与关闭。 — src/components/notification
 - `number-field` 数字输入 — 带加减步进的数字输入，到边界自动禁用。 — src/components/number-field
 - `pagination` 分页 — 页码、上一页与下一页，窄容器自动切紧凑版。 — src/components/pagination
+- `popconfirm` 气泡确认 — 行内二次确认气泡与命令式 confirm() 弹窗，用于删除、停用等高危操作。 — src/components/popconfirm
 - `popover` 气泡层 — 锚定在触发元素旁的浮层容器，是下拉、菜单与提示的底座。 — src/components/popover
 - `progress` 进度条 — 线形进度与不确定态，可显示百分比。 — src/components/progress
 - `radio` 单选框 — 一组互斥选项，支持横向与纵向排布以及禁用态。 — src/components/radio
@@ -323,7 +324,7 @@ npx github:wangxiaobo97/qiguanui-registry outdated --src ./src # 本地与 regis
 - `hint?: string`
 - `icon?: string` — 图标名，见 components/icon/icons.json。
 
-### 4.2 基础组件（48）
+### 4.2 基础组件（49）
 
 #### accordion · 折叠面板
 
@@ -486,9 +487,10 @@ npx github:wangxiaobo97/qiguanui-registry outdated --src ./src # 本地与 regis
 
 文件：`src/components/combobox/Combobox.vue`
 依赖：reka-ui@^2.12.0
+内部依赖：spinner
 
 **Combobox** `src/components/combobox/Combobox.vue`
-- `modelValue?: string`
+- `modelValue?: string | string[]`
 - `items: Item[]`
 - `label?: string`
 - `hint?: string`
@@ -500,8 +502,13 @@ npx github:wangxiaobo97/qiguanui-registry outdated --src ./src # 本地与 regis
 - `invalid?: boolean` = false
 - `required?: boolean` = false
 - `filterable?: boolean` = true — 打字时按 label 过滤；关掉就只能点选。
+- `multiple?: boolean` = false — 多选模式：modelValue 为 string[]，选中项以紧凑标签芯片展示。
+- `clearable?: boolean` = false — 允许一键清空已选值。
+- `remote?: boolean` = false — 远程搜索模式：禁用本地过滤，输入变化时触发 @search 事件。
+- `loading?: boolean` = false — 远程检索加载态。
+- `maxTagCount?: number` — 多选模式下最多展示的芯片数，超出折叠为 +N。
 - 类型：`Item` = { value: string; label: string; hint?: string }
-- emits：`update:modelValue`(string)
+- emits：`update:modelValue`(string | string[])、`search`(string)、`clear`
 - v-model：`modelValue` / `update:modelValue`
 
 #### command-palette · 命令面板
@@ -752,7 +759,32 @@ npx github:wangxiaobo97/qiguanui-registry outdated --src ./src # 本地与 regis
 - `page: number`
 - `totalPages: number`
 - `siblingCount?: number` = 1 — 当前页两侧各显示几个页码。默认 1。
-- emits：`update:page`(number)、`change`(number)
+- `total?: number` — 可选：总条数，传入时在左侧展示「共 N 条」。
+- `pageSize?: number` — 可选：当前每页条数，配合 v-model:pageSize 与 pageSizes 使用。
+- `pageSizes?: number[]` — 可选：每页条数下拉选项（如 [10, 20, 50, 100]）。
+- emits：`update:page`(number)、`change`(number)、`update:pageSize`(number)、`page-size-change`(number)
+
+#### popconfirm · 气泡确认
+
+文件：`src/components/popconfirm/ConfirmDialog.vue`、`src/components/popconfirm/Popconfirm.vue`、`src/components/popconfirm/confirm.ts`
+内部依赖：modal, button, popover
+
+**ConfirmDialog** `src/components/popconfirm/ConfirmDialog.vue`
+- props：无（内容走插槽）
+
+**Popconfirm** `src/components/popconfirm/Popconfirm.vue`
+- `title?: string` = "确认执行此操作？"
+- `description?: string`
+- `confirmText?: string` = "确定"
+- `cancelText?: string` = "取消"
+- `confirmVariant?: "primary" | "danger"` = "primary"
+- `icon?: string` = "QiCircleWarning"
+- `side?: "top" | "bottom" | "left" | "right"` = "top"
+- `align?: "start" | "center" | "end"` = "center"
+- `disabled?: boolean` = false
+- `beforeConfirm?: () => unknown | Promise<unknown>` — 可选异步回调：返回 Promise 时确认按钮自动展示 loading 态直到完成。
+- emits：`confirm`、`cancel`
+- slots：`default`
 
 #### popover · 气泡层
 
@@ -932,6 +964,7 @@ npx github:wangxiaobo97/qiguanui-registry outdated --src ./src # 本地与 regis
 
 文件：`src/components/table/Table.vue`、`src/components/table/TableColumnSettings.vue`、`src/components/table/types.ts`
 依赖：reka-ui@^2.12.0
+内部依赖：spinner
 
 **Table** `src/components/table/Table.vue`
 - `columns: TableColumn[]`
@@ -948,9 +981,13 @@ npx github:wangxiaobo97/qiguanui-registry outdated --src ./src # 本地与 regis
 - `resizable?: boolean` — 是否允许拖拽表头右边缘调整列宽，默认开启。
 - `inlineTrigger?: boolean` — 是否在表头最右列内联渲染微缩设置入口（零额外行）。 RecordTable 等外层已有工具栏时可设为 false，把入口放在现有筛选行最右侧。
 - `storageKey?: string` — 持久化键名（如 "customers"），设置后列序/显隐/宽度/密度自动存入 localStorage。
+- `loading?: boolean` — 加载态：空数据时显示骨架行，已有数据时叠加半透明加载遮罩。
+- `loadingRows?: number` — 空数据加载态时的骨架行数，默认 5。
+- `expandable?: boolean` — 是否开启行展开（也可直接传入 #expanded 插槽自动开启）。
+- `expandedKeys?: string | number[]` — 受控展开行 key 列表，配合 v-model:expandedKeys 使用。
 - 类型：`TableColumn` = { key: string; label: string; width?: string; align?: "left" | "right" | "center"; sortable?: boolean; sortBy?: (row: Record<string, unknown>) => string | number; sticky?: boolean | "left" | "right"; hidden?: boolean; locked?: boolean; minWidth?: number; }
-- emits：`sort`(key: string)、`update:density`(TableDensity)
-- slots：``head-${col.key}``、``cell-${col.key}``、``summary-${col.key}``
+- emits：`sort`(key: string)、`update:density`(TableDensity)、`update:expandedKeys`((string | number)[])、`expand-change`(row: Record<string, unknown>, expanded: boolean)
+- slots：``head-${col.key}``、``cell-${col.key}``、`expanded`、``summary-${col.key}``
 
 **TableColumnSettings** `src/components/table/TableColumnSettings.vue`
 - `columns: TableColumn[]` — 按当前顺序排列的可配置列（不含内部 __select 列）。
@@ -1137,6 +1174,7 @@ npx github:wangxiaobo97/qiguanui-registry outdated --src ./src # 本地与 regis
 - notification: `/r/notification.json`
 - number-field: `/r/number-field.json`
 - pagination: `/r/pagination.json`
+- popconfirm: `/r/popconfirm.json`
 - popover: `/r/popover.json`
 - progress: `/r/progress.json`
 - radio: `/r/radio.json`

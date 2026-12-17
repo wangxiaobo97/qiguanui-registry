@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-17T02:13:40.303Z",
+  "generatedAt": "2026-12-17T09:18:24.214Z",
   "items": [
     {
       "name": "app-shell",
@@ -1842,7 +1842,7 @@
           "props": [
             {
               "name": "modelValue",
-              "type": "string",
+              "type": "string | string[]",
               "required": false,
               "default": null,
               "description": ""
@@ -1923,6 +1923,41 @@
               "required": false,
               "default": "true",
               "description": "打字时按 label 过滤；关掉就只能点选。"
+            },
+            {
+              "name": "multiple",
+              "type": "boolean",
+              "required": false,
+              "default": "false",
+              "description": "多选模式：modelValue 为 string[]，选中项以紧凑标签芯片展示。"
+            },
+            {
+              "name": "clearable",
+              "type": "boolean",
+              "required": false,
+              "default": "false",
+              "description": "允许一键清空已选值。"
+            },
+            {
+              "name": "remote",
+              "type": "boolean",
+              "required": false,
+              "default": "false",
+              "description": "远程搜索模式：禁用本地过滤，输入变化时触发 @search 事件。"
+            },
+            {
+              "name": "loading",
+              "type": "boolean",
+              "required": false,
+              "default": "false",
+              "description": "远程检索加载态。"
+            },
+            {
+              "name": "maxTagCount",
+              "type": "number",
+              "required": false,
+              "default": null,
+              "description": "多选模式下最多展示的芯片数，超出折叠为 +N。"
             }
           ],
           "types": {
@@ -1931,7 +1966,15 @@
           "emits": [
             {
               "name": "update:modelValue",
+              "payload": "string | string[]"
+            },
+            {
+              "name": "search",
               "payload": "string"
+            },
+            {
+              "name": "clear",
+              "payload": "—"
             }
           ],
           "slots": [],
@@ -3079,6 +3122,27 @@
               "required": false,
               "default": "1",
               "description": "当前页两侧各显示几个页码。默认 1。"
+            },
+            {
+              "name": "total",
+              "type": "number",
+              "required": false,
+              "default": null,
+              "description": "可选：总条数，传入时在左侧展示「共 N 条」。"
+            },
+            {
+              "name": "pageSize",
+              "type": "number",
+              "required": false,
+              "default": null,
+              "description": "可选：当前每页条数，配合 v-model:pageSize 与 pageSizes 使用。"
+            },
+            {
+              "name": "pageSizes",
+              "type": "number[]",
+              "required": false,
+              "default": null,
+              "description": "可选：每页条数下拉选项（如 [10, 20, 50, 100]）。"
             }
           ],
           "types": {},
@@ -3090,9 +3154,129 @@
             {
               "name": "change",
               "payload": "number"
+            },
+            {
+              "name": "update:pageSize",
+              "payload": "number"
+            },
+            {
+              "name": "page-size-change",
+              "payload": "number"
             }
           ],
           "slots": [],
+          "vModel": false
+        }
+      ]
+    },
+    {
+      "name": "popconfirm",
+      "title": "气泡确认",
+      "dir": "src/components/popconfirm",
+      "files": [
+        "src/components/popconfirm/ConfirmDialog.vue",
+        "src/components/popconfirm/Popconfirm.vue",
+        "src/components/popconfirm/confirm.ts"
+      ],
+      "components": [
+        {
+          "component": "ConfirmDialog",
+          "file": "src/components/popconfirm/ConfirmDialog.vue",
+          "props": [],
+          "types": {},
+          "emits": [],
+          "slots": [],
+          "vModel": false
+        },
+        {
+          "component": "Popconfirm",
+          "file": "src/components/popconfirm/Popconfirm.vue",
+          "props": [
+            {
+              "name": "title",
+              "type": "string",
+              "required": false,
+              "default": "\"确认执行此操作？\"",
+              "description": ""
+            },
+            {
+              "name": "description",
+              "type": "string",
+              "required": false,
+              "default": null,
+              "description": ""
+            },
+            {
+              "name": "confirmText",
+              "type": "string",
+              "required": false,
+              "default": "\"确定\"",
+              "description": ""
+            },
+            {
+              "name": "cancelText",
+              "type": "string",
+              "required": false,
+              "default": "\"取消\"",
+              "description": ""
+            },
+            {
+              "name": "confirmVariant",
+              "type": "\"primary\" | \"danger\"",
+              "required": false,
+              "default": "\"primary\"",
+              "description": ""
+            },
+            {
+              "name": "icon",
+              "type": "string",
+              "required": false,
+              "default": "\"QiCircleWarning\"",
+              "description": ""
+            },
+            {
+              "name": "side",
+              "type": "\"top\" | \"bottom\" | \"left\" | \"right\"",
+              "required": false,
+              "default": "\"top\"",
+              "description": ""
+            },
+            {
+              "name": "align",
+              "type": "\"start\" | \"center\" | \"end\"",
+              "required": false,
+              "default": "\"center\"",
+              "description": ""
+            },
+            {
+              "name": "disabled",
+              "type": "boolean",
+              "required": false,
+              "default": "false",
+              "description": ""
+            },
+            {
+              "name": "beforeConfirm",
+              "type": "() => unknown | Promise<unknown>",
+              "required": false,
+              "default": null,
+              "description": "可选异步回调：返回 Promise 时确认按钮自动展示 loading 态直到完成。"
+            }
+          ],
+          "types": {},
+          "emits": [
+            {
+              "name": "confirm",
+              "payload": "—"
+            },
+            {
+              "name": "cancel",
+              "payload": "—"
+            }
+          ],
+          "slots": [
+            "default"
+          ],
           "vModel": false
         }
       ]
@@ -4047,6 +4231,34 @@
               "required": false,
               "default": null,
               "description": "持久化键名（如 \"customers\"），设置后列序/显隐/宽度/密度自动存入 localStorage。"
+            },
+            {
+              "name": "loading",
+              "type": "boolean",
+              "required": false,
+              "default": null,
+              "description": "加载态：空数据时显示骨架行，已有数据时叠加半透明加载遮罩。"
+            },
+            {
+              "name": "loadingRows",
+              "type": "number",
+              "required": false,
+              "default": null,
+              "description": "空数据加载态时的骨架行数，默认 5。"
+            },
+            {
+              "name": "expandable",
+              "type": "boolean",
+              "required": false,
+              "default": null,
+              "description": "是否开启行展开（也可直接传入 #expanded 插槽自动开启）。"
+            },
+            {
+              "name": "expandedKeys",
+              "type": "string | number[]",
+              "required": false,
+              "default": null,
+              "description": "受控展开行 key 列表，配合 v-model:expandedKeys 使用。"
             }
           ],
           "types": {
@@ -4060,11 +4272,20 @@
             {
               "name": "update:density",
               "payload": "TableDensity"
+            },
+            {
+              "name": "update:expandedKeys",
+              "payload": "(string | number)[]"
+            },
+            {
+              "name": "expand-change",
+              "payload": "row: Record<string, unknown>, expanded: boolean"
             }
           ],
           "slots": [
             "`head-${col.key}`",
             "`cell-${col.key}`",
+            "expanded",
             "`summary-${col.key}`"
           ],
           "vModel": false
