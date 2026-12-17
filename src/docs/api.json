@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-10T01:59:29.524Z",
+  "generatedAt": "2026-12-17T02:00:31.767Z",
   "items": [
     {
       "name": "app-shell",
@@ -123,6 +123,14 @@
             {
               "name": "open-search",
               "payload": "—"
+            },
+            {
+              "name": "navigate",
+              "payload": "name: string, event: MouseEvent"
+            },
+            {
+              "name": "prefetch",
+              "payload": "name: string"
             }
           ],
           "slots": [

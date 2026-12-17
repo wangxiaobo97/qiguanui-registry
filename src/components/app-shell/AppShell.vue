@@ -67,7 +67,12 @@ const props = withDefaults(
   },
 );
 
-const emit = defineEmits<{ "update:collapsed": [boolean]; "open-search": [] }>();
+const emit = defineEmits<{
+  "update:collapsed": [boolean];
+  "open-search": [];
+  navigate: [name: string, event: MouseEvent];
+  prefetch: [name: string];
+}>();
 
 /** 只有可收起时 `collapsed` 才生效，避免误传一个值就把侧栏压窄。 */
 const isCollapsed = computed(() => props.collapsible && props.collapsed);
@@ -149,6 +154,9 @@ function linkOf(item: NavEntry) {
                   : 'text-text-secondary hover:bg-background-secondary-default hover:text-text-primary',
               )
             "
+            @click="(e) => emit('navigate', item.name, e)"
+            @mouseenter="emit('prefetch', item.name)"
+            @focus="emit('prefetch', item.name)"
           >
             <span
               v-if="item.name === active"
@@ -304,6 +312,8 @@ function linkOf(item: NavEntry) {
             item.name === active ? 'text-accent-600' : 'text-text-tertiary',
           )
         "
+        @click="(e) => emit('navigate', item.name, e)"
+        @mouseenter="emit('prefetch', item.name)"
       >
         <QiIcon :name="item.icon" cls="size-5" />
         <span class="text-[10px] leading-3" :class="item.name === active ? 'font-medium' : ''">{{ item.label }}</span>

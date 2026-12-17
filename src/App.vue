@@ -1,57 +1,61 @@
 <script setup lang="ts">
-import { defineAsyncComponent } from "vue";
+import { computed, defineAsyncComponent } from "vue";
 import type { Component } from "vue";
 import { TooltipProvider } from "reka-ui";
-import DocsView from "@/docs/DocsView.vue";
 import Toaster from "@/components/toast/Toaster.vue";
+import { currentSearch, registerPrefetchers } from "@/lib/router";
 
-/** 组件自检页同样是「点开才需要」，跟模板页一起按需加载。 */
-const KitPage = defineAsyncComponent(() => import("@/pages/KitPage.vue"));
+/** 文档站与模板页均按需异步加载，打开模板页不再同步拉取文档站代码。 */
+const DocsView = defineAsyncComponent(() => import("@/docs/DocsView.vue"));
+
+const TEMPLATE_LOADERS: Record<string, () => Promise<Component>> = {
+  workbench: () => import("@/pages/WorkbenchPage.vue"),
+  dashboard: () => import("@/pages/DashboardPage.vue"),
+  analytics: () => import("@/pages/AnalyticsPage.vue"),
+  customers: () => import("@/pages/CustomersPage.vue"),
+  pipeline: () => import("@/pages/OpportunityKanbanPage.vue"),
+  opportunity: () => import("@/pages/OpportunityPage.vue"),
+  contract: () => import("@/pages/ContractDetailPage.vue"),
+  finance: () => import("@/pages/FinanceLedgerPage.vue"),
+  "order-form": () => import("@/pages/OrderFormPage.vue"),
+  rules: () => import("@/pages/RulesPage.vue"),
+  strategies: () => import("@/pages/StrategiesPage.vue"),
+  events: () => import("@/pages/EventsPage.vue"),
+  inbox: () => import("@/pages/InboxPage.vue"),
+  approvals: () => import("@/pages/ApprovalCenterPage.vue"),
+  agents: () => import("@/pages/AgentsPage.vue"),
+  org: () => import("@/pages/OrgPermissionsPage.vue"),
+  audit: () => import("@/pages/AuditLogsPage.vue"),
+  market: () => import("@/pages/MarketPage.vue"),
+  icons: () => import("@/pages/IconsPage.vue"),
+  settings: () => import("@/pages/SettingsPage.vue"),
+  kit: () => import("@/pages/KitPage.vue"),
+  form: () => import("@/pages/RuleFormPage.vue"),
+  empty: () => import("@/pages/EmptyPage.vue"),
+  error: () => import("@/pages/ErrorPage.vue"),
+  mobile: () => import("@/pages/MobilePage.vue"),
+  login: () => import("@/pages/LoginPage.vue"),
+};
+
+registerPrefetchers(TEMPLATE_LOADERS);
+
+const TEMPLATES: Record<string, Component> = Object.fromEntries(
+  Object.entries(TEMPLATE_LOADERS).map(([key, loader]) => [key, defineAsyncComponent(loader)]),
+);
+
+const KitPage = TEMPLATES.kit;
 
 /**
- * 四个入口，都用查询参数区分（不引路由库）：
+ * 四个入口，都用查询参数区分（响应式同步 popstate / pushState）：
  *   ?view=docs&p=button        组件文档站（不带 p 时落在「开始使用」）
  *   ?view=tpl&t=workbench      模板页（不带 t 时落在工作台）
  *   ?view=kit                  组件自检页
- *   不带参数                   同样落在组件文档站 —— 这个站点的对外入口就是文档，
- *                              分享链接打开不该先看到一张 CRM 台账截图。
- *                              台账那页仍在 ?view=tpl&t=customers。
+ *   不带参数                   同样落在组件文档站
  */
-const params = new URLSearchParams(window.location.search);
-const view = params.get("view") ?? "docs";
-const slug = params.get("p") ?? "getting-started";
-
-/** 模板名 → 组件。键与文档站「模板」页、侧栏导航里的 name 一致。 */
-const TEMPLATES: Record<string, Component> = {
-  workbench: defineAsyncComponent(() => import("@/pages/WorkbenchPage.vue")),
-  dashboard: defineAsyncComponent(() => import("@/pages/DashboardPage.vue")),
-  analytics: defineAsyncComponent(() => import("@/pages/AnalyticsPage.vue")),
-  customers: defineAsyncComponent(() => import("@/pages/CustomersPage.vue")),
-  pipeline: defineAsyncComponent(() => import("@/pages/OpportunityKanbanPage.vue")),
-  opportunity: defineAsyncComponent(() => import("@/pages/OpportunityPage.vue")),
-  contract: defineAsyncComponent(() => import("@/pages/ContractDetailPage.vue")),
-  finance: defineAsyncComponent(() => import("@/pages/FinanceLedgerPage.vue")),
-  "order-form": defineAsyncComponent(() => import("@/pages/OrderFormPage.vue")),
-  rules: defineAsyncComponent(() => import("@/pages/RulesPage.vue")),
-  strategies: defineAsyncComponent(() => import("@/pages/StrategiesPage.vue")),
-  events: defineAsyncComponent(() => import("@/pages/EventsPage.vue")),
-  inbox: defineAsyncComponent(() => import("@/pages/InboxPage.vue")),
-  approvals: defineAsyncComponent(() => import("@/pages/ApprovalCenterPage.vue")),
-  agents: defineAsyncComponent(() => import("@/pages/AgentsPage.vue")),
-  org: defineAsyncComponent(() => import("@/pages/OrgPermissionsPage.vue")),
-  audit: defineAsyncComponent(() => import("@/pages/AuditLogsPage.vue")),
-  market: defineAsyncComponent(() => import("@/pages/MarketPage.vue")),
-  icons: defineAsyncComponent(() => import("@/pages/IconsPage.vue")),
-  settings: defineAsyncComponent(() => import("@/pages/SettingsPage.vue")),
-  kit: KitPage,
-  form: defineAsyncComponent(() => import("@/pages/RuleFormPage.vue")),
-  empty: defineAsyncComponent(() => import("@/pages/EmptyPage.vue")),
-  error: defineAsyncComponent(() => import("@/pages/ErrorPage.vue")),
-  mobile: defineAsyncComponent(() => import("@/pages/MobilePage.vue")),
-  login: defineAsyncComponent(() => import("@/pages/LoginPage.vue")),
-};
-
-const template = TEMPLATES[params.get("t") ?? "workbench"] ?? TEMPLATES.workbench;
+const params = computed(() => new URLSearchParams(currentSearch.value));
+const view = computed(() => params.value.get("view") ?? "docs");
+const slug = computed(() => params.value.get("p") ?? "getting-started");
+const template = computed(() => TEMPLATES[params.value.get("t") ?? "workbench"] ?? TEMPLATES.workbench);
 </script>
 
 <template>

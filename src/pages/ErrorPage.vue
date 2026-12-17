@@ -3,6 +3,8 @@ import { computed, ref } from "vue";
 import Button from "@/components/button/Button.vue";
 import QiIcon from "@/components/icon/QiIcon.vue";
 import { cx } from "@/lib/cx";
+import { toast } from "@/components/toast/store";
+import { navigate, onSpaLinkClick } from "@/lib/router";
 
 /**
  * 错误页：403 / 404 / 网络失败。
@@ -49,6 +51,27 @@ const STATES = {
 } as const;
 
 const current = computed(() => STATES[mode.value as keyof typeof STATES]);
+
+function onPrimary() {
+  if (mode.value === "404") navigate("?view=tpl&t=workbench");
+  else if (mode.value === "403") toast.success("已向管理员王小雨发送权限申请");
+  else toast.info("正在重新连接服务器…");
+}
+
+function onSecondary() {
+  if (mode.value === "404") navigate("?view=tpl&t=customers");
+  else if (mode.value === "403") navigate("?view=tpl&t=workbench");
+  else toast.info("所有核心服务运行正常（延迟 24ms）");
+}
+
+async function copyTrace() {
+  try {
+    await navigator.clipboard.writeText(current.value.trace);
+    toast.success(`已复制 ${current.value.trace}`);
+  } catch {
+    toast.info(`错误编号：${current.value.trace}`);
+  }
+}
 </script>
 
 <template>
@@ -118,23 +141,23 @@ const current = computed(() => STATES[mode.value as keyof typeof STATES]);
         <p class="mt-2 max-w-[340px] text-body-2-regular text-text-secondary">{{ current.desc }}</p>
 
         <div class="mt-6 flex items-center gap-2">
-          <Button>{{ current.primary }}</Button>
-          <Button variant="secondary">{{ current.secondary }}</Button>
+          <Button @click="onPrimary">{{ current.primary }}</Button>
+          <Button variant="secondary" @click="onSecondary">{{ current.secondary }}</Button>
         </div>
 
         <p class="mt-10 flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-caption-1-regular text-text-tertiary">
           <span>错误编号 {{ current.trace }}</span>
           <span class="text-separator-border">·</span>
-          <button type="button" class="hover:text-text-primary">复制</button>
+          <button type="button" class="cursor-pointer hover:text-text-primary" @click="copyTrace">复制</button>
           <span class="text-separator-border">·</span>
-          <button type="button" class="hover:text-text-primary">联系支持</button>
+          <button type="button" class="cursor-pointer hover:text-text-primary" @click="toast.info('已为您接入值班技术支持')">联系支持</button>
         </p>
       </div>
     </main>
 
     <footer class="flex h-14 shrink-0 items-center justify-center gap-4 text-caption-1-regular text-text-tertiary">
-      <a href="?view=docs" class="hover:text-text-primary">组件文档</a>
-      <a href="?view=tpl&t=market" class="hover:text-text-primary">模板市场</a>
+      <a href="?view=docs" class="hover:text-text-primary" @click="(e) => onSpaLinkClick(e, '?view=docs')">组件文档</a>
+      <a href="?view=tpl&t=market" class="hover:text-text-primary" @click="(e) => onSpaLinkClick(e, '?view=tpl&t=market')">模板市场</a>
       <span>Qiguan UI · v2.4.1</span>
     </footer>
   </div>

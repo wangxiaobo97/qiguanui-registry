@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref } from "vue";
+import { computed, ref } from "vue";
 import AppShell from "./_shared/AppShell.vue";
 import Panel from "@/components/panel/Panel.vue";
 import DetailPage from "@/components/detail-page/DetailPage.vue";
@@ -9,37 +9,101 @@ import Chip from "@/components/chip/Chip.vue";
 import Avatar from "@/components/avatar/Avatar.vue";
 import Tabs from "@/components/tabs/Tabs.vue";
 import Progress from "@/components/progress/Progress.vue";
+import Drawer from "@/components/drawer/Drawer.vue";
+import Input from "@/components/input/Input.vue";
 import QiIcon from "@/components/icon/QiIcon.vue";
 import { cx } from "@/lib/cx";
+import { toast } from "@/components/toast/store";
 import { STAGES, OPPORTUNITIES, fmtMoney } from "./_shared/data";
 
 /**
  * 商机详情：一张状态头卡 + 阶段进度 + 描述卡。
- *
- * 详情页最难的是「信息很多但不能平铺」。这里按「是谁 → 到哪一步 → 细节」
- * 三层往下排，右列固定放跟进记录，因为那块是越用越长的。
  */
-const deal = OPPORTUNITIES[0];
-const currentStage = STAGES.indexOf(deal.stage);
+const deal = ref({ ...OPPORTUNITIES[0] });
+const currentStage = computed(() => Math.max(0, STAGES.indexOf(deal.value.stage)));
 const tab = ref("overview");
 
-const TABS = [
+const editOpen = ref(false);
+const editAmount = ref(String(deal.value.amount));
+const editWinRate = ref(String(deal.value.winRate));
+const editNext = ref(deal.value.next);
+
+function openEdit() {
+  editAmount.value = String(deal.value.amount);
+  editWinRate.value = String(deal.value.winRate);
+  editNext.value = deal.value.next;
+  editOpen.value = true;
+}
+
+function saveEdit() {
+  const amt = Number(editAmount.value);
+  const rate = Math.min(100, Math.max(0, Number(editWinRate.value)));
+  if (!Number.isNaN(amt) && amt > 0) deal.value.amount = amt;
+  if (!Number.isNaN(rate)) deal.value.winRate = rate;
+  if (editNext.value.trim()) deal.value.next = editNext.value.trim();
+  editOpen.value = false;
+  toast.success("商机信息已更新");
+}
+
+function advanceStage() {
+  const idx = currentStage.value;
+  if (idx >= STAGES.length - 1) {
+    toast.info("当前商机已处于最终阶段");
+    return;
+  }
+  const nextStage = STAGES[idx + 1];
+  deal.value.stage = nextStage;
+  deal.value.winRate = Math.min(100, deal.value.winRate + 15);
+  logs.value.unshift({
+    time: "刚刚",
+    title: `阶段推进到「${nextStage}」`,
+    body: `由 ${deal.value.owner} 推进阶段，赢单概率同步更新至 ${deal.value.winRate}%。`,
+    who: deal.value.owner,
+    tone: "accent",
+  });
+  toast.success(`商机已推进至「${nextStage}」`);
+}
+
+function selectStage(stage: (typeof STAGES)[number]) {
+  deal.value.stage = stage;
+  toast.info(`已切换阶段至「${stage}」`);
+}
+
+function switchDeal(other: (typeof OPPORTUNITIES)[number]) {
+  deal.value = { ...other };
+  toast.info(`已切换到商机「${other.name}」`);
+}
+
+const nextActions = ref([
+  { id: 1, text: "补齐私有化部署拓扑图", done: true },
+  { id: 2, text: "规则数从 20 条调整为 30 条后重新核价", done: false },
+  { id: 3, text: "12-04 前与采购确认付款节奏", done: false },
+]);
+
+function toggleNextAction(id: number) {
+  const item = nextActions.value.find((a) => a.id === id);
+  if (!item) return;
+  item.done = !item.done;
+  toast.success(item.done ? `已完成「${item.text}」` : `已重新打开「${item.text}」`);
+}
+
+const TABS = computed(() => [
   { value: "overview", label: "概览" },
-  { value: "timeline", label: "跟进记录", count: 6 },
+  { value: "timeline", label: "跟进记录", count: logs.value.length },
   { value: "files", label: "附件", count: 3 },
   { value: "logs", label: "操作日志" },
-];
+]);
 
-const FIELDS = [
-  { label: "客户名称", value: "中电鸿信信息科技" },
+const FIELDS = computed(() => [
+  { label: "客户名称", value: deal.value.customer },
   { label: "商机来源", value: "老客户增购" },
   { label: "预计签约", value: "2026-12-20" },
-  { label: "负责人", value: "王小雨" },
+  { label: "负责人", value: deal.value.owner },
   { label: "产品线", value: "风控中台 / 规则引擎" },
-  { label: "赢单概率", value: `${deal.winRate}%` },
+  { label: "赢单概率", value: `${deal.value.winRate}%` },
   { label: "合同周期", value: "12 个月" },
   { label: "付款方式", value: "4 / 4 / 2 分期" },
-];
+]);
 
 const CONTACTS = [
   { name: "张启明", role: "信息化部 · 主管", phone: "138****2043", main: true },
@@ -47,12 +111,12 @@ const CONTACTS = [
 ];
 
 type Log = { time: string; title: string; body: string; who: string; tone: "accent" | "neutral" };
-const LOGS: Log[] = [
+const logs = ref<Log[]>([
   { time: "12-02 09:40", title: "阶段推进到「方案」", body: "张启明确认下周二评审，方案需补一版私有化部署拓扑。", who: "王小雨", tone: "accent" },
   { time: "11-28 16:10", title: "提交初版报价", body: "98 万含 12 个月维保，对方要求把规则数从 20 条放到 30 条。", who: "王小雨", tone: "neutral" },
   { time: "11-24 10:05", title: "完成需求澄清", body: "确认三条硬指标：单机 500 TPS、规则热更新、审计留档 180 天。", who: "李振东", tone: "neutral" },
   { time: "11-19 14:30", title: "首次拜访", body: "由存量客户成功团队引荐，对接信息化部，现有系统为自研。", who: "王小雨", tone: "neutral" },
-];
+]);
 </script>
 
 <template>
@@ -65,9 +129,9 @@ const LOGS: Log[] = [
       :badges="[{ label: deal.stage, color: 'blue' }, { label: '进行中' }]"
     >
       <template #actions>
-        <Button variant="secondary" leading-icon="QiPencil">编辑</Button>
-        <Button leading-icon="QiArrowRight">推进阶段</Button>
-        <IconButton icon="QiMoreVert" label="更多操作" />
+        <Button variant="secondary" leading-icon="QiPencil" @click="openEdit">编辑</Button>
+        <Button leading-icon="QiArrowRight" @click="advanceStage">推进阶段</Button>
+        <IconButton icon="QiMoreVert" label="更多操作" @click="toast.info('已复制商机分享链接')" />
       </template>
 
       <!-- 数字行整块走插槽：负责人这一格要带头像，四个字符串装不下 -->
@@ -104,16 +168,20 @@ const LOGS: Log[] = [
 
         <ol class="flex items-start">
           <li v-for="(stage, index) in STAGES" :key="stage" class="flex min-w-0 flex-1 items-start">
-            <div class="flex min-w-0 flex-1 flex-col items-center gap-2">
+            <button
+              type="button"
+              class="flex min-w-0 flex-1 cursor-pointer flex-col items-center gap-2"
+              @click="selectStage(stage)"
+            >
               <span
                 :class="
                   cx(
-                    'flex size-7 items-center justify-center rounded-full border text-caption-1-semibold tabular-nums',
+                    'flex size-7 items-center justify-center rounded-full border text-caption-1-semibold tabular-nums transition-colors',
                     index < currentStage
                       ? 'border-accent-500 bg-accent-500 text-text-white'
                       : index === currentStage
                         ? 'border-accent-500 bg-background-primary-default text-accent-600 ring-4 ring-accent-100'
-                        : 'border-border-button-default bg-background-primary-default text-text-tertiary',
+                        : 'border-border-button-default bg-background-primary-default text-text-tertiary hover:border-border-button-hover',
                   )
                 "
               >
@@ -130,7 +198,7 @@ const LOGS: Log[] = [
               >
                 {{ stage }}
               </span>
-            </div>
+            </button>
 
             <span
               v-if="index < STAGES.length - 1"
@@ -189,7 +257,7 @@ const LOGS: Log[] = [
 
           <Panel v-else-if="tab === 'timeline'" title="跟进记录" description="按时间倒序">
             <ol class="flex flex-col">
-              <li v-for="(log, index) in LOGS" :key="log.time" class="flex gap-3">
+              <li v-for="(log, index) in logs" :key="`${log.time}-${index}`" class="flex gap-3">
                 <div class="flex flex-col items-center">
                   <span
                     :class="
@@ -199,9 +267,9 @@ const LOGS: Log[] = [
                       )
                     "
                   />
-                  <span v-if="index !== LOGS.length - 1" class="w-px flex-1 bg-separator-border" />
+                  <span v-if="index !== logs.length - 1" class="w-px flex-1 bg-separator-border" />
                 </div>
-                <div :class="cx('flex min-w-0 flex-1 flex-col gap-1', index !== LOGS.length - 1 && 'pb-5')">
+                <div :class="cx('flex min-w-0 flex-1 flex-col gap-1', index !== logs.length - 1 && 'pb-5')">
                   <div class="flex flex-wrap items-center gap-2">
                     <span class="text-body-2-medium text-text-primary">{{ log.title }}</span>
                     <span class="text-caption-1-regular text-text-tertiary tabular-nums">{{ log.time }}</span>
@@ -220,7 +288,7 @@ const LOGS: Log[] = [
                   <QiIcon name="QiFileText" cls="size-4 text-foreground-icon-secondary" />
                 </span>
                 <span class="min-w-0 flex-1 truncate text-body-2-regular text-text-primary">{{ file }}</span>
-                <IconButton icon="QiCircleDownload" size="small" label="下载" />
+                <IconButton icon="QiCircleDownload" size="small" label="下载" @click="toast.success(`开始下载「${file}」`)" />
               </li>
             </ul>
           </Panel>
@@ -235,33 +303,54 @@ const LOGS: Log[] = [
         </div>
 
         <div class="flex flex-col gap-5">
-          <Panel title="下一步动作" description="来自系统建议">
+          <Panel title="下一步动作" description="点击可切换完成状态">
             <ol class="flex flex-col gap-3">
-              <li class="flex gap-2.5">
-                <QiIcon name="QiCircleCheck" cls="size-4 shrink-0 text-status-lime-text" />
-                <span class="text-body-2-regular text-text-secondary">补齐私有化部署拓扑图</span>
-              </li>
-              <li class="flex gap-2.5">
-                <QiIcon name="QiCircleWarning" cls="size-4 shrink-0 text-status-yellow-text" />
-                <span class="text-body-2-regular text-text-secondary">规则数从 20 条调整为 30 条后重新核价</span>
-              </li>
-              <li class="flex gap-2.5">
-                <QiIcon name="QiClock" cls="size-4 shrink-0 text-text-tertiary" />
-                <span class="text-body-2-regular text-text-secondary">12-04 前与采购确认付款节奏</span>
+              <li v-for="act in nextActions" :key="act.id">
+                <button
+                  type="button"
+                  class="flex w-full cursor-pointer items-start gap-2.5 text-left"
+                  @click="toggleNextAction(act.id)"
+                >
+                  <QiIcon
+                    :name="act.done ? 'QiCircleCheck' : 'QiClock'"
+                    :cls="cx('mt-0.5 size-4 shrink-0', act.done ? 'text-status-lime-text' : 'text-text-tertiary')"
+                  />
+                  <span :class="cx('text-body-2-regular', act.done ? 'text-text-tertiary line-through' : 'text-text-secondary')">
+                    {{ act.text }}
+                  </span>
+                </button>
               </li>
             </ol>
           </Panel>
 
-          <Panel title="同客户其他商机" description="2 条">
-            <ul class="flex flex-col gap-3">
-              <li v-for="other in OPPORTUNITIES.slice(1, 3)" :key="other.id" class="flex flex-col gap-0.5">
-                <span class="truncate text-body-2-medium text-text-primary">{{ other.name }}</span>
-                <span class="text-caption-1-regular text-text-tertiary">{{ other.stage }} · {{ fmtMoney(other.amount) }}</span>
+          <Panel title="同客户其他商机" description="点击切换查看">
+            <ul class="flex flex-col gap-2">
+              <li v-for="other in OPPORTUNITIES.slice(1, 3)" :key="other.id">
+                <button
+                  type="button"
+                  class="flex w-full cursor-pointer flex-col gap-0.5 rounded-lg p-1.5 text-left transition-colors hover:bg-background-secondary-default"
+                  @click="switchDeal(other)"
+                >
+                  <span class="truncate text-body-2-medium text-text-primary">{{ other.name }}</span>
+                  <span class="text-caption-1-regular text-text-tertiary">{{ other.stage }} · {{ fmtMoney(other.amount) }}</span>
+                </button>
               </li>
             </ul>
           </Panel>
         </div>
       </div>
     </DetailPage>
+
+    <Drawer v-model:open="editOpen" title="编辑商机信息" size="md">
+      <div class="flex flex-col gap-4">
+        <Input v-model="editAmount" label="预计金额（元）" />
+        <Input v-model="editWinRate" label="赢单概率（%）" />
+        <Input v-model="editNext" label="下一步计划" />
+      </div>
+      <template #footer>
+        <Button variant="secondary" @click="editOpen = false">取消</Button>
+        <Button @click="saveEdit">保存修改</Button>
+      </template>
+    </Drawer>
   </AppShell>
 </template>

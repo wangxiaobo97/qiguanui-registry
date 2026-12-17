@@ -5,6 +5,7 @@ import Avatar from "@/components/avatar/Avatar.vue";
 import CommandPalette from "@/components/command-palette/CommandPalette.vue";
 import QiIcon from "@/components/icon/QiIcon.vue";
 import { isDark, toggleTheme } from "@/lib/theme";
+import { navigate, onSpaLinkClick, prefetchTemplate } from "@/lib/router";
 import { cx } from "@/lib/cx";
 import type { NavGroup } from "@/components/app-shell/types";
 import { CUSTOMERS, EVENTS, NOTIFICATIONS, OPPORTUNITIES } from "./data";
@@ -167,7 +168,11 @@ const COMMAND_GROUPS = [
 
 function onSelectCommand(id: string) {
   const target = id.replace(/^nav:/, "");
-  window.location.href = href(target);
+  navigate(href(target));
+}
+
+function onNavigate(name: string, e: MouseEvent) {
+  onSpaLinkClick(e, href(name));
 }
 </script>
 
@@ -185,6 +190,8 @@ function onSelectCommand(id: string) {
     v-model:collapsed="collapsed"
     search-placeholder="搜索客户、商机或事件"
     @open-search="commandOpen = true"
+    @navigate="onNavigate"
+    @prefetch="prefetchTemplate"
   >
     <template #actions>
       <!-- 窄屏没有侧栏，底部那个外观开关也就不存在了，这里补一份（宽屏隐藏，避免同一页两个入口） -->
@@ -201,6 +208,8 @@ function onSelectCommand(id: string) {
         :href="href('inbox')"
         aria-label="通知"
         class="relative flex size-8 items-center justify-center rounded-lg text-foreground-icon-secondary transition-colors hover:bg-background-secondary-default"
+        @click="(e) => onSpaLinkClick(e, href('inbox'))"
+        @mouseenter="prefetchTemplate('inbox')"
       >
         <QiIcon name="QiBell" cls="size-4" />
         <span class="absolute right-1.5 top-1.5 size-1.5 rounded-full bg-status-rose-text" />
@@ -210,6 +219,8 @@ function onSelectCommand(id: string) {
         :href="href('settings')"
         aria-label="设置"
         class="hidden size-8 items-center justify-center rounded-lg text-foreground-icon-secondary transition-colors hover:bg-background-secondary-default sm:flex"
+        @click="(e) => onSpaLinkClick(e, href('settings'))"
+        @mouseenter="prefetchTemplate('settings')"
       >
         <QiIcon name="QiPencil" cls="size-4" />
       </a>

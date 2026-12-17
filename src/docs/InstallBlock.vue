@@ -24,7 +24,7 @@ const props = withDefaults(
   { files: () => [], deps: () => [], tokensPath: "../styles/tokens.css" },
 );
 
-const ALL = import.meta.glob("../components/**/*.{vue,json,ts}", { eager: true });
+const ALL = import.meta.glob("../components/**/*.{vue,json,ts}");
 
 /** 每个组件页都要一起复制的公共文件，缺一个都跑不起来。 */
 const SHARED = [

@@ -6,6 +6,8 @@ import Button from "@/components/button/Button.vue";
 import Input from "@/components/input/Input.vue";
 import Segmented from "@/components/segmented/Segmented.vue";
 import QiIcon from "@/components/icon/QiIcon.vue";
+import { toast } from "@/components/toast/store";
+import { navigate } from "@/lib/router";
 
 /**
  * 空状态页：台账没有数据时长什么样。
@@ -36,8 +38,8 @@ const keyword = ref("");
         <p class="text-body-2-regular text-text-secondary">共 0 条规则，还没有任何规则在跑。</p>
       </div>
       <div class="flex items-center gap-2">
-        <Button variant="secondary" leading-icon="QiCircleDownload">导入 CSV</Button>
-        <Button leading-icon="QiAdd">新建规则</Button>
+        <Button variant="secondary" leading-icon="QiCircleDownload" @click="toast.info('请选择 CSV 规则文件开始导入')">导入 CSV</Button>
+        <Button leading-icon="QiAdd" @click="navigate('?view=tpl&t=form')">新建规则</Button>
       </div>
     </header>
 
@@ -60,8 +62,8 @@ const keyword = ref("");
             新建第一条规则后，命中的事件会出现在风险事件页。也可以先用模板导入一套账号安全规则。
           </p>
           <div class="mt-5 flex items-center gap-2">
-            <Button leading-icon="QiAdd">新建规则</Button>
-            <Button variant="secondary">从模板导入</Button>
+            <Button leading-icon="QiAdd" @click="navigate('?view=tpl&t=form')">新建规则</Button>
+            <Button variant="secondary" @click="navigate('?view=tpl&t=market')">从模板导入</Button>
           </div>
           <div class="mt-8 flex w-full max-w-[560px] flex-col gap-2 border-t border-separator-border pt-5">
             <p class="text-caption-1-medium text-text-tertiary">推荐先做这三条</p>
@@ -73,7 +75,8 @@ const keyword = ref("");
               ]"
               :key="item.name"
               type="button"
-              class="flex items-center gap-3 rounded-xl border border-border-button-default px-3 py-2.5 text-left transition-colors hover:border-border-button-hover hover:bg-background-secondary-default"
+              class="flex cursor-pointer items-center gap-3 rounded-xl border border-border-button-default px-3 py-2.5 text-left transition-colors hover:border-border-button-hover hover:bg-background-secondary-default"
+              @click="toast.success(`已添加推荐规则「${item.name}」到草稿`)"
             >
               <div class="flex min-w-0 flex-1 flex-col gap-0.5">
                 <span class="text-body-2-medium text-text-primary">{{ item.name }}</span>
@@ -97,7 +100,7 @@ const keyword = ref("");
           </p>
           <div class="mt-5 flex items-center gap-2">
             <Button variant="secondary" @click="keyword = ''">清除关键词</Button>
-            <Button variant="secondary">查看全部场景</Button>
+            <Button variant="secondary" @click="navigate('?view=tpl&t=rules')">查看全部场景</Button>
           </div>
         </div>
 
@@ -111,8 +114,8 @@ const keyword = ref("");
             你当前是「只读」角色，只能查看分配给你的规则。需要全部权限请联系管理员王小雨。
           </p>
           <div class="mt-5 flex items-center gap-2">
-            <Button>申请权限</Button>
-            <Button variant="secondary">查看我的规则</Button>
+            <Button @click="toast.success('权限申请已提交，审批人：王小雨')">申请权限</Button>
+            <Button variant="secondary" @click="navigate('?view=tpl&t=rules')">查看我的规则</Button>
           </div>
         </div>
       </div>

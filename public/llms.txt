@@ -145,7 +145,7 @@ npx github:wangxiaobo97/qiguanui-registry outdated --src ./src # 本地与 regis
 - `collapsible?: boolean` = false — 侧栏是否可收起（240 → 64，只留图标）。 默认关：收起状态归使用方所有，不给开关就不该出现一个没人维护的按钮。 按钮落在侧栏底部、用户块右侧；`#sidebar-actions` 排在它左边，用来放外观开关之类。
 - `collapsed?: boolean` = false — 是否已收起，配合 `v-model:collapsed`。
 - 类型：`NavGroup` = { label: string; items: NavEntry[]; }；`NavEntry` = { name: string; label: string; icon: string; badge?: number; href?: string; }；`ShellBrand` = { mark: string; name: string; sub?: string; href?: string; }；`ShellUser` = { name: string; role?: string; initials?: string; }
-- emits：`update:collapsed`(boolean)、`open-search`
+- emits：`update:collapsed`(boolean)、`open-search`、`navigate`(name: string, event: MouseEvent)、`prefetch`(name: string)
 - slots：`brand`、`sidebar-footer`、`sidebar-actions`、`search`、`actions`、`default`
 
 #### auth-page · 企业登录页

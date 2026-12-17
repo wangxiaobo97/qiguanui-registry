@@ -12,6 +12,8 @@ import Avatar from "@/components/avatar/Avatar.vue";
 import Table from "@/components/table/Table.vue";
 import type { TableColumn } from "@/components/table/types";
 import Button from "@/components/button/Button.vue";
+import { toast } from "@/components/toast/store";
+import { onSpaLinkClick } from "@/lib/router";
 import { EVENTS, TODOS, TREND_EVENTS, TREND_WEEKS, fmtWan } from "./_shared/data";
 
 /**
@@ -54,14 +56,51 @@ const LEVELS = [
   { label: "低风险", value: 20, color: "var(--color-status-lime-text)" },
 ];
 
-const todoRows = TODOS.map((item, index) => ({
-  id: item.id,
-  title: item.title,
-  owner: ["王小雨", "李振东", "陈嘉", "周亦", "王小雨"][index] ?? "王小雨",
-  due: item.due,
-  level: item.level,
-  status: item.done ? "已完成" : "进行中",
-}));
+const todoRows = ref(
+  TODOS.map((item, index) => ({
+    id: item.id,
+    title: item.title,
+    owner: ["王小雨", "李振东", "陈嘉", "周亦", "王小雨"][index] ?? "王小雨",
+    due: item.due,
+    level: item.level,
+    status: item.done ? "已完成" : "进行中",
+  })),
+);
+
+function toggleTodo(id: string) {
+  const row = todoRows.value.find((r) => r.id === id);
+  if (!row) return;
+  row.status = row.status === "已完成" ? "进行中" : "已完成";
+  toast.success(`「${row.title}」已标记为${row.status}`);
+}
+
+const kpi = computed(() => {
+  if (range.value === "7d") {
+    return { events: "12 起", amount: "¥48.6万", hitRate: "3.4%", fpRate: "0.39%" };
+  }
+  if (range.value === "90d") {
+    return { events: "108 起", amount: "¥512.8万", hitRate: "3.9%", fpRate: "0.45%" };
+  }
+  return { events: `${openEvents.length} 起`, amount: "¥182.4万", hitRate: "3.7%", fpRate: "0.42%" };
+});
+
+function exportReport() {
+  const lines = [
+    "指标,数值,统计区间",
+    `风险事件,${kpi.value.events},${range.value}`,
+    `拦截金额,${kpi.value.amount},${range.value}`,
+    `规则命中率,${kpi.value.hitRate},${range.value}`,
+    `误报率,${kpi.value.fpRate},${range.value}`,
+  ];
+  const blob = new Blob(["\uFEFF" + lines.join("\n")], { type: "text/csv;charset=utf-8;" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = `dashboard-${range.value}.csv`;
+  a.click();
+  URL.revokeObjectURL(url);
+  toast.success(`已导出「${RANGES.find((r) => r.value === range.value)?.label}」看板报表（CSV）`);
+}
 
 const columns: TableColumn[] = [
   { key: "title", label: "待办事项" },
@@ -83,15 +122,15 @@ const openEvents = EVENTS.filter((event) => event.status !== "已关闭");
       </div>
       <div class="flex items-center gap-2">
         <Segmented v-model="range" :items="RANGES" />
-        <Button variant="secondary" leading-icon="QiCircleDownload">导出</Button>
+        <Button variant="secondary" leading-icon="QiCircleDownload" @click="exportReport">导出</Button>
       </div>
     </header>
 
     <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-      <StatCard label="风险事件" :value="openEvents.length + ' 起'" delta="-3" trend="down" hint="较昨日" icon="QiWarningAlert" />
-      <StatCard label="拦截金额" value="¥182.4万" delta="+8.6%" trend="up" hint="较上期" icon="QiLock" />
-      <StatCard label="规则命中率" value="3.7%" delta="+0.4pp" trend="up" hint="较上期" icon="QiFilterFunnel" />
-      <StatCard label="误报率" value="0.42%" delta="-0.11pp" trend="down" hint="较上期" icon="QiCircleWarning" />
+      <StatCard label="风险事件" :value="kpi.events" delta="-3" trend="down" hint="较昨日" icon="QiWarningAlert" />
+      <StatCard label="拦截金额" :value="kpi.amount" delta="+8.6%" trend="up" hint="较上期" icon="QiLock" />
+      <StatCard label="规则命中率" :value="kpi.hitRate" delta="+0.4pp" trend="up" hint="较上期" icon="QiFilterFunnel" />
+      <StatCard label="误报率" :value="kpi.fpRate" delta="-0.11pp" trend="down" hint="较上期" icon="QiCircleWarning" />
     </div>
 
     <div class="grid grid-cols-1 gap-5 lg:grid-cols-3">
@@ -141,7 +180,11 @@ const openEvents = EVENTS.filter((event) => event.status !== "已关闭");
 
       <Panel title="待办" description="跨模块汇总" class="lg:col-span-2" flush>
         <template #action>
-          <a href="?view=tpl&t=workbench" class="text-caption-1-medium text-accent-600 hover:underline">去工作台</a>
+          <a
+            href="?view=tpl&t=workbench"
+            class="text-caption-1-medium text-accent-600 hover:underline"
+            @click="(e) => onSpaLinkClick(e, '?view=tpl&t=workbench')"
+          >去工作台</a>
         </template>
 
         <Table :columns="columns" :rows="todoRows" row-key="id" hoverable>
@@ -170,11 +213,14 @@ const openEvents = EVENTS.filter((event) => event.status !== "已关闭");
           </template>
 
           <template #cell-status="{ row }">
-            <span
+            <button
+              type="button"
+              class="cursor-pointer hover:underline"
               :class="row.status === '已完成' ? 'text-caption-1-regular text-text-tertiary' : 'text-caption-1-medium text-accent-600'"
+              @click="toggleTodo(String(row.id))"
             >
               {{ row.status }}
-            </span>
+            </button>
           </template>
         </Table>
       </Panel>

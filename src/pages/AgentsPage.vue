@@ -9,6 +9,7 @@ import Chip from "@/components/chip/Chip.vue";
 import Textarea from "@/components/textarea/Textarea.vue";
 import QiIcon from "@/components/icon/QiIcon.vue";
 import { cx } from "@/lib/cx";
+import { toast } from "@/components/toast/store";
 import { AGENTS } from "./_shared/data";
 
 /**
@@ -88,16 +89,51 @@ function send() {
   draft.value = "";
 
   nextTick(() => {
+    const responder = AGENTS.find((a) => a.id === activeAgent.value) ?? AGENTS[0];
     messages.value.push({
       id: Date.now() + 1,
+      agent: responder.name,
+      role: responder.role,
+      color: responder.color,
+      initials: responder.initials,
+      body: `收到，我（${responder.name}）已按这个口径继续核对，稍后把结构化结论回传到本会话。`,
+      time: "刚刚",
+    });
+  });
+}
+
+function exportMinutes() {
+  const md = messages.value
+    .map((m) => `### ${m.agent}（${m.role}） ${m.time}\n${m.body}${m.tool ? `\n> 工具调用：${m.tool.name}（${m.tool.meta}）` : ""}`)
+    .join("\n\n");
+  const blob = new Blob([`# EV-8839 多智能体研判纪要\n\n${md}\n`], { type: "text/markdown;charset=utf-8;" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = "agent-minutes-EV-8839.md";
+  a.click();
+  URL.revokeObjectURL(url);
+  toast.success("已导出多智能体研判纪要（Markdown）");
+}
+
+function resetSession() {
+  messages.value = [
+    {
+      id: Date.now(),
       agent: "风控分析",
       role: "事件研判",
       color: "pink",
       initials: "风",
-      body: "收到，我按这个口径继续核对设备历史，有结论会在这里回你。",
+      body: "新会话已就绪，请描述需要研判的风险事件编号、客户名称或策略问题。",
       time: "刚刚",
-    });
-  });
+    },
+  ];
+  draft.value = "";
+  toast.success("已开启新协作会话");
+}
+
+function insertRef(snippet: string) {
+  draft.value = draft.value ? `${draft.value} ${snippet}` : snippet;
 }
 
 const CONTEXT = [
@@ -116,8 +152,8 @@ const CONTEXT = [
         <p class="text-body-2-regular text-text-secondary">4 个智能体在同一段会话里接力，工具调用与结论都可追溯。</p>
       </div>
       <div class="flex items-center gap-2">
-        <Button variant="secondary" leading-icon="QiCircleDownload">导出纪要</Button>
-        <Button leading-icon="QiAdd">新建会话</Button>
+        <Button variant="secondary" leading-icon="QiCircleDownload" @click="exportMinutes">导出纪要</Button>
+        <Button leading-icon="QiAdd" @click="resetSession">新建会话</Button>
       </div>
     </header>
 
@@ -199,9 +235,9 @@ const CONTEXT = [
             />
             <div class="flex items-center justify-between gap-2">
               <div class="flex items-center gap-1">
-                <IconButton icon="QiAdd" size="small" label="添加附件" />
-                <IconButton icon="QiTagVert" size="small" label="引用对象" />
-                <span class="ms-1 text-caption-1-regular text-text-tertiary">按 ↵ 发送，⇧↵ 换行</span>
+                <IconButton icon="QiAdd" size="small" label="添加附件" @click="insertRef('[附件：设备画像日志.csv]')" />
+                <IconButton icon="QiTagVert" size="small" label="引用对象" @click="insertRef('#EV-8839')" />
+                <span class="ms-1 text-caption-1-regular text-text-tertiary">点击右侧按钮发送</span>
               </div>
               <Button size="small" trailing-icon="QiArrowUp" @click="send">发送</Button>
             </div>

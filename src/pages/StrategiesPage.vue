@@ -11,15 +11,18 @@ import Button from "@/components/button/Button.vue";
 import IconButton from "@/components/button/IconButton.vue";
 import Chip from "@/components/chip/Chip.vue";
 import Progress from "@/components/progress/Progress.vue";
+import Modal from "@/components/modal/Modal.vue";
+import Drawer from "@/components/drawer/Drawer.vue";
+import Input from "@/components/input/Input.vue";
+import Select from "@/components/select/Select.vue";
 import { cx } from "@/lib/cx";
+import { toast } from "@/components/toast/store";
 import { STRATEGIES } from "./_shared/data";
 
 /**
  * 策略台账：规则的上层编排。
- *
- * 表格左侧只留策略本身，覆盖率单独用进度条 —— 覆盖率是百分比，
- * 塞进文字列会变成一列「92%」看不出高低。
  */
+const strategies = ref(STRATEGIES.map((s) => ({ ...s })));
 const level = ref("all");
 const LEVELS = [
   { value: "all", label: "全部等级" },
@@ -29,8 +32,39 @@ const LEVELS = [
 ];
 
 const rows = computed(() =>
-  level.value === "all" ? STRATEGIES : STRATEGIES.filter((item) => item.level === level.value),
+  level.value === "all" ? strategies.value : strategies.value.filter((item) => item.level === level.value),
 );
+
+const createOpen = ref(false);
+const compareOpen = ref(false);
+const newName = ref("");
+const newLevel = ref("高");
+
+function createStrategy() {
+  if (!newName.value.trim()) {
+    toast.error("请输入策略名称");
+    return;
+  }
+  strategies.value.unshift({
+    id: `S-${205 + strategies.value.length}`,
+    name: newName.value.trim(),
+    level: newLevel.value as "高" | "中" | "低",
+    rules: 4,
+    coverage: 65,
+    status: "灰度中",
+    updatedAt: "刚刚",
+  });
+  newName.value = "";
+  createOpen.value = false;
+  toast.success("已新建策略并进入灰度");
+}
+
+function cycleStatus(id: string) {
+  const item = strategies.value.find((s) => s.id === id);
+  if (!item) return;
+  item.status = item.status === "生效中" ? "灰度中" : item.status === "灰度中" ? "已停用" : "生效中";
+  toast.info(`策略「${item.name}」状态已切换为${item.status}`);
+}
 
 /** 台账底部统一带分页；换等级筛选后回到第一页。 */
 const PAGE_SIZE = 5;
@@ -74,8 +108,8 @@ const levelColor = (value: string) => (value === "高" ? "rose" : value === "中
         </p>
       </div>
       <div class="flex items-center gap-2">
-        <Button variant="secondary" leading-icon="QiAlignLeft">对比版本</Button>
-        <Button leading-icon="QiAdd">新建策略</Button>
+        <Button variant="secondary" leading-icon="QiAlignLeft" @click="compareOpen = true">对比版本</Button>
+        <Button leading-icon="QiAdd" @click="createOpen = true">新建策略</Button>
       </div>
     </header>
 
@@ -167,7 +201,12 @@ const levelColor = (value: string) => (value === "高" ? "rose" : value === "中
 
             <template #cell-actions="{ row }">
               <div class="flex">
-                <IconButton icon="QiMoreVert" size="small" :label="`${row.name} 更多操作`" />
+                <IconButton
+                  icon="QiMoreVert"
+                  size="small"
+                  :label="`${row.name} 切换状态`"
+                  @click="cycleStatus(String(row.id))"
+                />
               </div>
             </template>
           </Table>
@@ -207,5 +246,54 @@ const levelColor = (value: string) => (value === "高" ? "rose" : value === "中
         </Panel>
       </div>
     </div>
+
+    <Modal v-model:open="createOpen" title="新建风控策略" size="md">
+      <div class="flex flex-col gap-4">
+        <Input v-model="newName" label="策略名称" placeholder="如：异常设备高频提现拦截" required />
+        <Select
+          v-model="newLevel"
+          label="风险等级"
+          :items="[
+            { value: '高', label: '高风险' },
+            { value: '中', label: '中风险' },
+            { value: '低', label: '低风险' },
+          ]"
+        />
+      </div>
+      <template #footer>
+        <Button variant="secondary" @click="createOpen = false">取消</Button>
+        <Button @click="createStrategy">创建并灰度</Button>
+      </template>
+    </Modal>
+
+    <Drawer v-model:open="compareOpen" title="策略版本对比 · S-194" size="md">
+      <div class="flex flex-col gap-4">
+        <p class="text-body-2-regular text-text-secondary">对比 v2.1（线上）与 v2.2（灰度 76%）的核心阈值差异：</p>
+        <div class="rounded-xl border border-border-button-default p-4">
+          <div class="flex items-center justify-between border-b border-separator-border pb-2.5 text-caption-1-medium text-text-tertiary">
+            <span>参数项</span>
+            <span>v2.1 → v2.2</span>
+          </div>
+          <div class="flex flex-col divide-y divide-separator-border pt-1 text-body-2-regular">
+            <div class="flex items-center justify-between py-2.5">
+              <span class="text-text-secondary">同设备 10 分钟领券上限</span>
+              <span class="font-mono text-text-primary">5 次 → 3 次</span>
+            </div>
+            <div class="flex items-center justify-between py-2.5">
+              <span class="text-text-secondary">新注册账号拦截权重</span>
+              <span class="font-mono text-text-primary">0.6 → 0.85</span>
+            </div>
+            <div class="flex items-center justify-between py-2.5">
+              <span class="text-text-secondary">回测误报率</span>
+              <span class="font-mono text-status-lime-text">0.48% → 0.42%</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <template #footer>
+        <Button variant="secondary" @click="compareOpen = false">关闭</Button>
+        <Button @click="compareOpen = false; toast.success('已将 S-194 v2.2 推进至 100% 全量')">全量发布 v2.2</Button>
+      </template>
+    </Drawer>
   </AppShell>
 </template>

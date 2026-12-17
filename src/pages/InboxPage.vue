@@ -9,6 +9,8 @@ import Notice from "@/components/notification/Notification.vue";
 import QiIcon from "@/components/icon/QiIcon.vue";
 import NotificationCenter from "@/components/notification-center/NotificationCenter.vue";
 import type { NotificationItem } from "@/components/notification-center/types";
+import { toast } from "@/components/toast/store";
+import { navigate, onSpaLinkClick } from "@/lib/router";
 import { NOTIFICATIONS } from "./_shared/data";
 
 /**
@@ -40,8 +42,28 @@ function markRead(id: string) {
   items.value = items.value.map((item) => (item.id === id ? { ...item, unread: false } : item));
 }
 
+const suggestionDismissed = ref(false);
+
 function markAll() {
   items.value = items.value.map((item) => ({ ...item, unread: false }));
+  toast.success("全部通知已标为已读");
+}
+
+function archiveActive() {
+  if (!active.value || items.value.length <= 1) {
+    toast.info("当前为最后一条通知");
+    return;
+  }
+  const title = active.value.title;
+  const idx = items.value.findIndex((i) => i.id === active.value.id);
+  items.value = items.value.filter((i) => i.id !== active.value.id);
+  activeId.value = items.value[Math.max(0, idx - 1)].id;
+  toast.success(`已归档「${title}」`);
+}
+
+function dismissSuggestion() {
+  suggestionDismissed.value = true;
+  toast.info("已忽略当前系统建议");
 }
 </script>
 
@@ -54,7 +76,7 @@ function markAll() {
       </div>
       <div class="flex items-center gap-2">
         <Button variant="secondary" leading-icon="QiCharCheck" @click="markAll">全部已读</Button>
-        <Button variant="secondary" leading-icon="QiPencil">通知设置</Button>
+        <Button variant="secondary" leading-icon="QiPencil" @click="navigate('?view=tpl&t=settings')">通知设置</Button>
       </div>
     </header>
 
@@ -83,14 +105,14 @@ function markAll() {
             </p>
           </div>
           <div class="flex items-center gap-1">
-            <IconButton icon="QiArchive" size="small" label="归档" />
-            <IconButton icon="QiMoreVert" size="small" label="更多" />
+            <IconButton icon="QiArchive" size="small" label="归档" @click="archiveActive" />
+            <IconButton icon="QiMoreVert" size="small" label="更多" @click="toast.info('已复制通知链接')" />
           </div>
         </div>
 
         <p class="text-body-2-regular text-text-secondary">{{ active.body }}</p>
 
-        <div class="flex flex-col gap-3 rounded-lg bg-background-inner-default p-4">
+        <div v-if="!suggestionDismissed" class="flex flex-col gap-3 rounded-lg bg-background-inner-default p-4">
           <div class="flex items-center gap-2">
             <Avatar size="sm" color="blue" initials="系" />
             <span class="text-caption-1-medium text-text-primary">系统建议</span>
@@ -100,21 +122,29 @@ function markAll() {
             处置后把结论写回 R-1042 的评估记录。
           </p>
           <div class="flex items-center gap-2">
-            <Button size="small">去处置</Button>
-            <Button size="small" variant="secondary">忽略建议</Button>
+            <Button size="small" @click="navigate('?view=tpl&t=events')">去处置</Button>
+            <Button size="small" variant="secondary" @click="dismissSuggestion">忽略建议</Button>
           </div>
         </div>
 
         <div class="flex flex-col gap-2 border-t border-separator-border pt-4">
           <span class="text-caption-1-medium text-text-secondary">相关</span>
-          <a href="?view=tpl&t=events" class="flex items-center justify-between rounded-lg px-2 py-2 transition-colors hover:bg-background-tertiary-default">
+          <a
+            href="?view=tpl&t=events"
+            class="flex items-center justify-between rounded-lg px-2 py-2 transition-colors hover:bg-background-tertiary-default"
+            @click="(e) => onSpaLinkClick(e, '?view=tpl&t=events')"
+          >
             <span class="flex items-center gap-2 text-body-2-regular text-text-primary">
               <QiIcon name="QiWarningAlert" cls="size-4 text-status-rose-text" />
               EV-8839 · 提现请求集中来自 3 个新设备
             </span>
             <QiIcon name="QiChevronRight" cls="size-4 text-text-tertiary" />
           </a>
-          <a href="?view=tpl&t=strategies" class="flex items-center justify-between rounded-lg px-2 py-2 transition-colors hover:bg-background-tertiary-default">
+          <a
+            href="?view=tpl&t=strategies"
+            class="flex items-center justify-between rounded-lg px-2 py-2 transition-colors hover:bg-background-tertiary-default"
+            @click="(e) => onSpaLinkClick(e, '?view=tpl&t=strategies')"
+          >
             <span class="flex items-center gap-2 text-body-2-regular text-text-primary">
               <QiIcon name="QiMedal" cls="size-4 text-text-tertiary" />
               S-198 · 提现前置二次校验

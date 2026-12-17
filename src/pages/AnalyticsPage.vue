@@ -10,6 +10,8 @@ import Table from "@/components/table/Table.vue";
 import type { TableColumn } from "@/components/table/types";
 import Button from "@/components/button/Button.vue";
 import Chip from "@/components/chip/Chip.vue";
+import { toast } from "@/components/toast/store";
+import { onSpaLinkClick } from "@/lib/router";
 import { RULES, TREND_EVENTS, TREND_WEEKS } from "./_shared/data";
 
 /**
@@ -67,13 +69,48 @@ const columns: TableColumn[] = [
   { key: "trend", label: "趋势", width: "90px" },
 ];
 
-const COMPARE = [
-  { label: "请求总量", now: "1,284,200", prev: "1,192,840", delta: "+7.7%", good: true },
-  { label: "规则命中率", now: "3.70%", prev: "3.30%", delta: "+0.40pp", good: true },
-  { label: "拦截量", now: "12,607", prev: "13,924", delta: "-9.5%", good: true },
-  { label: "误报率", now: "0.42%", prev: "0.53%", delta: "-0.11pp", good: true },
-  { label: "平均处置时长", now: "2.4h", prev: "3.1h", delta: "-22.6%", good: true },
-];
+const COMPARE = computed(() => {
+  if (range.value === "90d") {
+    return [
+      { label: "请求总量", now: "3,842,600", prev: "3,410,120", delta: "+12.7%", good: true },
+      { label: "规则命中率", now: "3.85%", prev: "3.42%", delta: "+0.43pp", good: true },
+      { label: "拦截量", now: "38,240", prev: "41,190", delta: "-7.2%", good: true },
+      { label: "误报率", now: "0.40%", prev: "0.55%", delta: "-0.15pp", good: true },
+      { label: "平均处置时长", now: "2.2h", prev: "3.3h", delta: "-33.3%", good: true },
+    ];
+  }
+  if (range.value === "ytd") {
+    return [
+      { label: "请求总量", now: "14,920,400", prev: "11,205,800", delta: "+33.1%", good: true },
+      { label: "规则命中率", now: "3.62%", prev: "3.15%", delta: "+0.47pp", good: true },
+      { label: "拦截量", now: "142,810", prev: "156,420", delta: "-8.7%", good: true },
+      { label: "误报率", now: "0.44%", prev: "0.61%", delta: "-0.17pp", good: true },
+      { label: "平均处置时长", now: "2.5h", prev: "3.6h", delta: "-30.6%", good: true },
+    ];
+  }
+  return [
+    { label: "请求总量", now: "1,284,200", prev: "1,192,840", delta: "+7.7%", good: true },
+    { label: "规则命中率", now: "3.70%", prev: "3.30%", delta: "+0.40pp", good: true },
+    { label: "拦截量", now: "12,607", prev: "13,924", delta: "-9.5%", good: true },
+    { label: "误报率", now: "0.42%", prev: "0.53%", delta: "-0.11pp", good: true },
+    { label: "平均处置时长", now: "2.4h", prev: "3.1h", delta: "-22.6%", good: true },
+  ];
+});
+
+function exportAnalytics() {
+  const lines = [
+    "指标,本期,上期,变化",
+    ...COMPARE.value.map((r) => `${r.label},"${r.now}","${r.prev}",${r.delta}`),
+  ];
+  const blob = new Blob(["\uFEFF" + lines.join("\n")], { type: "text/csv;charset=utf-8;" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = `analytics-${range.value}.csv`;
+  a.click();
+  URL.revokeObjectURL(url);
+  toast.success(`已导出「${RANGES.find((r) => r.value === range.value)?.label}」分析数据（CSV）`);
+}
 </script>
 
 <template>
@@ -85,7 +122,7 @@ const COMPARE = [
       </div>
       <div class="flex items-center gap-2">
         <Segmented v-model="range" :items="RANGES" />
-        <Button variant="secondary" leading-icon="QiCircleDownload">导出数据</Button>
+        <Button variant="secondary" leading-icon="QiCircleDownload" @click="exportAnalytics">导出数据</Button>
       </div>
     </header>
 
@@ -143,7 +180,11 @@ const COMPARE = [
 
     <Panel title="命中 Top 规则" description="按命中次数排序" flush>
       <template #action>
-        <a href="?view=tpl&t=rules" class="text-caption-1-medium text-accent-600 hover:underline">去规则台账</a>
+        <a
+          href="?view=tpl&t=rules"
+          class="text-caption-1-medium text-accent-600 hover:underline"
+          @click="(e) => onSpaLinkClick(e, '?view=tpl&t=rules')"
+        >去规则台账</a>
       </template>
 
       <Table :columns="columns" :rows="topRules" row-key="id" hoverable>
