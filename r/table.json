@@ -3,7 +3,7 @@
   "name": "table",
   "type": "registry:ui",
   "title": "表格",
-  "description": "基础表格与排序、选择、空状态配合使用。",
+  "description": "基础表格，支持列自定义、拖拽调宽、loading 骨架/遮罩与展开行。",
   "dependencies": [
     "reka-ui@^2.12.0"
   ],

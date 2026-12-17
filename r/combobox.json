@@ -3,7 +3,7 @@
   "name": "combobox",
   "type": "registry:ui",
   "title": "组合框",
-  "description": "边打字边筛的下拉选择，列表贴整框宽度展开。",
+  "description": "边打字边筛的下拉选择，支持多选芯片、一键清空与远程异步搜索。",
   "dependencies": [
     "reka-ui@^2.12.0"
   ],
