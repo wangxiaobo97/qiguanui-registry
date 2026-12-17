@@ -125,6 +125,12 @@
       "description": "三种尺寸的主要、次要、幽灵与危险变体，支持前后图标槽、仅图标方形模式，以及原生的悬停、按下与禁用状态。"
     },
     {
+      "name": "calendar",
+      "type": "registry:ui",
+      "title": "日程日历",
+      "description": "全月视图日程日历，支持日期选择、今日跳转与多色事件徽标。"
+    },
+    {
       "name": "carousel",
       "type": "registry:ui",
       "title": "轮播",
@@ -281,6 +287,18 @@
       "description": "一组互斥选项，支持横向与纵向排布以及禁用态。"
     },
     {
+      "name": "rate",
+      "type": "registry:ui",
+      "title": "评分",
+      "description": "星级满意度评分，支持悬停预览、分级文案与只读展示。"
+    },
+    {
+      "name": "result",
+      "type": "registry:ui",
+      "title": "结果反馈",
+      "description": "操作完成、警告或失败后的标准结果页块，支持附加动作与明细卡片。"
+    },
+    {
       "name": "search-field",
       "type": "registry:ui",
       "title": "搜索框",
@@ -321,6 +339,12 @@
       "type": "registry:ui",
       "title": "加载指示",
       "description": "旋转的加载标识，用于按钮内或区块加载。"
+    },
+    {
+      "name": "steps",
+      "type": "registry:ui",
+      "title": "步骤条",
+      "description": "横向或纵向流程进度条，支持完成/进行/错误态与点击跳转。"
     },
     {
       "name": "switch",
@@ -375,6 +399,12 @@
       "type": "registry:ui",
       "title": "文字提示",
       "description": "悬停或聚焦时出现的简短说明，不承载交互元素。"
+    },
+    {
+      "name": "transfer",
+      "type": "registry:ui",
+      "title": "穿梭框",
+      "description": "双栏批量分配穿梭框，支持左右搜索、全选与双向移入移出。"
     },
     {
       "name": "tree-view",

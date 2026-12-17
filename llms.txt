@@ -11,7 +11,7 @@
 ```bash
 npx github:wangxiaobo97/qiguanui-registry add record-table app-shell --src ./src
 npx github:wangxiaobo97/qiguanui-registry add button table toast --src ./src
-npx github:wangxiaobo97/qiguanui-registry list                 # 60 个组件的名字与一句话
+npx github:wangxiaobo97/qiguanui-registry list                 # 65 个组件的名字与一句话
 npx github:wangxiaobo97/qiguanui-registry info table           # 文件清单 + 依赖 + 每个 props 的类型与默认值
 npx github:wangxiaobo97/qiguanui-registry list-icons 搜索       # 图标名（55 个，Qi 前缀）
 npx github:wangxiaobo97/qiguanui-registry outdated --src ./src # 本地与 registry 的差异（可更新/已改/缺失）
@@ -46,7 +46,7 @@ npx github:wangxiaobo97/qiguanui-registry outdated --src ./src # 本地与 regis
 9. 纯图标按钮有两种，无障碍名写法不同：`<IconButton icon="QiSearch" label="搜索" />` 用 **`label`**；`<Button icon-only leading-icon="QiSearch" aria-label="搜索" />` 用 **`aria-label`**。把 `aria-label` 写到 IconButton 上不报错，但读屏读不到 —— 这类错上线后才被发现。
 10. `Tooltip` 依赖根上的 `TooltipProvider`（管延迟与互斥）。漏了不是样式问题，是 inject 阶段直接抛错 —— 在 App.vue 或布局根上包一次即可，不要每个 Tooltip 各包一层，那样会丢掉相邻提示之间的延迟共享。
 
-## 3. 组件清单（60：应用层 11 + 基础 49）
+## 3. 组件清单（65：应用层 11 + 基础 54）
 
 格式：`name` 标题 — 一句话 — 目录
 
@@ -66,7 +66,7 @@ npx github:wangxiaobo97/qiguanui-registry outdated --src ./src # 本地与 regis
 - `record-table` 台账表 — 表格套上卡片与工具栏，含多选、全选三态、分页与窄屏卡片列表。 — src/components/record-table
 - `stat-card` 指标卡 — 一个数字、一条变化量，涨跌色按中文语境（涨红跌绿），缺省不给假方向。 — src/components/stat-card
 
-### 3.2 基础组件（49）
+### 3.2 基础组件（54）
 
 - `accordion` 折叠面板 — 可展开收起的若干区块，支持单开与多开模式。 — src/components/accordion
 - `announcement` 公告 — 带图标与关闭按钮的公告条，用于版本更新与重要提示。 — src/components/announcement
@@ -74,6 +74,7 @@ npx github:wangxiaobo97/qiguanui-registry outdated --src ./src # 本地与 regis
 - `badge` 徽标 — 状态徽标与标签，用于表达状态、分类与数量。 — src/components/badge
 - `breadcrumb` 面包屑 — 层级路径导航，支持链接、按钮与当前页三种形态。 — src/components/breadcrumb
 - `button` 按钮 — 三种尺寸的主要、次要、幽灵与危险变体，支持前后图标槽、仅图标方形模式，以及原生的悬停、按下与禁用状态。 — src/components/button
+- `calendar` 日程日历 — 全月视图日程日历，支持日期选择、今日跳转与多色事件徽标。 — src/components/calendar
 - `carousel` 轮播 — 横向滑动的卡片序列，原生滚动吸附，带箭头与位置圆点。 — src/components/carousel
 - `checkbox` 复选框 — 支持单选、多选与半选状态，含独立的分组用法。 — src/components/checkbox
 - `chip` 标签 — 短标签，用于分类、筛选项与选中态标记。 — src/components/chip
@@ -100,6 +101,8 @@ npx github:wangxiaobo97/qiguanui-registry outdated --src ./src # 本地与 regis
 - `popover` 气泡层 — 锚定在触发元素旁的浮层容器，是下拉、菜单与提示的底座。 — src/components/popover
 - `progress` 进度条 — 线形进度与不确定态，可显示百分比。 — src/components/progress
 - `radio` 单选框 — 一组互斥选项，支持横向与纵向排布以及禁用态。 — src/components/radio
+- `rate` 评分 — 星级满意度评分，支持悬停预览、分级文案与只读展示。 — src/components/rate
+- `result` 结果反馈 — 操作完成、警告或失败后的标准结果页块，支持附加动作与明细卡片。 — src/components/result
 - `search-field` 搜索框 — 带搜索图标与清除按钮的查询输入，用于列表页顶部筛选。 — src/components/search-field
 - `segmented` 分段控件 — 多个互斥视图的切换开关，带滑动指示块。 — src/components/segmented
 - `select` 下拉选择 — 单选下拉，支持分组与键盘交互。 — src/components/select
@@ -107,6 +110,7 @@ npx github:wangxiaobo97/qiguanui-registry outdated --src ./src # 本地与 regis
 - `slider` 滑块 — 在连续或分段区间内取值，可单值也可双端区间。 — src/components/slider
 - `social-button` 第三方登录 — 24 家品牌的登录按钮，品牌色、正版标与无障碍名一次带齐。 — src/components/social-button
 - `spinner` 加载指示 — 旋转的加载标识，用于按钮内或区块加载。 — src/components/spinner
+- `steps` 步骤条 — 横向或纵向流程进度条，支持完成/进行/错误态与点击跳转。 — src/components/steps
 - `switch` 开关 — 二元状态的即时切换控件，用于设置项的开启与关闭。 — src/components/switch
 - `table` 表格 — 基础表格，支持列自定义、拖拽调宽、loading 骨架/遮罩与展开行。 — src/components/table
 - `tabs` 标签页 — 页内视图切换，含下划线式两种形态。 — src/components/tabs
@@ -116,6 +120,7 @@ npx github:wangxiaobo97/qiguanui-registry outdated --src ./src # 本地与 regis
 - `timeline` 时间线 — 审批流节点、商机阶段进度与跟进记录，支持纵向记录与横向步骤条。 — src/components/timeline
 - `toast` 轻提示 — 短期出现后自动消失的操作反馈，支持多种状态与操作按钮。 — src/components/toast
 - `tooltip` 文字提示 — 悬停或聚焦时出现的简短说明，不承载交互元素。 — src/components/tooltip
+- `transfer` 穿梭框 — 双栏批量分配穿梭框，支持左右搜索、全选与双向移入移出。 — src/components/transfer
 - `tree-view` 树形视图 — 嵌套目录的展开、选中与键盘导航，可画连接线。 — src/components/tree-view
 
 ## 4. 每个组件的 API
@@ -324,7 +329,7 @@ npx github:wangxiaobo97/qiguanui-registry outdated --src ./src # 本地与 regis
 - `hint?: string`
 - `icon?: string` — 图标名，见 components/icon/icons.json。
 
-### 4.2 基础组件（49）
+### 4.2 基础组件（54）
 
 #### accordion · 折叠面板
 
@@ -427,6 +432,18 @@ npx github:wangxiaobo97/qiguanui-registry outdated --src ./src # 本地与 regis
 - `label: string` — 无障碍名称，纯图标按钮必填。
 - `disabled?: boolean` = false
 - `type?: "button" | "submit" | "reset"` = "button"
+
+#### calendar · 日程日历
+
+文件：`src/components/calendar/Calendar.vue`
+内部依赖：button
+
+**Calendar** `src/components/calendar/Calendar.vue`
+- `modelValue?: string` = "2026-12-17" — 选中日期，格式 YYYY-MM-DD。
+- `events?: CalendarEvent[]` = () => []
+- 类型：`CalendarEvent` = { id: string; date: string; title: string; tone?: "blue" | "emerald" | "amber" | "rose" | "violet"; }
+- emits：`update:modelValue`(string)、`select`(string)
+- v-model：`modelValue` / `update:modelValue`
 
 #### carousel · 轮播
 
@@ -842,6 +859,31 @@ npx github:wangxiaobo97/qiguanui-registry outdated --src ./src # 本地与 regis
 - slots：`default`
 - v-model：`modelValue` / `update:modelValue`
 
+#### rate · 评分
+
+文件：`src/components/rate/Rate.vue`
+
+**Rate** `src/components/rate/Rate.vue`
+- `modelValue?: number` = 0
+- `max?: number` = 5
+- `readonly?: boolean` = false
+- `disabled?: boolean` = false
+- `size?: "sm" | "md" | "lg"` = "md"
+- `texts?: string[]`
+- emits：`update:modelValue`(number)、`change`(number)
+- v-model：`modelValue` / `update:modelValue`
+
+#### result · 结果反馈
+
+文件：`src/components/result/Result.vue`
+
+**Result** `src/components/result/Result.vue`
+- `status?: "success" | "info" | "warning" | "error"` = "success"
+- `title: string`
+- `description?: string`
+- `icon?: string`
+- slots：`extra`、`default`
+
 #### search-field · 搜索框
 
 文件：`src/components/search-field/SearchField.vue`
@@ -944,6 +986,18 @@ npx github:wangxiaobo97/qiguanui-registry outdated --src ./src # 本地与 regis
 - `size?: "xs" | "sm" | "md" | "lg" | "xl"` = "md"
 - `track?: boolean` = true
 - `label?: string` = "Loading"
+
+#### steps · 步骤条
+
+文件：`src/components/steps/Steps.vue`
+
+**Steps** `src/components/steps/Steps.vue`
+- `items: StepItem[]`
+- `current?: number` = 0 — 当前激活步骤下标（从 0 开始）。
+- `direction?: "horizontal" | "vertical"` = "horizontal"
+- `clickable?: boolean` = false
+- 类型：`StepItem` = { title: string; description?: string; status?: "wait" | "process" | "finish" | "error"; }
+- emits：`update:current`(number)、`change`(number)
 
 #### switch · 开关
 
@@ -1115,6 +1169,20 @@ npx github:wangxiaobo97/qiguanui-registry outdated --src ./src # 本地与 regis
 - `disabled?: boolean` = false
 - slots：`trigger`、`default`
 
+#### transfer · 穿梭框
+
+文件：`src/components/transfer/Transfer.vue`
+内部依赖：checkbox, search-field, button
+
+**Transfer** `src/components/transfer/Transfer.vue`
+- `modelValue: string[]`
+- `items: TransferItem[]`
+- `titles?: [string, string]` = () => ["备选项", "已选项"]
+- `searchable?: boolean` = true
+- 类型：`TransferItem` = { key: string; label: string; description?: string; disabled?: boolean; }
+- emits：`update:modelValue`(string[])、`change`(string[])
+- v-model：`modelValue` / `update:modelValue`
+
 #### tree-view · 树形视图
 
 文件：`src/components/tree-view/TreeView.vue`、`src/components/tree-view/types.ts`
@@ -1152,6 +1220,7 @@ npx github:wangxiaobo97/qiguanui-registry outdated --src ./src # 本地与 regis
 - badge: `/r/badge.json`
 - breadcrumb: `/r/breadcrumb.json`
 - button: `/r/button.json`
+- calendar: `/r/calendar.json`
 - carousel: `/r/carousel.json`
 - checkbox: `/r/checkbox.json`
 - chip: `/r/chip.json`
@@ -1178,6 +1247,8 @@ npx github:wangxiaobo97/qiguanui-registry outdated --src ./src # 本地与 regis
 - popover: `/r/popover.json`
 - progress: `/r/progress.json`
 - radio: `/r/radio.json`
+- rate: `/r/rate.json`
+- result: `/r/result.json`
 - search-field: `/r/search-field.json`
 - segmented: `/r/segmented.json`
 - select: `/r/select.json`
@@ -1185,6 +1256,7 @@ npx github:wangxiaobo97/qiguanui-registry outdated --src ./src # 本地与 regis
 - slider: `/r/slider.json`
 - social-button: `/r/social-button.json`
 - spinner: `/r/spinner.json`
+- steps: `/r/steps.json`
 - switch: `/r/switch.json`
 - table: `/r/table.json`
 - tabs: `/r/tabs.json`
@@ -1194,6 +1266,7 @@ npx github:wangxiaobo97/qiguanui-registry outdated --src ./src # 本地与 regis
 - timeline: `/r/timeline.json`
 - toast: `/r/toast.json`
 - tooltip: `/r/tooltip.json`
+- transfer: `/r/transfer.json`
 - tree-view: `/r/tree-view.json`
 
 索引：`/r/registry.json`。本地开发时前缀是 `http://localhost:5175`。
