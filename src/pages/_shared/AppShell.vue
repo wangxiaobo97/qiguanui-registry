@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, watch } from "vue";
+import { nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import AppShell from "@/components/app-shell/AppShell.vue";
 import Avatar from "@/components/avatar/Avatar.vue";
 import CommandPalette from "@/components/command-palette/CommandPalette.vue";
@@ -7,6 +7,8 @@ import QiIcon from "@/components/icon/QiIcon.vue";
 import { isDark, toggleTheme } from "@/lib/theme";
 import { navigate, onSpaLinkClick, prefetchTemplate } from "@/lib/router";
 import { cx } from "@/lib/cx";
+import { initDraggableCards, type CardDragController } from "@/lib/card-drag";
+import { toast } from "@/components/toast/store";
 import type { NavGroup } from "@/components/app-shell/types";
 import { CUSTOMERS, EVENTS, NOTIFICATIONS, OPPORTUNITIES } from "./data";
 
@@ -20,7 +22,7 @@ import { CUSTOMERS, EVENTS, NOTIFICATIONS, OPPORTUNITIES } from "./data";
  * 所有模板共用同一个壳，图才像是同一个产品里截出来的 —— 每页各画一个侧栏，
  * 缩略图排在一起会立刻露馅。
  */
-defineProps<{
+const props = defineProps<{
   /** 当前条目，对应 NAV 里的 name；只影响高亮。 */
   active: string;
   title: string;
@@ -175,6 +177,30 @@ function onSelectCommand(id: string) {
 function onNavigate(name: string, e: MouseEvent) {
   onSpaLinkClick(e, href(name));
 }
+
+const slotRootRef = ref<HTMLElement | null>(null);
+const layoutDirty = ref(false);
+let dragCtrl: CardDragController | null = null;
+
+function resetCardLayout() {
+  dragCtrl?.reset();
+  toast.info("已恢复默认卡片布局");
+}
+
+onMounted(() => {
+  nextTick(() => {
+    const main = slotRootRef.value?.closest("main");
+    if (!main) return;
+    dragCtrl = initDraggableCards(main, props.active, (dirty) => {
+      layoutDirty.value = dirty;
+    });
+  });
+});
+
+onBeforeUnmount(() => {
+  dragCtrl?.destroy();
+  dragCtrl = null;
+});
 </script>
 
 <template>
@@ -195,6 +221,17 @@ function onNavigate(name: string, e: MouseEvent) {
     @prefetch="prefetchTemplate"
   >
     <template #actions>
+      <button
+        v-if="layoutDirty"
+        type="button"
+        title="恢复默认卡片布局"
+        class="inline-flex h-8 cursor-pointer items-center gap-1 rounded-lg border border-border-button-default bg-background-primary-default px-2.5 text-caption-1-medium text-text-secondary transition-colors hover:bg-background-secondary-default hover:text-text-primary"
+        @click="resetCardLayout"
+      >
+        <QiIcon name="QiRefresh" cls="size-3.5" />
+        <span class="hidden sm:inline">重置布局</span>
+      </button>
+
       <!-- 窄屏没有侧栏，底部那个外观开关也就不存在了，这里补一份（宽屏隐藏，避免同一页两个入口） -->
       <button
         type="button"
@@ -253,7 +290,9 @@ function onNavigate(name: string, e: MouseEvent) {
       </button>
     </template>
 
-    <slot />
+    <div ref="slotRootRef" class="contents">
+      <slot />
+    </div>
   </AppShell>
 
   <CommandPalette

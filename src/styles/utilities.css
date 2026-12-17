@@ -122,3 +122,55 @@
   }
 }
 
+
+/* 页面卡片悬浮拖拽手柄与排序反馈 */
+[data-qg-card="true"] {
+  position: relative;
+  transition: transform 150ms ease, opacity 150ms ease, box-shadow 150ms ease, outline-color 150ms ease;
+}
+
+.qg-drag-handle {
+  position: absolute;
+  top: 6px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 15;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 18px;
+  padding: 0 8px;
+  border-radius: 9999px;
+  border: 1px solid var(--color-border-button-default);
+  background: var(--color-background-primary-default);
+  color: var(--color-text-tertiary);
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.06);
+  cursor: grab;
+  opacity: 0;
+  transition: opacity 150ms ease, color 150ms ease, border-color 150ms ease, background-color 150ms ease;
+}
+
+[data-qg-card="true"]:hover > .qg-drag-handle,
+.qg-drag-handle:focus-visible {
+  opacity: 1;
+}
+
+.qg-drag-handle:hover {
+  color: var(--color-text-primary);
+  border-color: var(--color-border-button-hover);
+  background: var(--color-background-secondary-default);
+}
+
+.qg-drag-handle:active {
+  cursor: grabbing;
+}
+
+.qg-card-dragging {
+  opacity: 0.45;
+  transform: scale(0.985);
+}
+
+.qg-card-dragover {
+  outline: 2px dashed var(--color-accent-500);
+  outline-offset: 2px;
+}
