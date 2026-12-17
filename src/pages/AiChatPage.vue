@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, nextTick, onBeforeUnmount, ref } from "vue";
+import { computed, nextTick, onBeforeUnmount, onMounted, ref } from "vue";
 import QiIcon from "@/components/icon/QiIcon.vue";
 import { toast } from "@/components/toast/store";
 import ChatSidebar from "./ai-chat/ChatSidebar.vue";
@@ -210,6 +210,60 @@ function addMockAttachment() {
   toast.info(`已挂载「${name}」`);
 }
 
+function selectConv(id: string) {
+  stopStreaming();
+  activeConvId.value = id;
+}
+
+function replayInitialDemo() {
+  const conv = conversations.value[0];
+  const aiMsg = conv?.messages.find((m) => m.role === "assistant");
+  if (!aiMsg || !aiMsg.thinkingSteps?.length) return;
+
+  const fullContent = aiMsg.content;
+  aiMsg.content = "";
+  aiMsg.phase = "thinking";
+  aiMsg.streaming = true;
+  aiMsg.thinkingOpen = true;
+  aiMsg.thinkingSeconds = 0.1;
+  aiMsg.thinkingSteps.forEach((s, i) => {
+    s.status = i === 0 ? "running" : "pending";
+  });
+  isStreaming.value = true;
+
+  const stepIntervalMs = 850;
+  const totalThinkMs = stepIntervalMs * aiMsg.thinkingSteps.length;
+  const startedAt = Date.now();
+
+  thinkTimer = setInterval(() => {
+    const elapsed = Date.now() - startedAt;
+    aiMsg.thinkingSeconds = Number((elapsed / 1000).toFixed(1));
+    const activeIdx = Math.min(aiMsg.thinkingSteps!.length, Math.floor(elapsed / stepIntervalMs));
+    aiMsg.thinkingSteps!.forEach((s, i) => {
+      s.status = i < activeIdx ? "done" : i === activeIdx ? "running" : "pending";
+    });
+
+    if (elapsed >= totalThinkMs) {
+      if (thinkTimer) { clearInterval(thinkTimer); thinkTimer = null; }
+      aiMsg.thinkingSteps!.forEach((s) => { s.status = "done"; });
+      aiMsg.phase = "answering";
+      aiMsg.thinkingOpen = false;
+
+      let cursor = 0;
+      streamTimer = setInterval(() => {
+        cursor = Math.min(fullContent.length, cursor + 6);
+        aiMsg.content = fullContent.slice(0, cursor);
+        scrollToBottom();
+        if (cursor >= fullContent.length) {
+          stopStreaming();
+          scrollToBottom();
+        }
+      }, 24);
+    }
+  }, 100);
+}
+
+onMounted(replayInitialDemo);
 onBeforeUnmount(stopStreaming);
 </script>
 
@@ -222,7 +276,7 @@ onBeforeUnmount(stopStreaming);
       :conversations="conversations"
       :active-id="activeConv.id"
       class="mr-3 hidden md:flex"
-      @select="activeConvId = $event"
+      @select="selectConv($event)"
       @create="createNewChat"
       @delete="deleteConv"
       @collapse="sidebarOpen = false"

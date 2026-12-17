@@ -84,17 +84,33 @@ onBeforeUnmount(() => document.removeEventListener("click", onOutsideClick));
       </span>
     </div>
 
-    <!-- 底部悬浮胶囊输入条（52px 高，流式时内部极光晕染 + 流光描边） -->
-    <div :class="cx('relative rounded-full p-[1.5px] transition-all', isStreaming ? 'composer-glow' : 'bg-transparent')">
+    <!-- 底部悬浮胶囊输入条（52px 高，流式时 BoardUI ComposerLoader：绕边流光 + 向内柔光晕染） -->
+    <div class="relative rounded-full bg-background-primary-default shadow-xs">
+      <!-- Layer 1: 绕边流光（1.5px 锐利光带） + 向内柔光晕染（soft inward bloom），仅流式态平滑淡入 -->
       <div
-        class="relative flex h-[52px] items-center gap-2 overflow-visible rounded-full border border-separator-border/70 bg-background-primary-default pl-2 pr-2 shadow-xs"
+        :class="
+          cx(
+            'pointer-events-none absolute inset-0 overflow-hidden rounded-full transition-opacity duration-500',
+            isStreaming ? 'opacity-100' : 'opacity-0',
+          )
+        "
+        aria-hidden="true"
       >
-        <!-- 流式时内部柔和极光光晕 -->
-        <div
-          v-if="isStreaming"
-          class="pointer-events-none absolute inset-0 rounded-full opacity-25 composer-aurora"
-          aria-hidden="true"
-        />
+        <!-- 向内柔光晕染（在白色胶囊底与前景内容之间） -->
+        <div class="composer-bloom" />
+        <!-- 1.5px 锐利绕边流光环 -->
+        <div class="composer-rim" />
+      </div>
+
+      <!-- Layer 2: 胶囊前景内容（透明背景，不遮挡向内柔光） -->
+      <div
+        :class="
+          cx(
+            'relative z-10 flex h-[52px] items-center gap-2 rounded-full pl-2 pr-2 transition-colors',
+            isStreaming ? 'border border-transparent' : 'border border-separator-border/70',
+          )
+        "
+      >
 
         <!-- 左侧圆形 + 快捷菜单 -->
         <div class="relative z-10 shrink-0">
@@ -268,18 +284,58 @@ onBeforeUnmount(() => document.removeEventListener("click", onOutsideClick));
 </template>
 
 <style scoped>
-.composer-glow {
-  background: linear-gradient(90deg, var(--color-accent-400), var(--color-violet-400), var(--color-accent-500));
-  background-size: 200% 100%;
-  animation: composer-flow 2.4s linear infinite;
+.composer-bloom {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 150%;
+  aspect-ratio: 1;
+  background: conic-gradient(
+    from 0deg at 50% 50%,
+    transparent 0deg,
+    transparent 195deg,
+    rgba(34, 211, 238, 0.45) 245deg,
+    rgba(56, 189, 248, 0.58) 285deg,
+    rgba(96, 165, 250, 0.35) 320deg,
+    rgba(192, 132, 252, 0.18) 342deg,
+    transparent 360deg
+  );
+  filter: blur(18px);
+  animation: composer-orbit 3.6s linear infinite;
 }
 
-.composer-aurora {
-  background: linear-gradient(90deg, transparent 20%, var(--color-accent-200) 55%, var(--color-violet-200) 80%, transparent 100%);
+.composer-rim {
+  position: absolute;
+  inset: 0;
+  border-radius: 9999px;
+  padding: 2px;
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
 }
 
-@keyframes composer-flow {
-  0% { background-position: 0% 50%; }
-  100% { background-position: 200% 50%; }
+.composer-rim::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 150%;
+  aspect-ratio: 1;
+  background: conic-gradient(
+    from 0deg at 50% 50%,
+    transparent 0deg,
+    transparent 200deg,
+    #22d3ee 250deg,
+    #38bdf8 290deg,
+    #3b82f6 322deg,
+    #a855f7 342deg,
+    transparent 360deg
+  );
+  animation: composer-orbit 3.6s linear infinite;
+}
+
+@keyframes composer-orbit {
+  0% { transform: translate(-50%, -50%) rotate(0deg); }
+  100% { transform: translate(-50%, -50%) rotate(360deg); }
 }
 </style>
