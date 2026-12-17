@@ -821,7 +821,7 @@ npx github:wangxiaobo97/qiguanui-registry outdated --src ./src # 本地与 regis
 - `hint?: string`
 - `placeholder?: string`
 - `size?: "medium" | "small"` = "medium"
-- `shape?: "pill" | "rounded"` = "pill"
+- `shape?: "pill" | "rounded"` = "rounded"
 - `disabled?: boolean` = false
 - `invalid?: boolean` = false
 - `clearLabel?: string` = "清除"

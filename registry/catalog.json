@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-17T02:10:25.452Z",
+  "generatedAt": "2026-12-17T02:13:40.303Z",
   "base": "",
   "total": 59,
   "items": [
@@ -3994,7 +3994,7 @@
               "name": "shape",
               "type": "\"pill\" | \"rounded\"",
               "required": false,
-              "default": "\"pill\"",
+              "default": "\"rounded\"",
               "description": ""
             },
             {

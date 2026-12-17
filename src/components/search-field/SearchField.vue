@@ -28,7 +28,7 @@ const props = withDefaults(
     invalid?: boolean;
     clearLabel?: string;
   }>(),
-  { modelValue: "", size: "medium", shape: "pill", disabled: false, invalid: false, clearLabel: "清除" },
+  { modelValue: "", size: "medium", shape: "rounded", disabled: false, invalid: false, clearLabel: "清除" },
 );
 
 const emit = defineEmits<{
