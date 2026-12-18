@@ -24,6 +24,8 @@ type Item = {
 };
 
 const ITEMS: Item[] = [
+  { slug: "integrations", title: "集成市场", desc: "消息/SSO/业财/数仓连接器网格，支持启停开关与 Webhook 测试抽屉。", category: "工具", tags: ["Switch", "Drawer", "Webhook"] },
+  { slug: "billing", title: "计费与订阅", desc: "月/年付方案对比、配额进度条、对公支付设置与电子发票台账。", category: "工具", tags: ["Segmented", "Progress", "Table"] },
   { slug: "customers", title: "客户台账", desc: "KPI 卡 + 筛选条 + 可分页表格，最常用的列表形态。", category: "台账", tags: ["Table", "筛选", "分页"] },
   { slug: "rules", title: "规则台账", desc: "带启用开关与批量操作的规则列表。", category: "台账", tags: ["Switch", "批量", "Drawer"] },
   { slug: "strategies", title: "策略台账", desc: "策略清单配风险等级分布与灰度进度。", category: "台账", tags: ["Table", "Donut", "Progress"] },

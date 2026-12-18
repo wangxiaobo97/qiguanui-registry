@@ -81,6 +81,8 @@ const NAV: NavGroupLike[] = [
       { name: "audit", label: "审计日志", icon: "QiLock", tag: "NEW" },
       { name: "import-wizard", label: "批量导入", icon: "QiUpload", tag: "NEW" },
       { name: "dictionary", label: "数据字典", icon: "QiDatabase", tag: "NEW" },
+      { name: "integrations", label: "集成市场", icon: "QiLink", tag: "NEW" },
+      { name: "billing", label: "计费与订阅", icon: "QiTagVert", tag: "NEW" },
       { name: "settings", label: "设置", icon: "QiGear" },
     ],
   },

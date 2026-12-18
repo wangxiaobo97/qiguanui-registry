@@ -32,6 +32,24 @@ interface TemplateCard {
  */
 const TEMPLATES: TemplateCard[] = [
   {
+    slug: "integrations",
+    title: "集成市场与连接器",
+    desc: "飞书/钉钉/SSO/金蝶/数仓 9 大连接器网格 + Switch 实时启停 + 右侧 Webhook 配置与连通性测试抽屉。",
+    href: "?view=tpl&t=integrations",
+    category: "governance",
+    categoryLabel: "系统治理",
+    isNew: true,
+  },
+  {
+    slug: "billing",
+    title: "计费与订阅管理",
+    desc: "月付/年付方案切换 + 席位/事件/AI Token 配额进度 + 3 档方案对比与升降级确认 + 历史账单电子发票台账。",
+    href: "?view=tpl&t=billing",
+    category: "governance",
+    categoryLabel: "系统治理",
+    isNew: true,
+  },
+  {
     slug: "ai-chat",
     title: "AI 问答助手",
     desc: "独立全屏三栏 Bento 工作台 + 流式步骤卡与胶囊流光 + 产物/引用无框侧栏。",

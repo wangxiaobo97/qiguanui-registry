@@ -138,14 +138,16 @@ onBeforeUnmount(() => window.removeEventListener("keydown", onGlobalKeydown));
     <DialogPortal>
       <DialogOverlay
         class="fixed inset-0 z-[100] bg-black/20 transition-opacity duration-150 ease-out data-[state=closed]:opacity-0"
+        @click="isOpen = false"
       />
 
       <DialogContent
-        class="fixed inset-x-0 top-0 z-[101] flex items-start justify-center bg-transparent px-4 pt-[12vh] outline-none"
+        class="pointer-events-none fixed inset-0 z-[101] flex items-start justify-center bg-transparent px-4 pt-[12vh] outline-none"
         @keydown="onKeydown"
+        @click.self="isOpen = false"
       >
         <div
-          class="flex max-h-[min(560px,76vh)] w-full max-w-[560px] flex-col overflow-clip rounded-3xl border border-border-button-default bg-background-primary-default shadow-sidebar outline-none transition-[opacity,translate,scale,filter] duration-200 ease-out data-[state=closed]:opacity-0 motion-safe:data-[state=closed]:translate-y-2.5 motion-safe:data-[state=closed]:scale-[0.98]"
+          class="pointer-events-auto flex max-h-[min(560px,76vh)] w-full max-w-[560px] flex-col overflow-clip rounded-3xl border border-border-button-default bg-background-primary-default shadow-sidebar outline-none transition-[opacity,translate,scale,filter] duration-200 ease-out data-[state=closed]:opacity-0 motion-safe:data-[state=closed]:translate-y-2.5 motion-safe:data-[state=closed]:scale-[0.98]"
         >
           <DialogTitle class="sr-only">{{ label }}</DialogTitle>
 
@@ -159,6 +161,14 @@ onBeforeUnmount(() => window.removeEventListener("keydown", onGlobalKeydown));
               :aria-label="label"
               class="min-w-0 flex-1 border-0 bg-transparent p-0 font-sans text-body-medium text-text-primary outline-none placeholder:text-text-tertiary"
             />
+            <button
+              type="button"
+              aria-label="关闭搜索"
+              class="cursor-pointer rounded-lg px-2 py-0.5 text-caption-1-medium text-text-tertiary transition-colors hover:bg-background-secondary-default hover:text-text-primary"
+              @click="isOpen = false"
+            >
+              ESC
+            </button>
           </div>
 
           <div ref="listEl" class="flex min-h-0 flex-1 flex-col gap-0.5 overflow-y-auto overscroll-contain p-2 [scrollbar-width:thin]">

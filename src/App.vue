@@ -32,6 +32,8 @@ const TEMPLATE_LOADERS: Record<string, () => Promise<Component>> = {
   audit: () => import("@/pages/AuditLogsPage.vue"),
   "import-wizard": () => import("@/pages/ImportWizardPage.vue"),
   dictionary: () => import("@/pages/DictionaryPage.vue"),
+  integrations: () => import("@/pages/IntegrationsPage.vue"),
+  billing: () => import("@/pages/BillingPage.vue"),
   market: () => import("@/pages/MarketPage.vue"),
   icons: () => import("@/pages/IconsPage.vue"),
   settings: () => import("@/pages/SettingsPage.vue"),
