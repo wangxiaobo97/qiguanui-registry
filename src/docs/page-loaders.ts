@@ -76,6 +76,9 @@ export const PAGE_LOADERS: Record<string, () => Promise<{ default: Component }>>
   "panel": () => import("./pages/PanelDoc.vue"),
   "record-table": () => import("./pages/RecordTableDoc.vue"),
   "stat-card": () => import("./pages/StatCardDoc.vue"),
+  "contributions-card": () => import("./pages/ContributionsCardDoc.vue"),
+  "bar-list-card": () => import("./pages/BarListCardDoc.vue"),
+  "funnel-chart-card": () => import("./pages/FunnelChartCardDoc.vue"),
 };
 
 export function preloadPage(slug: string) {

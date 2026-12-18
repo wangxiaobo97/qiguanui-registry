@@ -11,7 +11,7 @@
 ```bash
 npx github:wangxiaobo97/qiguanui-registry add record-table app-shell --src ./src
 npx github:wangxiaobo97/qiguanui-registry add button table toast --src ./src
-npx github:wangxiaobo97/qiguanui-registry list                 # 65 个组件的名字与一句话
+npx github:wangxiaobo97/qiguanui-registry list                 # 68 个组件的名字与一句话
 npx github:wangxiaobo97/qiguanui-registry info table           # 文件清单 + 依赖 + 每个 props 的类型与默认值
 npx github:wangxiaobo97/qiguanui-registry list-icons 搜索       # 图标名（55 个，Qi 前缀）
 npx github:wangxiaobo97/qiguanui-registry outdated --src ./src # 本地与 registry 的差异（可更新/已改/缺失）
@@ -46,21 +46,24 @@ npx github:wangxiaobo97/qiguanui-registry outdated --src ./src # 本地与 regis
 9. 纯图标按钮有两种，无障碍名写法不同：`<IconButton icon="QiSearch" label="搜索" />` 用 **`label`**；`<Button icon-only leading-icon="QiSearch" aria-label="搜索" />` 用 **`aria-label`**。把 `aria-label` 写到 IconButton 上不报错，但读屏读不到 —— 这类错上线后才被发现。
 10. `Tooltip` 依赖根上的 `TooltipProvider`（管延迟与互斥）。漏了不是样式问题，是 inject 阶段直接抛错 —— 在 App.vue 或布局根上包一次即可，不要每个 Tooltip 各包一层，那样会丢掉相邻提示之间的延迟共享。
 
-## 3. 组件清单（65：应用层 11 + 基础 54）
+## 3. 组件清单（68：应用层 14 + 基础 54）
 
 格式：`name` 标题 — 一句话 — 目录
 
 分两层。**应用层**是拼好的页面构件：装 `record-table` 这一条，工具栏、多选、分页、窄屏卡片就都有了，它依赖的基础组件会自动带上。**基础组件**是零件，需要自己拼。没有「必须用应用层」的规定，但页面里重复写第三遍工具栏时，就该换成应用层了。
 
-### 3.1 应用层（11）
+### 3.1 应用层（14）
 
 - `app-shell` 应用外壳 — 侧栏、顶栏与底部标签栏三处导航读同一份数组，1024 以下自动换底栏；侧栏可收到 64 只留图标。 — src/components/app-shell
 - `auth-page` 企业登录页 — 双栏企业认证页：左栏内置 WebGL 流体着色器品牌区与指标卡，右栏集成密码、验证码 OTP 与企业 SSO。 — src/components/auth-page
+- `bar-list-card` 占比条排名卡 — 横向柔和占比条排名列表，自动计算比例，适合规则命中 Top5 与渠道贡献。 — src/components/bar-list-card
+- `contributions-card` 活动热力图卡 — 顶部大数字、汇总指标条与矩阵点阵热力图，适合风控活跃度与 AI 用量分布。 — src/components/contributions-card
 - `detail-page` 详情页 — 头部身份卡：标题、状态徽标、关键数字与主操作，正文用插槽往下排。 — src/components/detail-page
 - `editable-table` 可编辑子表 — 合同标的、报销/付款明细行内录入，支持增删行、自动小计与底部合计行。 — src/components/editable-table
 - `empty-state` 空状态 — 没有数据时说清是没建过还是筛选没命中，并留一个能点的下一步。 — src/components/empty-state
 - `filter-bar` 筛选栏 — 搜索、筛选、选中后的批量动作与页面级动作排成一行，选中计数与批量按钮同源。 — src/components/filter-bar
 - `form-page` 表单页 — 整页表单的骨架：带序号的表单分组、可选的右栏与吸底保存条。 — src/components/form-page
+- `funnel-chart-card` 转化漏斗图卡 — 多阶段转化漏斗卡，自动汇总首尾总转化率与相邻阶段留存比例。 — src/components/funnel-chart-card
 - `notification-center` 通知中心 — 搜索、全部/未读筛选与列表，已读状态受控，详情交给插槽。 — src/components/notification-center
 - `panel` 内容卡 — 白底 + 描边的内容容器，标题行可带分隔线与右侧动作，表格类内容可贴边。 — src/components/panel
 - `record-table` 台账表 — 表格套上卡片与工具栏，含多选、全选三态、分页与窄屏卡片列表。 — src/components/record-table
@@ -128,7 +131,7 @@ npx github:wangxiaobo97/qiguanui-registry outdated --src ./src # 本地与 regis
 `props` 行格式：`名字?: 类型 = 默认值 — 说明`（`?` 表示可选）。源码里抽的，与文件一致。
 一个目录里可能有多个组件，**props 不通用**，按组件分开看。
 
-### 4.1 应用层（11）
+### 4.1 应用层（14）
 
 #### app-shell · 应用外壳
 
@@ -187,6 +190,32 @@ npx github:wangxiaobo97/qiguanui-registry outdated --src ./src # 本地与 regis
 
 **AuthShader** `src/components/auth-page/AuthShader.vue`
 - `cursorWake?: boolean` = true — 鼠标在品牌区滑动时是否以针尖 V 形划开流体背景并随指针离开渐隐合拢。
+
+#### bar-list-card · 占比条排名卡
+
+文件：`src/components/bar-list-card/BarListCard.vue`
+
+**BarListCard** `src/components/bar-list-card/BarListCard.vue`
+- `title: string`
+- `description?: string`
+- `items: BarListItem[]`
+- `tone?: "blue" | "emerald" | "violet" | "amber"` = "blue"
+- 类型：`BarListItem` = { name: string; value: number; displayValue?: string; hint?: string; }
+- slots：`action`
+
+#### contributions-card · 活动热力图卡
+
+文件：`src/components/contributions-card/ContributionsCard.vue`
+
+**ContributionsCard** `src/components/contributions-card/ContributionsCard.vue`
+- `title?: string` = "今年活跃度"
+- `total: string | number`
+- `delta?: string`
+- `metrics?: ContributionMetric[]` = () => []
+- `cells: ContributionCell[]`
+- `tone?: "violet" | "emerald" | "blue"` = "violet"
+- `ranges?: string[]` = () => ["每周", "每月", "每年"]
+- 类型：`ContributionMetric` = { label: string; value: string; }；`ContributionCell` = { date: string; count: number; level: 0 | 1 | 2 | 3 | 4; }
 
 #### detail-page · 详情页
 
@@ -264,6 +293,16 @@ npx github:wangxiaobo97/qiguanui-registry outdated --src ./src # 本地与 regis
 - `description?: string`
 - `index?: number` = 0 — 序号，从 1 开始；不传则不画。
 - slots：`action`、`default`
+
+#### funnel-chart-card · 转化漏斗图卡
+
+文件：`src/components/funnel-chart-card/FunnelChartCard.vue`
+
+**FunnelChartCard** `src/components/funnel-chart-card/FunnelChartCard.vue`
+- `title: string`
+- `description?: string`
+- `stages: FunnelStage[]`
+- 类型：`FunnelStage` = { label: string; value: number; displayValue?: string; }
 
 #### notification-center · 通知中心
 
@@ -1207,11 +1246,14 @@ npx github:wangxiaobo97/qiguanui-registry outdated --src ./src # 本地与 regis
 
 - app-shell: `/r/app-shell.json`
 - auth-page: `/r/auth-page.json`
+- bar-list-card: `/r/bar-list-card.json`
+- contributions-card: `/r/contributions-card.json`
 - detail-page: `/r/detail-page.json`
 - editable-table: `/r/editable-table.json`
 - empty-state: `/r/empty-state.json`
 - filter-bar: `/r/filter-bar.json`
 - form-page: `/r/form-page.json`
+- funnel-chart-card: `/r/funnel-chart-card.json`
 - notification-center: `/r/notification-center.json`
 - panel: `/r/panel.json`
 - record-table: `/r/record-table.json`

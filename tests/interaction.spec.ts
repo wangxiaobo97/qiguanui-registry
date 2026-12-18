@@ -24,6 +24,9 @@ import Result from "../src/components/result/Result.vue";
 import Rate from "../src/components/rate/Rate.vue";
 import Transfer from "../src/components/transfer/Transfer.vue";
 import Calendar from "../src/components/calendar/Calendar.vue";
+import ContributionsCard from "../src/components/contributions-card/ContributionsCard.vue";
+import BarListCard from "../src/components/bar-list-card/BarListCard.vue";
+import FunnelChartCard from "../src/components/funnel-chart-card/FunnelChartCard.vue";
 import { confirm, resolveConfirm, useConfirmState } from "../src/components/popconfirm/confirm";
 import { toast } from "../src/components/toast/store";
 
@@ -604,5 +607,29 @@ describe("P0 核心组件增强（Combobox / Pagination / Table / Popconfirm / Q
     expect(cal.text()).toContain("评审会");
     await monthSel.setValue("0");
     expect((monthSel.element as HTMLSelectElement).value).toBe("0");
+  });
+
+  it("ContributionsCard / BarListCard / FunnelChartCard 正常渲染与计算", () => {
+    const contrib = mount(ContributionsCard, {
+      props: {
+        title: "活跃度",
+        total: 958,
+        delta: "+14.8%",
+        cells: [{ date: "2026-12-17", count: 12, level: 3 }],
+      },
+    });
+    expect(contrib.text()).toContain("958");
+    expect(contrib.text()).toContain("+14.8%");
+
+    const bar = mount(BarListCard, {
+      props: { title: "Top", items: [{ name: "R-1042", value: 60 }, { name: "R-1088", value: 40 }] },
+    });
+    expect(bar.text()).toContain("60%");
+    expect(bar.text()).toContain("40%");
+
+    const funnel = mount(FunnelChartCard, {
+      props: { title: "漏斗", stages: [{ label: "告警", value: 200 }, { label: "闭环", value: 100 }] },
+    });
+    expect(funnel.text()).toContain("50%");
   });
 });

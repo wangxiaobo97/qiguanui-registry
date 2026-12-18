@@ -1,0 +1,63 @@
+{
+  "$schema": "https://shadcn-vue.com/schema/registry-item.json",
+  "name": "funnel-chart-card",
+  "type": "registry:ui",
+  "title": "转化漏斗图卡",
+  "description": "多阶段转化漏斗卡，自动汇总首尾总转化率与相邻阶段留存比例。",
+  "dependencies": [],
+  "registryDependencies": [
+    "/r/styles.json",
+    "/r/cx.json"
+  ],
+  "files": [
+    {
+      "path": "src/components/funnel-chart-card/FunnelChartCard.vue",
+      "type": "registry:ui",
+      "target": "src/components/funnel-chart-card/FunnelChartCard.vue",
+      "content": "<script setup lang=\"ts\">\nimport { computed } from \"vue\";\nimport { cx } from \"@/lib/cx\";\n\n/**\n * FunnelChartCard —— 转化漏斗图卡（对照 BoardUI FunnelChartCard）。\n *\n * 适合商机阶段转化、风控告警到处置闭环、注册激活漏斗，自动计算总转化率与相邻阶段转化率。\n */\nexport interface FunnelStage {\n  label: string;\n  value: number;\n  displayValue?: string;\n}\n\nconst props = defineProps<{\n  title: string;\n  description?: string;\n  stages: FunnelStage[];\n}>();\n\nconst firstVal = computed(() => Math.max(1, props.stages[0]?.value ?? 1));\nconst overallRate = computed(() => {\n  if (props.stages.length < 2) return 100;\n  const last = props.stages[props.stages.length - 1]?.value ?? 0;\n  return Number(((last / firstVal.value) * 100).toFixed(1));\n});\n\nconst BAR_SHADES = [\n  \"bg-accent-600\",\n  \"bg-accent-500\",\n  \"bg-accent-400\",\n  \"bg-accent-300\",\n  \"bg-accent-200\",\n];\n\nfunction stepRate(idx: number): string {\n  if (idx === 0) return \"100%\";\n  const prev = Math.max(1, props.stages[idx - 1]?.value ?? 1);\n  return `${Math.round((props.stages[idx].value / prev) * 100)}%`;\n}\n</script>\n\n<template>\n  <section\n    data-slot=\"funnel-chart-card\"\n    class=\"flex flex-col gap-4 rounded-2xl border border-border-button-default bg-background-primary-default p-5 shadow-xs\"\n  >\n    <header class=\"flex items-start justify-between gap-2\">\n      <div class=\"flex flex-col gap-0.5\">\n        <h3 class=\"text-headline-semibold text-text-primary\">{{ title }}</h3>\n        <p v-if=\"description\" class=\"text-caption-1-regular text-text-tertiary\">{{ description }}</p>\n      </div>\n      <div class=\"flex flex-col items-end\">\n        <span class=\"text-title-2-semibold tabular-nums text-text-primary\">{{ overallRate }}%</span>\n        <span class=\"text-caption-1-regular text-text-tertiary\">总转化率</span>\n      </div>\n    </header>\n\n    <div class=\"flex flex-col gap-3\">\n      <div v-for=\"(stage, idx) in stages\" :key=\"stage.label\" class=\"flex flex-col gap-1.5\">\n        <div class=\"flex items-center justify-between gap-2\">\n          <div class=\"flex items-center gap-2\">\n            <span class=\"text-body-medium text-text-primary\">{{ stage.label }}</span>\n            <span\n              v-if=\"idx > 0\"\n              class=\"rounded-md bg-background-secondary-default px-1.5 py-0.5 text-caption-1-medium tabular-nums text-text-secondary\"\n            >\n              较上步 {{ stepRate(idx) }}\n            </span>\n          </div>\n          <span class=\"text-body-semibold tabular-nums text-text-primary\">\n            {{ stage.displayValue ?? stage.value.toLocaleString() }}\n          </span>\n        </div>\n\n        <div class=\"h-3 w-full overflow-hidden rounded-full bg-background-secondary-default\">\n          <div\n            :class=\"cx('h-full rounded-full transition-[width] duration-300', BAR_SHADES[idx % BAR_SHADES.length])\"\n            :style=\"{ width: `${Math.max(6, Math.round((stage.value / firstVal) * 100))}%` }\"\n          />\n        </div>\n      </div>\n    </div>\n  </section>\n</template>\n"
+    }
+  ],
+  "meta": {
+    "dir": "funnel-chart-card",
+    "icon": "QiFilterFunnel",
+    "group": "应用组件",
+    "components": [
+      "FunnelChartCard"
+    ],
+    "api": [
+      {
+        "component": "FunnelChartCard",
+        "file": "src/components/funnel-chart-card/FunnelChartCard.vue",
+        "props": [
+          {
+            "name": "title",
+            "type": "string",
+            "required": true,
+            "default": null,
+            "description": ""
+          },
+          {
+            "name": "description",
+            "type": "string",
+            "required": false,
+            "default": null,
+            "description": ""
+          },
+          {
+            "name": "stages",
+            "type": "FunnelStage[]",
+            "required": true,
+            "default": null,
+            "description": ""
+          }
+        ],
+        "types": {
+          "FunnelStage": "{ label: string; value: number; displayValue?: string; }"
+        },
+        "emits": [],
+        "slots": [],
+        "vModel": false
+      }
+    ]
+  }
+}

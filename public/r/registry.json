@@ -35,6 +35,18 @@
       "description": "双栏企业认证页：左栏内置 WebGL 流体着色器品牌区与指标卡，右栏集成密码、验证码 OTP 与企业 SSO。"
     },
     {
+      "name": "bar-list-card",
+      "type": "registry:ui",
+      "title": "占比条排名卡",
+      "description": "横向柔和占比条排名列表，自动计算比例，适合规则命中 Top5 与渠道贡献。"
+    },
+    {
+      "name": "contributions-card",
+      "type": "registry:ui",
+      "title": "活动热力图卡",
+      "description": "顶部大数字、汇总指标条与矩阵点阵热力图，适合风控活跃度与 AI 用量分布。"
+    },
+    {
       "name": "detail-page",
       "type": "registry:ui",
       "title": "详情页",
@@ -63,6 +75,12 @@
       "type": "registry:ui",
       "title": "表单页",
       "description": "整页表单的骨架：带序号的表单分组、可选的右栏与吸底保存条。"
+    },
+    {
+      "name": "funnel-chart-card",
+      "type": "registry:ui",
+      "title": "转化漏斗图卡",
+      "description": "多阶段转化漏斗卡，自动汇总首尾总转化率与相邻阶段留存比例。"
     },
     {
       "name": "notification-center",

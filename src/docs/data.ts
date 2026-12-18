@@ -439,6 +439,30 @@ export const APPLICATION: DocEntry[] = [
     icon: "QiChartColumn",
   },
   {
+    name: "contributions-card",
+    title: "活动热力图卡",
+    description:
+      "顶部大数字、汇总指标条与矩阵点阵热力图，适合风控活跃度与 AI 用量分布。",
+    icon: "QiCalendar",
+    tag: "NEW",
+  },
+  {
+    name: "bar-list-card",
+    title: "占比条排名卡",
+    description:
+      "横向柔和占比条排名列表，自动计算比例，适合规则命中 Top5 与渠道贡献。",
+    icon: "QiAlignLeft",
+    tag: "NEW",
+  },
+  {
+    name: "funnel-chart-card",
+    title: "转化漏斗图卡",
+    description:
+      "多阶段转化漏斗卡，自动汇总首尾总转化率与相邻阶段留存比例。",
+    icon: "QiFilterFunnel",
+    tag: "NEW",
+  },
+  {
     name: "filter-bar",
     title: "筛选栏",
     description:

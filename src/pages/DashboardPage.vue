@@ -3,8 +3,10 @@ import { computed, ref } from "vue";
 import AppShell from "./_shared/AppShell.vue";
 import Panel from "@/components/panel/Panel.vue";
 import StatCard from "@/components/stat-card/StatCard.vue";
+import ContributionsCard, { type ContributionCell } from "@/components/contributions-card/ContributionsCard.vue";
+import BarListCard from "@/components/bar-list-card/BarListCard.vue";
+import FunnelChartCard from "@/components/funnel-chart-card/FunnelChartCard.vue";
 import ChartArea from "./_shared/ChartArea.vue";
-import ChartBars from "./_shared/ChartBars.vue";
 import ChartDonut from "./_shared/ChartDonut.vue";
 import Segmented from "@/components/segmented/Segmented.vue";
 import Chip from "@/components/chip/Chip.vue";
@@ -83,6 +85,38 @@ const kpi = computed(() => {
   }
   return { events: `${openEvents.length} 起`, amount: "¥182.4万", hitRate: "3.7%", fpRate: "0.42%" };
 });
+
+const HEATMAP_CELLS: ContributionCell[] = Array.from({ length: 126 }, (_, i) => {
+  const level = ((i * 5 + (i % 7) * 3) % 5) as 0 | 1 | 2 | 3 | 4;
+  const month = Math.floor(i / 28) + 8;
+  const day = (i % 28) + 1;
+  return {
+    date: `2026-${String(month).padStart(2, "0")}-${String(day).padStart(2, "0")}`,
+    count: level * 16 + (i % 9),
+    level,
+  };
+});
+
+const HEATMAP_METRICS = [
+  { label: "累计拦截", value: "9.4万" },
+  { label: "峰值 QPS", value: "562/s" },
+  { label: "最长稳定", value: "62 天" },
+  { label: "自动处置率", value: "68.4%" },
+];
+
+const TOP_RULES = [
+  { name: "R-1042 同设备多账号登录", value: 1284, hint: "账号安全" },
+  { name: "R-1088 异地大额提现核验", value: 842, hint: "资金风控" },
+  { name: "R-1015 频繁改绑手机号", value: 536, hint: "账号安全" },
+  { name: "R-1102 团伙注册聚集识别", value: 318, hint: "反欺诈" },
+];
+
+const FUNNEL_STAGES = [
+  { label: "触发风险告警", value: 2443, displayValue: "2,443 起" },
+  { label: "策略自动拦截", value: 1662, displayValue: "1,662 起" },
+  { label: "人工复核确认", value: 1120, displayValue: "1,120 起" },
+  { label: "处置闭环归档", value: 986, displayValue: "986 起" },
+];
 
 function exportReport() {
   const lines = [
@@ -174,9 +208,7 @@ const openEvents = EVENTS.filter((event) => event.status !== "已关闭");
     </div>
 
     <div class="grid grid-cols-1 gap-5 lg:grid-cols-3">
-      <Panel title="命中场景 Top5" description="近 30 天规则命中次数">
-        <ChartBars :items="byScene" :height="164" :highlight="2" show-value :format="(v: number) => String(v)" />
-      </Panel>
+      <BarListCard title="高频命中规则 Top4" description="近 30 天规则命中次数与占比" :items="TOP_RULES" />
 
       <Panel title="待办" description="跨模块汇总" class="lg:col-span-2" flush>
         <template #action>
@@ -224,6 +256,23 @@ const openEvents = EVENTS.filter((event) => event.status !== "已关闭");
           </template>
         </Table>
       </Panel>
+    </div>
+
+    <!-- BoardUI 风格分析组合行：活动热力图卡 + 风险处置闭环漏斗卡 -->
+    <div class="grid grid-cols-1 gap-5 lg:grid-cols-2">
+      <ContributionsCard
+        title="今年风控与 AI 活跃度"
+        total="958"
+        delta="+14.8%"
+        tone="violet"
+        :metrics="HEATMAP_METRICS"
+        :cells="HEATMAP_CELLS"
+      />
+      <FunnelChartCard
+        title="风险处置闭环漏斗"
+        description="近 30 天告警到归档转化率"
+        :stages="FUNNEL_STAGES"
+      />
     </div>
 
     <Panel title="累计拦截金额" description="近 6 个月，万元">

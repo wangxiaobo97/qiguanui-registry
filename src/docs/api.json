@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-18T01:24:32.822Z",
+  "generatedAt": "2026-12-18T01:39:43.020Z",
   "items": [
     {
       "name": "app-shell",
@@ -360,6 +360,130 @@
             }
           ],
           "types": {},
+          "emits": [],
+          "slots": [],
+          "vModel": false
+        }
+      ]
+    },
+    {
+      "name": "bar-list-card",
+      "title": "占比条排名卡",
+      "dir": "src/components/bar-list-card",
+      "files": [
+        "src/components/bar-list-card/BarListCard.vue"
+      ],
+      "components": [
+        {
+          "component": "BarListCard",
+          "file": "src/components/bar-list-card/BarListCard.vue",
+          "props": [
+            {
+              "name": "title",
+              "type": "string",
+              "required": true,
+              "default": null,
+              "description": ""
+            },
+            {
+              "name": "description",
+              "type": "string",
+              "required": false,
+              "default": null,
+              "description": ""
+            },
+            {
+              "name": "items",
+              "type": "BarListItem[]",
+              "required": true,
+              "default": null,
+              "description": ""
+            },
+            {
+              "name": "tone",
+              "type": "\"blue\" | \"emerald\" | \"violet\" | \"amber\"",
+              "required": false,
+              "default": "\"blue\"",
+              "description": ""
+            }
+          ],
+          "types": {
+            "BarListItem": "{ name: string; value: number; displayValue?: string; hint?: string; }"
+          },
+          "emits": [],
+          "slots": [
+            "action"
+          ],
+          "vModel": false
+        }
+      ]
+    },
+    {
+      "name": "contributions-card",
+      "title": "活动热力图卡",
+      "dir": "src/components/contributions-card",
+      "files": [
+        "src/components/contributions-card/ContributionsCard.vue"
+      ],
+      "components": [
+        {
+          "component": "ContributionsCard",
+          "file": "src/components/contributions-card/ContributionsCard.vue",
+          "props": [
+            {
+              "name": "title",
+              "type": "string",
+              "required": false,
+              "default": "\"今年活跃度\"",
+              "description": ""
+            },
+            {
+              "name": "total",
+              "type": "string | number",
+              "required": true,
+              "default": null,
+              "description": ""
+            },
+            {
+              "name": "delta",
+              "type": "string",
+              "required": false,
+              "default": null,
+              "description": ""
+            },
+            {
+              "name": "metrics",
+              "type": "ContributionMetric[]",
+              "required": false,
+              "default": "() => []",
+              "description": ""
+            },
+            {
+              "name": "cells",
+              "type": "ContributionCell[]",
+              "required": true,
+              "default": null,
+              "description": ""
+            },
+            {
+              "name": "tone",
+              "type": "\"violet\" | \"emerald\" | \"blue\"",
+              "required": false,
+              "default": "\"violet\"",
+              "description": ""
+            },
+            {
+              "name": "ranges",
+              "type": "string[]",
+              "required": false,
+              "default": "() => [\"每周\", \"每月\", \"每年\"]",
+              "description": ""
+            }
+          ],
+          "types": {
+            "ContributionMetric": "{ label: string; value: string; }",
+            "ContributionCell": "{ date: string; count: number; level: 0 | 1 | 2 | 3 | 4; }"
+          },
           "emits": [],
           "slots": [],
           "vModel": false
@@ -741,6 +865,49 @@
             "action",
             "default"
           ],
+          "vModel": false
+        }
+      ]
+    },
+    {
+      "name": "funnel-chart-card",
+      "title": "转化漏斗图卡",
+      "dir": "src/components/funnel-chart-card",
+      "files": [
+        "src/components/funnel-chart-card/FunnelChartCard.vue"
+      ],
+      "components": [
+        {
+          "component": "FunnelChartCard",
+          "file": "src/components/funnel-chart-card/FunnelChartCard.vue",
+          "props": [
+            {
+              "name": "title",
+              "type": "string",
+              "required": true,
+              "default": null,
+              "description": ""
+            },
+            {
+              "name": "description",
+              "type": "string",
+              "required": false,
+              "default": null,
+              "description": ""
+            },
+            {
+              "name": "stages",
+              "type": "FunnelStage[]",
+              "required": true,
+              "default": null,
+              "description": ""
+            }
+          ],
+          "types": {
+            "FunnelStage": "{ label: string; value: number; displayValue?: string; }"
+          },
+          "emits": [],
+          "slots": [],
           "vModel": false
         }
       ]

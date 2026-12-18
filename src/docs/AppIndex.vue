@@ -50,9 +50,17 @@ const count = APPLICATION.length;
           >
             <QiIcon :name="item.icon" cls="size-5" />
           </span>
-          <span class="flex min-w-0 flex-col">
-            <span class="text-body-medium text-text-primary">{{ item.title }}</span>
-            <code class="font-mono text-[11px] text-text-tertiary">{{ item.name }}</code>
+          <span class="flex min-w-0 flex-1 flex-col">
+            <span class="flex items-center gap-2">
+              <span class="truncate text-body-medium text-text-primary">{{ item.title }}</span>
+              <span
+                v-if="item.tag"
+                class="rounded-md bg-accent-50 px-1.5 py-px text-[10px] leading-4 font-semibold tracking-wide text-accent-600 uppercase dark:bg-accent-950 dark:text-accent-400"
+              >
+                {{ item.tag }}
+              </span>
+            </span>
+            <code class="font-mono text-caption-1-regular text-text-tertiary">{{ item.name }}</code>
           </span>
         </div>
 

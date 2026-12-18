@@ -10,7 +10,7 @@ import { cx } from "@/lib/cx";
 import { initDraggableCards, type CardDragController } from "@/lib/card-drag";
 import { toast } from "@/components/toast/store";
 import type { NavGroup } from "@/components/app-shell/types";
-import { CUSTOMERS, EVENTS, NOTIFICATIONS, OPPORTUNITIES } from "./data";
+import { CUSTOMERS, EVENTS, NOTIFICATIONS, OPPORTUNITIES, type NotificationAction, type NotificationRow } from "./data";
 
 /**
  * 模板页的外壳。
@@ -118,21 +118,70 @@ const currentUser = ref(USERS[0]);
 const userMenuOpen = ref(false);
 const userMenuRef = ref<HTMLElement | null>(null);
 
-const notifItems = ref(NOTIFICATIONS.map((n) => ({ ...n })));
+type PopoverNotif = NotificationRow & { handledText?: string; archived?: boolean };
+type NotifTab = "all" | "mention" | "system";
+
+const notifItems = ref<PopoverNotif[]>(NOTIFICATIONS.map((n) => ({ ...n })));
 const notifOpen = ref(false);
 const notifRef = ref<HTMLElement | null>(null);
-const unreadNotifCount = computed(() => notifItems.value.filter((n) => n.unread).length);
+const notifTab = ref<NotifTab>("all");
+const notifUnreadOnly = ref(false);
+
+const activeNotifItems = computed(() => notifItems.value.filter((n) => !n.archived));
+const unreadNotifCount = computed(() => activeNotifItems.value.filter((n) => n.unread).length);
+
+const NOTIF_TABS = computed(() => {
+  const active = activeNotifItems.value;
+  return [
+    { id: "all" as const, label: "全部", unread: active.filter((n) => n.unread).length },
+    { id: "mention" as const, label: "提及", unread: active.filter((n) => n.category === "mention" && n.unread).length },
+    { id: "system" as const, label: "系统", unread: active.filter((n) => n.category === "system" && n.unread).length },
+  ];
+});
+
+const filteredNotifItems = computed(() => {
+  return activeNotifItems.value.filter((item) => {
+    if (notifTab.value !== "all" && item.category !== notifTab.value) return false;
+    if (notifUnreadOnly.value && !item.unread) return false;
+    return true;
+  });
+});
 
 function markAllNotifsRead() {
-  notifItems.value.forEach((n) => { n.unread = false; });
-  toast.success("已全部标记为已读");
+  notifItems.value.forEach((n) => {
+    if (notifTab.value === "all" || n.category === notifTab.value) {
+      n.unread = false;
+    }
+  });
+  toast.success(notifTab.value === "all" ? "已全部标记为已读" : "当前分类已全部标记为已读");
+}
+
+function markSingleNotifRead(id: string) {
+  const item = notifItems.value.find((n) => n.id === id);
+  if (!item || !item.unread) return;
+  item.unread = false;
+  toast.info("已标记为已读");
+}
+
+function archiveNotifItem(id: string) {
+  const item = notifItems.value.find((n) => n.id === id);
+  if (!item) return;
+  item.archived = true;
+  item.unread = false;
+  toast.info(`已归档「${item.title}」`);
+}
+
+function runNotifAction(item: PopoverNotif, action: NotificationAction) {
+  item.unread = false;
+  item.handledText = action.label;
+  toast.success(action.resultText);
 }
 
 function clickNotifItem(id: string) {
   const item = notifItems.value.find((n) => n.id === id);
   if (item) item.unread = false;
   notifOpen.value = false;
-  navigate(href("inbox"));
+  navigate(href(item?.targetPage || "inbox"));
 }
 
 function switchUser(u: (typeof USERS)[number]) {
@@ -288,7 +337,7 @@ onBeforeUnmount(() => {
         <QiIcon :name="isDark ? 'QiSun' : 'QiMoonWaningCrescent'" cls="size-4" />
       </button>
 
-      <!-- 通知下拉面板：先展开预览最近通知，点「查看全部」再跳转通知中心 -->
+      <!-- 通知下拉面板：全部/提及/系统 Tab + 行内快捷操作钮，点「查看全部」跳转通知中心 -->
       <div ref="notifRef" class="relative">
         <button
           type="button"
@@ -298,65 +347,246 @@ onBeforeUnmount(() => {
           @click.stop="notifOpen = !notifOpen; userMenuOpen = false"
         >
           <QiIcon name="QiBell" cls="size-4" />
-          <span v-if="unreadNotifCount > 0" class="absolute right-1.5 top-1.5 size-1.5 rounded-full bg-status-rose-text" />
+          <span
+            v-if="unreadNotifCount > 0"
+            class="absolute right-1 top-1 flex min-w-4 items-center justify-center rounded-full bg-status-rose-text px-1 text-[11px] font-semibold leading-4 tabular-nums text-white"
+          >
+            {{ unreadNotifCount }}
+          </span>
         </button>
 
         <div
           v-if="notifOpen"
-          class="absolute right-0 top-10 z-40 w-80 overflow-hidden rounded-2xl border border-separator-border bg-background-primary-default shadow-lg sm:w-96"
+          role="dialog"
+          aria-label="通知面板"
+          class="absolute right-0 top-10 z-40 w-[340px] overflow-hidden rounded-2xl border border-separator-border bg-background-primary-default shadow-lg sm:w-[420px]"
+          @click.stop
         >
-          <div class="flex items-center justify-between gap-2 border-b border-separator-border px-4 py-3">
+          <!-- 头部：标题 + 未读数 + 仅看未读 / 全部已读 -->
+          <div class="flex items-center justify-between gap-2 px-4 pb-2.5 pt-3.5">
             <div class="flex items-center gap-2">
-              <span class="text-body-medium font-semibold text-text-primary">通知</span>
+              <span class="text-headline-semibold text-text-primary">通知</span>
               <span
                 v-if="unreadNotifCount > 0"
                 class="rounded-full bg-accent-50 px-2 py-0.5 text-caption-1-medium tabular-nums text-accent-600 dark:bg-accent-950/60 dark:text-accent-400"
               >
-                {{ unreadNotifCount }} 条未读
+                {{ unreadNotifCount }} 未读
               </span>
             </div>
+            <div class="flex items-center gap-2.5">
+              <button
+                type="button"
+                :aria-pressed="notifUnreadOnly"
+                :class="
+                  cx(
+                    'cursor-pointer rounded-lg px-2 py-0.5 text-caption-1-medium transition-colors',
+                    notifUnreadOnly
+                      ? 'bg-accent-50 text-accent-600 dark:bg-accent-950/60 dark:text-accent-400'
+                      : 'text-text-tertiary hover:bg-background-secondary-default hover:text-text-secondary',
+                  )
+                "
+                @click="notifUnreadOnly = !notifUnreadOnly"
+              >
+                仅未读
+              </button>
+              <button
+                v-if="unreadNotifCount > 0"
+                type="button"
+                class="cursor-pointer text-caption-1-medium text-accent-600 transition-colors hover:text-accent-700"
+                @click="markAllNotifsRead"
+              >
+                全部已读
+              </button>
+            </div>
+          </div>
+
+          <!-- 分类 Tab：全部 / 提及 / 系统 -->
+          <div
+            role="tablist"
+            aria-label="通知分类"
+            class="flex items-center gap-1 border-b border-separator-border px-4"
+          >
             <button
-              v-if="unreadNotifCount > 0"
+              v-for="tab in NOTIF_TABS"
+              :key="tab.id"
               type="button"
-              class="cursor-pointer text-caption-1-medium text-accent-600 transition-colors hover:text-accent-700"
-              @click="markAllNotifsRead"
+              role="tab"
+              :aria-selected="notifTab === tab.id"
+              :class="
+                cx(
+                  'relative -mb-px flex cursor-pointer items-center gap-1.5 border-b-2 px-2.5 pb-2.5 pt-1 text-body-2-medium transition-colors',
+                  notifTab === tab.id
+                    ? 'border-accent-600 text-text-primary'
+                    : 'border-transparent text-text-tertiary hover:text-text-secondary',
+                )
+              "
+              @click="notifTab = tab.id"
             >
-              全部已读
+              <span>{{ tab.label }}</span>
+              <span
+                v-if="tab.unread > 0"
+                :class="
+                  cx(
+                    'rounded-full px-1.5 text-caption-1-medium tabular-nums',
+                    notifTab === tab.id
+                      ? 'bg-accent-50 text-accent-600 dark:bg-accent-950/60 dark:text-accent-400'
+                      : 'bg-background-secondary-default text-text-tertiary',
+                  )
+                "
+              >
+                {{ tab.unread }}
+              </span>
             </button>
           </div>
 
-          <ul class="max-h-80 divide-y divide-separator-border overflow-y-auto">
-            <li v-for="item in notifItems.slice(0, 5)" :key="item.id">
-              <button
-                type="button"
-                class="flex w-full cursor-pointer items-start gap-2.5 px-4 py-3 text-left transition-colors hover:bg-background-muted"
-                @click="clickNotifItem(item.id)"
-              >
-                <span
-                  :class="
-                    cx(
-                      'mt-1.5 size-2 shrink-0 rounded-full',
-                      item.unread ? 'bg-accent-500' : 'bg-transparent',
-                    )
-                  "
-                />
-                <div class="min-w-0 flex-1">
-                  <div class="flex items-center justify-between gap-2">
-                    <p class="truncate text-body-2-medium text-text-primary">{{ item.title }}</p>
-                    <span class="shrink-0 text-caption-1-regular tabular-nums text-text-tertiary">{{ item.time }}</span>
-                  </div>
-                  <p v-if="item.body" class="mt-0.5 line-clamp-2 text-caption-1-regular text-text-secondary">
-                    {{ item.body }}
-                  </p>
+          <!-- 通知列表 -->
+          <ul
+            v-if="filteredNotifItems.length > 0"
+            class="max-h-[380px] divide-y divide-separator-border overflow-y-auto"
+          >
+            <li
+              v-for="item in filteredNotifItems"
+              :key="item.id"
+              :class="
+                cx(
+                  'group relative px-4 py-3 transition-colors hover:bg-background-muted/80',
+                  item.unread ? 'bg-accent-50/25 dark:bg-accent-950/15' : '',
+                )
+              "
+            >
+              <div class="flex items-start gap-3">
+                <!-- 左侧头像（提及）或图标（系统） -->
+                <div class="relative mt-0.5 shrink-0">
+                  <Avatar
+                    v-if="item.category === 'mention' && item.actor"
+                    size="sm"
+                    color="blue"
+                    :initials="item.actor.slice(0, 1)"
+                  />
+                  <span
+                    v-else
+                    :class="
+                      cx(
+                        'flex size-8 items-center justify-center rounded-full',
+                        item.level === '高'
+                          ? 'bg-status-rose-bg text-status-rose-text'
+                          : 'bg-background-inner-default text-foreground-icon-secondary',
+                      )
+                    "
+                  >
+                    <QiIcon
+                      :name="item.level === '高' ? 'QiWarningAlert' : 'QiBell'"
+                      cls="size-4"
+                    />
+                  </span>
+                  <span
+                    v-if="item.unread"
+                    class="absolute -right-0.5 -top-0.5 size-2 rounded-full bg-accent-500 ring-2 ring-background-primary-default"
+                  />
                 </div>
-              </button>
+
+                <!-- 主体内容 + 行内操作钮 -->
+                <div class="min-w-0 flex-1">
+                  <button
+                    type="button"
+                    class="block w-full cursor-pointer text-left"
+                    @click="clickNotifItem(item.id)"
+                  >
+                    <div class="flex items-start justify-between gap-2">
+                      <p class="line-clamp-1 text-body-2-medium text-text-primary">{{ item.title }}</p>
+                      <span class="shrink-0 text-caption-1-regular tabular-nums text-text-tertiary">{{ item.time }}</span>
+                    </div>
+                    <p v-if="item.body" class="mt-0.5 line-clamp-2 text-caption-1-regular text-text-secondary">
+                      {{ item.body }}
+                    </p>
+                  </button>
+
+                  <!-- 底部元信息 + 行内操作钮 -->
+                  <div class="mt-2 flex flex-wrap items-center justify-between gap-2">
+                    <div class="flex flex-wrap items-center gap-1.5">
+                      <template v-if="item.handledText">
+                        <span class="inline-flex items-center gap-1 rounded-lg bg-status-lime-bg px-2 py-0.5 text-caption-1-medium text-status-lime-text">
+                          <QiIcon name="QiCharCheck" cls="size-3.5" />
+                          已处理：{{ item.handledText }}
+                        </span>
+                      </template>
+                      <template v-else-if="item.actions?.length">
+                        <button
+                          v-for="act in item.actions"
+                          :key="act.id"
+                          type="button"
+                          :class="
+                            cx(
+                              'cursor-pointer rounded-lg px-2.5 py-1 text-caption-1-medium transition-colors',
+                              act.variant === 'primary'
+                                ? 'bg-accent-600 text-white hover:bg-accent-700'
+                                : 'border border-border-button-default bg-background-primary-default text-text-secondary hover:bg-background-secondary-default hover:text-text-primary',
+                            )
+                          "
+                          @click.stop="runNotifAction(item, act)"
+                        >
+                          {{ act.label }}
+                        </button>
+                      </template>
+                      <span
+                        v-else
+                        class="rounded-md bg-background-inner-default px-2 py-0.5 text-caption-1-regular text-text-tertiary"
+                      >
+                        {{ item.source }}
+                      </span>
+                    </div>
+
+                    <!-- 悬停微操作：标为已读 / 归档 -->
+                    <div class="flex items-center gap-1 opacity-100 transition-opacity sm:opacity-0 sm:group-hover:opacity-100 sm:group-focus-within:opacity-100">
+                      <button
+                        v-if="item.unread"
+                        type="button"
+                        title="标为已读"
+                        aria-label="标为已读"
+                        class="flex size-7 cursor-pointer items-center justify-center rounded-lg text-text-tertiary transition-colors hover:bg-background-secondary-default hover:text-text-primary"
+                        @click.stop="markSingleNotifRead(item.id)"
+                      >
+                        <QiIcon name="QiCharCheck" cls="size-3.5" />
+                      </button>
+                      <button
+                        type="button"
+                        title="归档通知"
+                        aria-label="归档通知"
+                        class="flex size-7 cursor-pointer items-center justify-center rounded-lg text-text-tertiary transition-colors hover:bg-background-secondary-default hover:text-text-primary"
+                        @click.stop="archiveNotifItem(item.id)"
+                      >
+                        <QiIcon name="QiArchive" cls="size-3.5" />
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
             </li>
           </ul>
 
-          <div class="border-t border-separator-border bg-background-muted/50 p-2">
+          <!-- 空状态 -->
+          <div v-else class="flex flex-col items-center justify-center gap-2 px-6 py-10 text-center">
+            <span class="flex size-10 items-center justify-center rounded-full bg-background-inner-default text-foreground-icon-tertiary">
+              <QiIcon name="QiCircleCheck" cls="size-5" />
+            </span>
+            <p class="text-body-2-medium text-text-primary">当前分类暂无通知</p>
+            <p class="text-caption-1-regular text-text-tertiary">
+              {{ notifUnreadOnly ? "所有消息都已处理完成" : "新的提醒与提及会实时出现在这里" }}
+            </p>
+          </div>
+
+          <div class="flex items-center justify-between border-t border-separator-border bg-background-muted/50 px-3 py-2">
+            <a
+              :href="href('settings')"
+              class="inline-flex items-center gap-1 rounded-xl px-2 py-1 text-caption-1-regular text-text-tertiary transition-colors hover:bg-background-secondary-default hover:text-text-primary"
+              @click="(e) => { notifOpen = false; onSpaLinkClick(e, href('settings')); }"
+            >
+              <QiIcon name="QiGear" cls="size-3.5" />
+              <span>偏好设置</span>
+            </a>
             <a
               :href="href('inbox')"
-              class="flex w-full items-center justify-center gap-1 rounded-xl py-1.5 text-caption-1-medium text-accent-600 transition-colors hover:bg-background-secondary-default"
+              class="inline-flex items-center gap-1 rounded-xl px-2.5 py-1 text-caption-1-medium text-accent-600 transition-colors hover:bg-background-secondary-default"
               @click="(e) => { notifOpen = false; onSpaLinkClick(e, href('inbox')); }"
               @mouseenter="prefetchTemplate('inbox')"
             >

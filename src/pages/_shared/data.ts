@@ -155,14 +155,25 @@ export const EVENTS: EventRow[] = [
   { id: "EV-8802", title: "优惠券领取速率超阈值", customer: "苏州思沃软件", level: "低", status: "处置中", occurredAt: "11-28 11:47", owner: "陈嘉" },
 ];
 
+export type NotificationAction = {
+  id: string;
+  label: string;
+  variant?: "primary" | "secondary";
+  resultText: string;
+};
+
 export type NotificationRow = {
   id: string;
   title: string;
   body: string;
   source: string;
+  category: "mention" | "system";
+  actor?: string;
+  targetPage?: string;
   time: string;
   unread: boolean;
   level: "高" | "中" | "低";
+  actions?: NotificationAction[];
 };
 
 export const NOTIFICATIONS: NotificationRow[] = [
@@ -171,33 +182,69 @@ export const NOTIFICATIONS: NotificationRow[] = [
     title: "EV-8839 已升级为高优先级",
     body: "提现请求在 10 分钟内集中来自 3 个新设备，系统按「提现前置二次校验」策略自动升级，等待人工确认。",
     source: "风险事件",
+    category: "system",
+    targetPage: "events",
     time: "9 分钟前",
     unread: true,
     level: "高",
+    actions: [
+      { id: "handle", label: "立即处置", variant: "primary", resultText: "已接管 EV-8839 并转入处置中" },
+      { id: "ignore", label: "暂缓", variant: "secondary", resultText: "已将 EV-8839 暂缓 30 分钟" },
+    ],
+  },
+  {
+    id: "N-7",
+    title: "周亦 在合同审批中 @了你",
+    body: "@王小雨 请确认「中电鸿信二期扩容」风控附加条款，法务已完成初审，今天 16:00 前需会签。",
+    source: "审批提及",
+    category: "mention",
+    actor: "周亦",
+    targetPage: "approvals",
+    time: "18 分钟前",
+    unread: true,
+    level: "高",
+    actions: [
+      { id: "approve", label: "同意会签", variant: "primary", resultText: "已同意「中电鸿信二期扩容」风控会签" },
+      { id: "reject", label: "退回补充", variant: "secondary", resultText: "已退回并通知周亦补充风控条款" },
+    ],
   },
   {
     id: "N-2",
-    title: "商机 OPP-2412-018 进入方案阶段",
-    body: "王小雨把「风控中台二期扩容」推进到方案阶段，下一步需要在 12-05 前提交方案评审。",
+    title: "李振东 在商机 OPP-2412-018 提及了你",
+    body: "@王小雨「风控中台二期扩容」已推进到方案阶段，需要你补充设备指纹规则压测报告。",
     source: "商机",
+    category: "mention",
+    actor: "李振东",
+    targetPage: "opportunity",
     time: "32 分钟前",
     unread: true,
     level: "中",
+    actions: [
+      { id: "ack", label: "收到跟进", variant: "primary", resultText: "已回复李振东并加入今日待办" },
+    ],
   },
   {
     id: "N-3",
     title: "策略 S-194 灰度覆盖率到 76%",
     body: "营销活动刷单识别已灰度到 76%，误报率 0.42%，低于设定的 0.8% 阈值。",
     source: "策略",
+    category: "system",
+    targetPage: "strategies",
     time: "1 小时前",
     unread: true,
     level: "低",
+    actions: [
+      { id: "promote", label: "全量发布", variant: "primary", resultText: "已提交策略 S-194 全量发布任务" },
+    ],
   },
   {
     id: "N-4",
-    title: "客户「杭州禾木网络」30 天内到期",
-    body: "续约金额 43.2 万，负责人陈嘉。建议本周内确认续约意向，避免进入流失流程。",
+    title: "陈嘉 邀请你复核「杭州禾木网络」续约",
+    body: "续约金额 43.2 万，30 天内到期。@王小雨 麻烦协助导出近半年风险拦截收益报告。",
     source: "客户",
+    category: "mention",
+    actor: "陈嘉",
+    targetPage: "customers",
     time: "3 小时前",
     unread: false,
     level: "中",
@@ -207,15 +254,22 @@ export const NOTIFICATIONS: NotificationRow[] = [
     title: "规则 R-1027 已停用 48 小时",
     body: "停用期间该规则未参与计算，命中数停留在 41。确认不再需要后可以归档。",
     source: "规则",
+    category: "system",
+    targetPage: "rules",
     time: "昨天 18:20",
     unread: false,
     level: "低",
+    actions: [
+      { id: "archive", label: "一键归档", variant: "secondary", resultText: "已归档规则 R-1027" },
+    ],
   },
   {
     id: "N-6",
     title: "周报已生成：11-24 至 11-30",
     body: "本期新增高风险事件 6 起，已处置 5 起；商机赢单率 62%，较上期提升 4 个百分点。",
     source: "报表",
+    category: "system",
+    targetPage: "analytics",
     time: "昨天 09:00",
     unread: false,
     level: "低",
