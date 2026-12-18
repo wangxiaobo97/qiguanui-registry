@@ -1,0 +1,21 @@
+import{Ht as e,It as t,Vt as n,Wt as r,Zt as i,cn as a,pn as o}from"./vendor-reka-CL2tt76H.js";import{d as s}from"./index-zvEYhHjR.js";import{n as c,t as l}from"./DropdownItem-CoYaWzXw.js";import{t as u}from"./IconButton-CoSQpLcn.js";import{n as d}from"./DocsView-D-wdAYNW.js";import{t as f}from"./DocSection-C-B3u4Un.js";import{t as p}from"./Preview-DLNIyVh_.js";import{n as m,r as h,t as g}from"./InstallBlock-DRN4FwqK.js";import{t as _}from"./CodeBlock-BJnXbzR-.js";import{a as v}from"./data-Bzs5T5AI.js";var y=`把 src/components/dropdown/ 下两个文件与公共文件按路径复制进项目。`,b=`<Dropdown>
+  <template #trigger>
+    <Button variant="secondary">行操作</Button>
+  </template>
+
+  <DropdownItem icon="QiCharCheck">标记为已闭环</DropdownItem>
+  <DropdownItem icon="QiPencil">编辑</DropdownItem>
+  <DropdownItem icon="QiCopy">复制编号</DropdownItem>
+</Dropdown>`,x=`<Dropdown width="w-[240px]" align="end">
+  <template #trigger>
+    <IconButton icon="QiMoreVert" label="更多" />
+  </template>
+  <DropdownItem>重新计算</DropdownItem>
+  <DropdownItem>导出</DropdownItem>
+</Dropdown>`,S=`<Dropdown>
+  <template #trigger>
+    <IconButton icon="QiMoreVert" size="small" label="更多" />
+  </template>
+  <DropdownItem>标记为已闭环</DropdownItem>
+  <DropdownItem danger>删除</DropdownItem>
+</Dropdown>`,C=r({__name:`DropdownDoc`,setup(r){let C=v(`dropdown`);return(r,v)=>(i(),t(d,{slug:`dropdown`,title:o(C).title,description:o(C).description},{default:a(()=>[e(h,{code:b,"install-command":y},{default:a(()=>[e(c,null,{trigger:a(()=>[e(s,{variant:`secondary`},{default:a(()=>[...v[0]||=[n(`行操作`,-1)]]),_:1})]),default:a(()=>[e(l,{icon:`QiCharCheck`},{default:a(()=>[...v[1]||=[n(`标记为已闭环`,-1)]]),_:1}),e(l,{icon:`QiPencil`},{default:a(()=>[...v[2]||=[n(`编辑`,-1)]]),_:1}),e(l,{icon:`QiCopy`},{default:a(()=>[...v[3]||=[n(`复制编号`,-1)]]),_:1})]),_:1})]),_:1}),e(g,{slug:`dropdown`,deps:[`reka-ui`]}),e(f,{title:`动作菜单`,description:`触发器自己给，浮层由组件接管：定位、点击外部关闭、方向键移动、Esc 关闭都不用手写。`},{default:a(()=>[e(p,null,{default:a(()=>[e(c,null,{trigger:a(()=>[e(s,{variant:`secondary`},{default:a(()=>[...v[4]||=[n(`行操作`,-1)]]),_:1})]),default:a(()=>[e(l,{icon:`QiCharCheck`},{default:a(()=>[...v[5]||=[n(`标记为已闭环`,-1)]]),_:1}),e(l,{icon:`QiPencil`},{default:a(()=>[...v[6]||=[n(`编辑`,-1)]]),_:1}),e(l,{icon:`QiCopy`},{default:a(()=>[...v[7]||=[n(`复制编号`,-1)]]),_:1})]),_:1})]),_:1}),e(_,{code:b})]),_:1}),e(f,{title:`图标与危险项`,description:`带图标更容易扫读。危险项染红并固定放最后一项，不要和普通项穿插。`},{default:a(()=>[e(p,null,{default:a(()=>[e(c,null,{trigger:a(()=>[e(u,{icon:`QiMoreVert`,label:`更多`})]),default:a(()=>[e(l,null,{default:a(()=>[...v[8]||=[n(`标记为已闭环`,-1)]]),_:1}),e(l,{icon:`QiPencil`},{default:a(()=>[...v[9]||=[n(`编辑`,-1)]]),_:1}),e(l,{danger:``},{default:a(()=>[...v[10]||=[n(`删除`,-1)]]),_:1})]),_:1})]),_:1}),e(_,{code:S})]),_:1}),e(f,{title:`宽度与对齐`,description:`默认浮层 200px 宽、与触发器左对齐。窄的图标触发器配宽菜单时，改 width 与 align，让菜单往回收。`},{default:a(()=>[e(p,null,{default:a(()=>[e(c,{width:`w-[240px]`,align:`end`},{trigger:a(()=>[e(s,{variant:`secondary`},{default:a(()=>[...v[11]||=[n(`更多操作`,-1)]]),_:1})]),default:a(()=>[e(l,null,{default:a(()=>[...v[12]||=[n(`重新计算`,-1)]]),_:1}),e(l,null,{default:a(()=>[...v[13]||=[n(`导出`,-1)]]),_:1}),e(l,{disabled:``},{default:a(()=>[...v[14]||=[n(`归档（无权限）`,-1)]]),_:1})]),_:1})]),_:1}),e(_,{code:x})]),_:1}),e(f,{title:`Dropdown`,description:`浮层容器与触发器。`},{default:a(()=>[e(m,{slug:`dropdown`,component:`Dropdown`,rows:[{name:`width`,type:`string`,default:`"w-[200px]"`,description:`浮层宽度类，直接写 Tailwind 类名。`},{name:`align`,type:`"start" | "center" | "end"`,default:`"start"`,description:`相对触发器的对齐方式。`},{name:`trigger 插槽`,type:`slot`,description:`触发器，放 Button 或 IconButton。`},{name:`默认插槽`,type:`slot`,description:`放 DropdownItem。`}]})]),_:1}),e(f,{title:`DropdownItem`,description:`一项动作。`},{default:a(()=>[e(m,{slug:`dropdown`,component:`DropdownItem`,rows:[{name:`icon`,type:`string`,description:`左侧图标名，取自 icons.json。`},{name:`danger`,type:`boolean`,default:`false`,description:`破坏性动作，文字与图标转危险色。`},{name:`disabled`,type:`boolean`,default:`false`,description:`不可点，降到 50% 不透明度。`},{name:`默认插槽`,type:`slot`,description:`动作文字。`}]})]),_:1})]),_:1},8,[`title`,`description`]))}});export{C as default};
