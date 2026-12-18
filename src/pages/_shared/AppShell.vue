@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue";
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import AppShell from "@/components/app-shell/AppShell.vue";
 import Avatar from "@/components/avatar/Avatar.vue";
 import CommandPalette from "@/components/command-palette/CommandPalette.vue";
@@ -118,6 +118,23 @@ const currentUser = ref(USERS[0]);
 const userMenuOpen = ref(false);
 const userMenuRef = ref<HTMLElement | null>(null);
 
+const notifItems = ref(NOTIFICATIONS.map((n) => ({ ...n })));
+const notifOpen = ref(false);
+const notifRef = ref<HTMLElement | null>(null);
+const unreadNotifCount = computed(() => notifItems.value.filter((n) => n.unread).length);
+
+function markAllNotifsRead() {
+  notifItems.value.forEach((n) => { n.unread = false; });
+  toast.success("已全部标记为已读");
+}
+
+function clickNotifItem(id: string) {
+  const item = notifItems.value.find((n) => n.id === id);
+  if (item) item.unread = false;
+  notifOpen.value = false;
+  navigate(href("inbox"));
+}
+
 function switchUser(u: (typeof USERS)[number]) {
   currentUser.value = u;
   userMenuOpen.value = false;
@@ -125,8 +142,12 @@ function switchUser(u: (typeof USERS)[number]) {
 }
 
 function onDocClick(e: MouseEvent) {
-  if (userMenuRef.value && !userMenuRef.value.contains(e.target as Node)) {
+  const target = e.target as Node;
+  if (userMenuRef.value && !userMenuRef.value.contains(target)) {
     userMenuOpen.value = false;
+  }
+  if (notifRef.value && !notifRef.value.contains(target)) {
+    notifOpen.value = false;
   }
 }
 
@@ -267,25 +288,94 @@ onBeforeUnmount(() => {
         <QiIcon :name="isDark ? 'QiSun' : 'QiMoonWaningCrescent'" cls="size-4" />
       </button>
 
-      <a
-        :href="href('inbox')"
-        aria-label="通知"
-        class="relative flex size-8 items-center justify-center rounded-lg text-foreground-icon-secondary transition-colors hover:bg-background-secondary-default"
-        @click="(e) => onSpaLinkClick(e, href('inbox'))"
-        @mouseenter="prefetchTemplate('inbox')"
-      >
-        <QiIcon name="QiBell" cls="size-4" />
-        <span class="absolute right-1.5 top-1.5 size-1.5 rounded-full bg-status-rose-text" />
-      </a>
+      <!-- 通知下拉面板：先展开预览最近通知，点「查看全部」再跳转通知中心 -->
+      <div ref="notifRef" class="relative">
+        <button
+          type="button"
+          aria-label="通知"
+          :aria-expanded="notifOpen"
+          class="relative flex size-8 cursor-pointer items-center justify-center rounded-lg text-foreground-icon-secondary transition-colors hover:bg-background-secondary-default hover:text-text-primary"
+          @click.stop="notifOpen = !notifOpen; userMenuOpen = false"
+        >
+          <QiIcon name="QiBell" cls="size-4" />
+          <span v-if="unreadNotifCount > 0" class="absolute right-1.5 top-1.5 size-1.5 rounded-full bg-status-rose-text" />
+        </button>
+
+        <div
+          v-if="notifOpen"
+          class="absolute right-0 top-10 z-40 w-80 overflow-hidden rounded-2xl border border-separator-border bg-background-primary-default shadow-lg sm:w-96"
+        >
+          <div class="flex items-center justify-between gap-2 border-b border-separator-border px-4 py-3">
+            <div class="flex items-center gap-2">
+              <span class="text-body-medium font-semibold text-text-primary">通知</span>
+              <span
+                v-if="unreadNotifCount > 0"
+                class="rounded-full bg-accent-50 px-2 py-0.5 text-caption-1-medium tabular-nums text-accent-600 dark:bg-accent-950/60 dark:text-accent-400"
+              >
+                {{ unreadNotifCount }} 条未读
+              </span>
+            </div>
+            <button
+              v-if="unreadNotifCount > 0"
+              type="button"
+              class="cursor-pointer text-caption-1-medium text-accent-600 transition-colors hover:text-accent-700"
+              @click="markAllNotifsRead"
+            >
+              全部已读
+            </button>
+          </div>
+
+          <ul class="max-h-80 divide-y divide-separator-border overflow-y-auto">
+            <li v-for="item in notifItems.slice(0, 5)" :key="item.id">
+              <button
+                type="button"
+                class="flex w-full cursor-pointer items-start gap-2.5 px-4 py-3 text-left transition-colors hover:bg-background-muted"
+                @click="clickNotifItem(item.id)"
+              >
+                <span
+                  :class="
+                    cx(
+                      'mt-1.5 size-2 shrink-0 rounded-full',
+                      item.unread ? 'bg-accent-500' : 'bg-transparent',
+                    )
+                  "
+                />
+                <div class="min-w-0 flex-1">
+                  <div class="flex items-center justify-between gap-2">
+                    <p class="truncate text-body-2-medium text-text-primary">{{ item.title }}</p>
+                    <span class="shrink-0 text-caption-1-regular tabular-nums text-text-tertiary">{{ item.time }}</span>
+                  </div>
+                  <p v-if="item.body" class="mt-0.5 line-clamp-2 text-caption-1-regular text-text-secondary">
+                    {{ item.body }}
+                  </p>
+                </div>
+              </button>
+            </li>
+          </ul>
+
+          <div class="border-t border-separator-border bg-background-muted/50 p-2">
+            <a
+              :href="href('inbox')"
+              class="flex w-full items-center justify-center gap-1 rounded-xl py-1.5 text-caption-1-medium text-accent-600 transition-colors hover:bg-background-secondary-default"
+              @click="(e) => { notifOpen = false; onSpaLinkClick(e, href('inbox')); }"
+              @mouseenter="prefetchTemplate('inbox')"
+            >
+              <span>查看全部通知</span>
+              <QiIcon name="QiArrowRight" cls="size-3.5" />
+            </a>
+          </div>
+        </div>
+      </div>
 
       <a
         :href="href('settings')"
         aria-label="设置"
-        class="hidden size-8 items-center justify-center rounded-lg text-foreground-icon-secondary transition-colors hover:bg-background-secondary-default sm:flex"
+        title="系统设置"
+        class="hidden size-8 items-center justify-center rounded-lg text-foreground-icon-secondary transition-colors hover:bg-background-secondary-default hover:text-text-primary sm:flex"
         @click="(e) => onSpaLinkClick(e, href('settings'))"
         @mouseenter="prefetchTemplate('settings')"
       >
-        <QiIcon name="QiPencil" cls="size-4" />
+        <QiIcon name="QiGear" cls="size-4" />
       </a>
     </template>
 
@@ -296,7 +386,7 @@ onBeforeUnmount(() => {
           type="button"
           :aria-expanded="userMenuOpen"
           class="flex cursor-pointer items-center gap-2 rounded-xl px-1.5 py-1 transition-colors hover:bg-background-secondary-default"
-          @click.stop="userMenuOpen = !userMenuOpen"
+          @click.stop="userMenuOpen = !userMenuOpen; notifOpen = false"
         >
           <Avatar size="md" color="blue" :initials="currentUser.initials" />
           <span class="hidden min-w-0 flex-col text-left sm:flex">
