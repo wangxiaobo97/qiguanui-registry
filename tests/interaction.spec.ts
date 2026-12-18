@@ -27,6 +27,9 @@ import Calendar from "../src/components/calendar/Calendar.vue";
 import ContributionsCard from "../src/components/contributions-card/ContributionsCard.vue";
 import BarListCard from "../src/components/bar-list-card/BarListCard.vue";
 import FunnelChartCard from "../src/components/funnel-chart-card/FunnelChartCard.vue";
+import AiThinkingCard from "../src/components/ai-thinking-card/AiThinkingCard.vue";
+import AiComposer from "../src/components/ai-composer/AiComposer.vue";
+import AiToolCallCard from "../src/components/ai-tool-call-card/AiToolCallCard.vue";
 import { confirm, resolveConfirm, useConfirmState } from "../src/components/popconfirm/confirm";
 import { toast } from "../src/components/toast/store";
 
@@ -631,5 +634,42 @@ describe("P0 核心组件增强（Combobox / Pagination / Table / Popconfirm / Q
       props: { title: "漏斗", stages: [{ label: "告警", value: 200 }, { label: "闭环", value: 100 }] },
     });
     expect(funnel.text()).toContain("50%");
+  });
+
+  it("AiThinkingCard / AiComposer / AiToolCallCard 交互契约", async () => {
+    const thinking = mount(AiThinkingCard, {
+      props: {
+        status: "done",
+        duration: "1.9 秒",
+        steps: [{ id: "1", label: "拉取规则样本", status: "done", duration: "0.4s" }],
+      },
+    });
+    expect(thinking.text()).toContain("已思考 1.9 秒");
+    expect(thinking.text()).not.toContain("拉取规则样本");
+    await thinking.find("button").trigger("click");
+    expect(thinking.text()).toContain("拉取规则样本");
+
+    const composer = mount(AiComposer, {
+      props: { modelValue: "查询高危事件", contextPercent: 35 },
+    });
+    expect(composer.text()).toContain("35%");
+    await composer.find('button[aria-label="发送消息"]').trigger("click");
+    expect(composer.emitted("submit")?.[0]).toEqual(["查询高危事件"]);
+
+    const toolCall = mount(AiToolCallCard, {
+      props: {
+        name: "query_risk_event",
+        summary: "EV-8839",
+        status: "success",
+        duration: "88ms",
+        args: { id: "EV-8839" },
+        result: { risk: "high" },
+      },
+    });
+    expect(toolCall.text()).toContain("query_risk_event");
+    expect(toolCall.text()).not.toContain("调用参数");
+    await toolCall.find("button").trigger("click");
+    expect(toolCall.text()).toContain("调用参数");
+    expect(toolCall.text()).toContain("EV-8839");
   });
 });

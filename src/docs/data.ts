@@ -455,6 +455,30 @@ export const APPLICATION: DocEntry[] = [
     tag: "NEW",
   },
   {
+    name: "ai-thinking-card",
+    title: "AI 思考过程卡",
+    description:
+      "展示 AI 推理状态、实时步骤清单与耗时，完成后支持一键折叠为单行摘要随时回看。",
+    icon: "QiSparkles",
+    tag: "NEW",
+  },
+  {
+    name: "ai-composer",
+    title: "AI 流光输入条",
+    description:
+      "悬浮胶囊对话输入条，支持生成态蓝紫流光边框、模型与深度推理切换、附件挂载与上下文用量环。",
+    icon: "QiBot",
+    tag: "NEW",
+  },
+  {
+    name: "ai-tool-call-card",
+    title: "AI 工具调用卡",
+    description:
+      "展示智能体 Tool Call 的执行状态、耗时、调用入参与结构化 JSON 回执，支持一键折叠与复制。",
+    icon: "QiCode",
+    tag: "NEW",
+  },
+  {
     name: "funnel-chart-card",
     title: "转化漏斗图卡",
     description:

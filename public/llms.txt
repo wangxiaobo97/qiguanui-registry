@@ -11,7 +11,7 @@
 ```bash
 npx github:wangxiaobo97/qiguanui-registry add record-table app-shell --src ./src
 npx github:wangxiaobo97/qiguanui-registry add button table toast --src ./src
-npx github:wangxiaobo97/qiguanui-registry list                 # 68 个组件的名字与一句话
+npx github:wangxiaobo97/qiguanui-registry list                 # 71 个组件的名字与一句话
 npx github:wangxiaobo97/qiguanui-registry info table           # 文件清单 + 依赖 + 每个 props 的类型与默认值
 npx github:wangxiaobo97/qiguanui-registry list-icons 搜索       # 图标名（55 个，Qi 前缀）
 npx github:wangxiaobo97/qiguanui-registry outdated --src ./src # 本地与 registry 的差异（可更新/已改/缺失）
@@ -36,7 +36,7 @@ npx github:wangxiaobo97/qiguanui-registry outdated --src ./src # 本地与 regis
 
 1. `@/` 就是 `src/`。**没有桶文件**，必须指到具体文件：`import Button from "@/components/button/Button.vue"`。目录导入会在构建期报错。
 2. SFC 默认导出，组件名 = 文件名。`import Button from ...` 不加花括号。
-3. 图标传**名字字符串**，不是组件引用。名字只有 icons.json 里那 70 个（Qi 前缀）。拼错会渲染成虚线空框，开发态控制台会打「[QiIcon] 缺图标」。不要靠猜，先跑 list-icons。
+3. 图标传**名字字符串**，不是组件引用。名字只有 icons.json 里那 71 个（Qi 前缀）。拼错会渲染成虚线空框，开发态控制台会打「[QiIcon] 缺图标」。不要靠猜，先跑 list-icons。
 4. `QiCancel` 是「方框加叉」。要纯 × 用 `QiCharMultiply`。不确定名字时先 `list-icons` 查，查不到就只写文字。
 5. `Table` 不是集合组件：给 `columns` 与 `rows`，单元格用 `#cell-<key>` 插槽。表头要放控件用 `#head-<key>`。
    **没有 `selectable` / `selection` / 分页 / 筛选 props，不要编。** 多选就是一列：`{ key: "select", label: "", width: "44px" }`，表头用 `#head-select` 放 Checkbox（`all` / `'indeterminate'` / `false` 三态），行用 `#cell-select` 放 Checkbox，选中态自己用 Set 存；翻页用 `Pagination`，切片在 computed 里做。
@@ -46,14 +46,17 @@ npx github:wangxiaobo97/qiguanui-registry outdated --src ./src # 本地与 regis
 9. 纯图标按钮有两种，无障碍名写法不同：`<IconButton icon="QiSearch" label="搜索" />` 用 **`label`**；`<Button icon-only leading-icon="QiSearch" aria-label="搜索" />` 用 **`aria-label`**。把 `aria-label` 写到 IconButton 上不报错，但读屏读不到 —— 这类错上线后才被发现。
 10. `Tooltip` 依赖根上的 `TooltipProvider`（管延迟与互斥）。漏了不是样式问题，是 inject 阶段直接抛错 —— 在 App.vue 或布局根上包一次即可，不要每个 Tooltip 各包一层，那样会丢掉相邻提示之间的延迟共享。
 
-## 3. 组件清单（68：应用层 14 + 基础 54）
+## 3. 组件清单（71：应用层 17 + 基础 54）
 
 格式：`name` 标题 — 一句话 — 目录
 
 分两层。**应用层**是拼好的页面构件：装 `record-table` 这一条，工具栏、多选、分页、窄屏卡片就都有了，它依赖的基础组件会自动带上。**基础组件**是零件，需要自己拼。没有「必须用应用层」的规定，但页面里重复写第三遍工具栏时，就该换成应用层了。
 
-### 3.1 应用层（14）
+### 3.1 应用层（17）
 
+- `ai-composer` AI 流光输入条 — 悬浮胶囊对话输入条，支持生成态蓝紫流光边框、模型与深度推理切换、附件挂载与上下文用量环。 — src/components/ai-composer
+- `ai-thinking-card` AI 思考过程卡 — 展示 AI 推理状态、实时步骤清单与耗时，完成后支持一键折叠为单行摘要随时回看。 — src/components/ai-thinking-card
+- `ai-tool-call-card` AI 工具调用卡 — 展示智能体 Tool Call 的执行状态、耗时、调用入参与结构化 JSON 回执，支持一键折叠与复制。 — src/components/ai-tool-call-card
 - `app-shell` 应用外壳 — 侧栏、顶栏与底部标签栏三处导航读同一份数组，1024 以下自动换底栏；侧栏可收到 64 只留图标。 — src/components/app-shell
 - `auth-page` 企业登录页 — 双栏企业认证页：左栏内置 WebGL 流体着色器品牌区与指标卡，右栏集成密码、验证码 OTP 与企业 SSO。 — src/components/auth-page
 - `bar-list-card` 占比条排名卡 — 横向柔和占比条排名列表，自动计算比例，适合规则命中 Top5 与渠道贡献。 — src/components/bar-list-card
@@ -131,7 +134,49 @@ npx github:wangxiaobo97/qiguanui-registry outdated --src ./src # 本地与 regis
 `props` 行格式：`名字?: 类型 = 默认值 — 说明`（`?` 表示可选）。源码里抽的，与文件一致。
 一个目录里可能有多个组件，**props 不通用**，按组件分开看。
 
-### 4.1 应用层（14）
+### 4.1 应用层（17）
+
+#### ai-composer · AI 流光输入条
+
+文件：`src/components/ai-composer/AiComposer.vue`
+
+**AiComposer** `src/components/ai-composer/AiComposer.vue`
+- `modelValue?: string` = ""
+- `placeholder?: string` = "输入你的问题，Enter 发送，Shift + Enter 换行…"
+- `streaming?: boolean` = false
+- `disabled?: boolean` = false
+- `models?: string[]` = () => ["Qiguan-Pro", "Qiguan-Reasoning", "Qiguan-Fast"]
+- `model?: string` = "Qiguan-Pro"
+- `reasoning?: boolean` = false
+- `contextPercent?: number`
+- emits：`update:modelValue`(value: string)、`update:model`(value: string)、`update:reasoning`(value: boolean)、`submit`(text: string)、`stop`、`attach`
+- slots：`chips`
+- v-model：`modelValue` / `update:modelValue`
+
+#### ai-thinking-card · AI 思考过程卡
+
+文件：`src/components/ai-thinking-card/AiThinkingCard.vue`
+
+**AiThinkingCard** `src/components/ai-thinking-card/AiThinkingCard.vue`
+- `status?: "thinking" | "done" | "error"` = "done"
+- `duration?: string` = "2.4 秒"
+- `steps: ThinkingStep[]`
+- `summary?: string`
+- `defaultOpen?: boolean` = false
+- 类型：`ThinkingStep` = { id: string; label: string; detail?: string; status: "pending" | "running" | "done" | "error"; duration?: string; }
+
+#### ai-tool-call-card · AI 工具调用卡
+
+文件：`src/components/ai-tool-call-card/AiToolCallCard.vue`
+
+**AiToolCallCard** `src/components/ai-tool-call-card/AiToolCallCard.vue`
+- `name: string`
+- `summary?: string`
+- `status?: "running" | "success" | "error"` = "success"
+- `duration?: string`
+- `args?: Record<string, unknown>`
+- `result?: string | Record<string, unknown>`
+- `defaultOpen?: boolean` = false
 
 #### app-shell · 应用外壳
 
@@ -1244,6 +1289,9 @@ npx github:wangxiaobo97/qiguanui-registry outdated --src ./src # 本地与 regis
 
 每个组件族的全部文件正文（含 props、默认值、内部依赖）在 registry 里，可直接整段读：
 
+- ai-composer: `/r/ai-composer.json`
+- ai-thinking-card: `/r/ai-thinking-card.json`
+- ai-tool-call-card: `/r/ai-tool-call-card.json`
 - app-shell: `/r/app-shell.json`
 - auth-page: `/r/auth-page.json`
 - bar-list-card: `/r/bar-list-card.json`

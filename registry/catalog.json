@@ -1,8 +1,273 @@
 {
-  "generatedAt": "2026-12-18T02:10:22.965Z",
+  "generatedAt": "2026-12-18T02:15:58.327Z",
   "base": "",
-  "total": 68,
+  "total": 71,
   "items": [
+    {
+      "name": "ai-composer",
+      "title": "AI 流光输入条",
+      "description": "悬浮胶囊对话输入条，支持生成态蓝紫流光边框、模型与深度推理切换、附件挂载与上下文用量环。",
+      "icon": "QiBot",
+      "group": "应用组件",
+      "dir": "src/components/ai-composer",
+      "files": [
+        "src/components/ai-composer/AiComposer.vue"
+      ],
+      "components": [
+        "AiComposer"
+      ],
+      "api": [
+        {
+          "component": "AiComposer",
+          "file": "src/components/ai-composer/AiComposer.vue",
+          "props": [
+            {
+              "name": "modelValue",
+              "type": "string",
+              "required": false,
+              "default": "\"\"",
+              "description": ""
+            },
+            {
+              "name": "placeholder",
+              "type": "string",
+              "required": false,
+              "default": "\"输入你的问题，Enter 发送，Shift + Enter 换行…\"",
+              "description": ""
+            },
+            {
+              "name": "streaming",
+              "type": "boolean",
+              "required": false,
+              "default": "false",
+              "description": ""
+            },
+            {
+              "name": "disabled",
+              "type": "boolean",
+              "required": false,
+              "default": "false",
+              "description": ""
+            },
+            {
+              "name": "models",
+              "type": "string[]",
+              "required": false,
+              "default": "() => [\"Qiguan-Pro\", \"Qiguan-Reasoning\", \"Qiguan-Fast\"]",
+              "description": ""
+            },
+            {
+              "name": "model",
+              "type": "string",
+              "required": false,
+              "default": "\"Qiguan-Pro\"",
+              "description": ""
+            },
+            {
+              "name": "reasoning",
+              "type": "boolean",
+              "required": false,
+              "default": "false",
+              "description": ""
+            },
+            {
+              "name": "contextPercent",
+              "type": "number",
+              "required": false,
+              "default": null,
+              "description": ""
+            }
+          ],
+          "types": {},
+          "emits": [
+            {
+              "name": "update:modelValue",
+              "payload": "value: string"
+            },
+            {
+              "name": "update:model",
+              "payload": "value: string"
+            },
+            {
+              "name": "update:reasoning",
+              "payload": "value: boolean"
+            },
+            {
+              "name": "submit",
+              "payload": "text: string"
+            },
+            {
+              "name": "stop",
+              "payload": "—"
+            },
+            {
+              "name": "attach",
+              "payload": "—"
+            }
+          ],
+          "slots": [
+            "chips"
+          ],
+          "vModel": true
+        }
+      ],
+      "dependencies": [],
+      "registryDependencies": [
+        "styles",
+        "cx",
+        "qingicon"
+      ]
+    },
+    {
+      "name": "ai-thinking-card",
+      "title": "AI 思考过程卡",
+      "description": "展示 AI 推理状态、实时步骤清单与耗时，完成后支持一键折叠为单行摘要随时回看。",
+      "icon": "QiSparkles",
+      "group": "应用组件",
+      "dir": "src/components/ai-thinking-card",
+      "files": [
+        "src/components/ai-thinking-card/AiThinkingCard.vue"
+      ],
+      "components": [
+        "AiThinkingCard"
+      ],
+      "api": [
+        {
+          "component": "AiThinkingCard",
+          "file": "src/components/ai-thinking-card/AiThinkingCard.vue",
+          "props": [
+            {
+              "name": "status",
+              "type": "\"thinking\" | \"done\" | \"error\"",
+              "required": false,
+              "default": "\"done\"",
+              "description": ""
+            },
+            {
+              "name": "duration",
+              "type": "string",
+              "required": false,
+              "default": "\"2.4 秒\"",
+              "description": ""
+            },
+            {
+              "name": "steps",
+              "type": "ThinkingStep[]",
+              "required": true,
+              "default": null,
+              "description": ""
+            },
+            {
+              "name": "summary",
+              "type": "string",
+              "required": false,
+              "default": null,
+              "description": ""
+            },
+            {
+              "name": "defaultOpen",
+              "type": "boolean",
+              "required": false,
+              "default": "false",
+              "description": ""
+            }
+          ],
+          "types": {
+            "ThinkingStep": "{ id: string; label: string; detail?: string; status: \"pending\" | \"running\" | \"done\" | \"error\"; duration?: string; }"
+          },
+          "emits": [],
+          "slots": [],
+          "vModel": false
+        }
+      ],
+      "dependencies": [],
+      "registryDependencies": [
+        "styles",
+        "cx",
+        "qingicon"
+      ]
+    },
+    {
+      "name": "ai-tool-call-card",
+      "title": "AI 工具调用卡",
+      "description": "展示智能体 Tool Call 的执行状态、耗时、调用入参与结构化 JSON 回执，支持一键折叠与复制。",
+      "icon": "QiCode",
+      "group": "应用组件",
+      "dir": "src/components/ai-tool-call-card",
+      "files": [
+        "src/components/ai-tool-call-card/AiToolCallCard.vue"
+      ],
+      "components": [
+        "AiToolCallCard"
+      ],
+      "api": [
+        {
+          "component": "AiToolCallCard",
+          "file": "src/components/ai-tool-call-card/AiToolCallCard.vue",
+          "props": [
+            {
+              "name": "name",
+              "type": "string",
+              "required": true,
+              "default": null,
+              "description": ""
+            },
+            {
+              "name": "summary",
+              "type": "string",
+              "required": false,
+              "default": null,
+              "description": ""
+            },
+            {
+              "name": "status",
+              "type": "\"running\" | \"success\" | \"error\"",
+              "required": false,
+              "default": "\"success\"",
+              "description": ""
+            },
+            {
+              "name": "duration",
+              "type": "string",
+              "required": false,
+              "default": null,
+              "description": ""
+            },
+            {
+              "name": "args",
+              "type": "Record<string, unknown>",
+              "required": false,
+              "default": null,
+              "description": ""
+            },
+            {
+              "name": "result",
+              "type": "string | Record<string, unknown>",
+              "required": false,
+              "default": null,
+              "description": ""
+            },
+            {
+              "name": "defaultOpen",
+              "type": "boolean",
+              "required": false,
+              "default": "false",
+              "description": ""
+            }
+          ],
+          "types": {},
+          "emits": [],
+          "slots": [],
+          "vModel": false
+        }
+      ],
+      "dependencies": [],
+      "registryDependencies": [
+        "styles",
+        "cx",
+        "qingicon"
+      ]
+    },
     {
       "name": "app-shell",
       "title": "应用外壳",

@@ -1,6 +1,235 @@
 {
-  "generatedAt": "2026-12-18T02:10:22.965Z",
+  "generatedAt": "2026-12-18T02:15:58.327Z",
   "items": [
+    {
+      "name": "ai-composer",
+      "title": "AI 流光输入条",
+      "dir": "src/components/ai-composer",
+      "files": [
+        "src/components/ai-composer/AiComposer.vue"
+      ],
+      "components": [
+        {
+          "component": "AiComposer",
+          "file": "src/components/ai-composer/AiComposer.vue",
+          "props": [
+            {
+              "name": "modelValue",
+              "type": "string",
+              "required": false,
+              "default": "\"\"",
+              "description": ""
+            },
+            {
+              "name": "placeholder",
+              "type": "string",
+              "required": false,
+              "default": "\"输入你的问题，Enter 发送，Shift + Enter 换行…\"",
+              "description": ""
+            },
+            {
+              "name": "streaming",
+              "type": "boolean",
+              "required": false,
+              "default": "false",
+              "description": ""
+            },
+            {
+              "name": "disabled",
+              "type": "boolean",
+              "required": false,
+              "default": "false",
+              "description": ""
+            },
+            {
+              "name": "models",
+              "type": "string[]",
+              "required": false,
+              "default": "() => [\"Qiguan-Pro\", \"Qiguan-Reasoning\", \"Qiguan-Fast\"]",
+              "description": ""
+            },
+            {
+              "name": "model",
+              "type": "string",
+              "required": false,
+              "default": "\"Qiguan-Pro\"",
+              "description": ""
+            },
+            {
+              "name": "reasoning",
+              "type": "boolean",
+              "required": false,
+              "default": "false",
+              "description": ""
+            },
+            {
+              "name": "contextPercent",
+              "type": "number",
+              "required": false,
+              "default": null,
+              "description": ""
+            }
+          ],
+          "types": {},
+          "emits": [
+            {
+              "name": "update:modelValue",
+              "payload": "value: string"
+            },
+            {
+              "name": "update:model",
+              "payload": "value: string"
+            },
+            {
+              "name": "update:reasoning",
+              "payload": "value: boolean"
+            },
+            {
+              "name": "submit",
+              "payload": "text: string"
+            },
+            {
+              "name": "stop",
+              "payload": "—"
+            },
+            {
+              "name": "attach",
+              "payload": "—"
+            }
+          ],
+          "slots": [
+            "chips"
+          ],
+          "vModel": true
+        }
+      ]
+    },
+    {
+      "name": "ai-thinking-card",
+      "title": "AI 思考过程卡",
+      "dir": "src/components/ai-thinking-card",
+      "files": [
+        "src/components/ai-thinking-card/AiThinkingCard.vue"
+      ],
+      "components": [
+        {
+          "component": "AiThinkingCard",
+          "file": "src/components/ai-thinking-card/AiThinkingCard.vue",
+          "props": [
+            {
+              "name": "status",
+              "type": "\"thinking\" | \"done\" | \"error\"",
+              "required": false,
+              "default": "\"done\"",
+              "description": ""
+            },
+            {
+              "name": "duration",
+              "type": "string",
+              "required": false,
+              "default": "\"2.4 秒\"",
+              "description": ""
+            },
+            {
+              "name": "steps",
+              "type": "ThinkingStep[]",
+              "required": true,
+              "default": null,
+              "description": ""
+            },
+            {
+              "name": "summary",
+              "type": "string",
+              "required": false,
+              "default": null,
+              "description": ""
+            },
+            {
+              "name": "defaultOpen",
+              "type": "boolean",
+              "required": false,
+              "default": "false",
+              "description": ""
+            }
+          ],
+          "types": {
+            "ThinkingStep": "{ id: string; label: string; detail?: string; status: \"pending\" | \"running\" | \"done\" | \"error\"; duration?: string; }"
+          },
+          "emits": [],
+          "slots": [],
+          "vModel": false
+        }
+      ]
+    },
+    {
+      "name": "ai-tool-call-card",
+      "title": "AI 工具调用卡",
+      "dir": "src/components/ai-tool-call-card",
+      "files": [
+        "src/components/ai-tool-call-card/AiToolCallCard.vue"
+      ],
+      "components": [
+        {
+          "component": "AiToolCallCard",
+          "file": "src/components/ai-tool-call-card/AiToolCallCard.vue",
+          "props": [
+            {
+              "name": "name",
+              "type": "string",
+              "required": true,
+              "default": null,
+              "description": ""
+            },
+            {
+              "name": "summary",
+              "type": "string",
+              "required": false,
+              "default": null,
+              "description": ""
+            },
+            {
+              "name": "status",
+              "type": "\"running\" | \"success\" | \"error\"",
+              "required": false,
+              "default": "\"success\"",
+              "description": ""
+            },
+            {
+              "name": "duration",
+              "type": "string",
+              "required": false,
+              "default": null,
+              "description": ""
+            },
+            {
+              "name": "args",
+              "type": "Record<string, unknown>",
+              "required": false,
+              "default": null,
+              "description": ""
+            },
+            {
+              "name": "result",
+              "type": "string | Record<string, unknown>",
+              "required": false,
+              "default": null,
+              "description": ""
+            },
+            {
+              "name": "defaultOpen",
+              "type": "boolean",
+              "required": false,
+              "default": "false",
+              "description": ""
+            }
+          ],
+          "types": {},
+          "emits": [],
+          "slots": [],
+          "vModel": false
+        }
+      ]
+    },
     {
       "name": "app-shell",
       "title": "应用外壳",

@@ -79,6 +79,9 @@ export const PAGE_LOADERS: Record<string, () => Promise<{ default: Component }>>
   "contributions-card": () => import("./pages/ContributionsCardDoc.vue"),
   "bar-list-card": () => import("./pages/BarListCardDoc.vue"),
   "funnel-chart-card": () => import("./pages/FunnelChartCardDoc.vue"),
+  "ai-thinking-card": () => import("./pages/AiThinkingCardDoc.vue"),
+  "ai-composer": () => import("./pages/AiComposerDoc.vue"),
+  "ai-tool-call-card": () => import("./pages/AiToolCallCardDoc.vue"),
 };
 
 export function preloadPage(slug: string) {

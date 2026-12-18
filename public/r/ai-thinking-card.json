@@ -1,0 +1,78 @@
+{
+  "$schema": "https://shadcn-vue.com/schema/registry-item.json",
+  "name": "ai-thinking-card",
+  "type": "registry:ui",
+  "title": "AI 思考过程卡",
+  "description": "展示 AI 推理状态、实时步骤清单与耗时，完成后支持一键折叠为单行摘要随时回看。",
+  "dependencies": [],
+  "registryDependencies": [
+    "/r/styles.json",
+    "/r/cx.json",
+    "/r/qingicon.json"
+  ],
+  "files": [
+    {
+      "path": "src/components/ai-thinking-card/AiThinkingCard.vue",
+      "type": "registry:ui",
+      "target": "src/components/ai-thinking-card/AiThinkingCard.vue",
+      "content": "<script setup lang=\"ts\">\nimport { computed, ref, watch } from \"vue\";\nimport QiIcon from \"@/components/icon/QiIcon.vue\";\nimport { cx } from \"@/lib/cx\";\n\n/**\n * AiThinkingCard —— AI 推理思考过程与步骤清单卡。\n *\n * 思考中默认展开并展示脉冲状态点与每步耗时；完成后支持一键收起为\n * 「已思考 x.x 秒 · 共 N 步」，点击可随时回看完整思考链路。\n */\nexport interface ThinkingStep {\n  id: string;\n  label: string;\n  detail?: string;\n  status: \"pending\" | \"running\" | \"done\" | \"error\";\n  duration?: string;\n}\n\nconst props = withDefaults(\n  defineProps<{\n    status?: \"thinking\" | \"done\" | \"error\";\n    duration?: string;\n    steps: ThinkingStep[];\n    summary?: string;\n    defaultOpen?: boolean;\n  }>(),\n  {\n    status: \"done\",\n    duration: \"2.4 秒\",\n    defaultOpen: false,\n  },\n);\n\nconst open = ref(props.status === \"thinking\" ? true : props.defaultOpen);\n\nwatch(\n  () => props.status,\n  (next) => {\n    if (next === \"thinking\") open.value = true;\n  },\n);\n\nconst headerText = computed(() => {\n  if (props.status === \"thinking\") return \"正在深度思考…\";\n  if (props.status === \"error\") return \"推理过程已中断\";\n  return `已思考 ${props.duration}`;\n});\n\nconst doneCount = computed(() => props.steps.filter((s) => s.status === \"done\").length);\n</script>\n\n<template>\n  <section\n    data-slot=\"ai-thinking-card\"\n    class=\"overflow-hidden rounded-2xl border border-separator-border bg-background-primary-default transition-colors duration-150 hover:border-border-button-hover\"\n  >\n    <button\n      type=\"button\"\n      :aria-expanded=\"open\"\n      class=\"flex w-full cursor-pointer items-center justify-between gap-3 px-4 py-3 text-left transition-colors hover:bg-background-secondary-default/60\"\n      @click=\"open = !open\"\n    >\n      <div class=\"flex min-w-0 items-center gap-2.5\">\n        <span\n          :class=\"\n            cx(\n              'flex size-6 shrink-0 items-center justify-center rounded-lg',\n              status === 'thinking'\n                ? 'bg-accent-50 text-accent-600 dark:bg-accent-950/70 dark:text-accent-400'\n                : status === 'error'\n                  ? 'bg-status-rose-background text-status-rose-text'\n                  : 'bg-background-secondary-default text-foreground-icon-secondary',\n            )\n          \"\n        >\n          <QiIcon\n            :name=\"status === 'thinking' ? 'QiSparkles' : status === 'error' ? 'QiWarningAlert' : 'QiCircleCheck'\"\n            :cls=\"cx('size-4', status === 'thinking' && 'animate-pulse')\"\n          />\n        </span>\n\n        <span class=\"truncate text-body-2-medium text-text-primary\">{{ headerText }}</span>\n        <span class=\"shrink-0 rounded-md bg-background-secondary-default px-2 py-0.5 text-caption-1-regular tabular-nums text-text-secondary\">\n          {{ doneCount }} / {{ steps.length }} 步\n        </span>\n      </div>\n\n      <QiIcon\n        name=\"QiChevronDown\"\n        :cls=\"cx('size-4 shrink-0 text-text-tertiary transition-transform duration-200', open && 'rotate-180')\"\n      />\n    </button>\n\n    <div v-if=\"open\" class=\"border-t border-separator-border bg-background-muted/40 px-4 py-3\">\n      <p v-if=\"summary\" class=\"mb-3 text-body-2-regular leading-relaxed text-text-secondary\">\n        {{ summary }}\n      </p>\n\n      <ol class=\"flex flex-col gap-2.5\">\n        <li v-for=\"step in steps\" :key=\"step.id\" class=\"flex items-start gap-2.5\">\n          <span class=\"mt-0.5 flex size-5 shrink-0 items-center justify-center\">\n            <span\n              v-if=\"step.status === 'running'\"\n              class=\"size-2.5 animate-ping rounded-full bg-accent-500\"\n            />\n            <QiIcon\n              v-else-if=\"step.status === 'done'\"\n              name=\"QiCircleCheck\"\n              cls=\"size-4 text-status-lime-text\"\n            />\n            <QiIcon\n              v-else-if=\"step.status === 'error'\"\n              name=\"QiWarningAlert\"\n              cls=\"size-4 text-status-rose-text\"\n            />\n            <span v-else class=\"size-2 rounded-full bg-border-button-hover\" />\n          </span>\n\n          <div class=\"flex min-w-0 flex-1 flex-col gap-0.5\">\n            <div class=\"flex items-center justify-between gap-2\">\n              <span\n                :class=\"\n                  cx(\n                    'text-body-2-medium',\n                    step.status === 'pending' ? 'text-text-tertiary' : 'text-text-primary',\n                  )\n                \"\n              >\n                {{ step.label }}\n              </span>\n              <span v-if=\"step.duration\" class=\"shrink-0 font-mono text-caption-1-regular tabular-nums text-text-tertiary\">\n                {{ step.duration }}\n              </span>\n            </div>\n            <p v-if=\"step.detail\" class=\"text-caption-1-regular text-text-secondary\">\n              {{ step.detail }}\n            </p>\n          </div>\n        </li>\n      </ol>\n    </div>\n  </section>\n</template>\n"
+    }
+  ],
+  "meta": {
+    "dir": "ai-thinking-card",
+    "icon": "QiSparkles",
+    "group": "应用组件",
+    "components": [
+      "AiThinkingCard"
+    ],
+    "api": [
+      {
+        "component": "AiThinkingCard",
+        "file": "src/components/ai-thinking-card/AiThinkingCard.vue",
+        "props": [
+          {
+            "name": "status",
+            "type": "\"thinking\" | \"done\" | \"error\"",
+            "required": false,
+            "default": "\"done\"",
+            "description": ""
+          },
+          {
+            "name": "duration",
+            "type": "string",
+            "required": false,
+            "default": "\"2.4 秒\"",
+            "description": ""
+          },
+          {
+            "name": "steps",
+            "type": "ThinkingStep[]",
+            "required": true,
+            "default": null,
+            "description": ""
+          },
+          {
+            "name": "summary",
+            "type": "string",
+            "required": false,
+            "default": null,
+            "description": ""
+          },
+          {
+            "name": "defaultOpen",
+            "type": "boolean",
+            "required": false,
+            "default": "false",
+            "description": ""
+          }
+        ],
+        "types": {
+          "ThinkingStep": "{ id: string; label: string; detail?: string; status: \"pending\" | \"running\" | \"done\" | \"error\"; duration?: string; }"
+        },
+        "emits": [],
+        "slots": [],
+        "vModel": false
+      }
+    ]
+  }
+}

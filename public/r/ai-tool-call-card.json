@@ -1,0 +1,90 @@
+{
+  "$schema": "https://shadcn-vue.com/schema/registry-item.json",
+  "name": "ai-tool-call-card",
+  "type": "registry:ui",
+  "title": "AI 工具调用卡",
+  "description": "展示智能体 Tool Call 的执行状态、耗时、调用入参与结构化 JSON 回执，支持一键折叠与复制。",
+  "dependencies": [],
+  "registryDependencies": [
+    "/r/styles.json",
+    "/r/cx.json",
+    "/r/qingicon.json"
+  ],
+  "files": [
+    {
+      "path": "src/components/ai-tool-call-card/AiToolCallCard.vue",
+      "type": "registry:ui",
+      "target": "src/components/ai-tool-call-card/AiToolCallCard.vue",
+      "content": "<script setup lang=\"ts\">\nimport { ref } from \"vue\";\nimport QiIcon from \"@/components/icon/QiIcon.vue\";\nimport { cx } from \"@/lib/cx\";\n\n/**\n * AiToolCallCard —— AI 工具调用与结构化回执卡。\n *\n * 用于对话流或多智能体协同中展示每一次函数/工具调用的执行状态、耗时、\n * 入参与结构化返回结果，支持一键展开与复制 JSON 回执。\n */\nconst props = withDefaults(\n  defineProps<{\n    name: string;\n    summary?: string;\n    status?: \"running\" | \"success\" | \"error\";\n    duration?: string;\n    args?: Record<string, unknown>;\n    result?: string | Record<string, unknown>;\n    defaultOpen?: boolean;\n  }>(),\n  {\n    status: \"success\",\n    defaultOpen: false,\n  },\n);\n\nconst open = ref(props.defaultOpen);\nconst copied = ref(false);\n\nfunction formatBlock(val: unknown): string {\n  if (typeof val === \"string\") return val;\n  try {\n    return JSON.stringify(val, null, 2);\n  } catch {\n    return String(val);\n  }\n}\n\nasync function copyResult() {\n  const payload = props.result !== undefined ? formatBlock(props.result) : formatBlock(props.args ?? {});\n  try {\n    await navigator.clipboard?.writeText(payload);\n  } catch {\n    // 忽略无剪贴板权限的环境\n  }\n  copied.value = true;\n  window.setTimeout(() => {\n    copied.value = false;\n  }, 1500);\n}\n</script>\n\n<template>\n  <article\n    data-slot=\"ai-tool-call-card\"\n    class=\"overflow-hidden rounded-2xl border border-separator-border bg-background-primary-default transition-colors duration-150 hover:border-border-button-hover\"\n  >\n    <button\n      type=\"button\"\n      :aria-expanded=\"open\"\n      class=\"flex w-full cursor-pointer items-center justify-between gap-3 px-3.5 py-2.5 text-left transition-colors hover:bg-background-secondary-default/60\"\n      @click=\"open = !open\"\n    >\n      <div class=\"flex min-w-0 items-center gap-2.5\">\n        <span\n          :class=\"\n            cx(\n              'flex size-6 shrink-0 items-center justify-center rounded-lg',\n              status === 'running'\n                ? 'bg-accent-50 text-accent-600 dark:bg-accent-950/70 dark:text-accent-400'\n                : status === 'error'\n                  ? 'bg-status-rose-background text-status-rose-text'\n                  : 'bg-status-lime-background text-status-lime-text',\n            )\n          \"\n        >\n          <QiIcon\n            :name=\"status === 'running' ? 'QiLoader' : status === 'error' ? 'QiWarningAlert' : 'QiCircleCheck'\"\n            :cls=\"cx('size-4', status === 'running' && 'animate-spin')\"\n          />\n        </span>\n\n        <span class=\"shrink-0 font-mono text-body-2-medium text-text-primary\">{{ name }}</span>\n        <span v-if=\"summary\" class=\"truncate text-caption-1-regular text-text-secondary\">{{ summary }}</span>\n      </div>\n\n      <div class=\"flex shrink-0 items-center gap-2\">\n        <span v-if=\"duration\" class=\"font-mono text-caption-1-regular tabular-nums text-text-tertiary\">\n          {{ duration }}\n        </span>\n        <QiIcon\n          name=\"QiChevronDown\"\n          :cls=\"cx('size-4 text-text-tertiary transition-transform duration-200', open && 'rotate-180')\"\n        />\n      </div>\n    </button>\n\n    <div v-if=\"open\" class=\"flex flex-col gap-3 border-t border-separator-border bg-background-muted/40 p-3.5\">\n      <div v-if=\"args\" class=\"flex flex-col gap-1\">\n        <span class=\"text-caption-1-medium text-text-tertiary\">调用参数</span>\n        <pre class=\"overflow-x-auto rounded-xl border border-separator-border bg-background-primary-default p-3 font-mono text-caption-1-regular leading-relaxed text-text-secondary\">{{ formatBlock(args) }}</pre>\n      </div>\n\n      <div v-if=\"result !== undefined\" class=\"flex flex-col gap-1\">\n        <div class=\"flex items-center justify-between gap-2\">\n          <span class=\"text-caption-1-medium text-text-tertiary\">返回结果</span>\n          <button\n            type=\"button\"\n            class=\"inline-flex cursor-pointer items-center gap-1 rounded-lg px-2 py-0.5 text-caption-1-medium text-text-secondary transition-colors hover:bg-background-secondary-default hover:text-text-primary\"\n            @click.stop=\"copyResult\"\n          >\n            <QiIcon :name=\"copied ? 'QiCharCheck' : 'QiCopy'\" cls=\"size-3.5\" />\n            <span>{{ copied ? \"已复制\" : \"复制\" }}</span>\n          </button>\n        </div>\n        <pre class=\"overflow-x-auto rounded-xl border border-separator-border bg-background-primary-default p-3 font-mono text-caption-1-regular leading-relaxed text-text-primary\">{{ formatBlock(result) }}</pre>\n      </div>\n    </div>\n  </article>\n</template>\n"
+    }
+  ],
+  "meta": {
+    "dir": "ai-tool-call-card",
+    "icon": "QiCode",
+    "group": "应用组件",
+    "components": [
+      "AiToolCallCard"
+    ],
+    "api": [
+      {
+        "component": "AiToolCallCard",
+        "file": "src/components/ai-tool-call-card/AiToolCallCard.vue",
+        "props": [
+          {
+            "name": "name",
+            "type": "string",
+            "required": true,
+            "default": null,
+            "description": ""
+          },
+          {
+            "name": "summary",
+            "type": "string",
+            "required": false,
+            "default": null,
+            "description": ""
+          },
+          {
+            "name": "status",
+            "type": "\"running\" | \"success\" | \"error\"",
+            "required": false,
+            "default": "\"success\"",
+            "description": ""
+          },
+          {
+            "name": "duration",
+            "type": "string",
+            "required": false,
+            "default": null,
+            "description": ""
+          },
+          {
+            "name": "args",
+            "type": "Record<string, unknown>",
+            "required": false,
+            "default": null,
+            "description": ""
+          },
+          {
+            "name": "result",
+            "type": "string | Record<string, unknown>",
+            "required": false,
+            "default": null,
+            "description": ""
+          },
+          {
+            "name": "defaultOpen",
+            "type": "boolean",
+            "required": false,
+            "default": "false",
+            "description": ""
+          }
+        ],
+        "types": {},
+        "emits": [],
+        "slots": [],
+        "vModel": false
+      }
+    ]
+  }
+}
