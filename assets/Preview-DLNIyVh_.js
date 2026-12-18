@@ -1,0 +1,1 @@
+import{Rt as e,Wt as t,Zt as n,en as r}from"./vendor-reka-CL2tt76H.js";var i={class:`flex flex-wrap items-center justify-center gap-3 rounded-3xl border border-border-button-default p-8`},a=t({__name:`Preview`,setup(t){return(t,a)=>(n(),e(`div`,i,[r(t.$slots,`default`)]))}});export{a as t};
