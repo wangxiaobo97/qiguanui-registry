@@ -523,7 +523,8 @@ npx github:wangxiaobo97/qiguanui-registry outdated --src ./src # 本地与 regis
 - `clearable?: boolean` = false — 允许一键清空已选值。
 - `remote?: boolean` = false — 远程搜索模式：禁用本地过滤，输入变化时触发 @search 事件。
 - `loading?: boolean` = false — 远程检索加载态。
-- `maxTagCount?: number` — 多选模式下最多展示的芯片数，超出折叠为 +N。
+- `maxTagCount?: number` — 多选模式下最多展示的芯片数，超出折叠为 +N（默认单行显示 1 个，避免换行撑高）。
+- `wrapTags?: boolean` = false — 多选模式是否允许标签换行，默认 false（保持单行固定高度）。
 - 类型：`Item` = { value: string; label: string; hint?: string }
 - emits：`update:modelValue`(string | string[])、`search`(string)、`clear`
 - v-model：`modelValue` / `update:modelValue`
@@ -1039,6 +1040,7 @@ npx github:wangxiaobo97/qiguanui-registry outdated --src ./src # 本地与 regis
 - `loadingRows?: number` — 空数据加载态时的骨架行数，默认 5。
 - `expandable?: boolean` — 是否开启行展开（也可直接传入 #expanded 插槽自动开启）。
 - `expandedKeys?: string | number[]` — 受控展开行 key 列表，配合 v-model:expandedKeys 使用。
+- `defaultExpandedKeys?: string | number[]` — 非受控模式下默认展开的行 key 列表。
 - 类型：`TableColumn` = { key: string; label: string; width?: string; align?: "left" | "right" | "center"; sortable?: boolean; sortBy?: (row: Record<string, unknown>) => string | number; sticky?: boolean | "left" | "right"; hidden?: boolean; locked?: boolean; minWidth?: number; }
 - emits：`sort`(key: string)、`update:density`(TableDensity)、`update:expandedKeys`((string | number)[])、`expand-change`(row: Record<string, unknown>, expanded: boolean)
 - slots：``head-${col.key}``、``cell-${col.key}``、`expanded`、``summary-${col.key}``
