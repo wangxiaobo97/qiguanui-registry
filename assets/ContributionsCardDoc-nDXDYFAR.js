@@ -1,0 +1,8 @@
+import{Ft as e,Ht as t,It as n,Wt as r,Zt as i,cn as a,pn as o}from"./vendor-reka-CL2tt76H.js";import{t as s}from"./ContributionsCard-Dp3Uw23d.js";import{n as c}from"./DocsView-DqZ1ws4g.js";import{t as l}from"./DocSection-C-B3u4Un.js";import{t as u}from"./Preview-DLNIyVh_.js";import{n as d,r as f,t as p}from"./InstallBlock-CsBcH6Zw.js";import{t as m}from"./CodeBlock-D-I7D_nV.js";import{a as h}from"./data-B9c0ChnJ.js";var g={class:`w-full max-w-2xl`},_={class:`w-full max-w-2xl`},v=`<ContributionsCard
+  title="风控与 AI 活跃度"
+  total="958"
+  delta="+14.8%"
+  tone="violet"
+  :metrics="metrics"
+  :cells="cells"
+/>`,y=r({__name:`ContributionsCardDoc`,setup(r){let y=h(`contributions-card`),b=Array.from({length:126},(e,t)=>{let n=(t*7+t%5*3)%5,r=Math.floor(t/28)+8,i=t%28+1;return{date:`2026-${String(r).padStart(2,`0`)}-${String(i).padStart(2,`0`)}`,count:n*14+t%7,level:n}}),x=[{label:`累计拦截`,value:`9.4万`},{label:`峰值并发`,value:`562/s`},{label:`最长稳定运行`,value:`62 天`},{label:`自动处置率`,value:`68.4%`}];return(r,h)=>(i(),n(c,{slug:`contributions-card`,title:o(y).title,description:o(y).description},{default:a(()=>[t(f,{code:v,"install-command":`把 src/components/contributions-card/ContributionsCard.vue 复制进项目。`},{default:a(()=>[e(`div`,g,[t(s,{title:`风控与 AI 活跃度`,total:`958`,delta:`+14.8%`,tone:`violet`,metrics:x,cells:o(b)},null,8,[`cells`])])]),_:1}),t(p,{slug:`contributions-card`}),t(l,{title:`多色系切换`,description:`支持 violet / emerald / blue 三档语义色阶，悬停任意色块查看当日明细。`},{default:a(()=>[t(u,null,{default:a(()=>[e(`div`,_,[t(s,{title:`团队审批贡献`,total:`1,284`,delta:`+8.2%`,tone:`emerald`,metrics:x,cells:o(b)},null,8,[`cells`])])]),_:1}),t(m,{code:v})]),_:1}),t(d,{slug:`contributions-card`})]),_:1},8,[`title`,`description`]))}});export{y as default};
