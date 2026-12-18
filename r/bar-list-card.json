@@ -1,0 +1,72 @@
+{
+  "$schema": "https://shadcn-vue.com/schema/registry-item.json",
+  "name": "bar-list-card",
+  "type": "registry:ui",
+  "title": "占比条排名卡",
+  "description": "横向柔和占比条排名列表，自动计算比例，适合规则命中 Top5 与渠道贡献。",
+  "dependencies": [],
+  "registryDependencies": [
+    "/r/styles.json",
+    "/r/cx.json"
+  ],
+  "files": [
+    {
+      "path": "src/components/bar-list-card/BarListCard.vue",
+      "type": "registry:ui",
+      "target": "src/components/bar-list-card/BarListCard.vue",
+      "content": "<script setup lang=\"ts\">\nimport { computed } from \"vue\";\nimport { cx } from \"@/lib/cx\";\n\n/**\n * BarListCard —— 占比条排名卡（对照 BoardUI BarListCard）。\n *\n * 适合展示规则命中 Top5、渠道来源占比、客户贡献排名等横向对比明细。\n */\nexport interface BarListItem {\n  name: string;\n  value: number;\n  displayValue?: string;\n  hint?: string;\n}\n\nconst props = withDefaults(\n  defineProps<{\n    title: string;\n    description?: string;\n    items: BarListItem[];\n    tone?: \"blue\" | \"emerald\" | \"violet\" | \"amber\";\n  }>(),\n  {\n    tone: \"blue\",\n  },\n);\n\nconst maxVal = computed(() => Math.max(1, ...props.items.map((i) => i.value)));\nconst totalVal = computed(() => props.items.reduce((sum, i) => sum + i.value, 0) || 1);\n\nconst BAR_CLASS: Record<NonNullable<typeof props.tone>, string> = {\n  blue: \"bg-accent-100 dark:bg-accent-950/70\",\n  emerald: \"bg-emerald-100 dark:bg-emerald-950/70\",\n  violet: \"bg-violet-100 dark:bg-violet-950/70\",\n  amber: \"bg-amber-100 dark:bg-amber-950/70\",\n};\n</script>\n\n<template>\n  <section\n    data-slot=\"bar-list-card\"\n    class=\"flex flex-col gap-4 rounded-2xl border border-border-button-default bg-background-primary-default p-5 shadow-xs\"\n  >\n    <header class=\"flex items-start justify-between gap-2\">\n      <div class=\"flex flex-col gap-0.5\">\n        <h3 class=\"text-headline-semibold text-text-primary\">{{ title }}</h3>\n        <p v-if=\"description\" class=\"text-caption-1-regular text-text-tertiary\">{{ description }}</p>\n      </div>\n      <slot name=\"action\" />\n    </header>\n\n    <ul class=\"flex flex-col gap-2.5\">\n      <li v-for=\"(item, idx) in items\" :key=\"item.name\" class=\"relative overflow-hidden rounded-xl bg-background-muted/60\">\n        <div\n          aria-hidden=\"true\"\n          :class=\"cx('absolute inset-y-0 left-0 rounded-xl transition-[width] duration-300', BAR_CLASS[tone])\"\n          :style=\"{ width: `${Math.max(8, Math.round((item.value / maxVal) * 100))}%` }\"\n        />\n        <div class=\"relative flex items-center justify-between gap-3 px-3 py-2\">\n          <div class=\"flex min-w-0 items-center gap-2\">\n            <span class=\"w-5 shrink-0 font-mono text-caption-1-medium tabular-nums text-text-tertiary\">\n              {{ idx + 1 }}\n            </span>\n            <span class=\"truncate text-body-medium text-text-primary\">{{ item.name }}</span>\n            <span v-if=\"item.hint\" class=\"hidden truncate text-caption-1-regular text-text-tertiary sm:inline\">\n              {{ item.hint }}\n            </span>\n          </div>\n\n          <div class=\"flex shrink-0 items-center gap-2.5 tabular-nums\">\n            <span class=\"text-body-semibold text-text-primary\">\n              {{ item.displayValue ?? item.value.toLocaleString() }}\n            </span>\n            <span class=\"w-12 text-right text-caption-1-regular text-text-secondary\">\n              {{ Math.round((item.value / totalVal) * 100) }}%\n            </span>\n          </div>\n        </div>\n      </li>\n    </ul>\n  </section>\n</template>\n"
+    }
+  ],
+  "meta": {
+    "dir": "bar-list-card",
+    "icon": "QiAlignLeft",
+    "group": "应用组件",
+    "components": [
+      "BarListCard"
+    ],
+    "api": [
+      {
+        "component": "BarListCard",
+        "file": "src/components/bar-list-card/BarListCard.vue",
+        "props": [
+          {
+            "name": "title",
+            "type": "string",
+            "required": true,
+            "default": null,
+            "description": ""
+          },
+          {
+            "name": "description",
+            "type": "string",
+            "required": false,
+            "default": null,
+            "description": ""
+          },
+          {
+            "name": "items",
+            "type": "BarListItem[]",
+            "required": true,
+            "default": null,
+            "description": ""
+          },
+          {
+            "name": "tone",
+            "type": "\"blue\" | \"emerald\" | \"violet\" | \"amber\"",
+            "required": false,
+            "default": "\"blue\"",
+            "description": ""
+          }
+        ],
+        "types": {
+          "BarListItem": "{ name: string; value: number; displayValue?: string; hint?: string; }"
+        },
+        "emits": [],
+        "slots": [
+          "action"
+        ],
+        "vModel": false
+      }
+    ]
+  }
+}

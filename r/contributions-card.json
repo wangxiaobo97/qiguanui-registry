@@ -1,0 +1,92 @@
+{
+  "$schema": "https://shadcn-vue.com/schema/registry-item.json",
+  "name": "contributions-card",
+  "type": "registry:ui",
+  "title": "活动热力图卡",
+  "description": "顶部大数字、汇总指标条与矩阵点阵热力图，适合风控活跃度与 AI 用量分布。",
+  "dependencies": [],
+  "registryDependencies": [
+    "/r/styles.json",
+    "/r/cx.json"
+  ],
+  "files": [
+    {
+      "path": "src/components/contributions-card/ContributionsCard.vue",
+      "type": "registry:ui",
+      "target": "src/components/contributions-card/ContributionsCard.vue",
+      "content": "<script setup lang=\"ts\">\nimport { computed, ref } from \"vue\";\nimport { cx } from \"@/lib/cx\";\n\n/**\n * ContributionsCard —— 活动热力图卡（对照 BoardUI ContributionsCard）。\n *\n * 顶部大数字 + 增长胶囊 + 4 格汇总指标 + 周期切换 + 矩阵点阵热力图，\n * 适合展示规则命中热度、AI 调用活跃度、团队审批贡献。\n */\nexport interface ContributionMetric {\n  label: string;\n  value: string;\n}\n\nexport interface ContributionCell {\n  date: string;\n  count: number;\n  level: 0 | 1 | 2 | 3 | 4;\n}\n\nconst props = withDefaults(\n  defineProps<{\n    title?: string;\n    total: string | number;\n    delta?: string;\n    metrics?: ContributionMetric[];\n    cells: ContributionCell[];\n    tone?: \"violet\" | \"emerald\" | \"blue\";\n    ranges?: string[];\n  }>(),\n  {\n    title: \"今年活跃度\",\n    tone: \"violet\",\n    metrics: () => [],\n    ranges: () => [\"每周\", \"每月\", \"每年\"],\n  },\n);\n\nconst activeRange = ref(props.ranges[1] ?? props.ranges[0] ?? \"每月\");\nconst hovered = ref<ContributionCell | null>(null);\n\nconst LEVEL_TONES: Record<NonNullable<typeof props.tone>, string[]> = {\n  violet: [\n    \"bg-background-secondary-default\",\n    \"bg-violet-200 dark:bg-violet-950/80\",\n    \"bg-violet-300 dark:bg-violet-800\",\n    \"bg-violet-500 dark:bg-violet-600\",\n    \"bg-violet-700 dark:bg-violet-400\",\n  ],\n  emerald: [\n    \"bg-background-secondary-default\",\n    \"bg-emerald-200 dark:bg-emerald-950/80\",\n    \"bg-emerald-300 dark:bg-emerald-800\",\n    \"bg-emerald-500 dark:bg-emerald-600\",\n    \"bg-emerald-700 dark:bg-emerald-400\",\n  ],\n  blue: [\n    \"bg-background-secondary-default\",\n    \"bg-accent-100 dark:bg-accent-950/80\",\n    \"bg-accent-300 dark:bg-accent-800\",\n    \"bg-accent-500 dark:bg-accent-600\",\n    \"bg-accent-700 dark:bg-accent-400\",\n  ],\n};\n\n/** 将一维 cells 按 7 行切分为列（每列代表一周）。 */\nconst weeks = computed(() => {\n  const cols: ContributionCell[][] = [];\n  for (let i = 0; i < props.cells.length; i += 7) {\n    cols.push(props.cells.slice(i, i + 7));\n  }\n  return cols;\n});\n\nconst MONTHS = [\"1月\", \"2月\", \"3月\", \"4月\", \"5月\", \"6月\", \"7月\", \"8月\", \"9月\", \"10月\", \"11月\", \"12月\"];\n</script>\n\n<template>\n  <section\n    data-slot=\"contributions-card\"\n    class=\"flex flex-col gap-4 rounded-2xl border border-border-button-default bg-background-primary-default p-5 shadow-xs\"\n  >\n    <div class=\"flex flex-wrap items-start justify-between gap-3\">\n      <div class=\"flex flex-col gap-1\">\n        <span class=\"text-headline-semibold text-text-primary\">{{ title }}</span>\n        <div class=\"flex items-center gap-2\">\n          <span class=\"text-title-1-semibold tabular-nums text-text-primary\">{{ total }}</span>\n          <span\n            v-if=\"delta\"\n            class=\"rounded-lg bg-status-lime-background px-2 py-0.5 text-caption-1-medium tabular-nums text-status-lime-text\"\n          >\n            {{ delta }}\n          </span>\n        </div>\n      </div>\n\n      <div v-if=\"ranges.length\" class=\"flex items-center gap-1 rounded-xl bg-background-secondary-default p-1\">\n        <button\n          v-for=\"r in ranges\"\n          :key=\"r\"\n          type=\"button\"\n          :class=\"\n            cx(\n              'cursor-pointer rounded-lg px-2.5 py-1 text-caption-1-medium transition-colors',\n              activeRange === r\n                ? 'bg-background-primary-default text-text-primary shadow-xs'\n                : 'text-text-secondary hover:text-text-primary',\n            )\n          \"\n          @click=\"activeRange = r\"\n        >\n          {{ r }}\n        </button>\n      </div>\n    </div>\n\n    <!-- 4 格汇总指标条 -->\n    <dl v-if=\"metrics.length\" class=\"grid grid-cols-2 gap-3 rounded-xl bg-background-muted p-3 sm:grid-cols-4\">\n      <div v-for=\"m in metrics\" :key=\"m.label\" class=\"flex flex-col gap-0.5\">\n        <dd class=\"text-body-semibold tabular-nums text-text-primary\">{{ m.value }}</dd>\n        <dt class=\"truncate text-caption-1-regular text-text-tertiary\">{{ m.label }}</dt>\n      </div>\n    </dl>\n\n    <!-- 矩阵点阵热力图 -->\n    <div class=\"flex flex-col gap-2\">\n      <div class=\"flex items-center justify-between gap-2 text-caption-1-regular text-text-tertiary\">\n        <span>活动热力分布</span>\n        <span class=\"tabular-nums text-text-secondary\">\n          {{ hovered ? `${hovered.date} · ${hovered.count} 次` : \"悬停色块查看明细\" }}\n        </span>\n      </div>\n\n      <div class=\"overflow-x-auto pb-1\">\n        <div class=\"inline-flex gap-1.5\">\n          <div v-for=\"(week, wi) in weeks\" :key=\"wi\" class=\"flex flex-col gap-1.5\">\n            <span\n              v-for=\"cell in week\"\n              :key=\"cell.date\"\n              :title=\"`${cell.date}：${cell.count} 次`\"\n              :class=\"\n                cx(\n                  'size-3.5 rounded-[4px] transition-transform hover:scale-125',\n                  LEVEL_TONES[tone][cell.level],\n                )\n              \"\n              @mouseenter=\"hovered = cell\"\n              @mouseleave=\"hovered = null\"\n            />\n          </div>\n        </div>\n      </div>\n\n      <div class=\"flex items-center justify-between text-caption-1-regular text-text-tertiary\">\n        <div class=\"hidden gap-4 sm:flex\">\n          <span v-for=\"m in MONTHS.slice(0, Math.min(12, Math.max(4, Math.floor(weeks.length / 2))))\" :key=\"m\">\n            {{ m }}\n          </span>\n        </div>\n        <div class=\"ms-auto flex items-center gap-1\">\n          <span>低</span>\n          <span\n            v-for=\"lv in [0, 1, 2, 3, 4] as const\"\n            :key=\"lv\"\n            :class=\"cx('size-3 rounded-[3px]', LEVEL_TONES[tone][lv])\"\n          />\n          <span>高</span>\n        </div>\n      </div>\n    </div>\n  </section>\n</template>\n"
+    }
+  ],
+  "meta": {
+    "dir": "contributions-card",
+    "icon": "QiCalendar",
+    "group": "应用组件",
+    "components": [
+      "ContributionsCard"
+    ],
+    "api": [
+      {
+        "component": "ContributionsCard",
+        "file": "src/components/contributions-card/ContributionsCard.vue",
+        "props": [
+          {
+            "name": "title",
+            "type": "string",
+            "required": false,
+            "default": "\"今年活跃度\"",
+            "description": ""
+          },
+          {
+            "name": "total",
+            "type": "string | number",
+            "required": true,
+            "default": null,
+            "description": ""
+          },
+          {
+            "name": "delta",
+            "type": "string",
+            "required": false,
+            "default": null,
+            "description": ""
+          },
+          {
+            "name": "metrics",
+            "type": "ContributionMetric[]",
+            "required": false,
+            "default": "() => []",
+            "description": ""
+          },
+          {
+            "name": "cells",
+            "type": "ContributionCell[]",
+            "required": true,
+            "default": null,
+            "description": ""
+          },
+          {
+            "name": "tone",
+            "type": "\"violet\" | \"emerald\" | \"blue\"",
+            "required": false,
+            "default": "\"violet\"",
+            "description": ""
+          },
+          {
+            "name": "ranges",
+            "type": "string[]",
+            "required": false,
+            "default": "() => [\"每周\", \"每月\", \"每年\"]",
+            "description": ""
+          }
+        ],
+        "types": {
+          "ContributionMetric": "{ label: string; value: string; }",
+          "ContributionCell": "{ date: string; count: number; level: 0 | 1 | 2 | 3 | 4; }"
+        },
+        "emits": [],
+        "slots": [],
+        "vModel": false
+      }
+    ]
+  }
+}
