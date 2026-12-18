@@ -188,7 +188,7 @@ function submitOrder() {
       <!-- 顶部单号与状态提示 -->
       <div class="flex flex-wrap items-center justify-between gap-3">
         <div class="flex flex-wrap items-center gap-2.5">
-          <h1 class="text-title-2-semibold text-text-primary">新建销售单据</h1>
+          <h1 class="text-title-1-semibold text-text-primary">新建销售单据</h1>
           <Chip size="sm" color="blue" class="font-mono">{{ orderCode }}</Chip>
           <Chip size="sm" color="neutral">草稿</Chip>
         </div>

@@ -41,9 +41,9 @@ const COLOR_CLASS: Record<ChipColor, string> = {
 };
 
 const VARIANT_CLASS = {
-  bold: "py-0.5 text-body-medium",
-  subtle: "py-1 text-body-medium",
-  caption: "py-1 text-caption-1-medium",
+  bold: "py-0.5 text-caption-1-medium",
+  subtle: "py-0.5 text-caption-1-medium",
+  caption: "py-0.5 text-caption-1-medium",
 };
 
 const classes = computed(() =>

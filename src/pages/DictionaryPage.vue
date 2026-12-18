@@ -88,7 +88,7 @@ function deleteItem(id: string) {
             >
               <span class="flex min-w-0 flex-col">
                 <span class="truncate text-body-2-medium">{{ g.name }}</span>
-                <code class="truncate font-mono text-[11px] opacity-70">{{ g.code }}</code>
+                <code class="truncate font-mono text-caption-1-regular opacity-70">{{ g.code }}</code>
               </span>
               <Chip size="small" color="neutral">{{ g.module }}</Chip>
             </button>

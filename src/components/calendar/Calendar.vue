@@ -1,10 +1,11 @@
 <script setup lang="ts">
-import { computed, ref } from "vue";
+import { computed, ref, watch } from "vue";
 import Button from "@/components/button/Button.vue";
+import QiIcon from "@/components/icon/QiIcon.vue";
 import { cx } from "@/lib/cx";
 
 /**
- * Calendar —— 月视图日程日历，支持日期选中、今日快捷跳转与彩色日程徽标。
+ * Calendar —— 月视图日程日历，支持年月下拉切换、日期选中、今日快捷跳转与彩色日程徽标。
  *
  *   <Calendar v-model="selectedDate" :events="events" />
  */
@@ -45,6 +46,18 @@ const init = parseDate(props.modelValue);
 const viewYear = ref(init.year);
 const viewMonth = ref(init.month);
 
+watch(
+  () => props.modelValue,
+  (val) => {
+    if (!val) return;
+    const p = parseDate(val);
+    viewYear.value = p.year;
+    viewMonth.value = p.month;
+  },
+);
+
+const YEARS = [2024, 2025, 2026, 2027, 2028, 2029, 2030];
+const MONTHS = Array.from({ length: 12 }, (_, i) => i);
 const WEEKDAYS = ["一", "二", "三", "四", "五", "六", "日"];
 
 const eventsByDate = computed(() => {
@@ -59,7 +72,7 @@ const eventsByDate = computed(() => {
 
 const cells = computed(() => {
   const firstDay = new Date(viewYear.value, viewMonth.value, 1);
-  const startOffset = (firstDay.getDay() + 6) % 7; // 周一为首列
+  const startOffset = (firstDay.getDay() + 6) % 7;
   const daysInMonth = new Date(viewYear.value, viewMonth.value + 1, 0).getDate();
   const prevMonthDays = new Date(viewYear.value, viewMonth.value, 0).getDate();
 
@@ -113,10 +126,32 @@ function pick(iso: string) {
     data-slot="calendar"
     class="flex flex-col overflow-hidden rounded-2xl border border-border-button-default bg-background-primary-default"
   >
-    <header class="flex items-center justify-between gap-2 border-b border-separator-border px-4 py-3">
-      <h3 class="text-body-medium font-semibold tabular-nums text-text-primary">
-        {{ viewYear }} 年 {{ viewMonth + 1 }} 月
-      </h3>
+    <header class="flex flex-wrap items-center justify-between gap-2 border-b border-separator-border px-4 py-3">
+      <!-- 年份 + 月份下拉选择器 -->
+      <div class="flex items-center gap-2">
+        <label class="relative inline-flex items-center">
+          <select
+            v-model.number="viewYear"
+            aria-label="选择年份"
+            class="h-8 cursor-pointer appearance-none rounded-lg border border-border-button-default bg-background-primary-default pl-2.5 pr-7 text-body-medium tabular-nums text-text-primary shadow-xs outline-none transition-colors hover:border-border-button-hover focus-visible:ring-2 focus-visible:ring-border-focus-ring"
+          >
+            <option v-for="y in YEARS" :key="y" :value="y">{{ y }} 年</option>
+          </select>
+          <QiIcon name="QiChevronDown" cls="pointer-events-none absolute right-2 size-3.5 text-text-tertiary" />
+        </label>
+
+        <label class="relative inline-flex items-center">
+          <select
+            v-model.number="viewMonth"
+            aria-label="选择月份"
+            class="h-8 cursor-pointer appearance-none rounded-lg border border-border-button-default bg-background-primary-default pl-2.5 pr-7 text-body-medium tabular-nums text-text-primary shadow-xs outline-none transition-colors hover:border-border-button-hover focus-visible:ring-2 focus-visible:ring-border-focus-ring"
+          >
+            <option v-for="m in MONTHS" :key="m" :value="m">{{ m + 1 }} 月</option>
+          </select>
+          <QiIcon name="QiChevronDown" cls="pointer-events-none absolute right-2 size-3.5 text-text-tertiary" />
+        </label>
+      </div>
+
       <div class="flex items-center gap-1.5">
         <Button variant="secondary" size="small" @click="goToday">今天</Button>
         <Button variant="secondary" size="small" icon-only leading-icon="QiChevronLeft" aria-label="上一月" @click="stepMonth(-1)" />
@@ -135,7 +170,7 @@ function pick(iso: string) {
         type="button"
         :class="
           cx(
-            'flex min-h-[78px] cursor-pointer flex-col gap-1 p-1.5 text-left transition-colors hover:bg-background-muted/70',
+            'flex min-h-[82px] cursor-pointer flex-col gap-1 p-1.5 text-left transition-colors hover:bg-background-muted/70',
             !cell.inMonth && 'bg-background-muted/30 text-text-tertiary',
             cell.iso === modelValue && 'bg-accent-50/40 ring-1 ring-inset ring-accent-500 dark:bg-accent-950/30',
           )
@@ -161,13 +196,13 @@ function pick(iso: string) {
           <span
             v-for="ev in (eventsByDate.get(cell.iso) ?? []).slice(0, 2)"
             :key="ev.id"
-            :class="cx('truncate rounded px-1 py-0.5 text-[10px] leading-3 font-medium', TONE_CLASS[ev.tone ?? 'blue'])"
+            :class="cx('truncate rounded px-1.5 py-0.5 text-caption-1-medium', TONE_CLASS[ev.tone ?? 'blue'])"
           >
             {{ ev.title }}
           </span>
           <span
             v-if="(eventsByDate.get(cell.iso)?.length ?? 0) > 2"
-            class="px-1 text-[10px] text-text-tertiary"
+            class="px-1 text-caption-1-regular tabular-nums text-text-tertiary"
           >
             +{{ (eventsByDate.get(cell.iso)?.length ?? 0) - 2 }} 更多
           </span>

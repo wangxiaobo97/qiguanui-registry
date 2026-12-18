@@ -147,7 +147,7 @@ function artifactToText(art: ArtifactCard): string {
           @click="emit('openArtifact', msg.artifact)"
         >
           <span
-            class="shrink-0 rounded-md bg-violet-50 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-violet-600 dark:bg-violet-950/60 dark:text-violet-300"
+            class="shrink-0 rounded-md bg-violet-50 px-1.5 py-0.5 font-mono text-caption-1-semibold text-violet-600 dark:bg-violet-950/60 dark:text-violet-300"
           >
             {{ msg.artifact.tag }}
           </span>
@@ -155,7 +155,7 @@ function artifactToText(art: ArtifactCard): string {
         </button>
 
         <div class="flex shrink-0 items-center gap-2">
-          <span v-if="msg.artifact.meta" class="font-mono text-[11px] text-emerald-600 dark:text-emerald-400">
+          <span v-if="msg.artifact.meta" class="font-mono text-caption-1-medium tabular-nums text-emerald-600 dark:text-emerald-400">
             {{ msg.artifact.meta }}
           </span>
           <button
@@ -190,7 +190,7 @@ function artifactToText(art: ArtifactCard): string {
         </div>
       </div>
 
-      <div v-else-if="visibleCodeLines.length" class="overflow-x-auto px-3.5 py-3 font-mono text-[12px] leading-6">
+      <div v-else-if="visibleCodeLines.length" class="overflow-x-auto px-3.5 py-3 font-mono text-caption-1-regular leading-6">
         <div v-for="(line, i) in visibleCodeLines" :key="i" class="flex gap-3">
           <span class="w-4 shrink-0 select-none text-right text-text-tertiary/70">{{ i + 1 }}</span>
           <span class="whitespace-pre-wrap break-words text-text-primary">{{ line }}</span>
@@ -249,7 +249,7 @@ function artifactToText(art: ArtifactCard): string {
           v-for="(cite, idx) in msg.citations"
           :key="cite.id"
           type="button"
-          class="inline-flex cursor-pointer items-center gap-1 rounded-full bg-background-primary-default px-2.5 py-0.5 text-[11px] font-medium text-text-secondary shadow-xs transition-colors hover:text-accent-600"
+          class="inline-flex cursor-pointer items-center gap-1 rounded-full bg-background-primary-default px-2.5 py-0.5 text-caption-1-medium text-text-secondary shadow-xs transition-colors hover:text-accent-600"
           @click="emit('openCitation', cite)"
         >
           <QiIcon name="QiFileText" cls="size-3 text-accent-600" />

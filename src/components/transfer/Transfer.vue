@@ -116,7 +116,7 @@ function moveToLeft() {
           >
             <span class="flex min-w-0 flex-col">
               <span class="truncate text-body-2-regular text-text-primary">{{ item.label }}</span>
-              <span v-if="item.description" class="truncate text-[11px] text-text-tertiary">{{ item.description }}</span>
+              <span v-if="item.description" class="truncate text-caption-1-regular text-text-tertiary">{{ item.description }}</span>
             </span>
           </Checkbox>
         </li>
@@ -179,7 +179,7 @@ function moveToLeft() {
           >
             <span class="flex min-w-0 flex-col">
               <span class="truncate text-body-2-regular text-text-primary">{{ item.label }}</span>
-              <span v-if="item.description" class="truncate text-[11px] text-text-tertiary">{{ item.description }}</span>
+              <span v-if="item.description" class="truncate text-caption-1-regular text-text-tertiary">{{ item.description }}</span>
             </span>
           </Checkbox>
         </li>

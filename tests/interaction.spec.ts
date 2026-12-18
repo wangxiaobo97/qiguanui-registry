@@ -597,7 +597,12 @@ describe("P0 核心组件增强（Combobox / Pagination / Table / Popconfirm / Q
     const cal = mount(Calendar, {
       props: { modelValue: "2026-12-17", events: [{ id: "e1", date: "2026-12-17", title: "评审会" }] },
     });
-    expect(cal.text()).toContain("2026 年 12 月");
+    const yearSel = cal.find('select[aria-label="选择年份"]');
+    const monthSel = cal.find('select[aria-label="选择月份"]');
+    expect((yearSel.element as HTMLSelectElement).value).toBe("2026");
+    expect((monthSel.element as HTMLSelectElement).value).toBe("11");
     expect(cal.text()).toContain("评审会");
+    await monthSel.setValue("0");
+    expect((monthSel.element as HTMLSelectElement).value).toBe("0");
   });
 });

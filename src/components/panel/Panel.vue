@@ -33,7 +33,7 @@ withDefaults(
     >
       <div class="flex min-w-0 flex-col gap-0.5">
         <slot name="title">
-          <p class="truncate text-body-medium text-text-primary">{{ title }}</p>
+          <p class="truncate text-headline-semibold text-text-primary">{{ title }}</p>
         </slot>
         <p v-if="description" class="truncate text-caption-1-regular text-text-tertiary">{{ description }}</p>
       </div>

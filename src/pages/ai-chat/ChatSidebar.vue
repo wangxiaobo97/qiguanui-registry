@@ -57,7 +57,7 @@ onBeforeUnmount(() => document.removeEventListener("click", onOutsideClick));
         @click.stop="moduleMenuOpen = !moduleMenuOpen"
       >
         <span
-          class="flex size-6 shrink-0 items-center justify-center rounded-lg bg-accent-500 text-[12px] font-semibold text-text-white"
+          class="flex size-6 shrink-0 items-center justify-center rounded-lg bg-accent-500 text-caption-1-semibold text-text-white"
         >
           Q
         </span>
@@ -80,7 +80,7 @@ onBeforeUnmount(() => document.removeEventListener("click", onOutsideClick));
         v-if="moduleMenuOpen"
         class="absolute left-0 top-10 z-30 w-56 rounded-2xl border border-separator-border bg-background-primary-default p-1.5 shadow-lg"
       >
-        <p class="px-2.5 pb-1 pt-0.5 text-[11px] font-medium text-text-tertiary">切换企管模块</p>
+        <p class="px-2.5 pb-1 pt-0.5 text-caption-1-medium text-text-tertiary">切换企管模块</p>
         <a
           v-for="mod in MODULE_LINKS"
           :key="mod.name"
@@ -101,7 +101,7 @@ onBeforeUnmount(() => document.removeEventListener("click", onOutsideClick));
           />
           <span class="flex min-w-0 flex-1 flex-col">
             <span class="truncate text-caption-1-medium">{{ mod.label }}</span>
-            <span class="truncate text-[11px] text-text-tertiary">{{ mod.desc }}</span>
+            <span class="truncate text-caption-1-regular text-text-tertiary">{{ mod.desc }}</span>
           </span>
           <QiIcon v-if="mod.name === 'ai-chat'" name="QiCharCheck" cls="size-3.5 shrink-0 text-accent-600" />
         </a>
@@ -174,7 +174,7 @@ onBeforeUnmount(() => document.removeEventListener("click", onOutsideClick));
             {{ conv.title }}
           </button>
           <span
-            class="shrink-0 rounded-md bg-background-primary-default/80 px-1.5 py-0.5 text-[11px] leading-none text-text-tertiary group-hover:hidden"
+            class="shrink-0 rounded-md bg-background-primary-default/80 px-1.5 py-0.5 text-caption-1-regular tabular-nums leading-none text-text-tertiary group-hover:hidden"
           >
             {{ conv.timeTag }}
           </span>
@@ -212,7 +212,7 @@ onBeforeUnmount(() => document.removeEventListener("click", onOutsideClick));
           >
             {{ conv.title }}
           </button>
-          <span class="shrink-0 text-[11px] text-text-tertiary group-hover:hidden">{{ conv.timeTag }}</span>
+          <span class="shrink-0 text-caption-1-regular tabular-nums text-text-tertiary group-hover:hidden">{{ conv.timeTag }}</span>
           <button
             type="button"
             aria-label="删除会话"
@@ -249,7 +249,7 @@ onBeforeUnmount(() => document.removeEventListener("click", onOutsideClick));
         <Avatar size="md" color="blue" initials="Q" />
         <div class="min-w-0 flex-1">
           <p class="truncate text-body-2-medium text-text-primary">Qiguan 团队</p>
-          <p class="truncate text-[11px] text-text-tertiary">王小雨 · 风控运营</p>
+          <p class="truncate text-caption-1-regular text-text-tertiary">王小雨 · 风控运营</p>
         </div>
         <QiIcon name="QiChevronDown" cls="size-3.5 shrink-0 text-text-tertiary" />
       </div>

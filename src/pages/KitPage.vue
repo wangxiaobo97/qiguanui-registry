@@ -145,7 +145,7 @@ const tabs = [
 <template>
   <div class="min-h-screen bg-background-page p-8">
     <div class="mx-auto flex max-w-[1080px] flex-col gap-4">
-      <h1 class="text-title-2-semibold text-text-primary">组件自检</h1>
+      <h1 class="text-title-1-semibold text-text-primary">组件自检</h1>
 
       <section class="flex flex-col gap-3 rounded-2xl border border-border-card bg-background-primary-default p-5">
         <h2 class="text-body-medium text-text-secondary">Button · primary / secondary / ghost / danger</h2>

@@ -127,7 +127,7 @@ function currentCopyText(): string {
               {{ activeArtifact.meta }}
             </span>
           </div>
-          <span class="rounded-md bg-background-secondary-default px-1.5 py-0.5 text-[11px] text-text-secondary">
+          <span class="rounded-md bg-background-secondary-default px-1.5 py-0.5 text-caption-1-medium text-text-secondary">
             {{ activeArtifact.tag }}
           </span>
         </div>
@@ -152,7 +152,7 @@ function currentCopyText(): string {
               <QiIcon name="QiFileText" cls="size-3.5 shrink-0 text-accent-600" />
               <span class="truncate font-mono text-caption-1-medium">{{ art.title }}</span>
             </span>
-            <span class="shrink-0 rounded bg-background-primary-default/80 px-1.5 py-0.5 text-[10px] text-text-tertiary">
+            <span class="shrink-0 rounded bg-background-primary-default/80 px-1.5 py-0.5 text-caption-1-regular text-text-tertiary">
               {{ idx === artifacts.length - 1 ? "最新" : art.tag }}
             </span>
           </button>
@@ -181,7 +181,7 @@ function currentCopyText(): string {
             </div>
           </div>
 
-          <div v-else-if="artifactCodeLines.length" class="font-mono text-[12px] leading-6">
+          <div v-else-if="artifactCodeLines.length" class="font-mono text-caption-1-regular leading-6">
             <div v-for="(line, idx) in artifactCodeLines" :key="idx" class="flex gap-3">
               <span class="w-5 shrink-0 select-none text-right text-text-tertiary/60">{{ idx + 1 }}</span>
               <span class="whitespace-pre-wrap break-words text-text-primary">{{ line }}</span>
@@ -220,16 +220,16 @@ function currentCopyText(): string {
             @click="emit('selectCitation', cite.id)"
           >
             <span class="flex min-w-0 items-center gap-2">
-              <span class="font-mono text-[11px] font-semibold text-accent-600">[{{ idx + 1 }}]</span>
+              <span class="font-mono text-caption-1-semibold tabular-nums text-accent-600">[{{ idx + 1 }}]</span>
               <span class="truncate text-caption-1-medium">{{ cite.title }}</span>
             </span>
-            <span class="shrink-0 text-[10px] text-text-tertiary">已命中</span>
+            <span class="shrink-0 text-caption-1-regular text-text-tertiary">已命中</span>
           </button>
         </div>
 
         <div class="mt-4 flex flex-col gap-3 px-1">
           <div class="flex flex-col gap-0.5 border-b border-separator-border/70 pb-3">
-            <span class="text-[11px] text-text-tertiary">来源路径</span>
+            <span class="text-caption-1-regular text-text-tertiary">来源路径</span>
             <span class="font-mono text-caption-1-regular text-text-secondary">{{ activeCitation.source }}</span>
           </div>
           <p class="text-body-2-regular leading-relaxed text-text-primary">

@@ -194,7 +194,7 @@ onBeforeUnmount(() => document.removeEventListener("click", onOutsideClick));
               @click="emit('update:model', opt.value); modelMenuOpen = false"
             >
               <span>{{ opt.label }}</span>
-              <span class="text-[11px] text-text-tertiary">{{ opt.badge }}</span>
+              <span class="text-caption-1-regular text-text-tertiary">{{ opt.badge }}</span>
             </button>
           </div>
         </div>
@@ -261,7 +261,7 @@ onBeforeUnmount(() => document.removeEventListener("click", onOutsideClick));
           <QiIcon name="QiChevronDown" cls="size-3" />
         </button>
 
-        <div class="inline-flex items-center gap-1.5 rounded-full bg-background-secondary-default/90 px-2 py-0.5 text-[11px] font-medium text-text-secondary">
+        <div class="inline-flex items-center gap-1.5 rounded-full bg-background-secondary-default/90 px-2 py-0.5 text-caption-1-medium text-text-secondary">
           <svg class="size-3.5 -rotate-90" viewBox="0 0 16 16" aria-hidden="true">
             <circle cx="8" cy="8" :r="ringRadius" fill="none" stroke="currentColor" stroke-opacity="0.2" stroke-width="2" />
             <circle
