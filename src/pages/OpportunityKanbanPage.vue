@@ -383,7 +383,7 @@ function go(href: string) {
 
               <div class="flex items-center justify-between gap-2 border-t border-separator-border pt-2.5">
                 <div class="flex min-w-0 items-center gap-1.5">
-                  <Avatar size="xs" :color="ownerColor(deal.owner)" :initials="deal.owner.slice(0, 1)" />
+                  <Avatar size="xs" color="blue" :initials="deal.owner.slice(0, 1)" />
                   <span class="truncate text-caption-1-regular text-text-secondary">{{ deal.owner }}</span>
                 </div>
                 <span class="truncate text-caption-2-regular text-text-tertiary">{{ deal.next }}</span>

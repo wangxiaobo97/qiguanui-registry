@@ -29,7 +29,7 @@ import { fmtMoney } from "./_shared/data";
 type ApprovalCategory = "合同用印" | "付款核销" | "规则发布" | "权限申请" | "费用报销";
 type ApprovalStatus = "待审批" | "已通过" | "已驳回" | "已抄送";
 type ApprovalTab = "pending" | "initiated" | "done" | "cc";
-type AvatarColor = "blue" | "pink" | "lime" | "purple" | "yellow" | "cyan" | "neutral";
+type AvatarColor = "blue" | "pink" | "lime" | "neutral";
 
 interface ApprovalItem {
   id: string;
@@ -117,7 +117,7 @@ const approvals = ref<ApprovalItem[]>([
     category: "付款核销",
     applicant: "吴凯",
     initials: "吴",
-    color: "purple",
+    color: "blue",
     dept: "平台研发部",
     summary: "12 月份生产集群弹性算力与对象存储费用结算，已附增值税专用发票。",
     amount: 86400,
@@ -371,7 +371,7 @@ function bulkApprove() {
 
             <template #cell-applicant="{ row }">
               <div class="flex items-center gap-2">
-                <Avatar size="xs" :color="(row as unknown as ApprovalItem).color" :initials="(row as unknown as ApprovalItem).initials" />
+                <Avatar size="xs" color="blue" :initials="(row as unknown as ApprovalItem).initials" />
                 <div class="flex min-w-0 flex-col">
                   <span class="truncate text-body-2-regular text-text-primary">{{ row.applicant }}</span>
                   <span class="truncate text-caption-1-regular text-text-tertiary">{{ row.dept }}</span>

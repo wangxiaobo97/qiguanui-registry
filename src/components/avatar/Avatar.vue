@@ -12,14 +12,14 @@ import { cx } from "@/lib/cx";
 const props = withDefaults(
   defineProps<{
     size?: "xs" | "sm" | "md" | "lg";
-    color?: "neutral" | "blue" | "lime" | "pink" | "purple" | "yellow" | "cyan";
+    color?: "neutral" | "blue" | "lime" | "pink";
     /** 图片地址。给了就优先于首字母。 */
     src?: string;
     alt?: string;
     /** 回落到首字母时可省。 */
     initials?: string;
   }>(),
-  { size: "md", color: "neutral" },
+  { size: "md", color: "blue" },
 );
 
 const SIZE = {
@@ -35,9 +35,6 @@ const COLOR = {
   lime: "bg-status-lime-background text-status-lime-text",
   // React 版叫 pink，语义色里这一档叫 rose，取同一份变量。
   pink: "bg-status-rose-background text-status-rose-text",
-  purple: "bg-status-purple-background text-status-purple-text",
-  yellow: "bg-status-yellow-background text-status-yellow-text",
-  cyan: "bg-status-cyan-background text-status-cyan-text",
 };
 
 /** 加载失败的地址。同一个 src 只判一次，换图后重新给机会。 */

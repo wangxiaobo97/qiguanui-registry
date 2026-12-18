@@ -241,7 +241,7 @@ const logs = ref<Log[]>([
             <Panel title="联系人">
               <ul class="flex flex-col divide-y divide-separator-border">
                 <li v-for="contact in CONTACTS" :key="contact.name" class="flex items-center gap-3 py-2.5 first:pt-0 last:pb-0">
-                  <Avatar size="md" :color="contact.main ? 'blue' : 'neutral'" :initials="contact.name.slice(0, 1)" />
+                  <Avatar size="md" color="blue" :initials="contact.name.slice(0, 1)" />
                   <div class="flex min-w-0 flex-1 flex-col">
                     <span class="flex items-center gap-1.5">
                       <span class="text-body-2-medium text-text-primary">{{ contact.name }}</span>

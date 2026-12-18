@@ -161,7 +161,7 @@ function submitNewDeal() {
             :key="deal.id"
             :class="cx('flex items-center gap-3 px-4 py-3', index !== hotDeals.length - 1 && 'border-b border-separator-border')"
           >
-            <Avatar size="md" :color="(['blue', 'purple', 'cyan', 'lime'] as const)[index % 4]" :initials="deal.customer.slice(0, 1)" />
+            <Avatar size="md" color="blue" :initials="deal.customer.slice(0, 1)" />
             <div class="flex min-w-0 flex-1 flex-col">
               <span class="truncate text-body-2-medium text-text-primary">{{ deal.name }}</span>
               <span class="truncate text-caption-1-regular text-text-tertiary">{{ deal.customer }} · {{ deal.id }}</span>

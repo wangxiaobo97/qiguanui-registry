@@ -69,7 +69,7 @@ const selectedDept = ref<string>("root");
 
 /* ───────────────────────── 成员数据 ───────────────────────── */
 type MemberStatus = "正常" | "已停用" | "待激活";
-type AvatarColor = "blue" | "pink" | "lime" | "purple" | "yellow" | "cyan" | "neutral";
+type AvatarColor = "blue" | "pink" | "lime" | "neutral";
 
 interface MemberRow {
   id: string;
@@ -95,8 +95,8 @@ const members = ref<MemberRow[]>([
   { id: "U-1004", name: "李振东", initials: "李", color: "blue", jobNo: "QG-0089", email: "zhendong.li@qiguan.cn", deptId: "sales", deptName: "企业客户部", roleId: "role-sales", roleName: "销售主管", dataScope: "本部门及下级", status: "正常", enabled: true, lastLogin: "2026-12-17 09:03" },
   { id: "U-1005", name: "周亦", initials: "周", color: "lime", jobNo: "QG-0145", email: "yi.zhou@qiguan.cn", deptId: "sales-east", deptName: "华东大区", roleId: "role-sales", roleName: "销售主管", dataScope: "仅本部门", status: "正常", enabled: true, lastLogin: "2026-12-16 17:41" },
   { id: "U-1006", name: "孙悦", initials: "孙", color: "blue", jobNo: "QG-0076", email: "yue.sun@qiguan.cn", deptId: "finance", deptName: "财务与内控部", roleId: "role-finance", roleName: "财务核销员", dataScope: "全部财务单据", status: "正常", enabled: true, lastLogin: "2026-12-17 09:28" },
-  { id: "U-1007", name: "吴凯", initials: "吴", color: "purple", jobNo: "QG-0163", email: "kai.wu@qiguan.cn", deptId: "eng", deptName: "平台研发部", roleId: "role-admin", roleName: "超级管理员", dataScope: "全部数据", status: "正常", enabled: true, lastLogin: "2026-12-16 21:05" },
-  { id: "U-1008", name: "许明哲", initials: "许", color: "cyan", jobNo: "QG-0191", email: "mingzhe.xu@qiguan.cn", deptId: "sales-east", deptName: "华东大区", roleId: "role-sales", roleName: "销售主管", dataScope: "仅本人", status: "待激活", enabled: false, lastLogin: "从未登录" },
+  { id: "U-1007", name: "吴凯", initials: "吴", color: "blue", jobNo: "QG-0163", email: "kai.wu@qiguan.cn", deptId: "eng", deptName: "平台研发部", roleId: "role-admin", roleName: "超级管理员", dataScope: "全部数据", status: "正常", enabled: true, lastLogin: "2026-12-16 21:05" },
+  { id: "U-1008", name: "许明哲", initials: "许", color: "blue", jobNo: "QG-0191", email: "mingzhe.xu@qiguan.cn", deptId: "sales-east", deptName: "华东大区", roleId: "role-sales", roleName: "销售主管", dataScope: "仅本人", status: "待激活", enabled: false, lastLogin: "从未登录" },
   { id: "U-1009", name: "高远", initials: "高", color: "pink", jobNo: "QG-0054", email: "yuan.gao@qiguan.cn", deptId: "finance", deptName: "财务与内控部", roleId: "role-finance", roleName: "财务核销员", dataScope: "仅本部门", status: "已停用", enabled: false, lastLogin: "2026-11-28 14:10" },
 ]);
 
@@ -459,7 +459,7 @@ const tabs = computed(() => [
 
                 <template #cell-name="{ row }">
                   <div class="flex items-center gap-2.5">
-                    <Avatar size="sm" :color="(row as unknown as MemberRow).color" :initials="(row as unknown as MemberRow).initials" />
+                    <Avatar size="sm" color="blue" :initials="(row as unknown as MemberRow).initials" />
                     <div class="flex min-w-0 flex-col">
                       <span class="truncate text-body-2-medium text-text-primary">{{ row.name }}</span>
                       <span class="truncate font-mono text-caption-1-regular text-text-tertiary">{{ row.jobNo }}</span>

@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-18T01:22:01.035Z",
+  "generatedAt": "2026-12-18T01:24:32.822Z",
   "base": "",
   "total": 65,
   "items": [
@@ -1476,9 +1476,9 @@
             },
             {
               "name": "color",
-              "type": "\"neutral\" | \"blue\" | \"lime\" | \"pink\" | \"purple\" | \"yellow\" | \"cyan\"",
+              "type": "\"neutral\" | \"blue\" | \"lime\" | \"pink\"",
               "required": false,
-              "default": "\"neutral\"",
+              "default": "\"blue\"",
               "description": ""
             },
             {

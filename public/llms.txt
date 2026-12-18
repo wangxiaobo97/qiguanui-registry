@@ -375,7 +375,7 @@ npx github:wangxiaobo97/qiguanui-registry outdated --src ./src # 本地与 regis
 
 **Avatar** `src/components/avatar/Avatar.vue`
 - `size?: "xs" | "sm" | "md" | "lg"` = "md"
-- `color?: "neutral" | "blue" | "lime" | "pink" | "purple" | "yellow" | "cyan"` = "neutral"
+- `color?: "neutral" | "blue" | "lime" | "pink"` = "blue"
 - `src?: string` — 图片地址。给了就优先于首字母。
 - `alt?: string`
 - `initials?: string` — 回落到首字母时可省。

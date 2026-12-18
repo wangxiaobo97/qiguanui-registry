@@ -172,7 +172,7 @@ function submit() {
 
         <template #cell-owner="{ row }">
           <span class="flex items-center gap-1.5">
-            <Avatar size="xs" color="neutral" :initials="String(row.owner).slice(0, 1)" />
+            <Avatar size="xs" color="blue" :initials="String(row.owner).slice(0, 1)" />
             <span class="text-caption-1-regular text-text-secondary">{{ row.owner }}</span>
           </span>
         </template>
