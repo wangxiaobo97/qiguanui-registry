@@ -141,8 +141,9 @@ const MONTHS = ["1月", "2月", "3月", "4月", "5月", "6月", "7月", "8月", 
               :title="`${cell.date}：${cell.count} 次`"
               :class="
                 cx(
-                  'size-3.5 rounded-[4px] transition-transform hover:scale-125',
+                  'size-3.5 cursor-pointer rounded-[4px] transition-all duration-150 hover:scale-125 hover:ring-2 hover:ring-accent-500/60',
                   LEVEL_TONES[tone][cell.level],
+                  hovered && hovered.date === cell.date && 'scale-125 ring-2 ring-accent-500/60',
                 )
               "
               @mouseenter="hovered = cell"

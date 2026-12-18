@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed } from "vue";
+import { computed, ref } from "vue";
 import { cx } from "@/lib/cx";
 
 /**
@@ -34,10 +34,16 @@ const BAR_SHADES = [
   "bg-accent-200",
 ];
 
+const hoveredIdx = ref<number | null>(null);
+
 function stepRate(idx: number): string {
   if (idx === 0) return "100%";
   const prev = Math.max(1, props.stages[idx - 1]?.value ?? 1);
   return `${Math.round((props.stages[idx].value / prev) * 100)}%`;
+}
+
+function overallStageRate(idx: number): string {
+  return `${Number(((props.stages[idx].value / firstVal.value) * 100).toFixed(1))}%`;
 }
 </script>
 
@@ -57,8 +63,20 @@ function stepRate(idx: number): string {
       </div>
     </header>
 
-    <div class="flex flex-col gap-3">
-      <div v-for="(stage, idx) in stages" :key="stage.label" class="flex flex-col gap-1.5">
+    <div class="flex flex-col gap-1.5">
+      <div
+        v-for="(stage, idx) in stages"
+        :key="stage.label"
+        :class="
+          cx(
+            '-mx-2 flex cursor-pointer flex-col gap-1.5 rounded-xl px-2 py-2 transition-all duration-150',
+            hoveredIdx === idx && 'bg-background-secondary-default/80',
+            hoveredIdx !== null && hoveredIdx !== idx && 'opacity-55',
+          )
+        "
+        @mouseenter="hoveredIdx = idx"
+        @mouseleave="hoveredIdx = null"
+      >
         <div class="flex items-center justify-between gap-2">
           <div class="flex items-center gap-2">
             <span class="text-body-medium text-text-primary">{{ stage.label }}</span>
@@ -68,6 +86,12 @@ function stepRate(idx: number): string {
             >
               较上步 {{ stepRate(idx) }}
             </span>
+            <span
+              v-if="hoveredIdx === idx"
+              class="rounded-md bg-accent-50 px-1.5 py-0.5 text-caption-1-medium tabular-nums text-accent-600 dark:bg-accent-950/70 dark:text-accent-400"
+            >
+              总留存 {{ overallStageRate(idx) }}
+            </span>
           </div>
           <span class="text-body-semibold tabular-nums text-text-primary">
             {{ stage.displayValue ?? stage.value.toLocaleString() }}
@@ -76,7 +100,13 @@ function stepRate(idx: number): string {
 
         <div class="h-3 w-full overflow-hidden rounded-full bg-background-secondary-default">
           <div
-            :class="cx('h-full rounded-full transition-[width] duration-300', BAR_SHADES[idx % BAR_SHADES.length])"
+            :class="
+              cx(
+                'h-full rounded-full transition-all duration-200',
+                BAR_SHADES[idx % BAR_SHADES.length],
+                hoveredIdx === idx && 'brightness-105',
+              )
+            "
             :style="{ width: `${Math.max(6, Math.round((stage.value / firstVal) * 100))}%` }"
           />
         </div>

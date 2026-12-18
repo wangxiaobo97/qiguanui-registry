@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, useId } from "vue";
+import { computed, ref, useId } from "vue";
 
 /**
  * 折线 + 面积。给看板与分析页用，不引图表库：这里只需要一条趋势线，
@@ -7,6 +7,7 @@ import { computed, useId } from "vue";
  *
  * 曲线用两段三次贝塞尔在中点处收口（cardinal 的简化版），比折线少一点棱角，
  * 又不会像样条那样在拐点冲出数据范围。
+ * 支持鼠标移入/移动时自动锁定最近数据点，显示垂直参考线、高亮点与悬浮 Tooltip。
  */
 const props = withDefaults(
   defineProps<{
@@ -16,6 +17,8 @@ const props = withDefaults(
     tone?: "accent" | "lime" | "rose" | "purple";
     /** 是否画三条横向参考线。 */
     grid?: boolean;
+    /** 数值格式化函数，用于悬浮提示。 */
+    format?: (value: number) => string;
   }>(),
   { height: 180, tone: "accent", grid: true },
 );
@@ -35,6 +38,8 @@ const VIEW_W = 320;
 const VIEW_H = 120;
 const PAD = 6;
 
+const hoveredIndex = ref<number | null>(null);
+
 const geo = computed(() => {
   const vs = props.values.length > 1 ? props.values : [0, 0];
   const max = Math.max(...vs);
@@ -45,7 +50,7 @@ const geo = computed(() => {
   const points = vs.map((value, index) => {
     const x = PAD + index * step;
     const y = VIEW_H - PAD - ((value - min) / span) * (VIEW_H - PAD * 2);
-    return { x, y };
+    return { x, y, value };
   });
 
   let line = `M${points[0].x},${points[0].y}`;
@@ -62,19 +67,54 @@ const geo = computed(() => {
   return { line, area, last, points };
 });
 
-/** 末端点的百分比位置，交给 HTML 层画圆点 —— SVG 被拉伸后圆会变椭圆。 */
-const marker = computed(() => {
-  const { last } = geo.value;
+const activePoint = computed(() => {
+  const pts = geo.value.points;
+  const idx = hoveredIndex.value !== null ? hoveredIndex.value : pts.length - 1;
+  const pt = pts[Math.min(Math.max(idx, 0), pts.length - 1)];
+  const xPct = (pt.x / VIEW_W) * 100;
+  const yPct = (pt.y / VIEW_H) * 100;
   return {
-    left: `${(last.x / VIEW_W) * 100}%`,
-    top: `${(last.y / VIEW_H) * 100}%`,
+    index: idx,
+    value: pt.value,
+    label: props.labels?.[idx] ?? `#${idx + 1}`,
+    left: `${xPct}%`,
+    top: `${yPct}%`,
+    xPct,
+    yPct,
   };
 });
+
+const tooltipAlignClass = computed(() => {
+  const x = activePoint.value.xPct;
+  if (x < 18) return "translate-x-0";
+  if (x > 82) return "-translate-x-full";
+  return "-translate-x-1/2";
+});
+
+const formatValue = (v: number) => (props.format ? props.format(v) : v.toLocaleString());
+
+function onPointerMove(e: MouseEvent) {
+  const el = e.currentTarget as HTMLElement | null;
+  if (!el || geo.value.points.length === 0) return;
+  const rect = el.getBoundingClientRect();
+  const relX = Math.min(Math.max((e.clientX - rect.left) / Math.max(rect.width, 1), 0), 1);
+  const idx = Math.round(relX * (geo.value.points.length - 1));
+  hoveredIndex.value = idx;
+}
+
+function onPointerLeave() {
+  hoveredIndex.value = null;
+}
 </script>
 
 <template>
   <div class="flex w-full flex-col gap-2">
-    <div class="relative w-full" :style="{ height: `${height}px` }">
+    <div
+      class="relative w-full cursor-crosshair select-none"
+      :style="{ height: `${height}px` }"
+      @mousemove="onPointerMove"
+      @mouseleave="onPointerLeave"
+    >
       <svg
         :viewBox="`0 0 ${VIEW_W} ${VIEW_H}`"
         preserveAspectRatio="none"
@@ -83,7 +123,7 @@ const marker = computed(() => {
       >
         <defs>
           <linearGradient :id="uid" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" :stop-color="TONE[tone]" stop-opacity="0.18" />
+            <stop offset="0%" :stop-color="TONE[tone]" stop-opacity="0.2" />
             <stop offset="100%" :stop-color="TONE[tone]" stop-opacity="0.01" />
           </linearGradient>
         </defs>
@@ -103,10 +143,37 @@ const marker = computed(() => {
         />
       </svg>
 
+      <!-- 悬停时的垂直参考线 -->
       <span
-        class="absolute size-2 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-background-primary-default"
-        :style="{ ...marker, backgroundColor: TONE[tone] }"
+        v-if="hoveredIndex !== null"
+        aria-hidden="true"
+        class="pointer-events-none absolute inset-y-0 w-px -translate-x-1/2 border-l border-dashed border-text-tertiary/60 transition-[left] duration-100"
+        :style="{ left: activePoint.left }"
       />
+
+      <!-- 高亮数据点（未悬停显示末端点，悬停跟随锁定点并放大） -->
+      <span
+        class="pointer-events-none absolute -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-background-primary-default transition-all duration-100"
+        :class="hoveredIndex !== null ? 'size-3 shadow-sm ring-4 ring-accent-500/15' : 'size-2'"
+        :style="{ left: activePoint.left, top: activePoint.top, backgroundColor: TONE[tone] }"
+      />
+
+      <!-- 悬停 Tooltip 浮卡 -->
+      <div
+        v-if="hoveredIndex !== null"
+        class="pointer-events-none absolute z-20 -translate-y-full rounded-xl border border-separator-border bg-background-primary-default/95 px-2.5 py-1.5 shadow-md backdrop-blur-xs transition-[left,top] duration-100"
+        :class="tooltipAlignClass"
+        :style="{
+          left: activePoint.left,
+          top: `max(${activePoint.yPct}% - 12px, 4px)`,
+        }"
+      >
+        <div class="flex items-center gap-2 whitespace-nowrap">
+          <span class="size-2 shrink-0 rounded-full" :style="{ backgroundColor: TONE[tone] }" />
+          <span class="text-caption-1-regular text-text-secondary">{{ activePoint.label }}</span>
+          <span class="text-body-2-semibold tabular-nums text-text-primary">{{ formatValue(activePoint.value) }}</span>
+        </div>
+      </div>
     </div>
 
     <!-- 刻度按点的位置绝对定位：用 justify-between 平铺时，标签与数据点会错开半个刻度 -->
@@ -114,10 +181,11 @@ const marker = computed(() => {
       <span
         v-for="(label, index) in labels"
         :key="label"
-        class="absolute whitespace-nowrap text-caption-1-regular text-text-tertiary"
-        :class="
-          index === 0 ? '' : index === labels.length - 1 ? '-translate-x-full' : '-translate-x-1/2'
-        "
+        class="absolute whitespace-nowrap transition-colors duration-100"
+        :class="[
+          index === 0 ? '' : index === labels.length - 1 ? '-translate-x-full' : '-translate-x-1/2',
+          hoveredIndex === index ? 'text-caption-1-medium text-text-primary' : 'text-caption-1-regular text-text-tertiary',
+        ]"
         :style="{ left: `${(index / Math.max(labels.length - 1, 1)) * 100}%` }"
       >
         {{ label }}

@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref } from "vue";
 import Avatar from "@/components/avatar/Avatar.vue";
-import Badge from "@/components/badge/Badge.vue";
 import Breadcrumb from "@/components/breadcrumb/Breadcrumb.vue";
 import BreadcrumbItem from "@/components/breadcrumb/BreadcrumbItem.vue";
 import Kbd from "@/components/kbd/Kbd.vue";
@@ -208,10 +207,10 @@ onBeforeUnmount(saveNavScroll);
             :title="isCollapsed ? item.label : undefined"
             :class="
               cx(
-                'relative flex h-8 items-center rounded-lg text-body-regular transition-colors duration-150',
-                isCollapsed ? 'justify-center' : 'gap-2 px-2',
+                'relative flex h-9 items-center rounded-xl text-body-regular transition-colors duration-150',
+                isCollapsed ? 'justify-center' : 'gap-2.5 px-3',
                 item.name === active
-                  ? 'bg-background-secondary-default text-body-medium text-text-primary'
+                  ? 'bg-accent-500 text-body-medium text-white shadow-xs'
                   : 'text-text-secondary hover:bg-background-secondary-default hover:text-text-primary',
               )
             "
@@ -219,14 +218,10 @@ onBeforeUnmount(saveNavScroll);
             @mouseenter="emit('prefetch', item.name)"
             @focus="emit('prefetch', item.name)"
           >
-            <span
-              v-if="item.name === active"
-              class="absolute left-0 h-3.5 w-[3px] rounded-r-full bg-accent-500"
-            />
             <QiIcon
               :name="item.icon"
               :cls="
-                cx('size-4 shrink-0', item.name === active ? 'text-accent-600' : 'text-foreground-icon-secondary')
+                cx('size-[18px] shrink-0', item.name === active ? 'text-white' : 'text-foreground-icon-secondary')
               "
             />
             <template v-if="!isCollapsed">
@@ -234,11 +229,30 @@ onBeforeUnmount(saveNavScroll);
               <span v-if="item.tag || item.badge" class="ms-auto flex shrink-0 items-center gap-1.5">
                 <span
                   v-if="item.tag"
-                  class="rounded-md bg-accent-50 px-1.5 py-px text-[10px] leading-4 font-semibold tracking-wide text-accent-600 uppercase dark:bg-accent-950 dark:text-accent-400"
+                  :class="
+                    cx(
+                      'rounded-md px-1.5 py-px text-[10px] leading-4 font-semibold tracking-wide uppercase',
+                      item.name === active
+                        ? 'bg-white/20 text-white'
+                        : 'bg-accent-50 text-accent-600 dark:bg-accent-950 dark:text-accent-400',
+                    )
+                  "
                 >
                   {{ item.tag }}
                 </span>
-                <Badge v-if="item.badge" color="primary">{{ item.badge }}</Badge>
+                <span
+                  v-if="item.badge"
+                  :class="
+                    cx(
+                      'inline-flex min-w-5 items-center justify-center rounded-md px-1.5 py-0.5 text-[12px] font-medium leading-4 tabular-nums',
+                      item.name === active
+                        ? 'bg-white/20 text-white'
+                        : 'bg-background-secondary-default text-text-secondary',
+                    )
+                  "
+                >
+                  {{ item.badge }}
+                </span>
               </span>
             </template>
             <!-- 收起后文字没了，未读数退化成一个小红点，否则这个信息就消失了 -->

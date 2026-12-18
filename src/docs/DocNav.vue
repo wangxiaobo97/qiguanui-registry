@@ -186,10 +186,10 @@ function preloadItem(item: NavItem) {
                 @mouseenter="preloadItem(item)"
                 @focus="preloadItem(item)"
                 :class="[
-                  'relative flex items-center rounded-md transition-colors duration-150 ease focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus-ring',
-                  compact ? 'h-8 justify-center' : 'gap-2 py-1.5 pe-2.5 ps-8',
+                  'relative flex items-center rounded-xl transition-colors duration-150 ease focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus-ring',
+                  compact ? 'h-9 justify-center' : 'gap-2.5 py-2 pe-2.5 ps-8',
                   item.name === current
-                    ? 'bg-accent-50 font-medium text-accent-700 dark:bg-accent-950 dark:text-accent-300'
+                    ? 'bg-accent-500 font-medium text-white shadow-xs'
                     : 'text-text-secondary hover:bg-background-secondary-hover hover:text-text-primary',
                 ]"
               >
@@ -197,7 +197,10 @@ function preloadItem(item: NavItem) {
                 <span
                   v-if="!compact"
                   aria-hidden="true"
-                  class="pointer-events-none absolute inset-y-0 start-[12.5px] w-4 text-foreground-icon-quaternary"
+                  :class="[
+                    'pointer-events-none absolute inset-y-0 start-[12.5px] w-4',
+                    item.name === current ? 'text-white/40' : 'text-foreground-icon-quaternary',
+                  ]"
                 >
                   <span
                     :class="[
@@ -211,21 +214,26 @@ function preloadItem(item: NavItem) {
                 <QiIcon
                   :name="item.icon"
                   :cls="
-                    cx('size-4 shrink-0', item.name === current ? 'text-accent-600 dark:text-accent-400' : 'text-foreground-icon-tertiary')
+                    cx('size-[18px] shrink-0', item.name === current ? 'text-white' : 'text-foreground-icon-tertiary')
                   "
                 />
                 <template v-if="!compact">
                   <span class="truncate">{{ item.title }}</span>
                   <span
                     v-if="item.tag"
-                    class="ms-auto shrink-0 rounded-md bg-accent-50 px-1.5 py-px text-[10px] leading-4 font-semibold tracking-wide text-accent-600 uppercase dark:bg-accent-950 dark:text-accent-400"
+                    :class="[
+                      'ms-auto shrink-0 rounded-md px-1.5 py-px text-[10px] leading-4 font-semibold tracking-wide uppercase',
+                      item.name === current
+                        ? 'bg-white/20 text-white'
+                        : 'bg-accent-50 text-accent-600 dark:bg-accent-950 dark:text-accent-400',
+                    ]"
                   >
                     {{ item.tag }}
                   </span>
                   <span
                     v-else-if="item.demo"
                     aria-hidden="true"
-                    class="ms-auto size-1.5 shrink-0 rounded-full bg-accent-500"
+                    :class="['ms-auto size-1.5 shrink-0 rounded-full', item.name === current ? 'bg-white' : 'bg-accent-500']"
                   />
                 </template>
                 <!-- 紧凑态只剩图标，demo 角标退化成右上角一个小点，否则这条信息就丢了 -->

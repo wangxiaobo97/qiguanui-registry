@@ -27,14 +27,16 @@ withDefaults(
 </script>
 
 <template>
-  <div class="flex flex-col gap-3 rounded-2xl border border-border-card bg-background-primary-default p-4">
+  <div
+    class="flex flex-col gap-3 rounded-2xl border border-border-card bg-background-primary-default p-4 transition-colors duration-150 hover:border-border-button-hover"
+  >
     <div class="flex items-center justify-between gap-2">
       <span class="truncate text-body-2-regular text-text-secondary">{{ label }}</span>
       <span
         v-if="icon"
-        class="flex size-7 shrink-0 items-center justify-center rounded-lg bg-background-inner-default"
+        class="flex size-8 shrink-0 items-center justify-center rounded-xl bg-background-inner-default"
       >
-        <QiIcon :name="icon" cls="size-4 text-foreground-icon-secondary" />
+        <QiIcon :name="icon" cls="size-[18px] text-foreground-icon-secondary" />
       </span>
     </div>
 

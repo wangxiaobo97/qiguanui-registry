@@ -320,10 +320,10 @@ function bulkApprove() {
     <div class="mx-auto flex w-full max-w-[1440px] flex-col gap-5">
       <!-- 顶部指标 -->
       <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <StatCard label="待我审批" :value="`${pendingCount} 条`" :delta="pendingCount > 0 ? '含 2 条加急' : '已全部清零'" :delta-direction="pendingCount > 0 ? 'up' : undefined" />
-        <StatCard label="本周已处理" :value="`${doneCount + 18} 条`" delta="通过率 94%" />
-        <StatCard label="我发起的" :value="`${initiatedCount} 条`" delta="1 条流转中" />
-        <StatCard label="平均审批耗时" value="1.8 小时" delta="-18% 较上周" delta-direction="down" />
+        <StatCard label="待我审批" :value="`${pendingCount} 条`" :delta="pendingCount > 0 ? '含 2 条加急' : '已全部清零'" :trend="pendingCount > 0 ? 'up' : 'flat'" icon="QiClock" />
+        <StatCard label="本周已处理" :value="`${doneCount + 18} 条`" hint="通过率 94%" icon="QiCircleCheck" />
+        <StatCard label="我发起的" :value="`${initiatedCount} 条`" hint="1 条流转中" icon="QiFileText" />
+        <StatCard label="平均审批耗时" value="1.8 小时" delta="-18%" trend="down" hint="较上周" icon="QiChartColumn" />
       </div>
 
       <!-- 分类标签 + 台账 -->

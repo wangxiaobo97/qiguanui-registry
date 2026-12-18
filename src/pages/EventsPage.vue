@@ -6,6 +6,7 @@ import Tabs from "@/components/tabs/Tabs.vue";
 import Table from "@/components/table/Table.vue";
 import type { TableColumn } from "@/components/table/types";
 import Pagination from "@/components/pagination/Pagination.vue";
+import StatCard from "@/components/stat-card/StatCard.vue";
 import Button from "@/components/button/Button.vue";
 import Chip from "@/components/chip/Chip.vue";
 import Avatar from "@/components/avatar/Avatar.vue";
@@ -99,21 +100,11 @@ function submit() {
       </div>
     </header>
 
-    <div class="grid grid-cols-2 gap-4 lg:grid-cols-4">
-      <div
-        v-for="item in [
-          { label: '待处置', value: 1, tone: 'text-status-rose-text', hint: '最久 12 分钟' },
-          { label: '处置中', value: 3, tone: 'text-status-yellow-text', hint: '平均 2.4 小时' },
-          { label: '今日已关闭', value: 5, tone: 'text-status-lime-text', hint: '含自动处置 3 起' },
-          { label: '误报率', value: '0.42%', tone: 'text-text-primary', hint: '低于阈值 0.8%' },
-        ]"
-        :key="item.label"
-        class="flex flex-col gap-2 rounded-2xl border border-border-card bg-background-primary-default p-4"
-      >
-        <span class="text-caption-1-regular text-text-tertiary">{{ item.label }}</span>
-        <span :class="cx('text-title-2-semibold tabular-nums', item.tone)">{{ item.value }}</span>
-        <span class="text-caption-1-regular text-text-tertiary">{{ item.hint }}</span>
-      </div>
+    <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <StatCard label="待处置" value="1 起" delta="最久 12 分钟" trend="up" icon="QiWarningAlert" />
+      <StatCard label="处置中" value="3 起" hint="平均 2.4 小时" icon="QiClock" />
+      <StatCard label="今日已关闭" value="5 起" hint="含自动处置 3 起" icon="QiCircleCheck" />
+      <StatCard label="误报率" value="0.42%" delta="低于阈值 0.8%" trend="down" icon="QiCircleWarning" />
     </div>
 
     <Panel flush>

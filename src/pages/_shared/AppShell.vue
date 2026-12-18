@@ -331,10 +331,10 @@ onBeforeUnmount(() => {
         type="button"
         :aria-label="isDark ? '切换到亮色' : '切换到暗色'"
         :title="isDark ? '切换到亮色' : '切换到暗色'"
-        class="flex size-8 cursor-pointer items-center justify-center rounded-lg text-foreground-icon-secondary transition-colors hover:bg-background-secondary-default hover:text-text-primary"
+        class="flex size-9 cursor-pointer items-center justify-center rounded-lg text-foreground-icon-secondary transition-colors hover:bg-background-secondary-default hover:text-text-primary"
         @click="toggleTheme"
       >
-        <QiIcon :name="isDark ? 'QiSun' : 'QiMoonWaningCrescent'" cls="size-4" />
+        <QiIcon :name="isDark ? 'QiSun' : 'QiMoonWaningCrescent'" cls="size-[18px]" />
       </button>
 
       <!-- 通知下拉面板：全部/提及/系统 Tab + 行内快捷操作钮，点「查看全部」跳转通知中心 -->
@@ -343,13 +343,13 @@ onBeforeUnmount(() => {
           type="button"
           aria-label="通知"
           :aria-expanded="notifOpen"
-          class="relative flex size-8 cursor-pointer items-center justify-center rounded-lg text-foreground-icon-secondary transition-colors hover:bg-background-secondary-default hover:text-text-primary"
+          class="relative flex size-9 cursor-pointer items-center justify-center rounded-lg text-foreground-icon-secondary transition-colors hover:bg-background-secondary-default hover:text-text-primary"
           @click.stop="notifOpen = !notifOpen; userMenuOpen = false"
         >
-          <QiIcon name="QiBell" cls="size-4" />
+          <QiIcon name="QiBell" cls="size-[18px]" />
           <span
             v-if="unreadNotifCount > 0"
-            class="absolute right-1 top-1 flex min-w-4 items-center justify-center rounded-full bg-status-rose-text px-1 text-[11px] font-semibold leading-4 tabular-nums text-white"
+            class="pointer-events-none absolute -right-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-status-rose-text px-1 text-[10px] font-semibold leading-none tabular-nums text-white ring-2 ring-background-primary-default"
           >
             {{ unreadNotifCount }}
           </span>
@@ -601,11 +601,11 @@ onBeforeUnmount(() => {
         :href="href('settings')"
         aria-label="设置"
         title="系统设置"
-        class="hidden size-8 items-center justify-center rounded-lg text-foreground-icon-secondary transition-colors hover:bg-background-secondary-default hover:text-text-primary sm:flex"
+        class="hidden size-9 items-center justify-center rounded-lg text-foreground-icon-secondary transition-colors hover:bg-background-secondary-default hover:text-text-primary sm:flex"
         @click="(e) => onSpaLinkClick(e, href('settings'))"
         @mouseenter="prefetchTemplate('settings')"
       >
-        <QiIcon name="QiGear" cls="size-4" />
+        <QiIcon name="QiGear" cls="size-[18px]" />
       </a>
     </template>
 

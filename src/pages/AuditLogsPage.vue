@@ -365,10 +365,10 @@ function exportCsv() {
     <div class="mx-auto flex w-full max-w-[1440px] flex-col gap-5">
       <!-- 顶部指标 -->
       <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <StatCard label="命中日志条数" :value="`${filtered.length} 条`" delta="近 7 日留存完整" />
-        <StatCard label="高危敏感变更" :value="`${highRiskCount} 条`" :delta="highRiskCount > 0 ? '建议逐条复核' : '无高危操作'" :delta-direction="highRiskCount > 0 ? 'up' : undefined" />
-        <StatCard label="失败 / 风控拦截" :value="`${abnormalCount} 次`" delta="含 1 次 DLP 阻断" />
-        <StatCard label="活跃操作人" :value="`${operatorCount} 人`" delta="覆盖 6 个业务模块" />
+        <StatCard label="命中日志条数" :value="`${filtered.length} 条`" hint="近 7 日留存完整" icon="QiFileText" />
+        <StatCard label="高危敏感变更" :value="`${highRiskCount} 条`" :delta="highRiskCount > 0 ? '建议逐条复核' : '无高危操作'" :trend="highRiskCount > 0 ? 'up' : 'flat'" icon="QiWarningAlert" />
+        <StatCard label="失败 / 风控拦截" :value="`${abnormalCount} 次`" hint="含 1 次 DLP 阻断" icon="QiShield" />
+        <StatCard label="活跃操作人" :value="`${operatorCount} 人`" hint="覆盖 6 个业务模块" icon="QiCircleUser" />
       </div>
 
       <!-- 审计台账 -->

@@ -136,7 +136,7 @@ npx github:wangxiaobo97/qiguanui-registry outdated --src ./src # 本地与 regis
 #### app-shell · 应用外壳
 
 文件：`src/components/app-shell/AppShell.vue`、`src/components/app-shell/types.ts`
-内部依赖：avatar, badge, breadcrumb, kbd
+内部依赖：avatar, breadcrumb, kbd
 
 **AppShell** `src/components/app-shell/AppShell.vue`
 - `nav: NavGroup[]` — 侧栏分组。整个产品的信息架构就是这一个数组。

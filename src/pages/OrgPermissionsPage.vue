@@ -396,10 +396,10 @@ const tabs = computed(() => [
     <div class="mx-auto flex w-full max-w-[1440px] flex-col gap-5">
       <!-- 顶部指标概览 -->
       <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <StatCard label="在职成员总数" :value="`${members.length} 人`" delta="本月 +2" delta-direction="up" />
-        <StatCard label="正常启用账号" :value="`${activeMemberCount} 人`" :delta="`占比 ${Math.round((activeMemberCount / members.length) * 100)}%`" />
-        <StatCard label="已配置角色" :value="`${roles.length} 个`" delta="含 2 个系统内置" />
-        <StatCard label="待激活邀请" :value="`${pendingMemberCount} 人`" :delta="pendingMemberCount > 0 ? '需 7 日内确认' : '已全部激活'" />
+        <StatCard label="在职成员总数" :value="`${members.length} 人`" delta="本月 +2" trend="up" icon="QiCircleUser" />
+        <StatCard label="正常启用账号" :value="`${activeMemberCount} 人`" :hint="`占比 ${Math.round((activeMemberCount / members.length) * 100)}%`" icon="QiCircleCheck" />
+        <StatCard label="已配置角色" :value="`${roles.length} 个`" hint="含 2 个系统内置" icon="QiShield" />
+        <StatCard label="待激活邀请" :value="`${pendingMemberCount} 人`" :hint="pendingMemberCount > 0 ? '需 7 日内确认' : '已全部激活'" icon="QiMail" />
       </div>
 
       <!-- 主视图切换 -->
