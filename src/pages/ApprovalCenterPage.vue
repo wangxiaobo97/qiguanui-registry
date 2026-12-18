@@ -29,7 +29,7 @@ import { fmtMoney } from "./_shared/data";
 type ApprovalCategory = "合同用印" | "付款核销" | "规则发布" | "权限申请" | "费用报销";
 type ApprovalStatus = "待审批" | "已通过" | "已驳回" | "已抄送";
 type ApprovalTab = "pending" | "initiated" | "done" | "cc";
-type AvatarColor = "blue" | "pink" | "lime" | "neutral";
+type AvatarColor = "blue" | "pink" | "lime" | "purple" | "yellow" | "cyan" | "neutral";
 
 interface ApprovalItem {
   id: string;
@@ -117,7 +117,7 @@ const approvals = ref<ApprovalItem[]>([
     category: "付款核销",
     applicant: "吴凯",
     initials: "吴",
-    color: "neutral",
+    color: "purple",
     dept: "平台研发部",
     summary: "12 月份生产集群弹性算力与对象存储费用结算，已附增值税专用发票。",
     amount: 86400,
