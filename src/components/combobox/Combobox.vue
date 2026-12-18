@@ -51,8 +51,10 @@ const props = withDefaults(
     remote?: boolean;
     /** 远程检索加载态。 */
     loading?: boolean;
-    /** 多选模式下最多展示的芯片数，超出折叠为 +N。 */
+    /** 多选模式下最多展示的芯片数，超出折叠为 +N（默认单行显示 1 个，避免换行撑高）。 */
     maxTagCount?: number;
+    /** 多选模式是否允许标签换行，默认 false（保持单行固定高度）。 */
+    wrapTags?: boolean;
   }>(),
   {
     size: "medium",
@@ -65,6 +67,7 @@ const props = withDefaults(
     clearable: false,
     remote: false,
     loading: false,
+    wrapTags: false,
   },
 );
 
@@ -93,11 +96,20 @@ const selectedList = computed<string[]>(() => {
   return Array.isArray(props.modelValue) ? props.modelValue : [];
 });
 
-const visibleTags = computed(() =>
-  props.maxTagCount && props.maxTagCount > 0 ? selectedList.value.slice(0, props.maxTagCount) : selectedList.value,
-);
+const effectiveMaxTags = computed(() => {
+  if (props.maxTagCount && props.maxTagCount > 0) return props.maxTagCount;
+  return props.wrapTags ? selectedList.value.length : 1;
+});
+
+const visibleTags = computed(() => selectedList.value.slice(0, effectiveMaxTags.value));
 
 const overflowCount = computed(() => Math.max(0, selectedList.value.length - visibleTags.value.length));
+const overflowTitle = computed(() =>
+  selectedList.value
+    .slice(effectiveMaxTags.value)
+    .map((v) => labelOf(v))
+    .join("、"),
+);
 
 const hasValue = computed(() =>
   props.multiple ? selectedList.value.length > 0 : Boolean(props.modelValue && String(props.modelValue).length > 0),
@@ -132,7 +144,11 @@ const shell = computed(() =>
     "relative flex w-full items-center gap-1.5 rounded-2lg",
     "border border-border-button-default bg-background-primary-default shadow-xs text-foreground-icon-tertiary",
     "transition-[background-color,border-color,box-shadow,color] duration-200 ease",
-    props.multiple ? "min-h-9 flex-wrap px-2 py-1" : props.size === "medium" ? "h-9 px-2" : "h-8 px-1.5",
+    props.multiple && props.wrapTags
+      ? "min-h-9 flex-wrap px-2 py-1"
+      : props.size === "medium"
+        ? "h-9 flex-nowrap px-2"
+        : "h-8 flex-nowrap px-1.5",
     props.disabled
       ? "cursor-not-allowed bg-background-primary-disabled text-text-tertiary shadow-none"
       : "hover:border-border-button-hover hover:bg-background-primary-hover",
@@ -177,7 +193,7 @@ const inputClass = computed(() =>
           <span
             v-for="val in visibleTags"
             :key="val"
-            class="inline-flex max-w-[160px] items-center gap-1 rounded-md bg-background-secondary-default px-1.5 py-0.5 text-caption-1-medium text-text-primary"
+            class="inline-flex max-w-[136px] shrink-0 items-center gap-1 rounded-md bg-background-secondary-default px-1.5 py-0.5 text-caption-1-medium text-text-primary"
           >
             <span class="truncate">{{ labelOf(val) }}</span>
             <button
@@ -192,7 +208,8 @@ const inputClass = computed(() =>
           </span>
           <span
             v-if="overflowCount > 0"
-            class="inline-flex items-center rounded-md bg-background-secondary-default px-1.5 py-0.5 text-caption-1-medium text-text-secondary"
+            :title="overflowTitle"
+            class="inline-flex shrink-0 items-center rounded-md bg-background-secondary-default px-1.5 py-0.5 text-caption-1-medium text-text-secondary"
           >
             +{{ overflowCount }}
           </span>

@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-17T09:39:46.052Z",
+  "generatedAt": "2026-12-18T01:08:56.262Z",
   "base": "",
   "total": 65,
   "items": [
@@ -2302,7 +2302,14 @@
               "type": "number",
               "required": false,
               "default": null,
-              "description": "多选模式下最多展示的芯片数，超出折叠为 +N。"
+              "description": "多选模式下最多展示的芯片数，超出折叠为 +N（默认单行显示 1 个，避免换行撑高）。"
+            },
+            {
+              "name": "wrapTags",
+              "type": "boolean",
+              "required": false,
+              "default": "false",
+              "description": "多选模式是否允许标签换行，默认 false（保持单行固定高度）。"
             }
           ],
           "types": {
@@ -5215,6 +5222,13 @@
               "required": false,
               "default": null,
               "description": "受控展开行 key 列表，配合 v-model:expandedKeys 使用。"
+            },
+            {
+              "name": "defaultExpandedKeys",
+              "type": "string | number[]",
+              "required": false,
+              "default": null,
+              "description": "非受控模式下默认展开的行 key 列表。"
             }
           ],
           "types": {

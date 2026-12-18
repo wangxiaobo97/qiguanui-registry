@@ -121,7 +121,7 @@ function removeTask(id: string) {
 
         <!-- Step 2: 校验预览（支持展开行看错误原因） -->
         <div v-else-if="step === 2" class="flex flex-col gap-4">
-          <Table :columns="PREVIEW_COLS" :rows="previewRows" expandable :expanded-keys="['r2']" :customizable="false">
+          <Table :columns="PREVIEW_COLS" :rows="previewRows" expandable :default-expanded-keys="['r2']" :customizable="false">
             <template #cell-status="{ row }">
               <Chip size="small" :color="row.status === '通过' ? 'lime' : 'rose'">{{ row.status }}</Chip>
             </template>

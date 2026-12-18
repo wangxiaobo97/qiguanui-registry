@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed } from "vue";
+import { computed, onBeforeUnmount, onMounted, ref } from "vue";
 import Avatar from "@/components/avatar/Avatar.vue";
 import Badge from "@/components/badge/Badge.vue";
 import Breadcrumb from "@/components/breadcrumb/Breadcrumb.vue";
@@ -96,6 +96,41 @@ const crumbLabel = computed(() => props.crumb ?? GROUP_OF.value[props.active]);
 function linkOf(item: NavEntry) {
   return item.href ?? props.href(item.name);
 }
+
+const NAV_SCROLL_KEY = "qiguanui.shell.navScrollTop";
+const navRef = ref<HTMLElement | null>(null);
+
+function saveNavScroll() {
+  if (!navRef.value) return;
+  try {
+    window.sessionStorage.setItem(NAV_SCROLL_KEY, String(navRef.value.scrollTop));
+  } catch {
+    /* ignore */
+  }
+}
+
+onMounted(() => {
+  const el = navRef.value;
+  if (!el) return;
+  try {
+    const saved = window.sessionStorage.getItem(NAV_SCROLL_KEY);
+    if (saved !== null) {
+      el.scrollTop = Number(saved) || 0;
+    }
+  } catch {
+    /* ignore */
+  }
+  const activeEl = el.querySelector<HTMLElement>('[aria-current="page"]');
+  if (activeEl) {
+    const navRect = el.getBoundingClientRect();
+    const itemRect = activeEl.getBoundingClientRect();
+    if (itemRect.top < navRect.top || itemRect.bottom > navRect.bottom) {
+      activeEl.scrollIntoView({ block: "nearest" });
+    }
+  }
+});
+
+onBeforeUnmount(saveNavScroll);
 </script>
 
 <template>
@@ -125,8 +160,10 @@ function linkOf(item: NavEntry) {
       </div>
 
       <nav
+        ref="navRef"
         :class="cx('flex min-h-0 flex-1 flex-col overflow-y-auto pb-4', isCollapsed ? 'px-2' : 'px-3')"
         aria-label="主导航"
+        @scroll.passive="saveNavScroll"
       >
         <div
           v-for="(group, index) in nav"
@@ -154,7 +191,7 @@ function linkOf(item: NavEntry) {
                   : 'text-text-secondary hover:bg-background-secondary-default hover:text-text-primary',
               )
             "
-            @click="(e) => emit('navigate', item.name, e)"
+            @click="(e) => { saveNavScroll(); emit('navigate', item.name, e); }"
             @mouseenter="emit('prefetch', item.name)"
             @focus="emit('prefetch', item.name)"
           >

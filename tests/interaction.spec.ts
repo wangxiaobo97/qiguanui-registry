@@ -534,12 +534,14 @@ describe("P0 核心组件增强（Combobox / Pagination / Table / Popconfirm / Q
     expect(loadingFilled.find('[data-slot="table-loading"]').exists()).toBe(true);
 
     const expandable = mount(Table, {
-      props: { columns, rows, expandable: true },
+      props: { columns, rows, expandable: true, defaultExpandedKeys: ["1"] },
       slots: { expanded: ({ row }: { row: Record<string, unknown> }) => `详情：${row.detail}` },
     });
+    expect(expandable.find('[data-slot="table-expanded-row"]').text()).toContain("详情：逾期 17 天");
+    await expandable.find('button[aria-label="收起行详情"]').trigger("click");
     expect(expandable.find('[data-slot="table-expanded-row"]').exists()).toBe(false);
     await expandable.find('button[aria-label="展开行详情"]').trigger("click");
-    expect(expandable.find('[data-slot="table-expanded-row"]').text()).toContain("详情：逾期 17 天");
+    expect(expandable.find('[data-slot="table-expanded-row"]').exists()).toBe(true);
   });
 
   it("Popconfirm 可挂载且命令式 confirm() 正确解析 true/false", async () => {

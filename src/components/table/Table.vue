@@ -49,6 +49,8 @@ const props = withDefaults(
     expandable?: boolean;
     /** 受控展开行 key 列表，配合 v-model:expandedKeys 使用。 */
     expandedKeys?: (string | number)[];
+    /** 非受控模式下默认展开的行 key 列表。 */
+    defaultExpandedKeys?: (string | number)[];
   }>(),
   {
     rowKey: "id",
@@ -323,8 +325,13 @@ const tableClass = computed(() =>
 
 /* ───────────────────────── 展开行 ───────────────────────── */
 const hasExpand = computed(() => props.expandable || Boolean(slots.expanded));
-const internalExpanded = ref<(string | number)[]>([]);
-const activeExpanded = computed(() => props.expandedKeys ?? internalExpanded.value);
+const isControlledExpand = computed(
+  () => typeof attrs["onUpdate:expandedKeys"] === "function" || typeof attrs["onUpdate:expanded-keys"] === "function",
+);
+const internalExpanded = ref<(string | number)[]>([...(props.defaultExpandedKeys ?? props.expandedKeys ?? [])]);
+const activeExpanded = computed(() =>
+  isControlledExpand.value && props.expandedKeys ? props.expandedKeys : internalExpanded.value,
+);
 
 function rowId(row: Record<string, unknown>): string | number {
   const v = row[props.rowKey];

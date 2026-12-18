@@ -120,7 +120,7 @@ async function closeTicket(id: string) {
         :rows="filtered"
         :loading="tableLoading"
         expandable
-        :expanded-keys="['TK-2612-01']"
+        :default-expanded-keys="['TK-2612-01']"
       >
         <template #cell-priority="{ row }">
           <Chip size="small" :color="row.priority === 'P0' ? 'rose' : row.priority === 'P1' ? 'yellow' : 'blue'">
