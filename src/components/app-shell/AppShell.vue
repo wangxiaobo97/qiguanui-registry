@@ -208,10 +208,10 @@ onBeforeUnmount(saveNavScroll);
             :title="isCollapsed ? item.label : undefined"
             :class="
               cx(
-                'relative flex h-8 items-center rounded-lg transition-colors duration-150',
+                'relative flex h-8 items-center rounded-lg text-body-regular transition-colors duration-150',
                 isCollapsed ? 'justify-center' : 'gap-2 px-2',
                 item.name === active
-                  ? 'bg-background-secondary-default font-medium text-text-primary'
+                  ? 'bg-background-secondary-default text-body-medium text-text-primary'
                   : 'text-text-secondary hover:bg-background-secondary-default hover:text-text-primary',
               )
             "
