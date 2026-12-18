@@ -193,12 +193,12 @@ onBeforeUnmount(saveNavScroll);
           :key="group.label"
           :class="
             cx(
-              'flex flex-col gap-0.5',
+              'flex flex-col gap-1',
               isCollapsed && index > 0 && 'mt-2 border-t border-separator-border pt-2',
             )
           "
         >
-          <p v-if="!isCollapsed" class="px-2 pb-1 pt-4 text-caption-1-medium text-text-tertiary">{{ group.label }}</p>
+          <p v-if="!isCollapsed" class="px-3 pb-1 pt-4 text-caption-1-medium text-text-tertiary">{{ group.label }}</p>
           <a
             v-for="item in group.items"
             :key="item.name"
@@ -207,11 +207,11 @@ onBeforeUnmount(saveNavScroll);
             :title="isCollapsed ? item.label : undefined"
             :class="
               cx(
-                'relative flex h-9 items-center rounded-xl text-body-regular transition-colors duration-150',
+                'relative flex h-10 items-center rounded-xl text-body-regular transition-all duration-150',
                 isCollapsed ? 'justify-center' : 'gap-2.5 px-3',
                 item.name === active
-                  ? 'bg-accent-500 text-body-medium text-white shadow-xs'
-                  : 'text-text-secondary hover:bg-background-secondary-default hover:text-text-primary',
+                  ? 'bg-gradient-to-b from-[#2B82FF] to-[#1769FF] text-body-medium text-white ring-1 ring-[#1562EE] shadow-[inset_0_1px_0_rgba(255,255,255,0.32),inset_0_-1px_1px_rgba(0,0,0,0.14),0_2px_6px_-1px_rgba(23,105,255,0.35)]'
+                  : 'text-text-secondary hover:bg-[#E8EBF0] hover:text-text-primary dark:hover:bg-white/10',
               )
             "
             @click="(e) => { saveNavScroll(); emit('navigate', item.name, e); }"

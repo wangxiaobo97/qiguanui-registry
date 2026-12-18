@@ -175,7 +175,7 @@ function preloadItem(item: NavItem) {
           ]"
         >
           <div class="overflow-hidden">
-            <div :class="cx('relative flex flex-col', compact && 'gap-0.5')">
+            <div class="relative flex flex-col gap-1">
               <a
                 v-for="(item, index) in group.items"
                 :key="item.href"
@@ -186,11 +186,11 @@ function preloadItem(item: NavItem) {
                 @mouseenter="preloadItem(item)"
                 @focus="preloadItem(item)"
                 :class="[
-                  'relative flex items-center rounded-xl transition-colors duration-150 ease focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus-ring',
-                  compact ? 'h-9 justify-center' : 'gap-2.5 py-2 pe-2.5 ps-8',
+                  'relative flex items-center rounded-xl transition-all duration-150 ease focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus-ring',
+                  compact ? 'h-10 justify-center' : 'h-10 gap-2.5 pe-3 ps-8',
                   item.name === current
-                    ? 'bg-accent-500 font-medium text-white shadow-xs'
-                    : 'text-text-secondary hover:bg-background-secondary-hover hover:text-text-primary',
+                    ? 'bg-gradient-to-b from-[#2B82FF] to-[#1769FF] font-medium text-white ring-1 ring-[#1562EE] shadow-[inset_0_1px_0_rgba(255,255,255,0.32),inset_0_-1px_1px_rgba(0,0,0,0.14),0_2px_6px_-1px_rgba(23,105,255,0.35)]'
+                    : 'text-text-secondary hover:bg-[#E8EBF0] hover:text-text-primary dark:hover:bg-white/10',
                 ]"
               >
                 <!-- L 形引导线：竖线贯穿整组，每项伸一小段横线指向图标。紧凑态没有缩进可引，省掉 -->
