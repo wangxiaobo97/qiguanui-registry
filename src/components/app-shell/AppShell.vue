@@ -242,13 +242,7 @@ onBeforeUnmount(saveNavScroll);
           )
         "
       >
-        <slot name="sidebar-footer" :user="user" :collapsed="isCollapsed">
-          <Avatar v-if="user" size="md" color="blue" :initials="user.initials ?? user.name.slice(0, 1)" />
-          <span v-if="user && !isCollapsed" class="flex min-w-0 flex-col">
-            <span class="truncate text-body-2-medium text-text-primary">{{ user.name }}</span>
-            <span v-if="user.role" class="truncate text-caption-1-regular text-text-tertiary">{{ user.role }}</span>
-          </span>
-        </slot>
+        <slot name="sidebar-footer" :user="user" :collapsed="isCollapsed" />
 
         <!--
           收起态竖排：头像、外观、收起各占一行。
@@ -324,9 +318,16 @@ onBeforeUnmount(saveNavScroll);
             <span class="absolute right-1.5 top-1.5 size-1.5 rounded-full bg-status-rose-text" />
           </button>
 
-          <!-- 宽屏侧栏底部已有完整用户块，仅在无侧栏的窄屏（< lg）在顶栏显示头像，避免同一屏出现两个头像 -->
-          <span v-if="user" class="mx-1 hidden h-5 w-px bg-separator-border sm:block lg:hidden" />
-          <Avatar v-if="user" size="md" color="blue" :initials="user.initials ?? user.name.slice(0, 1)" class="lg:hidden" />
+          <span v-if="user || $slots['header-user']" class="mx-1 hidden h-5 w-px bg-separator-border sm:block" />
+          <slot name="header-user" :user="user">
+            <div v-if="user" class="flex items-center gap-2">
+              <Avatar size="md" color="blue" :initials="user.initials ?? user.name.slice(0, 1)" />
+              <span class="hidden min-w-0 flex-col sm:flex">
+                <span class="truncate text-body-2-medium leading-4 text-text-primary">{{ user.name }}</span>
+                <span v-if="user.role" class="truncate text-caption-1-regular leading-4 text-text-tertiary">{{ user.role }}</span>
+              </span>
+            </div>
+          </slot>
         </div>
       </header>
 

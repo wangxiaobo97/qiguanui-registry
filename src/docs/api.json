@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-18T01:12:02.966Z",
+  "generatedAt": "2026-12-18T01:14:35.803Z",
   "items": [
     {
       "name": "app-shell",
@@ -143,6 +143,7 @@
             "sidebar-actions",
             "search",
             "actions",
+            "header-user",
             "default"
           ],
           "vModel": false

@@ -152,7 +152,7 @@ npx github:wangxiaobo97/qiguanui-registry outdated --src ./src # 本地与 regis
 - `collapsed?: boolean` = false — 是否已收起，配合 `v-model:collapsed`。
 - 类型：`NavGroup` = { label: string; items: NavEntry[]; }；`NavEntry` = { name: string; label: string; icon: string; badge?: number; tag?: string; href?: string; }；`ShellBrand` = { mark: string; name: string; sub?: string; href?: string; }；`ShellUser` = { name: string; role?: string; initials?: string; }
 - emits：`update:collapsed`(boolean)、`open-search`、`navigate`(name: string, event: MouseEvent)、`prefetch`(name: string)
-- slots：`brand`、`sidebar-footer`、`sidebar-actions`、`search`、`actions`、`default`
+- slots：`brand`、`sidebar-footer`、`sidebar-actions`、`search`、`actions`、`header-user`、`default`
 
 #### auth-page · 企业登录页
 

@@ -89,7 +89,6 @@ const NAV: NavGroupLike[] = [
     items: [
       { name: "market", label: "模板市场", icon: "QiArchive" },
       { name: "icons", label: "图标库", icon: "QiImages", tag: "NEW" },
-      { name: "kit", label: "模块演示", icon: "QiRectangleKeyboard" },
       { name: "mobile", label: "移动端", icon: "QiPlay" },
     ],
   },
@@ -110,7 +109,26 @@ const BOTTOM = [
 ];
 
 const BRAND = { mark: "Q", name: "Qiguan UI", sub: "运营控制台" };
-const USER = { name: "王小雨", role: "风控运营", initials: "王" };
+const USERS = [
+  { name: "王小雨", role: "风控运营", initials: "王" },
+  { name: "周亦", role: "大区总监", initials: "周" },
+  { name: "孙悦", role: "财务主管", initials: "孙" },
+];
+const currentUser = ref(USERS[0]);
+const userMenuOpen = ref(false);
+const userMenuRef = ref<HTMLElement | null>(null);
+
+function switchUser(u: (typeof USERS)[number]) {
+  currentUser.value = u;
+  userMenuOpen.value = false;
+  toast.success(`已切换为「${u.name} · ${u.role}」`);
+}
+
+function onDocClick(e: MouseEvent) {
+  if (userMenuRef.value && !userMenuRef.value.contains(e.target as Node)) {
+    userMenuOpen.value = false;
+  }
+}
 
 /**
  * 收起状态记在 localStorage：模板页之间是整页跳转，不记的话每点一次菜单
@@ -192,6 +210,7 @@ function resetCardLayout() {
 }
 
 onMounted(() => {
+  document.addEventListener("click", onDocClick);
   nextTick(() => {
     const main = slotRootRef.value?.closest("main");
     if (!main) return;
@@ -202,6 +221,7 @@ onMounted(() => {
 });
 
 onBeforeUnmount(() => {
+  document.removeEventListener("click", onDocClick);
   dragCtrl?.destroy();
   dragCtrl = null;
 });
@@ -212,7 +232,7 @@ onBeforeUnmount(() => {
     :nav="(NAV as NavGroup[])"
     :bottom="BOTTOM"
     :brand="BRAND"
-    :user="USER"
+    :user="currentUser"
     :href="href"
     :active="active"
     :title="title"
@@ -268,13 +288,70 @@ onBeforeUnmount(() => {
       </a>
     </template>
 
-    <!-- 用户块只留人，工具（外观、收起）统一在底部右侧，操作区不跟身份信息混排 -->
-    <template #sidebar-footer="{ collapsed: isCollapsed }">
-      <Avatar size="md" color="blue" :initials="USER.initials" />
-      <span v-if="!isCollapsed" class="flex min-w-0 flex-col">
-        <span class="truncate text-body-2-medium text-text-primary">{{ USER.name }}</span>
-        <span class="truncate text-caption-1-regular text-text-tertiary">{{ USER.role }}</span>
-      </span>
+    <!-- 右上角用户切换菜单（替代左下角用户块，位置更醒目） -->
+    <template #header-user>
+      <div ref="userMenuRef" class="relative">
+        <button
+          type="button"
+          :aria-expanded="userMenuOpen"
+          class="flex cursor-pointer items-center gap-2 rounded-xl px-1.5 py-1 transition-colors hover:bg-background-secondary-default"
+          @click.stop="userMenuOpen = !userMenuOpen"
+        >
+          <Avatar size="md" color="blue" :initials="currentUser.initials" />
+          <span class="hidden min-w-0 flex-col text-left sm:flex">
+            <span class="truncate text-body-2-medium leading-4 text-text-primary">{{ currentUser.name }}</span>
+            <span class="truncate text-caption-1-regular leading-4 text-text-tertiary">{{ currentUser.role }}</span>
+          </span>
+          <QiIcon name="QiChevronDown" cls="hidden size-3.5 text-text-tertiary sm:block" />
+        </button>
+
+        <div
+          v-if="userMenuOpen"
+          class="absolute right-0 top-11 z-40 w-52 rounded-2xl border border-separator-border bg-background-primary-default p-1.5 shadow-lg"
+        >
+          <p class="px-2.5 pb-1 pt-0.5 text-caption-1-medium text-text-tertiary">切换演示账号</p>
+          <button
+            v-for="u in USERS"
+            :key="u.name"
+            type="button"
+            :class="
+              cx(
+                'flex w-full cursor-pointer items-center gap-2.5 rounded-xl px-2.5 py-1.5 text-left transition-colors',
+                u.name === currentUser.name
+                  ? 'bg-accent-50/80 text-accent-700 dark:bg-accent-950/60 dark:text-accent-300'
+                  : 'text-text-primary hover:bg-background-secondary-default',
+              )
+            "
+            @click="switchUser(u)"
+          >
+            <Avatar size="sm" color="blue" :initials="u.initials" />
+            <span class="flex min-w-0 flex-1 flex-col">
+              <span class="truncate text-caption-1-medium">{{ u.name }}</span>
+              <span class="truncate text-caption-1-regular text-text-tertiary">{{ u.role }}</span>
+            </span>
+            <QiIcon v-if="u.name === currentUser.name" name="QiCharCheck" cls="size-3.5 shrink-0 text-accent-600" />
+          </button>
+
+          <div class="my-1 border-t border-separator-border" />
+
+          <a
+            :href="href('settings')"
+            class="flex items-center gap-2 rounded-xl px-2.5 py-1.5 text-caption-1-medium text-text-secondary hover:bg-background-secondary-default hover:text-text-primary"
+            @click="(e) => { userMenuOpen = false; onSpaLinkClick(e, href('settings')); }"
+          >
+            <QiIcon name="QiGear" cls="size-3.5" />
+            <span>个人设置</span>
+          </a>
+          <a
+            :href="href('login')"
+            class="flex items-center gap-2 rounded-xl px-2.5 py-1.5 text-caption-1-medium text-status-rose-text hover:bg-background-secondary-default"
+            @click="(e) => { userMenuOpen = false; onSpaLinkClick(e, href('login')); }"
+          >
+            <QiIcon name="QiArrowRight" cls="size-3.5" />
+            <span>退出登录</span>
+          </a>
+        </div>
+      </div>
     </template>
 
     <template #sidebar-actions="{ collapsed: isCollapsed }">
