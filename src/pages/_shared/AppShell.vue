@@ -256,11 +256,12 @@ onBeforeUnmount(() => {
         <span class="hidden sm:inline">重置布局</span>
       </button>
 
-      <!-- 窄屏没有侧栏，底部那个外观开关也就不存在了，这里补一份（宽屏隐藏，避免同一页两个入口） -->
+      <!-- 外观切换统一放在顶栏右上角 -->
       <button
         type="button"
         :aria-label="isDark ? '切换到亮色' : '切换到暗色'"
-        class="flex size-8 items-center justify-center rounded-lg text-foreground-icon-secondary transition-colors hover:bg-background-secondary-default lg:hidden"
+        :title="isDark ? '切换到亮色' : '切换到暗色'"
+        class="flex size-8 cursor-pointer items-center justify-center rounded-lg text-foreground-icon-secondary transition-colors hover:bg-background-secondary-default hover:text-text-primary"
         @click="toggleTheme"
       >
         <QiIcon :name="isDark ? 'QiSun' : 'QiMoonWaningCrescent'" cls="size-4" />
@@ -352,23 +353,6 @@ onBeforeUnmount(() => {
           </a>
         </div>
       </div>
-    </template>
-
-    <template #sidebar-actions="{ collapsed: isCollapsed }">
-      <button
-        type="button"
-        :aria-label="isDark ? '切换到亮色' : '切换到暗色'"
-        :title="isDark ? '切换到亮色' : '切换到暗色'"
-        :class="
-          cx(
-            'flex shrink-0 cursor-pointer items-center justify-center rounded-lg text-foreground-icon-secondary transition-colors hover:bg-background-secondary-default hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus-ring',
-            isCollapsed ? 'size-6' : 'size-8',
-          )
-        "
-        @click="toggleTheme"
-      >
-        <QiIcon :name="isDark ? 'QiSun' : 'QiMoonWaningCrescent'" :cls="isCollapsed ? 'size-3.5' : 'size-4'" />
-      </button>
     </template>
 
     <div ref="slotRootRef" class="contents">

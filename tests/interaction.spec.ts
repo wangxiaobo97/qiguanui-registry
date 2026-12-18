@@ -434,14 +434,14 @@ describe("AppShell", () => {
     expect(shut.find('[aria-label="展开侧栏"]').exists()).toBe(true);
   });
 
-  it("收起按钮在侧栏底部，品牌行不再挂按钮", () => {
+  it("收起按钮位于侧栏顶部品牌行，无底部插槽时不渲染底栏", () => {
     const w = mount(AppShell, { props: { nav, title: "A", collapsible: true } });
     const aside = w.find("aside").element as HTMLElement;
     const brandRow = aside.firstElementChild as HTMLElement;
     const btn = w.find('[aria-label="收起侧栏"]').element as HTMLElement;
 
-    expect(brandRow.contains(btn)).toBe(false);
-    expect((aside.lastElementChild as HTMLElement).contains(btn)).toBe(true);
+    expect(brandRow.contains(btn)).toBe(true);
+    expect(aside.lastElementChild?.tagName).toBe("NAV");
   });
 
   it("sidebar-actions 插槽落在底部工具区，收起后仍在", () => {

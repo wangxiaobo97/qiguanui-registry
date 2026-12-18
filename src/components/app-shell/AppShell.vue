@@ -144,7 +144,14 @@ onBeforeUnmount(saveNavScroll);
         )
       "
     >
-      <div :class="cx('flex h-16 shrink-0 items-center', isCollapsed ? 'justify-center px-2' : 'px-4')">
+      <div
+        :class="
+          cx(
+            'flex shrink-0 items-center',
+            isCollapsed ? 'flex-col justify-center gap-2 py-3 px-2' : 'h-16 justify-between gap-2 px-4',
+          )
+        "
+      >
         <a :href="brand.href ?? '/'" :class="cx('flex min-w-0 items-center gap-2.5', !isCollapsed && 'flex-1')">
           <slot name="brand" :brand="brand" :collapsed="isCollapsed">
             <span
@@ -157,6 +164,23 @@ onBeforeUnmount(saveNavScroll);
             </span>
           </slot>
         </a>
+
+        <button
+          v-if="collapsible"
+          type="button"
+          :aria-label="isCollapsed ? '展开侧栏' : '收起侧栏'"
+          :aria-expanded="!isCollapsed"
+          :title="isCollapsed ? '展开侧栏' : '收起侧栏'"
+          :class="
+            cx(
+              'flex shrink-0 cursor-pointer items-center justify-center rounded-lg text-foreground-icon-secondary transition-colors hover:bg-background-secondary-default hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus-ring',
+              isCollapsed ? 'size-6' : 'size-8',
+            )
+          "
+          @click="toggleCollapsed"
+        >
+          <QiIcon :name="isCollapsed ? 'QiArrowRight' : 'QiArrowLeft'" :cls="isCollapsed ? 'size-3.5' : 'size-4'" />
+        </button>
       </div>
 
       <nav
@@ -235,6 +259,7 @@ onBeforeUnmount(saveNavScroll);
         就是工具区，收起后正好变成一列图标。
       -->
       <div
+        v-if="$slots['sidebar-footer'] || $slots['sidebar-actions']"
         :class="
           cx(
             'flex shrink-0 border-t border-separator-border py-3',
@@ -244,32 +269,11 @@ onBeforeUnmount(saveNavScroll);
       >
         <slot name="sidebar-footer" :user="user" :collapsed="isCollapsed" />
 
-        <!--
-          收起态竖排：头像、外观、收起各占一行。
-          64 宽里横排两个 24 的图标只剩 4px 间隙，会被读成「一个复合按钮」，
-          暗色开关就等于没露出来 —— 拆成竖排才看得出是两件事。
-        -->
         <div
-          v-if="collapsible || $slots['sidebar-actions']"
+          v-if="$slots['sidebar-actions']"
           :class="cx(isCollapsed ? 'flex flex-col items-center gap-1.5' : 'ms-auto flex items-center gap-1.5')"
         >
           <slot name="sidebar-actions" :collapsed="isCollapsed" />
-
-          <button
-            v-if="collapsible"
-            type="button"
-            :aria-label="isCollapsed ? '展开侧栏' : '收起侧栏'"
-            :aria-expanded="!isCollapsed"
-            :class="
-              cx(
-                'flex shrink-0 cursor-pointer items-center justify-center rounded-lg text-foreground-icon-secondary transition-colors hover:bg-background-secondary-default hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus-ring',
-                isCollapsed ? 'size-6' : 'size-8',
-              )
-            "
-            @click="toggleCollapsed"
-          >
-            <QiIcon :name="isCollapsed ? 'QiArrowRight' : 'QiArrowLeft'" :cls="isCollapsed ? 'size-3.5' : 'size-4'" />
-          </button>
         </div>
       </div>
     </aside>
