@@ -1,6 +1,6 @@
 # Qiguan UI Vue
 
-Vue 3 组件库，54 个组件族（45 个基础组件 + 9 个应用层构件）/ 68 个组件类 / 55 个图标。组件源码是**复制进项目**的，不是装成依赖：
+Vue 3 组件库，71 个组件族（54 个基础组件 + 17 个应用层构件）/ 89 个组件类 / 71 个图标。组件源码是**复制进项目**的，不是装成依赖：
 你拿到的是可以改的 `.vue` 文件，不是一个只能换主题的黑盒。
 
 - 文档站：`https://wangxiaobo97.github.io/qiguanui-registry/`
@@ -29,9 +29,9 @@ npm i tailwindcss @tailwindcss/vite reka-ui tailwind-merge
 `@` 别名、样式文件入口、缺的 npm 依赖，有问题直接非零退出。
 
 ```bash
-npx github:wangxiaobo97/qiguanui-registry list                    # 54 个组件的名字与一句话
+npx github:wangxiaobo97/qiguanui-registry list                    # 71 个组件的名字与一句话
 npx github:wangxiaobo97/qiguanui-registry info table              # 文件清单 + 依赖 + props 签名
-npx github:wangxiaobo97/qiguanui-registry list-icons 搜索         # 图标名（55 个，Qi 前缀）
+npx github:wangxiaobo97/qiguanui-registry list-icons 搜索         # 图标名（71 个，Qi 前缀）
 npx github:wangxiaobo97/qiguanui-registry outdated --src ./src    # 本地与 registry 的差异
 npx github:wangxiaobo97/qiguanui-registry add table --dry-run     # 只看会写哪些文件
 ```
@@ -44,10 +44,12 @@ npx github:wangxiaobo97/qiguanui-registry add table --dry-run     # 只看会写
 
 ### 两层组件：应用层与基础组件
 
-- **应用层**（9 个）：`record-table`、`filter-bar`、`app-shell`、`detail-page`、`form-page`、
-  `notification-center`、`panel`、`stat-card`、`empty-state`。装一个就带上一整块行为
+- **应用层**（17 个）：`record-table`、`filter-bar`、`app-shell`、`detail-page`、`form-page`、
+  `editable-table`、`auth-page`、`notification-center`、`panel`、`stat-card`、`empty-state`，
+  图表卡 `contributions-card`、`bar-list-card`、`funnel-chart-card`，
+  以及 AI 组件 `ai-composer`、`ai-thinking-card`、`ai-tool-call-card`。装一个就带上一整块行为
   （工具栏、多选、分页、吸底保存条），依赖的基础组件会自动带上。
-- **基础组件**（45 个）：零件，自己拼。
+- **基础组件**（54 个）：零件，自己拼。
 
 两层的选用标准不同：前者看**契约**（props / 插槽能不能对上你的数据），后者看**视觉**。
 判断信号很简单 —— 页面里第三次重写同一段工具栏时，就该换成应用层了。
@@ -79,7 +81,7 @@ public/llms.txt             给 AI 的紧凑索引：10 条铁律 + 组件清单
 scripts/build-registry.mjs  从源码重新抽取 props 与文件，生成上面两份产物
 bin/qiguanui.mjs            零依赖 CLI（只用 node 内置模块）
 src/docs/                   文档站（本站）；src/pages/ 是整页模板
-tests/                      vitest + jsdom，116 条
+tests/                      vitest + jsdom，144 条
 ```
 
 ## 本地开发
@@ -88,7 +90,7 @@ tests/                      vitest + jsdom，116 条
 npm install
 npm run dev      # 先构建 registry，再起 vite（http://localhost:5175）
 npm run build    # registry + vue-tsc + vite build，产物在 dist/
-npm test         # 116 条：冒烟 69（组件逐个挂载）+ 交互 47
+npm test         # 144 条：冒烟 89（组件逐个挂载）+ 交互 55
 ```
 
 改组件后必须重新 `npm run build`：`api.json` / `llms.txt` / `public/r/*.json` 都从源码抽出来，
